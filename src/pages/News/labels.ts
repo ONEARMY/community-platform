@@ -44,3 +44,19 @@ export const fields = {
     title: 'Poll',
   },
 };
+
+export const checklist = {
+  title: 'Get started on the community',
+  nextStep: 'Next step',
+  hideSteps: 'Hide steps',
+  showSteps: 'Show steps',
+  progress: 'Onboarding progress',
+  done: "I'm all set up",
+  actions: {
+    createAccount: 'Create your account',
+    completeProfile: 'Complete your profile',
+    shareWithFriend: 'Share with a friend',
+    downloadApp: 'Download the app',
+  },
+};
+

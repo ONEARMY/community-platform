@@ -24,13 +24,13 @@ export function ButtonShowReplies({ isShowReplies, replies, setIsShowReplies }: 
       type="button"
       variant="ghost"
       size="sm"
-      className="self-start font-heading"
+      className="self-start"
       data-cy="show-replies"
       data-testid="show-replies"
       onClick={setIsShowReplies}
     >
       <Icon data-testid="show-replies-icon" data-icon="inline-start" />
-      {text}
+      <span className="font-heading">{text}</span>
     </Button>
   );
 }

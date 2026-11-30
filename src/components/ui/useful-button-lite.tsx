@@ -44,7 +44,7 @@ export function UsefulButtonLite({
         type="button"
         variant="ghost"
         size="icon"
-        className="relative z-20 font-heading"
+        className="relative z-20"
         data-cy={isLoggedIn ? 'vote-useful' : 'vote-useful-redirect'}
         title={isLoggedIn ? 'Mark as useful' : 'Login to add your vote'}
         disabled={disabled}

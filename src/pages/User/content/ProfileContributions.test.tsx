@@ -1,12 +1,12 @@
 import '@testing-library/jest-dom/vitest';
 
 import { MemoryRouter } from 'react-router';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { ProfileContributions } from './ProfileContributions';
 
-import type { Question } from 'oa-shared';
+import type { Question, UserCreatedDocs } from 'oa-shared';
 
 const mockAnswers: Partial<Question>[] = [
   {
@@ -22,7 +22,7 @@ describe('ProfileContributions', () => {
   it('renders only the answers section, linking to the accepted comment', () => {
     render(
       <MemoryRouter>
-        <ProfileContributions docs={{ projects: [], research: [], answers: mockAnswers }} username="test-user" />
+        <ProfileContributions docs={{ projects: [], research: [], answers: mockAnswers }} />
       </MemoryRouter>,
     );
     expect(screen.queryByText('Library')).not.toBeInTheDocument();
@@ -34,10 +34,28 @@ describe('ProfileContributions', () => {
     );
   });
 
+  it('reveals the remaining projects in place and focuses the first new one', () => {
+    const projects = [1, 2, 3, 4, 5].map((id) => ({ id, slug: `p-${id}`, title: `Project ${id}` }));
+    render(
+      <MemoryRouter>
+        <ProfileContributions
+          docs={{ projects: projects as UserCreatedDocs['projects'], research: [], answers: [] }}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText('Project 2')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /See more projects/i }));
+
+    expect(screen.getByText('Project 1')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Project 2/ })).toHaveFocus();
+    expect(screen.queryByRole('button', { name: /See more/i })).not.toBeInTheDocument();
+  });
+
   it('renders an empty card when there are no contributions', () => {
     render(
       <MemoryRouter>
-        <ProfileContributions docs={{ projects: [], research: [], answers: [] }} username="test-user" />
+        <ProfileContributions docs={{ projects: [], research: [], answers: [] }} />
       </MemoryRouter>,
     );
     expect(screen.getByText('No contributions yet')).toBeInTheDocument();

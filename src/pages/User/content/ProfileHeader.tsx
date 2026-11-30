@@ -100,7 +100,7 @@ export const ProfileHeader = ({ user, onContact, children }: IProps) => {
             <span className={chip}>
               <Username user={{ username: user.username, country: user.country }} isLink={false} />
             </span>
-            <span className={chip}>Member since {format(user.createdAt, 'MMMM yyyy')}</span>
+            <span className={chip}>Joined {format(user.createdAt, 'MMMM yyyy')}</span>
           </div>
         </div>
 

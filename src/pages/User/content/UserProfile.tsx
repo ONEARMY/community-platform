@@ -102,7 +102,7 @@ export const UserProfile = ({ docs, isViewingOwnProfile, user }: IProps) => {
 
       <Card variant="outline">
         <div className="flex flex-col gap-10 px-4 sm:px-10">
-          <ProfileContributions docs={docs} username={user.username ?? ''} />
+          <ProfileContributions docs={docs} />
           {showImpact && (
             <section className="flex flex-col gap-4">
               <Impact impact={impact} user={user} />

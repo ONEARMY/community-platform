@@ -50,7 +50,7 @@ export const ProfileContributionItem = ({ type, layout = 'vertical', item }: IPr
           loading="lazy"
           src={coverImage.publicUrl}
           crossOrigin=""
-          alt={`Cover image for ${title}`}
+          alt=""
           className={cn(
             'shrink-0 rounded-md object-cover',
             isHorizontal ? 'size-15' : 'aspect-5/3 w-full',
@@ -65,13 +65,10 @@ export const ProfileContributionItem = ({ type, layout = 'vertical', item }: IPr
         <div className="mt-auto flex gap-3 text-sm text-muted-foreground">
           {stats.map(({ label, value, Icon }) => (
             <Tooltip key={label}>
-              <TooltipTrigger
-                render={<span tabIndex={0} />}
-                aria-label={`${label}: ${value}`}
-                className="inline-flex items-center gap-1"
-              >
+              <TooltipTrigger render={<span />} className="inline-flex items-center gap-1">
                 {shortFormatNumber(value)}
-                <Icon className="size-5" />
+                <Icon aria-hidden="true" className="size-5" />
+                <span className="sr-only">{label}</span>
               </TooltipTrigger>
               <TooltipContent>{label}</TooltipContent>
             </Tooltip>

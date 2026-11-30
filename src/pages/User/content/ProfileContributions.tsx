@@ -1,5 +1,6 @@
 import type { Image, UserCreatedDocs } from 'oa-shared';
-import { Link } from 'react-router';
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import libraryIcon from '@/components/ui/icons/library.svg';
 import questionsIcon from '@/components/ui/icons/questions.svg';
@@ -31,10 +32,10 @@ const toItem = (doc: Doc, coverImage?: Image | null) => ({
 
 interface IProps {
   docs: UserCreatedDocs;
-  username: string;
 }
 
-export const ProfileContributions = ({ docs, username }: IProps) => {
+export const ProfileContributions = ({ docs }: IProps) => {
+  const [expanded, setExpanded] = useState<string[]>([]);
   const sections = [
     {
       type: 'library',
@@ -73,7 +74,7 @@ export const ProfileContributions = ({ docs, username }: IProps) => {
     <>
       {visibleSections.map(({ type, title, icon, testId, items }) => {
         const isAnswers = type === 'questions';
-        const hasMore = !isAnswers && items.length > MAX_ITEMS;
+        const hasMore = !isAnswers && !expanded.includes(type) && items.length > MAX_ITEMS;
         const layout = isAnswers ? 'horizontal' : 'vertical';
         const sorted = [...items].sort((a, b) => b.id - a.id);
         const visible = hasMore ? sorted.slice(0, MAX_ITEMS) : sorted;
@@ -96,12 +97,17 @@ export const ProfileContributions = ({ docs, username }: IProps) => {
               ))}
             </div>
             {hasMore && (
-              <Link
-                to={`/${type}?q=${encodeURIComponent(username)}`}
+              <button
+                type="button"
+                onClick={(event) => {
+                  const section = event.currentTarget.closest('section');
+                  flushSync(() => setExpanded([...expanded, type]));
+                  section?.querySelectorAll('a')[MAX_ITEMS]?.focus();
+                }}
                 className="self-start rounded-md border-2 border-dashed border-border px-4 py-2 text-sm text-muted-foreground uppercase hover:bg-muted sm:self-center"
               >
                 + See more {title.toLowerCase()}
-              </Link>
+              </button>
             )}
           </section>
         );

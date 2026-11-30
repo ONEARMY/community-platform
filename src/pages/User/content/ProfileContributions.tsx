@@ -1,5 +1,6 @@
 import type { Image, UserCreatedDocs } from 'oa-shared';
 import { Link } from 'react-router';
+import { Card, CardContent } from '@/components/ui/card';
 import libraryIcon from '@/components/ui/icons/library.svg';
 import questionsIcon from '@/components/ui/icons/questions.svg';
 import researchIcon from '@/components/ui/icons/research.svg';
@@ -61,7 +62,11 @@ export const ProfileContributions = ({ docs, username }: IProps) => {
   const visibleSections = sections.filter(({ items }) => items.length);
 
   if (!visibleSections.length) {
-    return null;
+    return (
+      <Card variant="outline" data-testid="empty-contributions">
+        <CardContent variant="muted">No contributions yet</CardContent>
+      </Card>
+    );
   }
 
   return (

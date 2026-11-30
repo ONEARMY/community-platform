@@ -1,9 +1,12 @@
 import { format, formatDistanceToNow } from 'date-fns';
 import { MemberBadge } from 'oa-components';
 import type { Profile } from 'oa-shared';
+import { UserRole } from 'oa-shared';
 import DefaultMemberImage from 'src/assets/images/default_member.svg';
+import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { shortFormatNumber } from 'src/utils/helpers';
 import { Avatar, AvatarImage } from '@/components/ui/avatar';
+import EyeIcon from '@/components/ui/icons/eye.svg?react';
 import StarActiveIcon from '@/components/ui/icons/star-active.svg?react';
 import WebsiteIcon from '@/components/ui/icons/website.svg?react';
 import { Username } from '@/components/ui/username';
@@ -23,6 +26,8 @@ export const ProfileHeader = ({ user, onContact, children }: IProps) => {
   const { about, badges, lastActive, tags, type } = user;
   const website = type?.isSpace && user.website;
   const usefulCount = user.authorUsefulVotes?.reduce((sum, vote) => sum + vote.voteCount, 0) || 0;
+  const { isUserAuthorized } = useProfileStore();
+  const showViews = isUserAuthorized(UserRole.ADMIN);
 
   return (
     <div className="relative flex flex-col gap-6 sm:flex-row sm:gap-10">
@@ -34,7 +39,7 @@ export const ProfileHeader = ({ user, onContact, children }: IProps) => {
 
       <div className="flex shrink-0 flex-col gap-4 sm:w-40">
         <div className="relative -mt-14 self-start sm:-mt-18">
-          <Avatar className="size-28 sm:size-40">
+          <Avatar bordered className="size-28 sm:size-40">
             <AvatarImage
               data-cy={type?.isSpace ? 'userImage' : 'profile-avatar'}
               src={user.photo?.publicUrl ?? DefaultMemberImage}
@@ -48,7 +53,7 @@ export const ProfileHeader = ({ user, onContact, children }: IProps) => {
           )}
         </div>
 
-        {(!!badges?.length || usefulCount > 0) && (
+        {(!!badges?.length || usefulCount > 0 || showViews) && (
           <ul className="flex flex-wrap gap-2 sm:flex-col sm:items-start">
             {badges?.map((badge) => (
               <li key={badge.id} data-testid={`badge_${badge.name}`} className={stat}>
@@ -71,6 +76,12 @@ export const ProfileHeader = ({ user, onContact, children }: IProps) => {
               <li data-testid="profile-useful-count" className={stat}>
                 <StarActiveIcon aria-hidden="true" className="size-4 shrink-0" />
                 {shortFormatNumber(usefulCount)} Useful
+              </li>
+            )}
+            {showViews && (
+              <li data-testid="profile-views-stat" className={stat}>
+                <EyeIcon aria-hidden="true" className="size-4 shrink-0" />
+                {shortFormatNumber(user.totalViews)} Views
               </li>
             )}
           </ul>

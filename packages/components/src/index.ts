@@ -40,6 +40,7 @@ export { PaginationIcons } from './PaginationIcons/PaginationIcons';
 export { PinProfile } from './PinProfile/PinProfile';
 export { ProfileBadgeContentLabel } from './ProfileBadgeContentLabel/ProfileBadgeContentLabel';
 export { ProfileTagsList } from './ProfileTagsList/ProfileTagsList';
+export { visitorDisplayData } from './ProfileTagsList/visitorDisplayData';
 export { ReturnPathLink } from './ReturnPathLink/ReturnPathLink';
 export { SearchField } from './SearchField/SearchField';
 export { Select } from './Select/Select';
@@ -51,4 +52,3 @@ export { UserEngagementWrapper } from './UserEngagementWrapper/UserEngagementWra
 export { DisplayName } from './Username/DisplayName';
 export { UserBadge } from './Username/UserBadge';
 export { VerticalList } from './VerticalList/VerticalList.client';
-export { VisitorModal, visitorDisplayData } from './VisitorModal/VisitorModal';

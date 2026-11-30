@@ -19,6 +19,9 @@ import Send from './send.svg?react';
 import StarActive from './star-active.svg?react';
 import Thunderbolt from './thunderbolt.svg?react';
 import Update from './update.svg?react';
+import VisitorsAppointment from './visitors-appointment.svg?react';
+import VisitorsClosed from './visitors-closed.svg?react';
+import VisitorsOpen from './visitors-open.svg?react';
 import Website from './website.svg?react';
 
 const icons = {
@@ -43,6 +46,9 @@ const icons = {
   Donate,
   Download,
   Edit,
+  VisitorsOpen,
+  VisitorsAppointment,
+  VisitorsClosed,
 };
 
 const meta: Meta = {

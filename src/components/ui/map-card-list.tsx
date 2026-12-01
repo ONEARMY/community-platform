@@ -68,7 +68,7 @@ function MapCardList({ list, onPinClick, selectedPin, viewport }: MapCardListPro
       data-cy={`CardList-${viewport}`}
       className="flex flex-col gap-2 p-2"
     >
-      <div className="flex justify-between px-2 pt-2 text-sm">
+      <div className="flex justify-between px-2 pt-2 font-heading text-sm">
         <span data-cy="list-results">{results}</span>
         <div className="flex items-center gap-2">
           <span>Most recently active</span>

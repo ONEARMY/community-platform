@@ -39,7 +39,7 @@ const cardButtonVariants = cva(
       {
         isSelected: true,
         isActive: false,
-        className: 'border-b-grey',
+        className: 'border-grey',
       },
     ],
     defaultVariants: {

@@ -117,7 +117,7 @@ function OsmGeocoding({
       data-slot="osm-geocoding"
       data-cy="osm-geocoding"
       ref={mainContainerRef}
-      className="w-full"
+      className="w-full font-heading"
     >
       <div className="relative flex w-full items-center">
         <input
@@ -133,7 +133,7 @@ function OsmGeocoding({
             setSearchValue(event.target.value);
           }}
           className={cn(
-            'flex h-8.75 w-full appearance-none rounded-card-flat border-2 border-outline bg-card pr-11 pl-2 font-heading text-sm outline-none focus:border-blue',
+            'flex h-8.75 w-full appearance-none rounded-card-flat [&::-webkit-search-cancel-button]:appearance-none border-2 border-outline bg-card pr-11 pl-2 font-heading text-sm outline-none focus:border-blue',
             (showResultsListing || showLoader) && 'rounded-b-none',
           )}
         />

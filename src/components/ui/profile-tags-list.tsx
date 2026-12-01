@@ -3,7 +3,7 @@ import { visitorDisplayData } from 'oa-components';
 import type { Profile, ProfileTag, UserVisitorPreferencePolicy } from 'oa-shared';
 import { cn } from '@/lib/utils';
 
-const profileTagVariants = cva('rounded-full border', {
+const profileTagVariants = cva('rounded-full border font-heading', {
   variants: {
     color: {
       default: 'border-profile-tag bg-profile-tag/12.5 text-profile-tag',
@@ -12,8 +12,8 @@ const profileTagVariants = cva('rounded-full border', {
         'border-visitor-appointment bg-visitor-appointment/12.5 text-visitor-appointment',
     },
     size: {
-      default: 'px-1.5 py-hairline text-xs',
-      large: 'px-2 py-2 text-sm',
+      default: 'px-1.5 py-hairline text-xs/normal',
+      large: 'px-2 py-2 text-sm/normal',
     },
   },
   defaultVariants: {

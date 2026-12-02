@@ -38,3 +38,18 @@ export const SquareRatio: Story = {
     </div>
   ),
 };
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-start gap-4">
+      {(['video', 'square', 'auto'] as const).map((aspectRatio) => (
+        <div key={aspectRatio} className="w-80 max-w-full">
+          <VideoPlayer
+            aspectRatio={aspectRatio}
+            videoUrl="https://www.youtube.com/watch?v=anqfVCLRQHE"
+          />
+        </div>
+      ))}
+    </div>
+  ),
+};

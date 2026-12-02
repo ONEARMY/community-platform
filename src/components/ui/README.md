@@ -96,6 +96,9 @@ Every component in this folder has a `*.stories.tsx` next to it. A story file sh
 
 - **Sit in the right sidebar group.** Set `title` to one of `Foundations/`, `Primitives/`, `Forms/`, `Feedback/`, `Overlays/`, `Navigation/`, `Platform/` (components specific to this platform, such as `Username`) or `Patterns/` (several components composed together).
 - **Say when to use it.** Put this in `parameters.docs.description.component`. The codebase has no code comments, so don't use JSDoc for it. Where the component overlaps with another, say which to pick.
+- **Show every variant and size** the component exposes through `cva`, plus an `AllVariants` grid.
+- **Show every state it can be in:** disabled, invalid, loading, empty and long content. Form controls show a label, help text and an error message together.
+- **Render the same every time.** Use fixtures or the seeded faker from `preview.tsx`, and no remote images.
 
 ## What's intentionally out of scope here
 

@@ -48,3 +48,13 @@ export const OutlineMobile: Story = {
   render: () => renderTabs('outline'),
   globals: { viewport: { value: 'mobile1' } },
 };
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="grid gap-6">
+      {renderTabs('default')}
+      {renderTabs('line')}
+      {renderTabs('outline')}
+    </div>
+  ),
+};

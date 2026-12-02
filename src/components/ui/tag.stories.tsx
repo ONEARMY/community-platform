@@ -21,3 +21,7 @@ export default meta;
 type Story = StoryObj<typeof Tag>;
 
 export const Default: Story = {};
+
+export const LongLabel: Story = {
+  args: { label: 'injection-moulding-for-small-community-workshops' },
+};

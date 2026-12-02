@@ -2,6 +2,9 @@ import { faker } from '@faker-js/faker';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { Author } from 'oa-shared';
 import { Username } from './username';
+import avatar from './fixtures/avatar.svg';
+import starActive from './icons/star-active.svg';
+import thunderbolt from './icons/thunderbolt.svg';
 
 const meta: Meta<typeof Username> = {
   title: 'Platform/Username',
@@ -11,13 +14,13 @@ export default meta;
 
 type Story = StoryObj<typeof Username>;
 
-const proBadge = { id: 1, name: 'pro', displayName: 'PRO', imageUrl: faker.image.avatar() };
+const proBadge = { id: 1, name: 'pro', displayName: 'PRO', imageUrl: starActive };
 const supporterBadge = {
   id: 2,
   name: 'supporter',
   displayName: 'Supporter',
   actionUrl: faker.internet.url(),
-  imageUrl: faker.image.avatar(),
+  imageUrl: thunderbolt,
 };
 
 export const NoBadge: Story = {
@@ -64,7 +67,7 @@ export const WithAvatar: Story = {
       displayName: 'A Username',
       country: 'pt',
       badges: [proBadge],
-      photo: { id: '1', publicUrl: faker.image.avatar() },
+      photo: { id: '1', publicUrl: avatar },
     } as Author,
     showAvatar: true,
   },
@@ -77,4 +80,26 @@ export const Inline: Story = {
       <span className="text-sm text-muted-foreground">beside inline text</span>
     </div>
   ),
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="grid gap-3">
+      <Username user={{ username: 'a-username', country: 'pt' } as Author} variant="default" />
+      <div className="flex items-center gap-1">
+        <Username user={{ username: 'a-username', country: 'pt' } as Author} variant="inline" />
+        <span className="text-sm text-muted-foreground">beside inline text</span>
+      </div>
+    </div>
+  ),
+};
+
+export const LongUsername: Story = {
+  args: {
+    user: {
+      username: 'a-very-long-username-from-a-community-workshop',
+      country: 'pt',
+      badges: [proBadge, supporterBadge],
+    } as Author,
+  },
 };

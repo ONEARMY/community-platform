@@ -58,3 +58,24 @@ export const Top: Story = {
 export const Bottom: Story = {
   render: () => SheetDemo('bottom'),
 };
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="flex gap-3">
+      {(['none', 'default'] as const).map((padding) => (
+        <Sheet key={padding}>
+          <SheetTrigger render={<Button variant="outline" />}>Padding: {padding}</SheetTrigger>
+          <SheetContent padding={padding}>
+            <SheetHeader>
+              <SheetTitle>Padding: {padding}</SheetTitle>
+              <SheetDescription>Make changes to this category, then save.</SheetDescription>
+            </SheetHeader>
+            <SheetFooter>
+              <Button type="button">Save</Button>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+      ))}
+    </div>
+  ),
+};

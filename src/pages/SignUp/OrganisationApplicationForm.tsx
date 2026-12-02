@@ -178,7 +178,7 @@ export const OrganisationApplicationForm = ({ profileTypes }: IProps) => {
                       {selectedType?.description && (
                         <div
                           data-cy="type-description"
-                          className="rounded-s bg-softblue p-3 text-sm"
+                          className="rounded-unit bg-softblue p-3 text-sm"
                         >
                           <span className="block font-bold">Definition:</span>
                           <span>{selectedType.description}</span>

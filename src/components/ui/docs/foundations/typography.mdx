@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { FontSample, TokenTable } from '../../../../../.storybook/foundations';
+
+<Meta title="Foundations/Typography" />
+
+# Typography
+
+Fonts and text sizes are Tailwind theme tokens defined in `src/styles/ui-globals.css`. The font files are loaded by `src/styles/fonts.css`.
+
+## Fonts
+
+<TokenTable>
+  <FontSample token="font-heading" className="font-heading text-xl" description="Varela Round: headings and card titles" />
+  <FontSample token="font-sans" className="font-sans text-base" description="Inter: body text, the default" />
+  <FontSample token="font-nav" className="font-nav text-base" description="Klima: main navigation" />
+</TokenTable>
+
+Body text uses `font-sans` without you setting it. Add `font-heading` to headings, and `font-nav` only to navigation.
+
+## Platform text sizes
+
+Two sizes are specific to this platform.
+
+<TokenTable>
+  <FontSample token="text-card-heading" className="font-heading text-card-heading" description="Card titles" />
+  <FontSample token="text-control-sm" className="text-control-sm" description="Small buttons and controls" />
+</TokenTable>
+
+## Tailwind text sizes
+
+The rest are Tailwind's defaults. These are the ones in use, from most to least common: `text-sm`, `text-xs`, `text-lg` and `text-base`.
+
+<TokenTable>
+  <FontSample token="text-xs" className="text-xs" />
+  <FontSample token="text-sm" className="text-sm" />
+  <FontSample token="text-base" className="text-base" />
+  <FontSample token="text-lg" className="text-lg" />
+  <FontSample token="text-xl" className="text-xl" />
+  <FontSample token="text-2xl" className="text-2xl" />
+</TokenTable>

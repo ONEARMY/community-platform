@@ -100,6 +100,12 @@ Every component in this folder has a `*.stories.tsx` next to it. A story file sh
 - **Show every state it can be in:** disabled, invalid, loading, empty and long content. Form controls show a label, help text and an error message together.
 - **Render the same every time.** Use fixtures or the seeded faker from `preview.tsx`, and no remote images.
 
+### Docs pages
+
+`docs/foundations/` holds the Foundations pages: Introduction (the Storybook's landing page), Colour, Typography, Spacing and Radii. They show each token in `src/styles/ui-globals.css` with the value the browser computes, using the helpers in `.storybook/foundations.tsx`.
+
+If you add, remove or rename a token in `ui-globals.css`, update the matching page in the same PR. `bun run test:unit` fails if a `--color-*` token in the `@theme inline` block isn't on the Colour page.
+
 ## What's intentionally out of scope here
 
 - Migrating the rest of the 100+ existing `oa-components` components or their call sites (the notification panel under `src/pages/common/Header/Menu/Notifications/` is the first one migrated).

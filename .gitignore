@@ -26,6 +26,7 @@ yarn-error.log*
 !.vscode/launch.json
 *.log
 .vs
+.claude
 
 # IntelliJ
 /.idea

@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const config: StorybookConfig = {
-  stories: ['../src/components/ui/**/*.stories.tsx'],
+  stories: ['../src/components/ui/**/*.mdx', '../src/components/ui/**/*.stories.tsx'],
 
   addons: [getAbsolutePath('@storybook/addon-links'), getAbsolutePath('@storybook/addon-docs')],
 

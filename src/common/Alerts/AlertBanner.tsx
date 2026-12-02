@@ -41,7 +41,7 @@ export const AlertBanner = () => {
       <div className="size-8 shrink-0" />
       <span>{banner.text}</span>
       <Button variant="ghost" size="icon" aria-label="Close banner" onClick={onClose}>
-        <CloseIcon />
+        <CloseIcon className="text-black" />
       </Button>
     </Banner>
   );

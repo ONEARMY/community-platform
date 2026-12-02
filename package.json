@@ -34,6 +34,7 @@
     "storybook": "bun run --filter oa-components start",
     "storybook:ui": "storybook dev -p 6008 --disable-telemetry",
     "storybook:build": "bun run build:shared && bun run build:themes && bun run --filter oa-components build:sb",
+    "storybook:ui:build": "bun run build:shared && bun run build:themes && bun run build:components && storybook build -o storybook-ui-static --disable-telemetry",
     "docs": "bun run --filter oa-docs start",
     "db:reset": "bunx supabase db reset && bun run db:seed",
     "db:seed": "bunx @snaplet/seed sync && bunx tsx seed.ts > seed.sql",

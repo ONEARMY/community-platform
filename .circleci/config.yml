@@ -165,7 +165,11 @@ jobs:
       - attach_workspace:
           at: '.'
       - run:
+          name: Build legacy Storybook
           command: bun run storybook:build
+      - run:
+          name: Build Platform UI Storybook
+          command: bun run storybook:ui:build
   # Downloads GeoLite2 once per day for all deploys (GeoLite accounts are limited to 30 downloads/day)
   geoip:
     docker:

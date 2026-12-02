@@ -4,10 +4,13 @@ on:
   push:
     branches:
       - main
-    # Only run action if changes have been made to the components or themes packages
+    # Only run action if changes have been made to the components, styles or Storybook config it builds from
     paths:
       - 'packages/components/**'
       - 'packages/themes/**'
+      - 'src/components/ui/**'
+      - 'src/styles/**'
+      - '.storybook/**'
       - '.github/workflows/storybook-deploy.yml'
   # Allow manual trigger
   workflow_dispatch:
@@ -51,11 +54,8 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Build themes
-        run: bun run --filter oa-themes build
-
-      - name: Build Storybook
-        run: bun run --filter oa-components build:sb
+      - name: Build Platform UI Storybook
+        run: bun run storybook:ui:build
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
@@ -63,7 +63,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: ./packages/components/storybook-static
+          path: ./storybook-ui-static
 
   deploy:
     environment:

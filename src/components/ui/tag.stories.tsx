@@ -2,8 +2,16 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Tag } from './tag';
 
 const meta: Meta<typeof Tag> = {
-  title: 'ui/Tag',
+  title: 'Primitives/Tag',
   component: Tag,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Use Tag for a topic or category label on content, shown as #label. For several tags together, use TagList. For a status such as a moderation state, use Badge.',
+      },
+    },
+  },
   args: {
     label: 'Label',
   },

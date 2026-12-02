@@ -16,7 +16,7 @@ import {
 } from './sidebar';
 
 const meta: Meta<typeof Sidebar> = {
-  title: 'ui/Sidebar',
+  title: 'Navigation/Sidebar',
   component: Sidebar,
 };
 export default meta;

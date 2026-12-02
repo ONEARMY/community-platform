@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Skeleton } from './skeleton';
 
 const meta: Meta<typeof Skeleton> = {
-  title: 'ui/Skeleton',
+  title: 'Primitives/Skeleton',
   component: Skeleton,
 };
 export default meta;

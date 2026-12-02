@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { DownloadCounter } from "@/components/ui/download-counter";
 
 const meta: Meta<typeof DownloadCounter> = {
-  title: 'ui/DownloadCounter',
+  title: 'Platform/DownloadCounter',
   component: DownloadCounter
 };
 export default meta;

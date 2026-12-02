@@ -63,7 +63,22 @@ function ThemeVariables({ themeName }: { themeName: ThemeName }) {
 }
 
 const preview: Preview = {
+  tags: ['autodocs'],
   parameters: {
+    options: {
+      storySort: {
+        order: [
+          'Foundations',
+          'Primitives',
+          'Forms',
+          'Feedback',
+          'Overlays',
+          'Navigation',
+          'Platform',
+          'Patterns',
+        ],
+      },
+    },
     actions: { argTypesRegex: '^on[A-Z].*' },
     controls: {
       matchers: {

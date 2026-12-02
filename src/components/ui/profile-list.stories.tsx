@@ -4,7 +4,7 @@ import type { ProfileListItem } from 'oa-shared';
 import { ProfileList } from './profile-list';
 
 const meta: Meta<typeof ProfileList> = {
-  title: 'ui/ProfileList',
+  title: 'Platform/ProfileList',
   component: ProfileList,
 };
 export default meta;

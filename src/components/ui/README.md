@@ -90,6 +90,13 @@ bun run storybook:ui
 
 Runs on port 6008, config at `.storybook` (repo root). It intentionally does not reuse the app's root `vite.config.ts` (React Router's SSR plugin, VitePWA, and Leaflet chunking are irrelevant to isolated component rendering, and the React Router plugin actually can't run outside the real app — see `.storybook/main.ts`'s `viteConfigPath` for why an explicit empty `vite.config.ts` is pointed to instead of letting `@storybook/builder-vite` auto-discover the nearest one). It has its own lean plugin set (Tailwind, SVGR, tsconfig-paths) via `viteFinal`, and mirrors the same tenant theme-switcher toolbar as the legacy Storybook so both libraries can be checked under the same tenant brand colors.
 
+### Story checklist
+
+Every component in this folder has a `*.stories.tsx` next to it. A story file should:
+
+- **Sit in the right sidebar group.** Set `title` to one of `Foundations/`, `Primitives/`, `Forms/`, `Feedback/`, `Overlays/`, `Navigation/`, `Platform/` (components specific to this platform, such as `Username`) or `Patterns/` (several components composed together).
+- **Say when to use it.** Put this in `parameters.docs.description.component`. The codebase has no code comments, so don't use JSDoc for it. Where the component overlaps with another, say which to pick.
+
 ## What's intentionally out of scope here
 
 - Migrating the rest of the 100+ existing `oa-components` components or their call sites (the notification panel under `src/pages/common/Header/Menu/Notifications/` is the first one migrated).

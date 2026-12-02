@@ -10,7 +10,7 @@ import {
 } from './dropdown-menu';
 
 const meta: Meta<typeof DropdownMenu> = {
-  title: 'ui/DropdownMenu',
+  title: 'Overlays/DropdownMenu',
   component: DropdownMenu,
   render: (args) => (
     <DropdownMenu {...args}>

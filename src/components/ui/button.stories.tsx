@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './button';
 
 const meta: Meta<typeof Button> = {
-  title: 'ui/Button',
+  title: 'Primitives/Button',
   component: Button,
   args: {
     children: 'Button',

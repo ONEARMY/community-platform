@@ -31,7 +31,7 @@ const WithLegacyTheme = ({ children }: { children: ReactNode }) => (
 );
 
 const meta: Meta<typeof ArticleCallToAction> = {
-  title: 'ui/ArticleCallToAction',
+  title: 'Platform/ArticleCallToAction',
   component: ArticleCallToAction,
 };
 export default meta;

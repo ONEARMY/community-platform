@@ -9,7 +9,6 @@ export { Category } from './Category/Category';
 export { CommentsTitle } from './CommentsTitle/CommentsTitle';
 export { ContentStatistics } from './ContentStatistics/ContentStatistics';
 export type { IStatistic } from './ContentStatistics/types';
-// export { DisplayMarkdownStylingWrapper } from './DisplayMarkdown/DisplayMarkdownStylingWrapper'
 export { DonationRequestModal } from './DonationRequestModal/DonationRequestModal';
 export { DownloadButton } from './DownloadButton/DownloadButton';
 export { DownloadStaticFile } from './DownloadStaticFile/DownloadStaticFile';
@@ -39,7 +38,6 @@ export { OsmGeocoding } from './OsmGeocoding/OsmGeocoding';
 export { Pagination } from './Pagination/Pagination';
 export { PaginationIcons } from './PaginationIcons/PaginationIcons';
 export { PinProfile } from './PinProfile/PinProfile';
-export { ProfileBadgeContentLabel } from './ProfileBadgeContentLabel/ProfileBadgeContentLabel';
 export { ProfileTagsList } from './ProfileTagsList/ProfileTagsList';
 export { ReturnPathLink } from './ReturnPathLink/ReturnPathLink';
 export { SearchField } from './SearchField/SearchField';

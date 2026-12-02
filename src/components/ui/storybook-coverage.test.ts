@@ -31,7 +31,20 @@ const componentFiles = files.filter(
     !notComponents.includes(file),
 );
 
+const themeBlock =
+  readFileSync(join(uiDir, '../../styles/ui-globals.css'), 'utf8').match(
+    /@theme inline \{([\s\S]*?)\n\}/,
+  )?.[1] ?? '';
+
+const colourTokens = [...themeBlock.matchAll(/(--color-[\w-]+):/g)].map((match) => match[1]);
+
+const colourPage = readFileSync(join(uiDir, 'docs/foundations/colour.mdx'), 'utf8');
+
 describe('Platform UI Storybook coverage', () => {
+  it('finds the colour tokens in ui-globals.css', () => {
+    expect(colourTokens.length).toBeGreaterThan(0);
+  });
+
   it.each(componentFiles)('%s has a matching stories file', (file) => {
     expect(storyFiles).toContain(file.replace(/\.tsx$/, '.stories.tsx'));
   });
@@ -42,6 +55,10 @@ describe('Platform UI Storybook coverage', () => {
 
     expect(title).toBeDefined();
     expect(storyGroups).toContain(title?.split('/')[0]);
+  });
+
+  it.each(colourTokens)('%s is documented on the Colour page', (token) => {
+    expect(colourPage).toContain(`token="${token}"`);
   });
 
   it('only allowlists files that exist', () => {

@@ -1,0 +1,102 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { Swatch, TokenTable } from '../../../../../.storybook/foundations';
+import * as ColourStories from './colour.stories';
+
+<Meta of={ColourStories} />
+
+# Colour
+
+Colours are Tailwind theme tokens defined in `src/styles/ui-globals.css`. Use them through utility classes, such as `bg-primary` or `text-muted-foreground`. Don't use Tailwind's own palette (`bg-yellow-300`) or hex values: `bun run lint:design` rejects both.
+
+The values below are read from the page as it renders, so they always match the CSS.
+
+## Tenant colours
+
+Each platform picks its own brand colours. Admins set them at `/admin/settings/theme`, they're stored in `tenant_settings`, and the server adds them to every page. Switch platform with the **paintbrush** in the toolbar to see them change.
+
+<Canvas of={ColourStories.TenantColoursInUse} />
+
+<TokenTable>
+  <Swatch token="--color-primary" className="bg-primary" description="Tenant primary" />
+  <Swatch token="--color-primary-hover" className="bg-primary-hover" description="Tenant primary, hovered" />
+  <Swatch token="--color-primary-soft" className="bg-primary-soft" description="Primary mixed 50% with white" />
+  <Swatch token="--color-primary-foreground" className="bg-primary-foreground" description="Text on primary" />
+  <Swatch token="--color-accent" className="bg-accent" description="Tenant accent" />
+  <Swatch token="--color-accent-foreground" className="bg-accent-foreground" description="Text on accent" />
+  <Swatch token="--color-secondary" className="bg-secondary" description="Tenant secondary, grey if unset" />
+  <Swatch token="--color-secondary-hover" className="bg-secondary-hover" description="Secondary, hovered" />
+  <Swatch token="--color-secondary-foreground" className="bg-secondary-foreground" description="Text on secondary" />
+</TokenTable>
+
+The toolbar doesn't set the tenant secondary colour yet, so Storybook always shows the grey fallback.
+
+## Surfaces and text
+
+<TokenTable>
+  <Swatch token="--color-background" className="bg-background" description="Page background" />
+  <Swatch token="--color-foreground" className="bg-foreground" description="Body text" />
+  <Swatch token="--color-card" className="bg-card" />
+  <Swatch token="--color-card-foreground" className="bg-card-foreground" />
+  <Swatch token="--color-popover" className="bg-popover" description="Menus, dialogs, sheets" />
+  <Swatch token="--color-popover-foreground" className="bg-popover-foreground" />
+  <Swatch token="--color-muted" className="bg-muted" description="Quiet backgrounds" />
+  <Swatch token="--color-muted-foreground" className="bg-muted-foreground" description="Secondary text" />
+  <Swatch token="--color-caption" className="bg-caption" description="Captions and hints" />
+  <Swatch token="--color-border" className="bg-border" description="Default borders" />
+  <Swatch token="--color-input" className="bg-input" description="Form control borders" />
+  <Swatch token="--color-outline" className="bg-outline" description="The platform's dark outline" />
+  <Swatch token="--color-ring" className="bg-ring" description="Focus rings" />
+</TokenTable>
+
+## Status
+
+Pick these by meaning, not by look. Components such as Alert and Badge use them through their variants.
+
+<TokenTable>
+  <Swatch token="--color-destructive" className="bg-destructive" description="Errors and destructive actions" />
+  <Swatch token="--color-success" className="bg-success" />
+  <Swatch token="--color-warning" className="bg-warning" />
+  <Swatch token="--color-info" className="bg-info" />
+</TokenTable>
+
+## Fixed brand colours
+
+These are the same on every platform.
+
+<TokenTable>
+  <Swatch token="--color-softblue" className="bg-softblue" description="Hover backgrounds" />
+  <Swatch token="--color-blue" className="bg-blue" description="Tags" />
+  <Swatch token="--color-highlight" className="bg-highlight" />
+  <Swatch token="--color-highlight-hover" className="bg-highlight-hover" />
+  <Swatch token="--color-green" className="bg-green" />
+  <Swatch token="--color-footer" className="bg-footer" description="Site footer" />
+  <Swatch token="--color-supporter-cta" className="bg-supporter-cta" description="Supporter call to action" />
+  <Swatch token="--color-link" className="bg-link" description="The browser's own link colour" />
+</TokenTable>
+
+`--color-link` is set to `LinkText`, so links use whatever colour the browser gives them rather than a fixed value.
+
+## Charts
+
+<TokenTable>
+  <Swatch token="--color-chart-1" className="bg-chart-1" />
+  <Swatch token="--color-chart-2" className="bg-chart-2" />
+  <Swatch token="--color-chart-3" className="bg-chart-3" />
+  <Swatch token="--color-chart-4" className="bg-chart-4" />
+  <Swatch token="--color-chart-5" className="bg-chart-5" />
+</TokenTable>
+
+## Sidebar
+
+Used by the admin Sidebar only.
+
+<TokenTable>
+  <Swatch token="--color-sidebar" className="bg-sidebar" />
+  <Swatch token="--color-sidebar-foreground" className="bg-sidebar-foreground" />
+  <Swatch token="--color-sidebar-primary" className="bg-sidebar-primary" />
+  <Swatch token="--color-sidebar-primary-foreground" className="bg-sidebar-primary-foreground" />
+  <Swatch token="--color-sidebar-accent" className="bg-sidebar-accent" />
+  <Swatch token="--color-sidebar-accent-foreground" className="bg-sidebar-accent-foreground" />
+  <Swatch token="--color-sidebar-border" className="bg-sidebar-border" />
+  <Swatch token="--color-sidebar-ring" className="bg-sidebar-ring" />
+</TokenTable>

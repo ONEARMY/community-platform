@@ -37,4 +37,4 @@ Closes #
 - [ ] I ran the app and checked this change myself
 - [ ] `bun run format` and `bun run test:unit` pass
 - [ ] Tests added or updated for this change
-- [ ] If I touched `src/components/ui/`: stories are added or updated
+- [ ] If I touched `src/components/ui/` or `ui-globals.css`: stories and Foundations pages are updated

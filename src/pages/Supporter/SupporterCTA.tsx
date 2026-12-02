@@ -23,7 +23,7 @@ export const SupporterCTA = ({
     onClick={onClick}
     style={{ '--supporter-cta-color': color } as CSSProperties}
     className={cn(
-      'inline-flex h-13 w-full items-center justify-center gap-2 rounded-s border-none bg-supporter-cta font-medium text-base text-black transition-colors duration-150 sm:text-xl',
+      'inline-flex h-13 w-full items-center justify-center gap-2 rounded-unit border-none bg-supporter-cta font-medium text-base text-black transition-colors duration-150 sm:text-xl',
       disabled
         ? 'cursor-not-allowed opacity-60'
         : 'cursor-pointer hover:bg-outline hover:text-white',

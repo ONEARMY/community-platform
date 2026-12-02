@@ -88,6 +88,8 @@ This library has its **own** Storybook instance, independent of `oa-components`'
 bun run storybook:ui
 ```
 
+It's deployed at [storybook.onearmy.earth](https://storybook.onearmy.earth). CI builds it on every PR (`bun run storybook:ui:build`) and deploys it on every merge to `main`. The legacy `oa-components` Storybook isn't deployed. Run it locally with `bun run storybook`.
+
 Runs on port 6008, config at `.storybook` (repo root). It intentionally does not reuse the app's root `vite.config.ts` (React Router's SSR plugin, VitePWA, and Leaflet chunking are irrelevant to isolated component rendering, and the React Router plugin actually can't run outside the real app — see `.storybook/main.ts`'s `viteConfigPath` for why an explicit empty `vite.config.ts` is pointed to instead of letting `@storybook/builder-vite` auto-discover the nearest one). It has its own lean plugin set (Tailwind, SVGR, tsconfig-paths) via `viteFinal`, and mirrors the same tenant theme-switcher toolbar as the legacy Storybook so both libraries can be checked under the same tenant brand colors.
 
 ### Story checklist

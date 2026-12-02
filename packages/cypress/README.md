@@ -75,6 +75,7 @@ it('[Admin can manage questions]', () => {
 - **No `if` statements.** If a command needs to branch, split it into two commands, like `expectFormError` and `expectFieldError`.
 - **Log one plain-English line** with `Cypress.log`, and pass `{ log: false }` to the commands inside, so the command log reads like the test.
 - **Reuse before adding.** Check `commands.ts`, `commandsUi.ts` and `commandsAdmin.ts` first. For example, use `cy.expectToast` rather than a hand-written toast selector.
+- **Choosing from a select:** use `cy.selectOption` for a select on the page and `cy.selectDialogOption` for one inside an open dialog. Both live in `commandsAdmin.ts` but work on any page.
 
 ### Execution Steps
 

@@ -25,6 +25,6 @@ describe('[Admin - Profile Types]', () => {
     cy.get('body').should('contain', 'Testy McTestFace');
 
     cy.step('Admin cannot delete a profile type that is in use');
-    cy.expectActionBlocked('member', 'Cannot be deleted');
+    cy.expectDeleteBlocked('member', 'Cannot be deleted');
   });
 });

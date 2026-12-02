@@ -106,3 +106,34 @@ export const DestructiveLong: Story = {
     </Alert>
   ),
 };
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="grid gap-3">
+      {(['default', 'info', 'success', 'warning', 'destructive'] as const).map((variant) => (
+        <Alert key={variant} variant={variant}>
+          <AlertDescription>A {variant} message</AlertDescription>
+        </Alert>
+      ))}
+    </div>
+  ),
+};
+
+export const TextSizes: Story = {
+  render: () => (
+    <div className="grid gap-3">
+      <Alert variant="info" className="text-left">
+        <AlertTitle>Default title</AlertTitle>
+        <AlertDescription>Default description</AlertDescription>
+      </Alert>
+      <Alert variant="info" className="text-left">
+        <AlertTitle size="lg">Large title</AlertTitle>
+        <AlertDescription size="sm">Small description</AlertDescription>
+      </Alert>
+      <Alert variant="info" className="text-left">
+        <AlertTitle>Default title</AlertTitle>
+        <AlertDescription size="xs">Extra small description</AlertDescription>
+      </Alert>
+    </div>
+  ),
+};

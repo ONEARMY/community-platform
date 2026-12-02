@@ -7,22 +7,25 @@ import { theme } from 'oa-themes';
 import type { ReactNode } from 'react';
 import { ArticleCallToAction } from './article-call-to-action';
 import { UsefulButton } from './useful-button';
+import avatar from './fixtures/avatar.svg';
+import starActive from './icons/star-active.svg';
+import thunderbolt from './icons/thunderbolt.svg';
 
 const makeFakeUser = (): Author => ({
   id: faker.number.int(),
   country: faker.location.countryCode(),
   displayName: faker.person.firstName(),
   badges: [
-    { id: 1, name: 'pro', displayName: 'PRO', imageUrl: faker.image.avatar() },
+    { id: 1, name: 'pro', displayName: 'PRO', imageUrl: starActive },
     {
       id: 2,
       name: 'supporter',
       displayName: 'Supporter',
       actionUrl: faker.internet.url(),
-      imageUrl: faker.image.avatar(),
+      imageUrl: thunderbolt,
     },
   ],
-  photo: { id: faker.string.uuid(), publicUrl: faker.image.avatar() },
+  photo: { id: faker.string.uuid(), publicUrl: avatar },
   username: faker.internet.username(),
 });
 

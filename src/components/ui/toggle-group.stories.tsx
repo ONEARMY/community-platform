@@ -46,10 +46,10 @@ export const Multiple: Story = {
   ),
 };
 
-export const Variants: Story = {
+export const AllVariants: Story = {
   render: () => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-      {(['default', 'outline', 'ghost'] as const).map((variant) => (
+      {(['default', 'outline', 'ghost', 'tile'] as const).map((variant) => (
         <ToggleGroup key={variant} variant={variant} defaultValue={['one']}>
           <ToggleGroupItem value="one">One</ToggleGroupItem>
           <ToggleGroupItem value="two">Two</ToggleGroupItem>

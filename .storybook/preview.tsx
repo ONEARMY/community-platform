@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker';
 import type { Preview } from '@storybook/react-vite';
 import { useEffect } from 'react';
 import { createRoutesStub } from 'react-router';
@@ -27,6 +28,10 @@ export const themeColors = {
 } as const;
 
 export type ThemeName = keyof typeof themeColors;
+
+const FAKER_SEED = 2026;
+
+faker.seed(FAKER_SEED);
 
 export function getThemeCSSVariables(themeName: ThemeName): string {
   const colors = themeColors[themeName];
@@ -64,6 +69,9 @@ function ThemeVariables({ themeName }: { themeName: ThemeName }) {
 
 const preview: Preview = {
   tags: ['autodocs'],
+  beforeEach: () => {
+    faker.seed(FAKER_SEED);
+  },
   parameters: {
     options: {
       storySort: {

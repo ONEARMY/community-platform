@@ -49,3 +49,7 @@ export const AllVariants: Story = {
     </div>
   ),
 };
+
+export const LongText: Story = {
+  args: { variant: 'warning', children: 'awaiting-moderation-after-the-author-made-changes' },
+};

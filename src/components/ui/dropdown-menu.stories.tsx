@@ -85,3 +85,24 @@ export const DisabledAction: Story = {
     </DropdownMenu>
   ),
 };
+
+export const AllVariants: Story = {
+  render: () => (
+    <DropdownMenu defaultOpen>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" />}>
+        <EllipsisVerticalIcon aria-hidden="true" className="size-3" />
+        <span className="sr-only">Show Actions</span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem size="sm">Small item</DropdownMenuItem>
+        <DropdownMenuItem size="default">Default item</DropdownMenuItem>
+        <DropdownMenuItem size="sm" disabled>
+          Small disabled item
+        </DropdownMenuItem>
+        <DropdownMenuItem size="default" disabled>
+          Default disabled item
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ),
+};

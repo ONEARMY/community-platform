@@ -23,3 +23,17 @@ export const WithInput: Story = {
     </div>
   ),
 };
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="grid gap-3">
+      {(['medium', 'normal'] as const).map((weight) =>
+        (['default', 'base'] as const).map((size) => (
+          <Label key={`${weight}-${size}`} weight={weight} size={size}>
+            Label, {weight} weight, {size} size
+          </Label>
+        )),
+      )}
+    </div>
+  ),
+};

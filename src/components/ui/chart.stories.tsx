@@ -12,7 +12,7 @@ const data = [
 ];
 
 const meta: Meta<typeof ChartContainer> = {
-  title: 'ui/Chart',
+  title: 'Primitives/Chart',
   component: ChartContainer,
 };
 export default meta;

@@ -11,8 +11,16 @@ import {
 } from './dialog';
 
 const meta: Meta<typeof Dialog> = {
-  title: 'ui/Dialog',
+  title: 'Overlays/Dialog',
   component: Dialog,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Use Dialog for a focused task that needs its own content, such as a form to create or edit something, while keeping the page behind it. The user can dismiss it freely. If you only need a yes/no answer before an action, use ConfirmModal. For navigation or long side content, especially on mobile, use Sheet.',
+      },
+    },
+  },
 };
 export default meta;
 

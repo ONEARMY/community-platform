@@ -3,8 +3,16 @@ import Update from './icons/update.svg?react';
 import { Alert, AlertDescription, AlertTitle } from './alert';
 
 const meta: Meta<typeof Alert> = {
-  title: 'ui/Alert',
+  title: 'Feedback/Alert',
   component: Alert,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Use Alert for an inline status message inside the page content, next to the thing it is about: a form result, a moderation note, a warning before an action. Pick the variant by meaning (info, success, warning, destructive). For a short status label on an item, use Badge instead. For a question the user must answer before continuing, use ConfirmModal.',
+      },
+    },
+  },
 };
 export default meta;
 

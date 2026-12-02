@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Textarea } from './textarea';
 
 const meta: Meta<typeof Textarea> = {
-  title: 'ui/Textarea',
+  title: 'Forms/Textarea',
   component: Textarea,
   args: {
     placeholder: 'Write a description...',

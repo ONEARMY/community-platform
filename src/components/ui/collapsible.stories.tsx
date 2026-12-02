@@ -17,7 +17,7 @@ import {
 } from './sidebar';
 
 const meta: Meta<typeof Collapsible> = {
-  title: 'ui/Collapsible',
+  title: 'Navigation/Collapsible',
   component: Collapsible,
 };
 export default meta;

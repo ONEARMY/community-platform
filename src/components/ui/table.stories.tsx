@@ -11,7 +11,7 @@ import {
 } from './table';
 
 const meta: Meta<typeof Table> = {
-  title: 'ui/Table',
+  title: 'Primitives/Table',
   component: Table,
 };
 export default meta;

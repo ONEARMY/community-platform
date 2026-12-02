@@ -9,7 +9,7 @@ import { ThemeProvider } from "@theme-ui/core";
 import { theme } from "oa-themes";
 
 const meta = {
-  title: "ui/Accordion",
+  title: "Navigation/Accordion",
   component: Accordion,
 } satisfies Meta<typeof Accordion>;
 

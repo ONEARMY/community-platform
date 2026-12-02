@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { VideoPlayer } from './video-player';
 
 const meta: Meta<typeof VideoPlayer> = {
-  title: 'ui/VideoPlayer',
+  title: 'Platform/VideoPlayer',
   component: VideoPlayer,
   parameters: {
     layout: 'centered',

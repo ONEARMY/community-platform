@@ -39,7 +39,13 @@ If you changed anything under `src/pages/`, `src/components/`, `packages/compone
 
 A PR that changes UI with no screenshot will be closed. "It should work" is not acceptable.
 
-New components in `src/components/ui/` also need a matching `*.stories.tsx`.
+## Storybook (`src/components/ui/`)
+
+Storybook is the design reference for this library, not just a dev harness. Keep it in step with the code, in the **same PR**:
+
+- **New or changed component:** add or update its `*.stories.tsx`, following the [story checklist](./src/components/ui/README.md#story-checklist).
+
+`bun run test:unit` checks that every component has stories and that every story is in a known sidebar group. Fix the failure; do not add to the allowlist to get around it.
 
 ## Writing the PR
 

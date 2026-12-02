@@ -11,8 +11,16 @@ import {
 } from './sheet';
 
 const meta: Meta<typeof Sheet> = {
-  title: 'ui/Sheet',
+  title: 'Overlays/Sheet',
   component: Sheet,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Use Sheet for a panel that slides in from the edge of the screen: menus, filters or secondary content that sits alongside the page, especially on mobile. For a focused task in the middle of the screen, use Dialog. To confirm an action, use ConfirmModal.',
+      },
+    },
+  },
 };
 export default meta;
 

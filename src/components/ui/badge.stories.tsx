@@ -2,8 +2,16 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from './badge';
 
 const meta: Meta<typeof Badge> = {
-  title: 'ui/Badge',
+  title: 'Primitives/Badge',
   component: Badge,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Use Badge for a short status label on an item, such as its moderation state (accepted, awaiting moderation, rejected). Pick the variant by meaning. It is not interactive. For a topic or category label written as #label, use Tag.',
+      },
+    },
+  },
   args: {
     children: 'accepted',
   },

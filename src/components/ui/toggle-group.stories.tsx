@@ -4,7 +4,7 @@ import { Button } from './button';
 import { ToggleGroup, ToggleGroupItem } from './toggle-group';
 
 const meta: Meta<typeof ToggleGroup> = {
-  title: 'ui/ToggleGroup',
+  title: 'Forms/ToggleGroup',
   component: ToggleGroup,
 };
 export default meta;

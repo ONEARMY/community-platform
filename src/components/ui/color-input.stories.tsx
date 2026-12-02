@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ColorInput } from './color-input';
 
 const meta: Meta<typeof ColorInput> = {
-  title: 'ui/ColorInput',
+  title: 'Forms/ColorInput',
   component: ColorInput,
   render: (args) => {
     const [value, setValue] = useState(args.value);

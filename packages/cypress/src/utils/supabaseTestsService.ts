@@ -470,7 +470,7 @@ export class SupabaseTestsService {
   }
 
   async seedAccounts(profileBadges, profileTags, profileTypes, profileImages) {
-    const accounts = Object.values(MOCK_DATA.users).map((user) => ({
+    const accounts = [...Object.values(MOCK_DATA.users), ...Object.values(MOCK_DATA.organisations)].map((user) => ({
       ...user,
       email: user['email'].replace('@', `+${this.tenantId}@`),
       password: user['password'],
@@ -581,6 +581,8 @@ export class SupabaseTestsService {
       is_contactable: user.isContactable || true,
       last_active: user.lastActive || null,
       website: user.website || null,
+      moderation: user.moderation || null,
+      moderation_feedback: user.moderationFeedback || null,
     };
 
     const profileResult = await this.adminClient.from('profiles').insert(profileDB).select('*');

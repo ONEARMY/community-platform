@@ -160,7 +160,12 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
                 </TableCell>
                 <TableCell className="text-right">{organisation.id}</TableCell>
                 <TableCell>
-                  <Button variant="outline" size="sm" onClick={() => setModerating(organisation)}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    aria-label={`Moderate ${organisation.displayName}`}
+                    onClick={() => setModerating(organisation)}
+                  >
                     Moderate
                   </Button>
                 </TableCell>

@@ -66,7 +66,7 @@ describe('OrganisationsPage', () => {
   it('opens the moderate dialog with the current status and feedback', async () => {
     renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Moderate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Moderate Acme Lab' }));
 
     expect(await screen.findByText('Moderate Acme Lab')).toBeInTheDocument();
     expect(screen.getByLabelText('Feedback (required)')).toHaveValue('Add a cover photo');

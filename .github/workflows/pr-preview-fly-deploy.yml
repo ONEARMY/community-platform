@@ -54,6 +54,8 @@ jobs:
         with:
           config: fly-preview.toml
           name: community-platform-pr-${{ github.event.number }}
+          memory: 1024
+          cpu: 2
           args: --build-arg COMMIT_SHA=${{ github.event.pull_request.head.sha }}
           secrets: |
             SUPABASE_API_URL=${{ secrets.SUPABASE_API_URL }}

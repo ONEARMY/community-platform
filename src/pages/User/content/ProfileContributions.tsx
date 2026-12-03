@@ -1,7 +1,6 @@
 import type { Image, UserCreatedDocs } from 'oa-shared';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Card, CardContent } from '@/components/ui/card';
 import libraryIcon from '@/components/ui/icons/library.svg';
 import questionsIcon from '@/components/ui/icons/questions.svg';
 import researchIcon from '@/components/ui/icons/research.svg';

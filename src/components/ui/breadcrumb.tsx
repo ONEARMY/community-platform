@@ -40,7 +40,7 @@ function BreadcrumbLink({ className, render, ...props }: useRender.ComponentProp
     props: mergeProps<'a'>(
       {
         className: cn(
-          'rounded-s border border-transparent px-3 py-1 whitespace-nowrap transition-colors hover:border-input hover:bg-softblue',
+          'rounded-unit border border-transparent px-3 py-1 whitespace-nowrap transition-colors hover:border-input hover:bg-softblue',
           className,
         ),
       },

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Skeleton } from './skeleton';
 
 const meta: Meta<typeof Skeleton> = {
-  title: 'ui/Skeleton',
+  title: 'Primitives/Skeleton',
   component: Skeleton,
 };
 export default meta;
@@ -14,7 +14,7 @@ export const Default: Story = {
 };
 
 export const Avatar: Story = {
-  render: () => <Skeleton style={{ width: 40, height: 40, borderRadius: '9999px' }} />,
+  render: () => <Skeleton shape="circle" style={{ width: 40, height: 40 }} />,
 };
 
 export const Card: Story = {
@@ -23,6 +23,16 @@ export const Card: Story = {
       <Skeleton style={{ width: '100%', height: 120 }} />
       <Skeleton style={{ width: '80%', height: 14 }} />
       <Skeleton style={{ width: '60%', height: 14 }} />
+    </div>
+  ),
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="flex items-center gap-4">
+      {(['default', 'rounded', 'circle'] as const).map((shape) => (
+        <Skeleton key={shape} shape={shape} style={{ width: 64, height: 64 }} />
+      ))}
     </div>
   ),
 };

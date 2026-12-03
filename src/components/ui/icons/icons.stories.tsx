@@ -40,7 +40,7 @@ const icons = {
 };
 
 const meta: Meta = {
-  title: 'ui/Icons',
+  title: 'Foundations/Icons',
 };
 export default meta;
 

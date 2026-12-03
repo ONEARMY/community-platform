@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs';
 
 const meta: Meta<typeof Tabs> = {
-  title: 'ui/Tabs',
+  title: 'Navigation/Tabs',
   component: Tabs,
 };
 export default meta;
@@ -47,4 +47,14 @@ export const OutlineVertical: Story = {
 export const OutlineMobile: Story = {
   render: () => renderTabs('outline'),
   globals: { viewport: { value: 'mobile1' } },
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="grid gap-6">
+      {renderTabs('default')}
+      {renderTabs('line')}
+      {renderTabs('outline')}
+    </div>
+  ),
 };

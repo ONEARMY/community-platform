@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './card';
 
 const meta: Meta<typeof Card> = {
-  title: 'ui/Card',
+  title: 'Primitives/Card',
   component: Card,
 };
 export default meta;
@@ -54,6 +54,58 @@ export const WithStatTiles: Story = {
           ))}
         </div>
       </CardContent>
+    </Card>
+  ),
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-4">
+      {(['default', 'outline', 'flat'] as const).map((variant) => (
+        <Card key={variant} variant={variant} style={{ width: 240 }}>
+          <CardHeader>
+            <CardTitle>{variant}</CardTitle>
+            <CardDescription>The {variant} card</CardDescription>
+          </CardHeader>
+          <CardContent>Card content</CardContent>
+        </Card>
+      ))}
+    </div>
+  ),
+};
+
+export const ContentVariants: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-4">
+      {(['default', 'muted'] as const).map((variant) =>
+        (['none', 'sm', 'md', 'lg'] as const).map((gap) => (
+          <Card key={`${variant}-${gap}`} style={{ width: 200 }}>
+            <CardHeader>
+              <CardTitle>
+                {variant}, gap {gap}
+              </CardTitle>
+            </CardHeader>
+            <CardContent variant={variant} gap={gap} className="flex flex-col">
+              <span>First line</span>
+              <span>Second line</span>
+            </CardContent>
+          </Card>
+        )),
+      )}
+    </div>
+  ),
+};
+
+export const LongTitle: Story = {
+  render: () => (
+    <Card style={{ width: 320 }}>
+      <CardHeader>
+        <CardTitle>
+          How we turned a year of beach clean-ups into a community recycling workshop
+        </CardTitle>
+        <CardDescription>A long title wraps onto several lines</CardDescription>
+      </CardHeader>
+      <CardContent>Card content</CardContent>
     </Card>
   ),
 };

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Stepper } from './stepper';
 
 const meta: Meta<typeof Stepper> = {
-  title: 'ui/Stepper',
+  title: 'Navigation/Stepper',
   component: Stepper,
 };
 export default meta;

@@ -1,10 +1,5 @@
 import { observer } from 'mobx-react';
-import {
-  Category,
-  ContentStatistics,
-  ProfileBadgeContentLabel,
-  useImageLightbox,
-} from 'oa-components';
+import { Category, ContentStatistics, useImageLightbox } from 'oa-components';
 import { type News, UserRole } from 'oa-shared';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
@@ -15,8 +10,9 @@ import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { buildStatisticsLabel } from 'src/utils/helpers';
 import { AspectRatio, Box, Button, Card, Divider, Flex, Heading, Image, Text } from 'theme-ui';
 import { DisplayDate } from '@/components/ui/display-date';
+import { ProfileBadgeContentLabel } from '@/components/ui/profile-badge-label';
 import { TagList } from '@/components/ui/tag-list';
-import { CommentSectionSupabase } from '../common/CommentsSupabase/CommentSectionSupabase';
+import { CommentSection } from '../common/Comments/CommentSection';
 import { DraftTag } from '../common/Drafts/DraftTag';
 import { PollDisplay } from '../common/Polls/PollDisplay';
 import { NewsLockedImage } from './NewsLockedImage';
@@ -313,7 +309,7 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
                 padding: [3, 4],
               }}
             >
-              <CommentSectionSupabase
+              <CommentSection
                 authors={news.author?.id ? [news.author?.id] : []}
                 sourceId={news.id}
                 sourceType="news"

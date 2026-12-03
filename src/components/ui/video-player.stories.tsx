@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { VideoPlayer } from './video-player';
 
 const meta: Meta<typeof VideoPlayer> = {
-  title: 'ui/VideoPlayer',
+  title: 'Platform/VideoPlayer',
   component: VideoPlayer,
   parameters: {
     layout: 'centered',
@@ -35,6 +35,21 @@ export const SquareRatio: Story = {
         aspectRatio="square"
         videoUrl="https://www.youtube.com/watch?v=anqfVCLRQHE"
       />
+    </div>
+  ),
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-start gap-4">
+      {(['video', 'square', 'auto'] as const).map((aspectRatio) => (
+        <div key={aspectRatio} className="w-80 max-w-full">
+          <VideoPlayer
+            aspectRatio={aspectRatio}
+            videoUrl="https://www.youtube.com/watch?v=anqfVCLRQHE"
+          />
+        </div>
+      ))}
     </div>
   ),
 };

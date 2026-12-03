@@ -11,8 +11,16 @@ import {
 } from './dialog';
 
 const meta: Meta<typeof Dialog> = {
-  title: 'ui/Dialog',
+  title: 'Overlays/Dialog',
   component: Dialog,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Use Dialog for a focused task that needs its own content, such as a form to create or edit something, while keeping the page behind it. The user can dismiss it freely. If you only need a yes/no answer before an action, use ConfirmModal. For navigation or long side content, especially on mobile, use Sheet.',
+      },
+    },
+  },
 };
 export default meta;
 
@@ -56,5 +64,43 @@ export const ConfirmDelete: Story = {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  ),
+};
+
+export const Strong: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger render={<Button />}>Open strong dialog</DialogTrigger>
+      <DialogContent variant="strong">
+        <DialogHeader variant="strong">
+          <DialogTitle>Edit category</DialogTitle>
+          <DialogDescription>Make changes to this category, then save.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button type="button">Save</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="flex gap-3">
+      {(['default', 'strong'] as const).map((variant) => (
+        <Dialog key={variant}>
+          <DialogTrigger render={<Button variant="outline" />}>Open {variant}</DialogTrigger>
+          <DialogContent variant={variant}>
+            <DialogHeader variant={variant}>
+              <DialogTitle>The {variant} dialog</DialogTitle>
+              <DialogDescription>Make changes to this category, then save.</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button type="button">Save</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ))}
+    </div>
   ),
 };

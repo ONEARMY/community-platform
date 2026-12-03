@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TagList } from './tag-list';
 
 const meta: Meta<typeof TagList> = {
-  title: 'ui/TagList',
+  title: 'Primitives/TagList',
   component: TagList,
   args: {
     tags: ['Tag 1', 'Tag 2'],

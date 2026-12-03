@@ -88,7 +88,25 @@ This library has its **own** Storybook instance, independent of `oa-components`'
 bun run storybook:ui
 ```
 
+It's deployed at [storybook.onearmy.earth](https://storybook.onearmy.earth). CI builds it on every PR (`bun run storybook:ui:build`) and deploys it on every merge to `main`. The legacy `oa-components` Storybook isn't deployed. Run it locally with `bun run storybook`.
+
 Runs on port 6008, config at `.storybook` (repo root). It intentionally does not reuse the app's root `vite.config.ts` (React Router's SSR plugin, VitePWA, and Leaflet chunking are irrelevant to isolated component rendering, and the React Router plugin actually can't run outside the real app — see `.storybook/main.ts`'s `viteConfigPath` for why an explicit empty `vite.config.ts` is pointed to instead of letting `@storybook/builder-vite` auto-discover the nearest one). It has its own lean plugin set (Tailwind, SVGR, tsconfig-paths) via `viteFinal`, and mirrors the same tenant theme-switcher toolbar as the legacy Storybook so both libraries can be checked under the same tenant brand colors.
+
+### Story checklist
+
+Every component in this folder has a `*.stories.tsx` next to it. A story file should:
+
+- **Sit in the right sidebar group.** Set `title` to one of `Foundations/`, `Primitives/`, `Forms/`, `Feedback/`, `Overlays/`, `Navigation/`, `Platform/` (components specific to this platform, such as `Username`) or `Patterns/` (several components composed together).
+- **Say when to use it.** Put this in `parameters.docs.description.component`. The codebase has no code comments, so don't use JSDoc for it. Where the component overlaps with another, say which to pick.
+- **Show every variant and size** the component exposes through `cva`, plus an `AllVariants` grid.
+- **Show every state it can be in:** disabled, invalid, loading, empty and long content. Form controls show a label, help text and an error message together.
+- **Render the same every time.** Use fixtures or the seeded faker from `preview.tsx`, and no remote images.
+
+### Docs pages
+
+`docs/foundations/` holds the Foundations pages: Introduction (the Storybook's landing page), Colour, Typography, Spacing and Radii. They show each token in `src/styles/ui-globals.css` with the value the browser computes, using the helpers in `.storybook/foundations.tsx`.
+
+If you add, remove or rename a token in `ui-globals.css`, update the matching page in the same PR. `bun run test:unit` fails if a `--color-*` token in the `@theme inline` block isn't on the Colour page.
 
 ## What's intentionally out of scope here
 

@@ -11,8 +11,16 @@ import {
 } from './sheet';
 
 const meta: Meta<typeof Sheet> = {
-  title: 'ui/Sheet',
+  title: 'Overlays/Sheet',
   component: Sheet,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Use Sheet for a panel that slides in from the edge of the screen: menus, filters or secondary content that sits alongside the page, especially on mobile. For a focused task in the middle of the screen, use Dialog. To confirm an action, use ConfirmModal.',
+      },
+    },
+  },
 };
 export default meta;
 
@@ -49,4 +57,25 @@ export const Top: Story = {
 
 export const Bottom: Story = {
   render: () => SheetDemo('bottom'),
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="flex gap-3">
+      {(['none', 'default'] as const).map((padding) => (
+        <Sheet key={padding}>
+          <SheetTrigger render={<Button variant="outline" />}>Padding: {padding}</SheetTrigger>
+          <SheetContent padding={padding}>
+            <SheetHeader>
+              <SheetTitle>Padding: {padding}</SheetTitle>
+              <SheetDescription>Make changes to this category, then save.</SheetDescription>
+            </SheetHeader>
+            <SheetFooter>
+              <Button type="button">Save</Button>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+      ))}
+    </div>
+  ),
 };

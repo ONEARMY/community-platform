@@ -1,8 +1,7 @@
 import { observer } from 'mobx-react';
-import { Banner } from 'oa-components';
 import { Link, useLocation } from 'react-router';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
-import { Flex } from 'theme-ui';
+import { Banner } from '@/components/ui/banner';
 
 export const AlertIncompleteProfile = observer(() => {
   const { isComplete } = useProfileStore();
@@ -15,11 +14,9 @@ export const AlertIncompleteProfile = observer(() => {
 
   return (
     <Link to="/settings">
-      <Flex data-cy="incompleteProfileBanner">
-        <Banner sx={{ backgroundColor: 'softblue', color: 'black', cursor: 'hand' }}>
-          Hey there! 👋 Please complete your profile before posting!
-        </Banner>
-      </Flex>
+      <div data-cy="incompleteProfileBanner" className="flex">
+        <Banner>Hey there! 👋 Please complete your profile before posting!</Banner>
+      </div>
     </Link>
   );
 });

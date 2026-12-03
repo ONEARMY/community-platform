@@ -25,7 +25,7 @@ bun run format     # biome, required
 bun run test:unit  # required
 ```
 
-E2E (Cypress) runs in CI. Do not run it locally unless asked.
+E2E (Cypress) runs in CI. Do not run it locally unless asked. Before writing or changing e2e tests, read [Writing tests](./packages/cypress/README.md#writing-tests).
 
 ## UI changes: screenshots are mandatory
 
@@ -39,7 +39,14 @@ If you changed anything under `src/pages/`, `src/components/`, `packages/compone
 
 A PR that changes UI with no screenshot will be closed. "It should work" is not acceptable.
 
-New components in `src/components/ui/` also need a matching `*.stories.tsx`.
+## Storybook (`src/components/ui/`)
+
+Storybook is the design reference for this library, not just a dev harness. Keep it in step with the code, in the **same PR**:
+
+- **New or changed component:** add or update its `*.stories.tsx`, following the [story checklist](./src/components/ui/README.md#story-checklist).
+- **Changed a token in `src/styles/ui-globals.css`:** update the matching page in `src/components/ui/docs/foundations/`.
+
+`bun run test:unit` checks that every component has stories in a known sidebar group and that every colour token is documented. Fix the failure; do not add to the allowlist to get around it.
 
 ## Writing the PR
 

@@ -1412,6 +1412,33 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "MAmmaadTehseen",
+      "name": "Muhammad Ammaad Tehseen",
+      "avatar_url": "https://avatars.githubusercontent.com/u/97141225?v=4",
+      "profile": "https://github.com/MAmmaadTehseen",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "Danielkombou",
+      "name": "Daniel Kombou",
+      "avatar_url": "https://avatars.githubusercontent.com/u/154423983?v=4",
+      "profile": "https://github.com/Danielkombou",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "nikhil-304",
+      "name": "Nikhil Shrivastava",
+      "avatar_url": "https://avatars.githubusercontent.com/u/136172973?v=4",
+      "profile": "http://nikhil-shrivastava.is-a.dev",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "projectName": "community-platform",

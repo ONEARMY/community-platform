@@ -198,5 +198,5 @@ The best way to start would be to look at [open design issues](https://github.co
 
 In the meantime you can check out our UI component libraries in Storybook. There are currently two, side by side during the migration described in [src/components/ui/README.md](./src/components/ui/README.md):
 
-- Legacy `oa-components` (theme-ui): [storybook.onearmy.earth](https://storybook.onearmy.earth), or run `bun run storybook` locally.
-- New shadcn/Base UI library: run `bun run storybook:ui` locally (port 6008).
+- New shadcn/Base UI library: [storybook.onearmy.earth](https://storybook.onearmy.earth), or run `bun run storybook:ui` locally (port 6008).
+- Legacy `oa-components` (theme-ui): run `bun run storybook` locally (port 6006).

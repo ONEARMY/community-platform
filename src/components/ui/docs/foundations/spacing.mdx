@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { SpacingBar, TokenTable } from '../../../../../.storybook/foundations';
+
+<Meta title="Foundations/Spacing" />
+
+# Spacing
+
+**The spacing unit is 5px, not Tailwind's usual 4px.** `--spacing` is `0.3125rem` in `src/styles/ui-globals.css`, so every spacing utility is a multiple of 5px: `p-4` is 20px, `gap-2` is 10px and `w-12` is 60px.
+
+This matches the spacing of the legacy `oa-components` library, so migrated components keep their layout. When you copy classes from shadcn or Tailwind examples, expect them to come out 25% larger.
+
+## Scale
+
+<TokenTable>
+  <SpacingBar token="1" className="w-1" />
+  <SpacingBar token="2" className="w-2" />
+  <SpacingBar token="3" className="w-3" />
+  <SpacingBar token="4" className="w-4" />
+  <SpacingBar token="5" className="w-5" />
+  <SpacingBar token="6" className="w-6" />
+  <SpacingBar token="7" className="w-7" />
+  <SpacingBar token="8" className="w-8" />
+  <SpacingBar token="9" className="w-9" />
+  <SpacingBar token="10" className="w-10" />
+  <SpacingBar token="11" className="w-11" />
+  <SpacingBar token="12" className="w-12" />
+</TokenTable>
+
+## Named sizes
+
+Fixed sizes for specific jobs. They don't follow the 5px scale.
+
+<TokenTable>
+  <SpacingBar token="hairline" className="w-hairline" description="Thinnest borders and rules" />
+  <SpacingBar token="thin" className="w-thin" description="Thin borders and rules" />
+  <SpacingBar token="icon" className="w-icon" description="Default icon size" />
+  <SpacingBar token="useful-control" className="w-useful-control" description="UsefulButton height" />
+</TokenTable>

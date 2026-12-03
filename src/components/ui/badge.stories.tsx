@@ -2,8 +2,16 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from './badge';
 
 const meta: Meta<typeof Badge> = {
-  title: 'ui/Badge',
+  title: 'Primitives/Badge',
   component: Badge,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Use Badge for a short status label on an item, such as its moderation state (accepted, awaiting moderation, rejected). Pick the variant by meaning. It is not interactive. For a topic or category label written as #label, use Tag.',
+      },
+    },
+  },
   args: {
     children: 'accepted',
   },
@@ -13,6 +21,10 @@ export default meta;
 type Story = StoryObj<typeof Badge>;
 
 export const Default: Story = {};
+
+export const Softblue: Story = {
+  args: { variant: 'softblue', children: 'PRO' },
+};
 
 export const Success: Story = {
   args: { variant: 'success' },
@@ -34,10 +46,15 @@ export const AllVariants: Story = {
   render: () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       <Badge>default</Badge>
+      <Badge variant="softblue">PRO</Badge>
       <Badge variant="success">accepted</Badge>
       <Badge variant="warning">awaiting-moderation</Badge>
       <Badge variant="info">improvements-needed</Badge>
       <Badge variant="destructive">rejected</Badge>
     </div>
   ),
+};
+
+export const LongText: Story = {
+  args: { variant: 'warning', children: 'awaiting-moderation-after-the-author-made-changes' },
 };

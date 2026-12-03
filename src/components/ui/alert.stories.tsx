@@ -3,8 +3,16 @@ import Update from './icons/update.svg?react';
 import { Alert, AlertDescription, AlertTitle } from './alert';
 
 const meta: Meta<typeof Alert> = {
-  title: 'ui/Alert',
+  title: 'Feedback/Alert',
   component: Alert,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Use Alert for an inline status message inside the page content, next to the thing it is about: a form result, a moderation note, a warning before an action. Pick the variant by meaning (info, success, warning, destructive). For a short status label on an item, use Badge instead. For a question the user must answer before continuing, use ConfirmModal.',
+      },
+    },
+  },
 };
 export default meta;
 
@@ -96,5 +104,36 @@ export const DestructiveLong: Story = {
         animi quis.
       </AlertDescription>
     </Alert>
+  ),
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="grid gap-3">
+      {(['default', 'info', 'success', 'warning', 'destructive'] as const).map((variant) => (
+        <Alert key={variant} variant={variant}>
+          <AlertDescription>A {variant} message</AlertDescription>
+        </Alert>
+      ))}
+    </div>
+  ),
+};
+
+export const TextSizes: Story = {
+  render: () => (
+    <div className="grid gap-3">
+      <Alert variant="info" className="text-left">
+        <AlertTitle>Default title</AlertTitle>
+        <AlertDescription>Default description</AlertDescription>
+      </Alert>
+      <Alert variant="info" className="text-left">
+        <AlertTitle size="lg">Large title</AlertTitle>
+        <AlertDescription size="sm">Small description</AlertDescription>
+      </Alert>
+      <Alert variant="info" className="text-left">
+        <AlertTitle>Default title</AlertTitle>
+        <AlertDescription size="xs">Extra small description</AlertDescription>
+      </Alert>
+    </div>
   ),
 };

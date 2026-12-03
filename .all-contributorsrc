@@ -1430,6 +1430,15 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "nikhil-304",
+      "name": "Nikhil Shrivastava",
+      "avatar_url": "https://avatars.githubusercontent.com/u/136172973?v=4",
+      "profile": "http://nikhil-shrivastava.is-a.dev",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "projectName": "community-platform",

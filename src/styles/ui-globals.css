@@ -71,6 +71,7 @@
   --radius-control-sm: min(var(--radius-md), 12px);
   --radius-card: 15px;
   --radius-card-flat: 5px;
+  --radius-banner: 10px;
   --radius-checkbox: 4px;
   --radius-flag: 3px;
   --text-control-sm: 0.8rem;

@@ -1,4 +1,3 @@
-export { Banner } from './Banner/Banner';
 export { Button } from './Button/Button';
 export { ButtonIcon } from './ButtonIcon/ButtonIcon';
 export { ButtonShowReplies } from './ButtonShowReplies/ButtonShowReplies';

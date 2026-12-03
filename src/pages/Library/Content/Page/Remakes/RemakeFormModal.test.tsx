@@ -76,7 +76,7 @@ describe('RemakeFormModal', () => {
 
     await waitFor(() => {
       expect(wrapper.getByText('Upload at least 1 image')).toBeInTheDocument();
-      expect(wrapper.getByText("Ouch, something's wrong")).toBeInTheDocument();
+      expect(wrapper.getByText('A few things need fixing')).toBeInTheDocument();
       expect(mockCreateRemake).not.toHaveBeenCalled();
     });
   });

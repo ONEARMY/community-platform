@@ -25,7 +25,7 @@ export const buttons = {
     deleteButton: {
       title: 'Delete',
       cancel: 'Cancel',
-      warning: 'Are you sure you want to delete this step?',
+      warning: "Delete this step? This can't be undone.",
     },
     add: 'Add step',
   },
@@ -36,7 +36,7 @@ export const errors = {
   videoUrl: {
     both: 'Do not include both images and video',
     empty: 'Include either images or a video',
-    invalidUrl: 'Please provide a valid YouTube Url',
+    invalidUrl: "That doesn't look like a YouTube link. Try one like youtube.com/watch?v=…",
   },
 };
 
@@ -85,8 +85,8 @@ export const intro: ILabels = {
 export const guidance = {
   guides: {
     main:
-      '✅ Cover image should show the topic of the guide<br/>' +
-      '👍 Few steps we advise having: ' +
+      'Cover image should show the topic of the guide<br/>' +
+      'Few steps we advise having: ' +
       '<ol><li>Explain the Guide</li>' +
       '<li>(As many steps as needed) talk about the process</li>' +
       '<li>(As many steps as needed) talk about the challenges</li>' +
@@ -95,8 +95,8 @@ export const guidance = {
   },
   machines: {
     main:
-      '✅ Cover image should show the fully built machine<br/>' +
-      '👍 Few steps we advise having: ' +
+      'Cover image should show the fully built machine<br/>' +
+      'Few steps we advise having: ' +
       '<ol><li>Explain the machine</li>' +
       '<li>Mention tools required</li>' +
       '<li>Challenges building the machine </li>' +
@@ -106,8 +106,8 @@ export const guidance = {
   },
   moulds: {
     main:
-      '✅ Cover image should show the fully built mould<br/>' +
-      '👍 Few steps we advise having:' +
+      'Cover image should show the fully built mould<br/>' +
+      'Few steps we advise having:' +
       '<ol><li>Explain the mould</li>' +
       '<li>Mention tools required</li>' +
       '<li>Challenges producing the mould</li>' +
@@ -118,8 +118,8 @@ export const guidance = {
   },
   products: {
     main:
-      '✅ Cover image should show the final product<br/>' +
-      '👍 Few steps we advise having: ' +
+      'Cover image should show the final product<br/>' +
+      'Few steps we advise having: ' +
       '<ol><li>Explain the product</li>' +
       '<li>(As many steps as needed) talk about the process</li>' +
       '<li>(As many steps as needed) challenges making the product</li>' +

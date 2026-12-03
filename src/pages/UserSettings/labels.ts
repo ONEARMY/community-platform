@@ -65,7 +65,7 @@ export const fields: ILabels = {
   },
   displayName: {
     title: 'Display Name',
-    description: 'Shown on your profile page. You can use spaces and everything!',
+    description: 'Shown on your profile. You can use spaces.',
   },
   email: {
     title: 'Current email address',
@@ -76,7 +76,7 @@ export const fields: ILabels = {
   },
   impact: {
     description:
-      "Let's track our collective positive impact! Add data about your recycling work and show the world the power of a movement of small scale recyclers!",
+      'Add data about your recycling work. Together, we show what small-scale recycling can do.',
     title: 'Positive impact',
   },
   website: {
@@ -138,13 +138,13 @@ export const fields: ILabels = {
 export const form = {
   defaultError: 'This field is required',
   saveSuccess: 'Yay! Impact data saved.',
-  saveNotificationPreferences: 'Whoop. Preferences updated.',
-  focusChanging: 'Updating focus...',
+  saveNotificationPreferences: "Preferences saved. We'll email you based on these.",
+  focusChanging: 'Updating focus…',
   focusChanged: 'Profile focus changed.',
 };
 
 export const focusSection = {
-  currentLabel: 'CURRENT PROFILE TYPE:',
+  currentLabel: 'Current profile type:',
 };
 
 type OrganisationModerationMessage = {
@@ -163,7 +163,7 @@ export const organisationModeration: Record<
 > = {
   'awaiting-moderation': {
     title: 'Your application as an organisation is being reviewed.',
-    body: 'Until approved, your profile is not visible to others. In the meantime, you can add more details to your profile. The review should not take more than 3 days.',
+    body: 'Reviews are done by humans, so this can take up to 3 days. Until then, only you can see your profile. Thanks for your patience.',
     contactPrefix: 'If something is wrong, contact us at',
     background: 'softblue',
   },

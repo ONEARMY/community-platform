@@ -5,7 +5,7 @@ import { CommentsTitle } from '@/components/ui/comments-title';
 const comment = {} as Comment;
 
 const meta: Meta<typeof CommentsTitle> = {
-  title: 'ui/CommentsTitle',
+  title: 'Platform/CommentsTitle',
   component: CommentsTitle,
 };
 export default meta;

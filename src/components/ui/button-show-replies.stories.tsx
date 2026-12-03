@@ -7,7 +7,7 @@ const fakeReplies = (count: number) =>
   Array.from({ length: count }, (_, id) => ({ id, deleted: false }) as Comment);
 
 const meta: Meta<typeof ButtonShowReplies> = {
-  title: 'ui/ButtonShowReplies',
+  title: 'Platform/ButtonShowReplies',
   component: ButtonShowReplies,
 };
 export default meta;

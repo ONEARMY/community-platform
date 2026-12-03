@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { UsefulButtonLite } from '@/components/ui/useful-button-lite';
 
 const meta: Meta<typeof UsefulButtonLite> = {
-  title: 'ui/UsefulButtonLite',
+  title: 'Platform/UsefulButtonLite',
   component: UsefulButtonLite,
   args: {
     hasUserVotedUseful: false,

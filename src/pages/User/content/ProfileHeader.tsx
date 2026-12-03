@@ -30,13 +30,7 @@ export const ProfileHeader = ({ user, onContact, children }: IProps) => {
   const showViews = isUserAuthorized(UserRole.ADMIN);
 
   return (
-    <div className="relative flex flex-col gap-6 sm:flex-row sm:gap-10">
-      {lastActive && (
-        <span className="absolute top-0 right-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-          Last active {formatDistanceToNow(lastActive, { addSuffix: true })}
-        </span>
-      )}
-
+    <div className="flex flex-col gap-6 sm:flex-row sm:gap-10">
       <div className="flex shrink-0 flex-col gap-4 sm:w-40">
         <div className="relative -mt-14 self-start sm:-mt-18">
           <Avatar bordered className="size-28 sm:size-40">
@@ -88,14 +82,22 @@ export const ProfileHeader = ({ user, onContact, children }: IProps) => {
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-4 sm:pt-10">
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <h1
-            data-cy="userDisplayName"
-            className="m-0 font-heading text-3xl font-normal break-words"
-          >
-            {user.displayName}
-          </h1>
+          <div className="flex flex-wrap-reverse items-baseline gap-x-4 gap-y-2">
+            <h1
+              data-cy="userDisplayName"
+              title={user.displayName}
+              className="m-0 line-clamp-2 min-w-0 max-w-80 grow basis-50 font-heading text-3xl font-normal break-words"
+            >
+              {user.displayName}
+            </h1>
+            {lastActive && (
+              <span className="ml-auto shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs whitespace-nowrap text-muted-foreground">
+                Last active {formatDistanceToNow(lastActive, { addSuffix: true })}
+              </span>
+            )}
+          </div>
           <div className="flex flex-wrap gap-1.5">
             <span className={chip}>
               <Username user={{ username: user.username, country: user.country }} isLink={false} />

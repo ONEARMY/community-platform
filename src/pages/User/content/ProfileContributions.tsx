@@ -82,7 +82,7 @@ export const ProfileContributions = ({ docs }: IProps) => {
         return (
           <section key={type} data-testid={testId} className="flex flex-col gap-3">
             <h2 className="m-0 flex items-center gap-2 font-heading text-xl font-normal">
-              <img src={icon} alt="" className="size-6 shrink-0" />
+              <img src={icon} alt="" className="size-5 shrink-0" />
               {title}
             </h2>
             <div

@@ -3,7 +3,6 @@ import { sortImpactYearDisplayFields } from 'src/pages/UserSettings/utils';
 import { Box, Flex, Heading } from 'theme-ui';
 import { IMPACT_REPORT_LINKS } from './constants';
 import { ImpactField } from './ImpactField';
-import { ImpactMissing } from './ImpactMissing';
 
 interface Props {
   year: IImpactYear;
@@ -25,7 +24,7 @@ export const ImpactItem = ({ fields, user, year }: Props) => {
   const hasData = fields && fields.length > 0;
   const hasImpact = visibleFields && visibleFields.length > 0;
 
-  if (!isReportYear && !hasData) {
+  if ((!isReportYear && !hasData) || !hasImpact) {
     return null;
   }
 
@@ -35,17 +34,11 @@ export const ImpactItem = ({ fields, user, year }: Props) => {
         <Heading as="h3" variant="small">
           {year}
         </Heading>
-        {hasImpact ? (
-          <>
-            <Flex sx={{ flexDirection: 'column', gap: 2 }}>
-              {visibleFields.map((field, index) => {
-                return <ImpactField field={field} key={index} />;
-              })}
-            </Flex>
-          </>
-        ) : (
-          <ImpactMissing fields={fields} owner={user} visibleFields={visibleFields} year={year} />
-        )}
+        <Flex sx={{ flexDirection: 'column', gap: 2 }}>
+          {visibleFields.map((field, index) => {
+            return <ImpactField field={field} key={index} />;
+          })}
+        </Flex>
       </Box>
     </Box>
   );

@@ -67,7 +67,7 @@ export const ProfileContributionItem = ({ type, layout = 'vertical', item }: IPr
             <Tooltip key={label}>
               <TooltipTrigger render={<span />} className="inline-flex items-center gap-1">
                 {shortFormatNumber(value)}
-                <Icon aria-hidden="true" className="size-5" />
+                <Icon aria-hidden="true" className="size-4" />
                 <span className="sr-only">{label}</span>
               </TooltipTrigger>
               <TooltipContent>{label}</TooltipContent>

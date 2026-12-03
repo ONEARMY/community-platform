@@ -46,6 +46,10 @@ export const Outline: Story = {
   args: { variant: 'outline', children: 'Mould Making' },
 };
 
+export const Muted: Story = {
+  args: { variant: 'muted', children: 'Mould Making' },
+};
+
 export const AllVariants: Story = {
   render: () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -56,6 +60,7 @@ export const AllVariants: Story = {
       <Badge variant="info">improvements-needed</Badge>
       <Badge variant="destructive">rejected</Badge>
       <Badge variant="outline">Mould Making</Badge>
+      <Badge variant="muted">Mould Making</Badge>
     </div>
   ),
 };

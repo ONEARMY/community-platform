@@ -13,6 +13,7 @@ const badgeVariants = cva(
         info: 'bg-info/10 text-info dark:bg-info/20',
         destructive: 'bg-destructive/10 text-destructive dark:bg-destructive/20',
         outline: 'border border-input py-1 text-sm font-normal normal-case text-muted-foreground',
+        muted: 'bg-muted py-1 text-sm font-normal normal-case text-muted-foreground',
       },
     },
     defaultVariants: {

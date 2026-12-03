@@ -46,6 +46,7 @@ export const UserProfile = ({ docs, isViewingOwnProfile, user }: IProps) => {
   const showSupport = !isMember && !!user.donationsEnabled;
   const showImpact = !!impact && !!tenantContext?.showImpact;
   const showEmptyProfileAlert = isViewingOwnProfile && isComplete === false;
+  const location = pin && [pin.administrative, pin.country].filter(Boolean).join(', ');
 
   return (
     <div
@@ -60,6 +61,7 @@ export const UserProfile = ({ docs, isViewingOwnProfile, user }: IProps) => {
         <div className="flex flex-col gap-6 p-4 sm:p-10">
           <ProfileHeader
             user={user}
+            location={location}
             onContact={
               showContact && !isViewingOwnProfile ? () => setIsContactOpen(true) : undefined
             }

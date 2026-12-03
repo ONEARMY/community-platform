@@ -18,7 +18,7 @@ export const ProfileTags = ({ tags }: IProps) => {
     <ul data-cy="ProfileTagsList" className="flex w-full flex-wrap gap-2">
       {visibleTags.map((tag) => (
         <li key={tag.id}>
-          <Badge variant="outline">{tag.name}</Badge>
+          <Badge variant="muted">{tag.name}</Badge>
         </li>
       ))}
       {hiddenCount > 0 && (
@@ -27,7 +27,7 @@ export const ProfileTags = ({ tags }: IProps) => {
             type="button"
             onClick={() => setExpanded(true)}
             aria-label={`Show ${hiddenCount} more tags`}
-            className={cn(badgeVariants({ variant: 'outline' }), 'cursor-pointer hover:bg-muted')}
+            className={cn(badgeVariants({ variant: 'muted' }), 'cursor-pointer hover:bg-border')}
           >
             +{hiddenCount}
           </button>

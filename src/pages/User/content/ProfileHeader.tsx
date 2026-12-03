@@ -15,14 +15,15 @@ import { ProfileVisitorPolicy } from './ProfileVisitorPolicy';
 
 interface IProps {
   user: Profile;
+  location?: string;
   onContact?: () => void;
   children?: React.ReactNode;
 }
 
-const chip = 'flex items-center rounded-md border border-border px-1.5 py-0.5 text-xs';
+const chip = 'flex items-center rounded-sm border border-border py-1 text-xs';
 const stat = 'flex items-center gap-2 rounded-md bg-muted px-2 py-1 text-sm';
 
-export const ProfileHeader = ({ user, onContact, children }: IProps) => {
+export const ProfileHeader = ({ user, location, onContact, children }: IProps) => {
   const { about, badges, lastActive, tags, type } = user;
   const website = type?.isSpace && user.website;
   const usefulCount = user.authorUsefulVotes?.reduce((sum, vote) => sum + vote.voteCount, 0) || 0;
@@ -102,7 +103,12 @@ export const ProfileHeader = ({ user, onContact, children }: IProps) => {
             <span className={chip}>
               <Username user={{ username: user.username, country: user.country }} isLink={false} />
             </span>
-            <span className={chip}>Joined {format(user.createdAt, 'MMMM yyyy')}</span>
+            {location && (
+              <span data-testid="profile-location" className={chip + ' px-2'}>
+                {location}
+              </span>
+            )}
+            <span className={chip + ' px-2'}>Joined {format(user.createdAt, 'MMMM yyyy')}</span>
           </div>
         </div>
 

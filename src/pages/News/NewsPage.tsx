@@ -12,7 +12,7 @@ import { AspectRatio, Box, Button, Card, Divider, Flex, Heading, Image, Text } f
 import { DisplayDate } from '@/components/ui/display-date';
 import { ProfileBadgeContentLabel } from '@/components/ui/profile-badge-label';
 import { TagList } from '@/components/ui/tag-list';
-import { CommentSectionSupabase } from '../common/CommentsSupabase/CommentSectionSupabase';
+import { CommentSection } from '../common/Comments/CommentSection';
 import { DraftTag } from '../common/Drafts/DraftTag';
 import { PollDisplay } from '../common/Polls/PollDisplay';
 import { NewsLockedImage } from './NewsLockedImage';
@@ -309,7 +309,7 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
                 padding: [3, 4],
               }}
             >
-              <CommentSectionSupabase
+              <CommentSection
                 authors={news.author?.id ? [news.author?.id] : []}
                 sourceId={news.id}
                 sourceType="news"

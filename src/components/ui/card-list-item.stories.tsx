@@ -30,7 +30,7 @@ const pin = {
 } as MapPin;
 
 const meta: Meta<typeof CardListItem> = {
-  title: 'ui/CardListItem',
+  title: 'Platform/CardListItem',
   component: CardListItem,
   args: {
     item: pin,

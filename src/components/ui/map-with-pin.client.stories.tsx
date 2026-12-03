@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { MapWithPin } from './map-with-pin.client';
 
 const meta: Meta<typeof MapWithPin> = {
-  title: 'ui/MapWithPin',
+  title: 'Platform/MapWithPin',
   component: MapWithPin,
 };
 export default meta;

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CardButton } from './card-button';
 
 const meta: Meta<typeof CardButton> = {
-  title: 'ui/CardButton',
+  title: 'Platform/CardButton',
   component: CardButton,
   args: {
     className: 'w-60',

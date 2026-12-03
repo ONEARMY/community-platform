@@ -4,7 +4,7 @@ import type { Author } from 'oa-shared';
 import { DisplayName } from './display-name';
 
 const meta: Meta<typeof DisplayName> = {
-  title: 'ui/DisplayName',
+  title: 'Platform/DisplayName',
   component: DisplayName,
 };
 export default meta;

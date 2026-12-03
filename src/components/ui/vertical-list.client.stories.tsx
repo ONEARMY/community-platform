@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { VerticalList } from './vertical-list.client';
 
 const meta: Meta<typeof VerticalList> = {
-  title: 'ui/VerticalList',
+  title: 'Platform/VerticalList',
   component: VerticalList,
 };
 export default meta;

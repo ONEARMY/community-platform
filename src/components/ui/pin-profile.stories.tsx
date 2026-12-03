@@ -30,7 +30,7 @@ const pin = {
 } as MapPin;
 
 const meta: Meta<typeof PinProfile> = {
-  title: 'ui/PinProfile',
+  title: 'Platform/PinProfile',
   component: PinProfile,
   args: { item: pin },
 };

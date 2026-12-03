@@ -43,7 +43,7 @@ const space = {
 } as MapPin;
 
 const meta: Meta<typeof CardProfile> = {
-  title: 'ui/CardProfile',
+  title: 'Platform/CardProfile',
   component: CardProfile,
   decorators: [
     (Story) => (

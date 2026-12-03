@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Map } from './map.client';
 
 const meta: Meta<typeof Map> = {
-  title: 'ui/Map',
+  title: 'Platform/Map',
   component: Map,
 };
 export default meta;

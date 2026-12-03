@@ -32,7 +32,7 @@ const pin = {
 const list = Array.from({ length: 25 }, (_, index) => ({ ...pin, id: index + 1 }));
 
 const meta: Meta<typeof MapCardList> = {
-  title: 'ui/MapCardList',
+  title: 'Platform/MapCardList',
   component: MapCardList,
   args: {
     list,

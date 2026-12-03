@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { OsmGeocoding } from './osm-geocoding';
 
 const meta: Meta<typeof OsmGeocoding> = {
-  title: 'ui/OsmGeocoding',
+  title: 'Platform/OsmGeocoding',
   component: OsmGeocoding,
   args: {
     callback: () => undefined,

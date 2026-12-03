@@ -5,7 +5,7 @@ import { Map } from './map.client';
 import { MapPin } from './map-pin.client';
 
 const meta: Meta<typeof MapPin> = {
-  title: 'ui/MapPin',
+  title: 'Platform/MapPin',
   component: MapPin,
 };
 export default meta;

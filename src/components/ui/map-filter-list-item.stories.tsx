@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MapFilterListItem } from './map-filter-list-item';
 
 const meta: Meta<typeof MapFilterListItem> = {
-  title: 'ui/MapFilterListItem',
+  title: 'Platform/MapFilterListItem',
   component: MapFilterListItem,
   args: {
     active: false,

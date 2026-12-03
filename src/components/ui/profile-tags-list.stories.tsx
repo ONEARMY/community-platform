@@ -7,7 +7,7 @@ const tags = [
 ];
 
 const meta: Meta<typeof ProfileTagsList> = {
-  title: 'ui/ProfileTagsList',
+  title: 'Platform/ProfileTagsList',
   component: ProfileTagsList,
   args: {
     tags,

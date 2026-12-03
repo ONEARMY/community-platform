@@ -32,8 +32,8 @@ describe('forbidden route', () => {
   it('shows the default message without page details', async () => {
     renderRoute('/forbidden');
 
-    expect(await screen.findByText(/You don't have the right permissions/)).toBeInTheDocument();
-    expect(screen.getByText('Report the problem')).toBeInTheDocument();
+    expect(await screen.findByText(/You don't have access to this page yet/)).toBeInTheDocument();
+    expect(screen.getByText('Let us know')).toBeInTheDocument();
   });
 
   it('shows the early-access message for research-create', async () => {
@@ -49,6 +49,6 @@ describe('forbidden route', () => {
     expect(
       await screen.findByText("You don't have permission to create news posts."),
     ).toBeInTheDocument();
-    expect(screen.getByText('Report the problem')).toBeInTheDocument();
+    expect(screen.getByText('Let us know')).toBeInTheDocument();
   });
 });

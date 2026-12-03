@@ -64,7 +64,7 @@ export const listing = {
   loadMore: 'Load More',
   locked: 'Just for members',
   loggedOut: 'Gotta log in please for the awesome power of news adding.',
-  noNews: 'No new has been added yet',
+  noNews: 'No news yet. Check back soon.',
   search: 'Search for news',
   sort: 'Sort by',
   totalComments: 'Total comments',

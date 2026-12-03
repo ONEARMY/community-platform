@@ -28,7 +28,7 @@ export const errors = {
   videoUrl: {
     both: 'Do not include both images and video',
     empty: 'Include either images or a video',
-    invalidUrl: 'Please provide a valid YouTube Url',
+    invalidUrl: "That doesn't look like a YouTube link. Try one like youtube.com/watch?v=…",
   },
 };
 

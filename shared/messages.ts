@@ -9,8 +9,7 @@ export const FRIENDLY_MESSAGES = {
   '': '',
   'auth/argument-error': 'Please provide a valid email',
   'auth/email-already-in-use': 'The email address is already in use',
-  'auth/email-changed':
-    "Roger that. We've sent you an email, please click the confirmation link to make the change happen",
+  'auth/email-changed': "We've sent you an email. Click the link in it to confirm your new email.",
   'auth/invalid-email': `That email address doesn't quite look right`,
   'auth/password-changed': 'All done. Password changed',
   'auth/user-not-found': 'No account found, typo maybe?',

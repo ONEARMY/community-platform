@@ -256,6 +256,9 @@ Thanks go to these wonderful people ([emoji key](https://allcontributors.org/doc
       <td align="center" valign="top" width="14.28%"><a href="https://www.linkedin.com/in/andredevay"><img src="https://avatars.githubusercontent.com/u/43342188?v=4&size=60" width="60px" height="60px" alt="Andre Devay"/><br /><sub><b>Andre Devay</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=andretorresdg" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://omaraldulimay.github.io"><img src="https://avatars.githubusercontent.com/u/120497558?v=4&size=60" width="60px" height="60px" alt="Omar Abdullah"/><br /><sub><b>Omar Abdullah</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=omaraldulimay" title="Code">💻</a></td>
     </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/MAmmaadTehseen"><img src="https://avatars.githubusercontent.com/u/97141225?v=4&size=60" width="60px" height="60px" alt="Muhammad Ammaad Tehseen"/><br /><sub><b>Muhammad Ammaad Tehseen</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=MAmmaadTehseen" title="Code">💻</a></td>
+    </tr>
   </tbody>
 </table>
 

@@ -4,7 +4,7 @@ import { Button } from './button';
 import Close from './icons/close.svg?react';
 
 const meta: Meta<typeof Banner> = {
-  title: 'ui/Banner',
+  title: 'Feedback/Banner',
   component: Banner,
   args: {
     children: 'Hey there! 👋 Please complete your profile before posting!',

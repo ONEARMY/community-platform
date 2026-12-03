@@ -646,6 +646,7 @@ export type Database = {
           id: number;
           image_url: string;
           is_audience: boolean;
+          is_disabled: boolean;
           name: string;
           premium_tier: number | null;
           tenant_id: string;
@@ -659,6 +660,7 @@ export type Database = {
           id?: number;
           image_url: string;
           is_audience?: boolean;
+          is_disabled?: boolean;
           name: string;
           premium_tier?: number | null;
           tenant_id: string;
@@ -672,6 +674,7 @@ export type Database = {
           id?: number;
           image_url?: string;
           is_audience?: boolean;
+          is_disabled?: boolean;
           name?: string;
           premium_tier?: number | null;
           tenant_id?: string;
@@ -1564,6 +1567,9 @@ export type Database = {
           site_url: string;
           supported_modules: string | null;
           tenant_id: string;
+          welcome_email_content: Json | null;
+          welcome_email_from_name: string | null;
+          welcome_email_subject: string | null;
         };
         Insert: {
           academy_resource?: string | null;
@@ -1602,6 +1608,9 @@ export type Database = {
           site_url: string;
           supported_modules?: string | null;
           tenant_id: string;
+          welcome_email_content?: Json | null;
+          welcome_email_from_name?: string | null;
+          welcome_email_subject?: string | null;
         };
         Update: {
           academy_resource?: string | null;
@@ -1640,6 +1649,9 @@ export type Database = {
           site_url?: string;
           supported_modules?: string | null;
           tenant_id?: string;
+          welcome_email_content?: Json | null;
+          welcome_email_from_name?: string | null;
+          welcome_email_subject?: string | null;
         };
         Relationships: [];
       };
@@ -1720,6 +1732,10 @@ export type Database = {
           total_count: number;
           username: string;
         }[];
+      };
+      get_admin_notification_stats: {
+        Args: { p_tenant_id: string; p_weeks?: number };
+        Returns: Json;
       };
       get_author_vote_counts: {
         Args: { author_id: number };

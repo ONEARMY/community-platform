@@ -1,7 +1,9 @@
 import {
+  BellIcon,
   ChevronRightIcon,
   FlaskConicalIcon,
   LibraryIcon,
+  MailIcon,
   MapPinIcon,
   MessageCircleQuestionMarkIcon,
   MessageSquareIcon,
@@ -32,6 +34,8 @@ const ADMIN_NAV_ITEMS = [
     items: [
       { label: 'Overview', href: '/admin/users' },
       { label: 'Supporters', href: '/admin/supporters' },
+      { label: 'Organisations', href: '/admin/organisations' },
+      { label: 'Welcome email', href: '/admin/settings/welcome-email' },
     ],
   },
   {
@@ -45,12 +49,17 @@ const ADMIN_NAV_ITEMS = [
   {
     label: 'Library',
     icon: LibraryIcon,
-    items: [{ label: 'Projects' }, { label: 'Remakes', href: '/admin/remakes' }],
+    items: [
+      { label: 'Projects', href: '/admin/projects' },
+      { label: 'Remakes', href: '/admin/remakes' },
+    ],
   },
-  { label: 'Research', icon: FlaskConicalIcon },
+  { label: 'Research', href: '/admin/research', icon: FlaskConicalIcon },
   { label: 'Questions', href: '/admin/questions', icon: MessageCircleQuestionMarkIcon },
   { label: 'Map', href: '/admin/map-pins', icon: MapPinIcon },
   { label: 'Comments', href: '/admin/comments', icon: MessageSquareIcon },
+  { label: 'Messages', href: '/admin/messages', icon: MailIcon },
+  { label: 'Notifications', href: '/admin/notifications', icon: BellIcon },
   {
     label: 'Settings',
     icon: SettingsIcon,

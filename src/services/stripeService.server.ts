@@ -711,7 +711,9 @@ export class StripeAdminService {
   ): Promise<void> {
     const profileId = await this.getProfileIdByAuthId(authId, tenantId);
     if (!profileId) {
-      console.warn('No profile found for auth_id:', authId);
+      logger.warn(
+        `Account ${authId} has a paid subscription but no profile in tenant ${tenantId}, so it did not get a badge.`,
+      );
       return;
     }
 
@@ -740,11 +742,14 @@ export class StripeAdminService {
     }
 
     // Assign the new badge
-    const { error: insertError } = await this.client.from('profile_badges_relations').insert({
-      profile_id: profileId,
-      profile_badge_id: badgeId,
-      tenant_id: tenantId,
-    });
+    const { error: insertError } = await this.client.from('profile_badges_relations').upsert(
+      {
+        profile_id: profileId,
+        profile_badge_id: badgeId,
+        tenant_id: tenantId,
+      },
+      { onConflict: 'profile_id,profile_badge_id', ignoreDuplicates: true },
+    );
     if (insertError) {
       throw insertError;
     }
@@ -753,7 +758,9 @@ export class StripeAdminService {
   async removeTierBadges(authId: string, tenantId: string): Promise<void> {
     const profileId = await this.getProfileIdByAuthId(authId, tenantId);
     if (!profileId) {
-      console.warn('No profile found for auth_id:', authId);
+      logger.info(
+        `Account ${authId} has no profile in tenant ${tenantId}, so there are no badges to remove. No action needed.`,
+      );
       return;
     }
 

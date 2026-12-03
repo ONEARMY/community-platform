@@ -7,6 +7,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: 'bg-secondary text-secondary-foreground',
+        softblue: 'bg-softblue text-xs/normal text-caption rounded-s px-1 py-1',
         success: 'bg-success/10 text-success dark:bg-success/20',
         warning: 'bg-warning/10 text-warning dark:bg-warning/20',
         info: 'bg-info/10 text-info dark:bg-info/20',

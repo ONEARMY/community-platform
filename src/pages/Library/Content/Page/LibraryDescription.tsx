@@ -1,6 +1,6 @@
-import { Category, ContentStatistics, ModerationStatus, TagList } from 'oa-components';
+import { Category, ContentStatistics } from 'oa-components';
 import type { Profile, Project } from 'oa-shared';
-import { DifficultyLevelRecord, PremiumTier } from 'oa-shared';
+import { DifficultyLevelRecord, ModerationRecord, PremiumTier } from 'oa-shared';
 import { useMemo } from 'react';
 import { ClientOnly } from 'remix-utils/client-only';
 import DifficultyLevel from 'src/assets/icons/icon-difficulty-level.svg';
@@ -8,11 +8,14 @@ import TimeNeeded from 'src/assets/icons/icon-time-needed.svg';
 import { DownloadWrapper } from 'src/common/DownloadWrapper';
 import { userHasPremiumTier } from 'src/common/PremiumTierWrapper';
 import { buildStatisticsLabel, capitalizeFirstLetter, hasAdminRights } from 'src/utils/helpers';
+import { MODERATION_BADGE_VARIANTS } from 'src/utils/moderation';
 import { createUsefulStatistic } from 'src/utils/statistics';
 import { Box, Card, Divider, Flex, Heading, Image, Text } from 'theme-ui';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { DisplayDate } from '@/components/ui/display-date';
 import { LinkifyText } from '@/components/ui/linkify-text';
+import { TagList } from '@/components/ui/tag-list';
 import { UsefulButton } from '@/components/ui/useful-button';
 import { Username } from '@/components/ui/username';
 
@@ -138,7 +141,7 @@ export const LibraryDescription = ({
           </Flex>
 
           <Flex sx={{ marginTop: 'auto', flexDirection: 'column', gap: 1 }}>
-            <TagList tags={item.tags.map((t) => ({ label: t.name }))} />
+            <TagList tags={item.tags.map((t) => t.name)} />
             <DownloadWrapper
               contentType="projects"
               authorProfileId={item.author?.id}
@@ -196,10 +199,13 @@ export const LibraryDescription = ({
           </Box>
 
           {!item.isDraft && item.moderation !== 'accepted' && (
-            <ModerationStatus
-              status={item.moderation}
-              sx={{ top: 3, position: 'absolute', right: 3, fontSize: 2 }}
-            />
+            <Badge
+              variant={MODERATION_BADGE_VARIANTS[item.moderation]}
+              className="absolute top-4 right-4"
+              data-cy={`moderationstatus-${item.moderation}`}
+            >
+              {ModerationRecord[item.moderation]}
+            </Badge>
           )}
         </Box>
       </Flex>

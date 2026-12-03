@@ -38,6 +38,8 @@ describe('AdminSidebar', () => {
       'Questions',
       'Map',
       'Comments',
+      'Messages',
+      'Notifications',
       'Settings',
     ]);
   });
@@ -46,10 +48,32 @@ describe('AdminSidebar', () => {
     renderAt('/admin/remakes');
 
     expect(screen.getByRole('link', { name: 'Remakes' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Projects/ })).not.toBeInTheDocument();
-    expect(screen.getByText('Projects').parentElement).toHaveAttribute('aria-disabled', 'true');
-    expect(screen.getByRole('button', { name: /Research/ })).toBeDisabled();
-    expect(screen.getAllByText('Coming soon')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/admin/projects');
+    expect(screen.queryByText('Coming soon')).not.toBeInTheDocument();
+  });
+
+  it('links Notifications to its admin page', () => {
+    renderAt('/admin/notifications');
+
+    expect(screen.getByRole('link', { name: 'Notifications' })).toHaveAttribute(
+      'href',
+      '/admin/notifications',
+    );
+    expect(screen.getByRole('link', { name: 'Notifications' })).toHaveAttribute('data-active');
+  });
+
+  it('links Research to its admin page', () => {
+    renderAt('/admin/research');
+
+    expect(screen.getByRole('link', { name: 'Research' })).toHaveAttribute('href', '/admin/research');
+    expect(screen.getByRole('link', { name: 'Research' })).toHaveAttribute('data-active');
+  });
+
+  it('links Messages to its admin page', () => {
+    renderAt('/admin/messages');
+
+    expect(screen.getByRole('link', { name: 'Messages' })).toHaveAttribute('href', '/admin/messages');
+    expect(screen.getByRole('link', { name: 'Messages' })).toHaveAttribute('data-active');
   });
 
   it('opens the section containing the current page', () => {

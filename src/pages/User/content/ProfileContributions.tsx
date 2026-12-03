@@ -63,11 +63,7 @@ export const ProfileContributions = ({ docs }: IProps) => {
   const visibleSections = sections.filter(({ items }) => items.length);
 
   if (!visibleSections.length) {
-    return (
-      <Card variant="outline" data-testid="empty-contributions">
-        <CardContent variant="muted">No contributions yet</CardContent>
-      </Card>
-    );
+    return <span className="text-muted-foreground">No contributions yet</span>;
   }
 
   return (

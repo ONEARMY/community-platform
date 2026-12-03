@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { RadiusSample, TokenTable } from '../../../../../.storybook/foundations';
+
+<Meta title="Foundations/Radii" />
+
+# Radii
+
+Corner radii are Tailwind theme tokens defined in `src/styles/ui-globals.css`. Most of the scale is worked out from `--radius` (0.75rem).
+
+## Scale
+
+<TokenTable>
+  <RadiusSample token="radius-unit" className="rounded-unit" description="One spacing unit" />
+  <RadiusSample token="radius-sm" className="rounded-sm" />
+  <RadiusSample token="radius-md" className="rounded-md" />
+  <RadiusSample token="radius-lg" className="rounded-lg" />
+  <RadiusSample token="radius-xl" className="rounded-xl" />
+</TokenTable>
+
+## Named radii
+
+<TokenTable>
+  <RadiusSample token="radius-card" className="rounded-card" description="Cards" />
+  <RadiusSample token="radius-card-flat" className="rounded-card-flat" description="Flat cards" />
+  <RadiusSample token="radius-checkbox" className="rounded-checkbox" description="Checkboxes" />
+  <RadiusSample token="radius-flag" className="rounded-flag" description="Country flags" />
+</TokenTable>

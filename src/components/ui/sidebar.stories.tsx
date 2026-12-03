@@ -16,7 +16,7 @@ import {
 } from './sidebar';
 
 const meta: Meta<typeof Sidebar> = {
-  title: 'ui/Sidebar',
+  title: 'Navigation/Sidebar',
   component: Sidebar,
 };
 export default meta;
@@ -82,4 +82,25 @@ export const Default: Story = {
 
 export const CollapsibleIcon: Story = {
   render: () => SidebarDemo('icon'),
+};
+
+export const MenuButtonVariants: Story = {
+  render: () => (
+    <SidebarProvider style={{ minHeight: 0 }}>
+      <SidebarMenu className="w-64">
+        {(['default', 'outline'] as const).map((variant) =>
+          (['sm', 'default', 'lg'] as const).map((size) => (
+            <SidebarMenuItem key={`${variant}-${size}`}>
+              <SidebarMenuButton variant={variant} size={size}>
+                <FolderIcon />
+                <span>
+                  {variant}, {size}
+                </span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )),
+        )}
+      </SidebarMenu>
+    </SidebarProvider>
+  ),
 };

@@ -47,6 +47,7 @@
   --color-background: var(--background);
   --color-green: var(--green);
   --color-softblue: var(--softblue);
+  --color-blue: var(--blue);
   --color-highlight: var(--highlight);
   --color-highlight-hover: var(--highlight-hover);
   --color-outline: var(--outline);
@@ -58,7 +59,7 @@
   --color-link: var(--link);
   --color-supporter-cta: var(--supporter-cta-color, #bfdeba);
   --spacing: 0.3125rem;
-  --radius-s: var(--spacing);
+  --radius-unit: var(--spacing);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -70,6 +71,7 @@
   --radius-control-sm: min(var(--radius-md), 12px);
   --radius-card: 15px;
   --radius-card-flat: 5px;
+  --radius-banner: 10px;
   --radius-checkbox: 4px;
   --radius-flag: 3px;
   --text-control-sm: 0.8rem;
@@ -129,6 +131,7 @@
   --sidebar-ring: oklch(0.708 0 0);
   --green: #00c3a9;
   --softblue: #e2edf7;
+  --blue: #83ceeb;
   --highlight: #20b7eb;
   --highlight-hover: #97cdeb;
   --outline: #1b1b1b;

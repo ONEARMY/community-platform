@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './button';
+import ChevronLeft from './icons/chevron-left.svg?react';
+import ChevronRight from './icons/chevron-right.svg?react';
+import Search from './icons/search.svg?react';
 
 const meta: Meta<typeof Button> = {
-  title: 'ui/Button',
+  title: 'Primitives/Button',
   component: Button,
   args: {
     children: 'Button',
@@ -19,7 +22,6 @@ export const Default: Story = {
 export const Secondary: Story = {
   args: { variant: 'secondary' },
 };
-
 
 export const Outline: Story = {
   args: { variant: 'outline' },
@@ -65,6 +67,91 @@ export const AllVariants: Story = {
       <Button {...args} variant="link">
         Link
       </Button>
+    </div>
+  ),
+};
+
+const variants = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const;
+
+const sizes = ['xs', 'sm', 'default', 'lg'] as const;
+
+const iconSizes = ['icon-xs', 'icon-sm', 'icon', 'icon-lg'] as const;
+
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+      {sizes.map((size) => (
+        <Button key={size} {...args} size={size}>
+          {size}
+        </Button>
+      ))}
+    </div>
+  ),
+};
+
+export const IconSizes: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+      {iconSizes.map((size) => (
+        <Button key={size} {...args} size={size} aria-label={`Search (${size})`}>
+          <Search />
+        </Button>
+      ))}
+    </div>
+  ),
+};
+
+export const WithIcon: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+      <Button {...args}>
+        <ChevronLeft data-icon="inline-start" />
+        Back
+      </Button>
+      <Button {...args}>
+        Next
+        <ChevronRight data-icon="inline-end" />
+      </Button>
+      <Button {...args} variant="outline" size="sm">
+        <Search data-icon="inline-start" />
+        Search
+      </Button>
+    </div>
+  ),
+};
+
+export const Disabled: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+      {variants.map(
+        (variant) => (
+          <Button key={variant} {...args} variant={variant} disabled>
+            {variant}
+          </Button>
+        ),
+      )}
+    </div>
+  ),
+};
+
+export const LongLabel: Story = {
+  args: { children: 'Download the full set of build instructions and drawings' },
+};
+
+export const VariantsBySize: Story = {
+  render: (args) => (
+    <div style={{ display: 'grid', gap: 12 }}>
+      {sizes.map((size) => (
+        <div key={size} style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+          {variants.map(
+            (variant) => (
+              <Button key={variant} {...args} variant={variant} size={size}>
+                {variant} {size}
+              </Button>
+            ),
+          )}
+        </div>
+      ))}
     </div>
   ),
 };

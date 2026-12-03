@@ -4,8 +4,16 @@ import { Button } from './button';
 import { ConfirmModal, type ConfirmModalProps } from './confirm-modal';
 
 const meta: Meta<typeof ConfirmModal> = {
-  title: 'ui/ConfirmModal',
+  title: 'Overlays/ConfirmModal',
   component: ConfirmModal,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Use ConfirmModal to ask the user to confirm an action before it happens, especially one that is destructive or hard to undo (delete, reject, leave with unsaved changes). It takes a message and confirm text, and can require a checkbox. For anything with more content than a question, use Dialog.',
+      },
+    },
+  },
 };
 export default meta;
 

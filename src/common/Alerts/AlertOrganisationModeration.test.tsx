@@ -12,10 +12,6 @@ vi.mock('src/stores/Profile/profile.store', () => ({
   useProfileStore: mockUseProfileStore,
 }));
 
-vi.mock('oa-components', () => ({
-  Banner: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}));
-
 const renderWith = (moderation: Moderation | null, hasProfile = true) => {
   mockUseProfileStore.mockReturnValue({ profile: hasProfile ? { moderation } : null });
   return render(

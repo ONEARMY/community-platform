@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { UsefulButton, type UsefulButtonProps } from './useful-button';
 
 const meta = {
-  title: 'ui/UsefulButton',
+  title: 'Platform/UsefulButton',
   component: UsefulButton,
   args: {
     isLoggedIn: true,

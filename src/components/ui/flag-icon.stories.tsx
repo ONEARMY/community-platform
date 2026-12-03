@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FlagIcon } from './flag-icon';
 
 const meta: Meta<typeof FlagIcon> = {
-  title: 'ui/FlagIcon',
+  title: 'Platform/FlagIcon',
   component: FlagIcon,
   args: {
     countryCode: 'GB',

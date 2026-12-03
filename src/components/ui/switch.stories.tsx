@@ -3,7 +3,7 @@ import { Label } from './label';
 import { Switch } from './switch';
 
 const meta: Meta<typeof Switch> = {
-  title: 'ui/Switch',
+  title: 'Forms/Switch',
   component: Switch,
 };
 export default meta;

@@ -1,0 +1,69 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const uiDir = __dirname;
+
+const storyGroups = [
+  'Foundations',
+  'Primitives',
+  'Forms',
+  'Feedback',
+  'Overlays',
+  'Navigation',
+  'Platform',
+  'Patterns',
+];
+
+const notComponents: string[] = [];
+
+const files = readdirSync(uiDir, { recursive: true, encoding: 'utf8' }).map((file) =>
+  relative(uiDir, join(uiDir, file)),
+);
+
+const storyFiles = files.filter((file) => file.endsWith('.stories.tsx'));
+
+const componentFiles = files.filter(
+  (file) =>
+    file.endsWith('.tsx') &&
+    !file.endsWith('.stories.tsx') &&
+    !file.endsWith('.test.tsx') &&
+    !notComponents.includes(file),
+);
+
+const themeBlock =
+  readFileSync(join(uiDir, '../../styles/ui-globals.css'), 'utf8').match(
+    /@theme inline \{([\s\S]*?)\n\}/,
+  )?.[1] ?? '';
+
+const colourTokens = [...themeBlock.matchAll(/(--color-[\w-]+):/g)].map((match) => match[1]);
+
+const colourPage = readFileSync(join(uiDir, 'docs/foundations/colour.mdx'), 'utf8');
+
+describe('Platform UI Storybook coverage', () => {
+  it('finds the colour tokens in ui-globals.css', () => {
+    expect(colourTokens.length).toBeGreaterThan(0);
+  });
+
+  it.each(componentFiles)('%s has a matching stories file', (file) => {
+    expect(storyFiles).toContain(file.replace(/\.tsx$/, '.stories.tsx'));
+  });
+
+  it.each(storyFiles)('%s is in a known sidebar group', (file) => {
+    const source = readFileSync(join(uiDir, file), 'utf8');
+    const title = source.match(/title:\s*['"]([^'"]+)['"]/)?.[1];
+
+    expect(title).toBeDefined();
+    expect(storyGroups).toContain(title?.split('/')[0]);
+  });
+
+  it.each(colourTokens)('%s is documented on the Colour page', (token) => {
+    expect(colourPage).toContain(`token="${token}"`);
+  });
+
+  it('only allowlists files that exist', () => {
+    for (const file of notComponents) {
+      expect(files).toContain(file);
+    }
+  });
+});

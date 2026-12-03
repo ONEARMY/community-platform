@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Avatar, AvatarFallback, AvatarImage } from './avatar';
+import avatar from './fixtures/avatar.svg';
 
 const meta: Meta<typeof Avatar> = {
-  title: 'ui/Avatar',
+  title: 'Primitives/Avatar',
   component: Avatar,
 };
 export default meta;
@@ -12,7 +13,7 @@ type Story = StoryObj<typeof Avatar>;
 export const Default: Story = {
   render: () => (
     <Avatar>
-      <AvatarImage src="https://i.pravatar.cc/80?img=12" alt="Ada Lovelace" />
+      <AvatarImage src={avatar} alt="Ada Lovelace" />
       <AvatarFallback>AL</AvatarFallback>
     </Avatar>
   ),
@@ -32,7 +33,7 @@ export const Sizes: Story = {
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       {['size-6', 'size-8', 'size-12', 'size-16'].map((size) => (
         <Avatar key={size} className={size}>
-          <AvatarImage src="https://i.pravatar.cc/80?img=12" alt="Ada Lovelace" />
+          <AvatarImage src={avatar} alt="Ada Lovelace" />
           <AvatarFallback>AL</AvatarFallback>
         </Avatar>
       ))}
@@ -52,8 +53,23 @@ export const Bordered: Story = {
 export const Square: Story = {
   render: () => (
     <Avatar shape="rounded" className="size-16">
-      <AvatarImage src="https://picsum.photos/seed/news/80" alt="News hero" />
+      <AvatarImage src={avatar} alt="News hero" />
       <AvatarFallback>NW</AvatarFallback>
     </Avatar>
+  ),
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="flex items-center gap-3 bg-muted p-3">
+      {(['circle', 'rounded'] as const).map((shape) =>
+        [false, true].map((ring) => (
+          <Avatar key={`${shape}-${ring}`} shape={shape} ring={ring} className="size-12">
+            <AvatarImage src={avatar} alt="Ada Lovelace" />
+            <AvatarFallback>AL</AvatarFallback>
+          </Avatar>
+        )),
+      )}
+    </div>
   ),
 };

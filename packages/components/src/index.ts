@@ -18,7 +18,6 @@ export { FieldTextarea } from './FieldTextarea/FieldTextarea';
 export { FollowButton } from './FollowButton/FollowButton';
 export { FollowIcon } from './FollowIcon/FollowIcon';
 export { GlobalStyles } from './GlobalStyles/GlobalStyles';
-export { Guidelines } from './Guidelines/Guidelines';
 export { HeroBanner } from './HeroBanner/HeroBanner';
 export { useImageLightbox } from './hooks/useImageLightbox';
 export { Icon } from './Icon/Icon';

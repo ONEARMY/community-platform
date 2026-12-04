@@ -12,10 +12,15 @@ const avatarVariants = cva('relative flex size-8 shrink-0 overflow-hidden select
       true: 'ring-2 ring-background',
       false: '',
     },
+    bordered: {
+      true: 'border-2 border-outline',
+      false: '',
+    },
   },
   defaultVariants: {
     shape: 'circle',
     ring: false,
+    bordered: false,
   },
 });
 
@@ -23,12 +28,13 @@ function Avatar({
   className,
   shape = 'circle',
   ring = false,
+  bordered = false,
   ...props
 }: AvatarPrimitive.Root.Props & VariantProps<typeof avatarVariants>) {
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
-      className={cn(avatarVariants({ shape, ring, className }))}
+      className={cn(avatarVariants({ shape, ring, bordered, className }))}
       {...props}
     />
   );

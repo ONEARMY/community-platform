@@ -31,6 +31,10 @@ export const Email: Story = {
   args: { type: 'email', placeholder: 'you@example.com' },
 };
 
+export const Filled: Story = {
+  args: { variant: 'filled', defaultValue: 'Precious Plastic' },
+};
+
 export const FormField: Story = {
   render: () => (
     <div className="flex w-64 flex-col gap-2">

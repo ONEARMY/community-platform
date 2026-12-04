@@ -8,6 +8,7 @@ declare global {
       adminAction(action: AdminAction, name: string): Chainable<void>;
       expectActionBlocked(name: string, reason: string): Chainable<void>;
       confirmDialog(): Chainable<void>;
+      closeDialog(): Chainable<void>;
       saveDialog(): Chainable<void>;
       expectFormError(error: string): Chainable<void>;
       expectFieldError(field: string): Chainable<void>;
@@ -59,6 +60,13 @@ Cypress.Commands.add('confirmDialog', () => {
   logStep('confirmDialog', 'Confirm dialog');
 
   clickOnly(cy.get(DIALOG_FOOTER_BUTTONS, quiet).filter(isNotCancel, quiet));
+});
+
+Cypress.Commands.add('closeDialog', () => {
+  logStep('closeDialog', 'Close dialog');
+
+  clickOnly(cy.contains(`${DIALOG} button`, 'Close', quiet));
+  cy.get(DIALOG, quiet).should('not.exist');
 });
 
 Cypress.Commands.add('saveDialog', () => {

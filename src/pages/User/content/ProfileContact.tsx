@@ -1,69 +1,65 @@
 import type { Profile } from 'oa-shared';
-import { useContext } from 'react';
-import { ClientOnly } from 'remix-utils/client-only';
 import { UserAction } from 'src/common/UserAction';
-import { TenantContext } from 'src/pages/common/TenantContext';
 import { isUserContactable } from 'src/utils/helpers';
-import { Box, Flex } from 'theme-ui';
-import WebsiteIcon from '@/components/ui/icons/website.svg?react';
-import { UserContactFormAvailable } from '../contact';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import SendIcon from '@/components/ui/icons/send.svg?react';
+import { UserContactFormAvailable, UserContactNotLoggedIn } from '../contact';
 import { UserContactForm } from '../contact/UserContactForm';
-import { UserContactFormNotLoggedIn } from '../contact/UserContactFormNotLoggedIn';
 
 interface IProps {
   user: Profile;
   isViewingOwnProfile: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
-export const ProfileContact = ({ user, isViewingOwnProfile }: IProps) => {
-  const isUserProfileContactable = isUserContactable(user);
-  const tenantContext = useContext(TenantContext);
-  const shouldShowContactOutput = !tenantContext?.noMessaging;
+export const ProfileContact = ({ user, isViewingOwnProfile, open, onOpenChange }: IProps) => {
+  const isContactable = isUserContactable(user);
 
   return (
-    <Flex sx={{ flexDirection: 'column' }}>
-      {shouldShowContactOutput && (
-        <Box data-cy="UserContactWrapper">
-          <ClientOnly fallback={<></>}>
-            {() => (
+    <div data-cy="UserContactWrapper" className="flex flex-col">
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogTrigger
+          render={
+            <Button
+              data-cy="SendMessageButton"
+              aria-disabled={isViewingOwnProfile && !isContactable}
+            />
+          }
+        >
+          <SendIcon data-icon="inline-start" aria-hidden="true" />
+          Send message
+        </DialogTrigger>
+        <DialogContent variant="soft" className="sm:max-w-lg">
+          {isViewingOwnProfile ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>Messages</DialogTitle>
+              </DialogHeader>
+              <UserContactFormAvailable isUserProfileContactable={isContactable} />
+            </>
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle>Send a message to {user.displayName}</DialogTitle>
+                <DialogDescription>Your message will be sent to their email</DialogDescription>
+              </DialogHeader>
               <UserAction
-                loggedIn={
-                  isViewingOwnProfile ? (
-                    <UserContactFormAvailable isUserProfileContactable={isUserProfileContactable} />
-                  ) : (
-                    <UserContactForm user={user} />
-                  )
-                }
-                loggedOut={
-                  isUserProfileContactable ? (
-                    <UserContactFormNotLoggedIn user={user} />
-                  ) : (
-                    <UserContactFormNotLoggedIn user={user} />
-                  )
-                }
+                loggedIn={<UserContactForm user={user} />}
+                loggedOut={<UserContactNotLoggedIn displayName={user.displayName} />}
               />
-            )}
-          </ClientOnly>
-        </Box>
-      )}
-
-      {user.website && (
-        <Flex sx={{ flexDirection: 'column', gap: '0.5rem', marginTop: '1rem' }}>
-          <span>Website</span>
-          <span className="inline-flex items-center gap-2">
-            <WebsiteIcon aria-hidden="true" className="size-5 shrink-0" />
-            <a
-              href={user.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cy="profile-website"
-              className="hover:underline"
-            >
-              {user.website}
-            </a>
-          </span>
-        </Flex>
-      )}
-    </Flex>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 };

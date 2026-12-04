@@ -29,6 +29,7 @@ export const MemberBadge = (props: Props) => {
       width={badgeSize}
       height={badgeSize}
       title={profileType.displayName}
+      alt={profileType.displayName}
       src={
         badgeSize > MINIMUM_SIZE && !useLowDetailVersion
           ? profileType.imageUrl || badge

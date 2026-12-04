@@ -1,3 +1,5 @@
+import type { IUserSignUpDetails } from '../utils/TestUtils';
+
 export {};
 
 interface ExpectedNewNotification {
@@ -12,6 +14,7 @@ declare global {
     interface Chainable {
       clearServiceWorkers(): Promise<void>;
       clearNotifications(): Chainable<void>;
+      createUser(user: IUserSignUpDetails, options?: { complete?: boolean }): Chainable<null>;
       expectNewNotification(notification: ExpectedNewNotification): Chainable<void>;
       expectNoNewNotification(): Chainable<void>;
       expectListedItemCount(table: 'projects' | 'questions' | 'research'): Chainable<void>;
@@ -52,6 +55,11 @@ Cypress.Commands.add('step', (message: string) => {
     displayName: 'step',
     message: [`**${message}**`],
   });
+});
+
+Cypress.Commands.add('createUser', (user, options) => {
+  Cypress.log({ displayName: 'createUser', message: user.username });
+  return cy.task<null>('createUser', { user, complete: !!options?.complete }, { log: false });
 });
 
 Cypress.Commands.add('expectListedItemCount', (table) => {

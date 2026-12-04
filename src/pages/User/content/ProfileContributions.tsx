@@ -62,7 +62,7 @@ export const ProfileContributions = ({ docs }: IProps) => {
   const visibleSections = sections.filter(({ items }) => items.length);
 
   if (!visibleSections.length) {
-    return <span className="text-muted-foreground">No contributions yet</span>;
+    return null;
   }
 
   return (

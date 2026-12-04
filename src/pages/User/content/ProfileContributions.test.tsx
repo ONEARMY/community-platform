@@ -52,13 +52,12 @@ describe('ProfileContributions', () => {
     expect(screen.queryByRole('button', { name: /See more/i })).not.toBeInTheDocument();
   });
 
-  it('renders an empty card when there are no contributions', () => {
-    render(
+  it('renders nothing when there are no contributions', () => {
+    const { container } = render(
       <MemoryRouter>
         <ProfileContributions docs={{ projects: [], research: [], answers: [] }} />
       </MemoryRouter>,
     );
-    expect(screen.getByText('No contributions yet')).toBeInTheDocument();
-    expect(screen.queryByText('Accepted answers')).not.toBeInTheDocument();
+    expect(container).toBeEmptyDOMElement();
   });
 });

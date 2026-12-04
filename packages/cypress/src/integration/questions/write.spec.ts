@@ -24,9 +24,9 @@ describe('[Question]', () => {
       const updatedExpectedSlug = updatedRandomId + '-real-health-cost-of-plastic';
       const updatedQuestionDescription = `${initialQuestionDescription} and super awesome goggles`;
 
+      cy.visit('/questions');
       const user = generateNewUserDetails();
-      cy.createUser(user);
-      cy.signIn(user.email, user.password);
+      cy.signUpNewUser(user);
 
       cy.step("Can't add question with an incomplete profile");
       cy.visit('/questions');
@@ -175,9 +175,10 @@ describe('[Question]', () => {
       const expectedSlug = title.replace(/\s/g, '-').replace(/\?/g, '');
       const description = 'This question will be deleted shortly after creation.';
 
+      cy.visit('/questions');
       const user = generateNewUserDetails();
-      cy.createUser(user, { complete: true });
-      cy.signIn(user.email, user.password);
+      cy.signUpNewUser(user);
+      cy.completeUserProfile(user.username);
 
       cy.step('Create a question to delete');
       cy.visit('/questions/create');

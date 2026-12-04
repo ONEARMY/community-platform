@@ -63,6 +63,17 @@ export default defineConfig({
           return await supabaseService.countListedItems(table);
         },
 
+        async 'createUser'({
+          user,
+          complete,
+        }: {
+          user: { email: string; password: string; username: string };
+          complete: boolean;
+        }) {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          return await supabaseService.createUser(user, complete);
+        },
+
         async 'seed database'() {
           if (!supabaseUrl || !supabaseKey) {
             throw new Error(

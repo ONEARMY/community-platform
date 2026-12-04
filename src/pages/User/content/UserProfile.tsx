@@ -45,6 +45,7 @@ export const UserProfile = ({ docs, isViewingOwnProfile, user }: IProps) => {
 
   const showSupport = !isMember && !!user.donationsEnabled;
   const showImpact = !!impact && !!tenantContext?.showImpact;
+  const hasContributions = !!(docs.projects.length || docs.research.length || docs.answers.length);
   const showEmptyProfileAlert = isViewingOwnProfile && isComplete === false;
   const location = pin && [pin.administrative, pin.country].filter(Boolean).join(', ');
 
@@ -102,16 +103,18 @@ export const UserProfile = ({ docs, isViewingOwnProfile, user }: IProps) => {
         </div>
       </Card>
 
-      <Card variant="outline">
-        <div className="flex flex-col gap-10 px-4 sm:px-10">
-          <ProfileContributions docs={docs} />
-          {showImpact && (
-            <section className="flex flex-col gap-4">
-              <Impact impact={impact} user={user} />
-            </section>
-          )}
-        </div>
-      </Card>
+      {(hasContributions || showImpact) && (
+        <Card variant="outline">
+          <div className="flex flex-col gap-10 px-4 sm:px-10">
+            <ProfileContributions docs={docs} />
+            {showImpact && (
+              <section className="flex flex-col gap-4">
+                <Impact impact={impact} user={user} />
+              </section>
+            )}
+          </div>
+        </Card>
+      )}
     </div>
   );
 };

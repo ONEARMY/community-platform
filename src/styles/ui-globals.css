@@ -136,9 +136,10 @@
   --highlight-hover: #97cdeb;
   --outline: #1b1b1b;
   --footer: #27272c;
-  --caption: #4b5563;
-  --success: oklch(0.508 0.118 165.612);
-  --warning: oklch(0.473 0.137 46.201);
+  --caption: #6b7280;
+  --link: #2a61ba;
+  --success: oklch(0.596 0.145 163.225);
+  --warning: oklch(0.666 0.179 58.318);
   --info: oklch(0.546 0.245 262.881);
 }
 

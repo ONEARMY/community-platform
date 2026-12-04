@@ -20,7 +20,7 @@ const CATEGORY_TYPE_OPTIONS = [
 export const Default: Story = {
   render: () => (
     <Select items={CATEGORY_TYPE_OPTIONS}>
-      <SelectTrigger className="w-48">
+      <SelectTrigger className="w-48" aria-label="Type">
         <SelectValue placeholder="Select a type" />
       </SelectTrigger>
       <SelectContent>
@@ -37,7 +37,7 @@ export const Default: Story = {
 export const WithDefaultValue: Story = {
   render: () => (
     <Select items={CATEGORY_TYPE_OPTIONS} defaultValue="projects">
-      <SelectTrigger className="w-48">
+      <SelectTrigger className="w-48" aria-label="Type">
         <SelectValue placeholder="Select a type" />
       </SelectTrigger>
       <SelectContent>
@@ -54,7 +54,7 @@ export const WithDefaultValue: Story = {
 export const Disabled: Story = {
   render: () => (
     <Select items={CATEGORY_TYPE_OPTIONS} disabled>
-      <SelectTrigger className="w-48">
+      <SelectTrigger className="w-48" aria-label="Type">
         <SelectValue placeholder="Select a type" />
       </SelectTrigger>
       <SelectContent>

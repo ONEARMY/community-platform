@@ -35,7 +35,7 @@ If you changed anything under `src/pages/`, `src/components/`, `packages/compone
 2. Attach to the PR description:
    - a **before** and **after** screenshot,
    - the same view at **mobile width** (375px),
-   - for `src/components/ui/`, a screenshot from Storybook (`bun run storybook:ui`, port 6008).
+   - for `src/components/ui/`, a screenshot from Storybook (`bun run storybook:ui`, port 6008), including one at the `mobile` viewport.
 
 A PR that changes UI with no screenshot will be closed. "It should work" is not acceptable.
 

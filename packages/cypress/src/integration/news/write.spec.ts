@@ -148,12 +148,10 @@ describe('[News.Write]', () => {
     const content = 'PRO Badger update';
 
     cy.step('Create a new (non-badge) user');
-    cy.visit('/news');
     const user = generateNewUserDetails();
-    cy.signUpNewUser(user);
+    cy.createUser(user);
 
     cy.step('Create a news item');
-    cy.logout();
     const creator = getTenantUser(users.admin);
 
     cy.signIn(creator.email, creator.password);

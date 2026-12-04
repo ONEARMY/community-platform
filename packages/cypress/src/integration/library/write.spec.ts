@@ -276,8 +276,7 @@ describe('[Library]', () => {
 
     it('[By Incomplete Profile User]', () => {
       const user = generateNewUserDetails();
-      cy.createUser(user);
-      cy.signIn(user.email, user.password);
+      cy.signUpNewUser(user);
 
       cy.step("Can't add to library");
       cy.visit('/library');

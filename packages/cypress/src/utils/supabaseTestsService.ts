@@ -63,59 +63,6 @@ export class SupabaseTestsService {
     await Promise.all([...toDelete].map((id) => this.adminClient.auth.admin.deleteUser(id)));
   }
 
-  async createUser(
-    user: { email: string; password: string; username: string },
-    complete: boolean,
-  ) {
-    const { data: profileType, error: profileTypeError } = await this.adminClient
-      .from('profile_types')
-      .select('id')
-      .eq('name', 'member')
-      .eq('tenant_id', this.tenantId)
-      .single();
-
-    if (profileTypeError) {
-      throw new Error(`Looking up member profile type failed: ${profileTypeError.message}`);
-    }
-
-    const authUser = await this.adminClient.auth.admin.createUser({
-      email: user.email,
-      password: user.password,
-      email_confirm: true,
-    });
-
-    if (authUser.error) {
-      throw new Error(`Failed to create user ${user.email}: ${authUser.error.message}`);
-    }
-
-    const completeFields = complete
-      ? {
-          username: user.username,
-          display_name: user.username,
-          about: `${user.username} profile description.`,
-          photo: (
-            await this.client.storage
-              .from(this.tenantId)
-              .upload(`profiles/${user.username}.png`, new Blob())
-          ).data,
-        }
-      : { display_name: '' };
-
-    const { error } = await this.adminClient.from('profiles').insert({
-      auth_id: authUser.data.user.id,
-      tenant_id: this.tenantId,
-      profile_type: profileType.id,
-      signup_source: 'sign_up',
-      ...completeFields,
-    });
-
-    if (error) {
-      throw new Error(`Failed to create profile for ${user.email}: ${error.message}`);
-    }
-
-    return null;
-  }
-
   async countListedItems(table: 'projects' | 'questions' | 'research') {
     let query = this.client
       .from(table)

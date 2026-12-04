@@ -5,6 +5,15 @@ import { defineConfig } from 'cypress';
 
 import { SupabaseTestsService } from './src/utils/supabaseTestsService';
 
+const timed = async <T>(label: string, run: () => Promise<T>): Promise<T> => {
+  const start = performance.now();
+  try {
+    return await run();
+  } finally {
+    console.log(`[timing] ${label}: ${((performance.now() - start) / 1000).toFixed(2)}s`);
+  }
+};
+
 export default defineConfig({
   defaultCommandTimeout: 15000,
   watchForFileChanges: true,
@@ -59,6 +68,11 @@ export default defineConfig({
           return profile ?? null;
         },
 
+        async 'countListedItems'(table: 'projects' | 'questions' | 'research') {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          return await supabaseService.countListedItems(table);
+        },
+
         async 'seed database'() {
           if (!supabaseUrl || !supabaseKey) {
             throw new Error(
@@ -67,32 +81,42 @@ export default defineConfig({
           }
 
           const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
-          await supabaseService.createStorage(tenantId);
 
-          const [profileImages, { profile_types }, { profile_badges }, { profile_tags }, { tags }] =
-            await Promise.all([
-              supabaseService.seedProfileImages(),
-              supabaseService.seedProfileTypes(),
-              supabaseService.seedBadges(),
-              supabaseService.seedProfileTags(),
-              supabaseService.seedTags(),
-            ]);
+          await timed('seed database', async () => {
+            await timed('seed storage', () => supabaseService.createStorage(tenantId));
 
-          const { profiles } = await supabaseService.seedAccounts(
-            profile_badges.data,
-            profile_tags.data,
-            profile_types.data,
-            profileImages,
-          );
+            const [profileImages, { profile_types }, { profile_badges }, { profile_tags }, { tags }] =
+              await timed('seed lookups', () =>
+                Promise.all([
+                  supabaseService.seedProfileImages(),
+                  supabaseService.seedProfileTypes(),
+                  supabaseService.seedBadges(),
+                  supabaseService.seedProfileTags(),
+                  supabaseService.seedTags(),
+                ]),
+              );
 
-          await Promise.all([
-            supabaseService.seedMap(profiles),
-            supabaseService.seedQuestions(profiles),
-            supabaseService.seedNews(profiles, tags),
-            supabaseService.seedResearch(profiles, tags),
-            supabaseService.seedLibrary(profiles, tags),
-            supabaseService.seedTenantSettings(),
-          ]);
+            const { profiles } = await timed('seed accounts', () =>
+              supabaseService.seedAccounts(
+                profile_badges.data,
+                profile_tags.data,
+                profile_types.data,
+                profileImages,
+              ),
+            );
+
+            await timed('seed content', () =>
+              Promise.all([
+                supabaseService.seedMap(profiles),
+                supabaseService.seedQuestions(profiles),
+                supabaseService.seedNews(profiles, tags),
+                supabaseService.seedResearch(profiles, tags),
+                supabaseService.seedLibrary(profiles, tags),
+                supabaseService.seedTenantSettings(),
+              ]),
+            );
+          });
+
           return null;
         },
         async 'clear database'() {
@@ -102,39 +126,35 @@ export default defineConfig({
 
           const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
 
-          await supabaseService.clearDatabase(
-            [
-              'categories',
-              'comments',
-              'news',
-              'research',
-              'research_updates',
-              'notifications',
-              'notifications_preferences',
-              'profiles',
-              'questions',
-              'projects',
-              'project_steps',
-              'tags',
-              'profile_badges',
-              'profile_badges_relations',
-              'profile_tags',
-              'profile_tags_relations',
-              'profile_types',
-              'tenant_settings',
-              'organisation_applications',
-              'news_badges_relations',
-              'poll_votes',
-              'poll_options',
-              'polls',
-              'useful_votes',
-              'map_pins',
-            ],
-            tenantId,
-          );
+          await timed('clear database', async () => {
+            await timed('clear accounts', () => supabaseService.deleteAccounts());
 
-          await supabaseService.clearStorage(tenantId);
-          await supabaseService.deleteAccounts();
+            await timed('clear tables', () =>
+              supabaseService.clearDatabase(
+                [
+                  'comments',
+                  'questions',
+                  'news',
+                  'research',
+                  'projects',
+                  'categories',
+                  'tags',
+                  'profile_badges',
+                  'profile_tags',
+                  'profile_types',
+                  'tenant_settings',
+                  'poll_votes',
+                  'poll_options',
+                  'polls',
+                  'organisation_applications',
+                  'profiles',
+                ],
+                tenantId,
+              ),
+            );
+
+            await timed('clear storage', () => supabaseService.clearStorage(tenantId));
+          });
 
           return null;
         },

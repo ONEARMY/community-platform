@@ -183,13 +183,20 @@ Cypress.Commands.add('fillSignInForm', (email: string, password: string) => {
 });
 
 Cypress.Commands.add('signIn', (email: string, password: string) => {
-  cy.fillSignInForm(email, password);
-  cy.location('pathname').should('not.include', '/sign-in');
+  cy.session(
+    email,
+    () => {
+      cy.fillSignInForm(email, password);
+      cy.location('pathname').should('not.include', '/sign-in');
+    },
+    { validate: () => cy.request('/api/profile') },
+  );
+  cy.visit('/');
   cy.get('[data-cy=user-menu]').should('exist');
 });
 
 Cypress.Commands.add('logout', () => {
-  cy.request('/logout');
+  cy.clearAllCookies();
 });
 
 Cypress.Commands.add('fillIntroTitle', (intro: string) => {

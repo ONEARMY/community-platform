@@ -79,3 +79,8 @@ export const AllVariants: Story = {
     </div>
   ),
 };
+
+export const Mobile: Story = {
+  ...Right,
+  globals: { viewport: { value: 'mobile' } },
+};

@@ -8,7 +8,7 @@ const expectForbidden = (path: string) => {
   cy.visit(path);
   cy.location('pathname').should('eq', '/forbidden');
   cy.location('search').should('eq', '?page=admin');
-  cy.contains('h1', 'Restricted area');
+  cy.contains('h1', "You can't open this page");
 };
 
 describe('[Admin - Access]', () => {

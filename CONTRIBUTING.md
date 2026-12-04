@@ -108,6 +108,10 @@ We expect code to follow standard practices:
 - Extend existing functions over creating new ones.
 - Don't add code comments.
 
+### Interface text
+
+All text people see follows our [Tone of voice guide](./docs/tone-of-voice.md). Keep it in the feature's `labels.ts` file, not inline in components.
+
 ## ✅ Testing
 
 Writing tests is crucial for maintaining a robust and reliable codebase. Tests provide a safety net that helps catch errors and unintended behaviour changes before they reach production. Keep them simple and as easy to read as the other code.

@@ -55,6 +55,16 @@ Storybook is the design reference for this library, not just a dev harness. Keep
 - No summaries of your own reasoning, no changelog of your process, no restating the diff, no emoji headings you invented.
 - Link the issue: `Closes #123`.
 
+## Interface text
+
+Read [docs/tone-of-voice.md](./docs/tone-of-voice.md) before writing or changing any text people see: labels, buttons, headings, placeholders, toasts, errors, empty pages, emails.
+
+- **Never write interface text inline in a component.** Put it in the feature's `labels.ts` and import it. See [Where text lives](./docs/tone-of-voice.md#where-text-lives).
+- Follow [Words we use](./docs/tone-of-voice.md#words-we-use) exactly: "log in" not "sign in", "map pin" not "location", "organisation" not "organization", "project" not "guide".
+- Sentence case, UK spelling, no emoji, no slang. Sentences under 15 words.
+- Match the energy to the moment with [Tone by situation](./docs/tone-of-voice.md#tone-by-situation). Errors say what happened and how to fix it. Deletes ask a question and say what it means.
+- If you change copy that a unit or e2e test looks for, update the test in the same PR.
+
 ## Code style
 
 See the [style guide](./CONTRIBUTING.md#-style-guide). In short:

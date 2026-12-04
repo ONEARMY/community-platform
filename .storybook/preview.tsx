@@ -88,6 +88,28 @@ const preview: Preview = {
         ],
       },
     },
+    a11y: {
+      test: 'todo',
+    },
+    viewport: {
+      options: {
+        mobile: {
+          name: 'Mobile (375px)',
+          styles: { width: '375px', height: '812px' },
+          type: 'mobile',
+        },
+        'desktop-nav': {
+          name: 'Desktop nav breakpoint (832px)',
+          styles: { width: '832px', height: '900px' },
+          type: 'tablet',
+        },
+        desktop: {
+          name: 'Desktop (1280px)',
+          styles: { width: '1280px', height: '900px' },
+          type: 'desktop',
+        },
+      },
+    },
     actions: { argTypesRegex: '^on[A-Z].*' },
     controls: {
       matchers: {

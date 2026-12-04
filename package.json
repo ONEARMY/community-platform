@@ -151,6 +151,7 @@
     "@semantic-release/git": "10.0.1",
     "@snaplet/copycat": "6.0.0",
     "@snaplet/seed": "0.98.0",
+    "@storybook/addon-a11y": "10.6.0",
     "@storybook/addon-docs": "10.6.0",
     "@storybook/addon-links": "10.6.0",
     "@storybook/react": "10.6.0",

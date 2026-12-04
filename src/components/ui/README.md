@@ -101,6 +101,8 @@ Every component in this folder has a `*.stories.tsx` next to it. A story file sh
 - **Show every variant and size** the component exposes through `cva`, plus an `AllVariants` grid.
 - **Show every state it can be in:** disabled, invalid, loading, empty and long content. Form controls show a label, help text and an error message together.
 - **Render the same every time.** Use fixtures or the seeded faker from `preview.tsx`, and no remote images.
+- **Cover mobile** if the layout changes below the `desktop-nav` breakpoint: add a story at the `mobile` viewport.
+- **Pass the Accessibility panel** in every tenant theme.
 
 ### Docs pages
 

@@ -12,6 +12,7 @@ const meta: Meta<typeof ColorInput> = {
   },
   args: {
     value: '#fee77b',
+    'aria-label': 'Primary colour',
   },
 };
 export default meta;
@@ -64,10 +65,10 @@ export const FormField: Story = {
 export const States: Story = {
   render: () => (
     <div className="grid w-64 gap-3">
-      <ColorInputHarness value="#fee77b" />
-      <ColorInputHarness value="" placeholder="#fff0b4" />
-      <ColorInputHarness value="#fee77b" disabled />
-      <ColorInputHarness value="not a colour" aria-invalid />
+      <ColorInputHarness value="#fee77b" aria-label="Default" />
+      <ColorInputHarness value="" placeholder="#fff0b4" aria-label="Empty" />
+      <ColorInputHarness value="#fee77b" disabled aria-label="Disabled" />
+      <ColorInputHarness value="not a colour" aria-invalid aria-label="Invalid" />
     </div>
   ),
 };

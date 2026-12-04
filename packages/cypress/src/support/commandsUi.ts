@@ -182,16 +182,22 @@ Cypress.Commands.add('fillSignInForm', (email: string, password: string) => {
   cy.get('[data-cy=submit]').should('be.enabled').click();
 });
 
+const signInLandingPaths = new Map<string, string>();
+
 Cypress.Commands.add('signIn', (email: string, password: string) => {
   cy.session(
     email,
     () => {
       cy.fillSignInForm(email, password);
-      cy.location('pathname').should('not.include', '/sign-in');
+      cy.location('pathname')
+        .should('not.include', '/sign-in')
+        .then((pathname) => {
+          signInLandingPaths.set(email, pathname);
+        });
     },
     { validate: () => cy.request('/api/profile') },
   );
-  cy.visit('/');
+  cy.then(() => cy.visit(signInLandingPaths.get(email) || '/'));
   cy.get('[data-cy=user-menu]').should('exist');
 });
 

@@ -10,7 +10,6 @@ export default defineConfig({
   watchForFileChanges: true,
   chromeWebSecurity: false,
   video: true,
-  keystrokeDelay: 0,
   reporter: 'junit',
   reporterOptions: {
     mochaFile: 'coverage/out-[hash].xml',

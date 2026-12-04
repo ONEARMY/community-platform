@@ -4,6 +4,7 @@ export { discussions } from './discussions';
 export { mapPins } from './mappins';
 export { messages } from './messages';
 export { news } from './news';
+export { organisations } from './organisations';
 export { profileTags } from './profileTags';
 export { profileTypes } from './profileTypes';
 export { projects } from './projects';

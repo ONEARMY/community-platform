@@ -1,16 +1,19 @@
 export {};
 
-type AdminAction = 'Edit' | 'Delete' | 'Disable' | 'Enable';
+type AdminAction = 'Edit' | 'Delete' | 'Disable' | 'Enable' | 'Moderate';
 
 declare global {
   namespace Cypress {
     interface Chainable {
       adminAction(action: AdminAction, name: string): Chainable<void>;
-      expectActionBlocked(name: string, reason: string): Chainable<void>;
+      expectDeleteBlocked(name: string, reason: string): Chainable<void>;
       confirmDialog(): Chainable<void>;
       saveDialog(): Chainable<void>;
       expectFormError(error: string): Chainable<void>;
       expectFieldError(field: string): Chainable<void>;
+      selectOption(label: string, option: string): Chainable<void>;
+      selectDialogOption(label: string, option: string): Chainable<void>;
+      typeInDialog(label: string, text: string): Chainable<void>;
     }
   }
 }
@@ -21,6 +24,7 @@ const DIALOG = '[data-slot=dialog-content]';
 const DIALOG_FOOTER_BUTTONS = `${DIALOG} [data-slot=dialog-footer] button`;
 const DIALOG_SUBMIT_BUTTON = `${DIALOG} button[type=submit]`;
 const DIALOG_LABELS = `${DIALOG} label`;
+const SELECT_OPTIONS = '[data-slot=select-item]';
 const TOAST_MESSAGE = '[data-cy=toast-message]';
 
 const logStep = (displayName: string, message: string) => {
@@ -41,14 +45,29 @@ const clickOnly = (elements: Cypress.Chainable<JQuery<HTMLElement>>) => {
   elements.should('have.length', 1).click(quiet);
 };
 
+const findInputFor = (labels: Cypress.Chainable<JQuery<HTMLElement>>) =>
+  labels.should('have.length', 1).then(($label) => {
+    const label = $label.text().trim();
+    const inputId = $label.attr('for');
+
+    expect(inputId, `"for" attribute on label "${label}"`).to.be.a('string').and.not.be.empty;
+
+    return cy.get(`#${CSS.escape(inputId as string)}`, quiet);
+  });
+
+const chooseOption = (labels: Cypress.Chainable<JQuery<HTMLElement>>, option: string) => {
+  findInputFor(labels).click(quiet);
+  clickOnly(cy.get(SELECT_OPTIONS, quiet).filter(hasText(option), quiet));
+};
+
 Cypress.Commands.add('adminAction', (action: AdminAction, name: string) => {
   logStep('adminAction', `Click "${action}" on: ${name}`);
 
   clickOnly(findByLabel(`${action} ${name}`));
 });
 
-Cypress.Commands.add('expectActionBlocked', (name: string, reason: string) => {
-  logStep('expectActionBlocked', `Expect "${name}" can't be deleted: ${reason}`);
+Cypress.Commands.add('expectDeleteBlocked', (name: string, reason: string) => {
+  logStep('expectDeleteBlocked', `Expect "${name}" can't be deleted: ${reason}`);
 
   findByLabel(`Delete ${name}`).should('not.exist');
   clickOnly(findByLabel(`Can't delete ${name}`));
@@ -78,19 +97,27 @@ Cypress.Commands.add('expectFieldError', (field: string) => {
   logStep('expectFieldError', `Expect form error on field: ${field}`);
 
   cy.get(DIALOG, quiet).should('be.visible');
-  cy.get(DIALOG_LABELS, quiet)
-    .filter(hasText(field), quiet)
-    .should('have.length', 1)
-    .invoke(quiet, 'attr', 'for')
-    .then((inputId) => {
-      expect(inputId, `"for" attribute on label "${field}"`).to.be.a('string').and.not.be.empty;
+  findInputFor(cy.get(DIALOG_LABELS, quiet).filter(hasText(field), quiet)).should(($input) => {
+    const isInvalid = $input.is(':invalid, [aria-invalid=true]');
 
-      cy.get('body', quiet).should(($body) => {
-        const input = $body.find(`#${CSS.escape(inputId as string)}`);
-        const isInvalid = input.is(':invalid, [aria-invalid=true]');
+    expect(isInvalid, `input for label "${field}" is invalid`).to.equal(true);
+  });
+});
 
-        expect(input, `input for label "${field}"`).to.have.length(1);
-        expect(isInvalid, `input for label "${field}" is invalid`).to.equal(true);
-      });
-    });
+Cypress.Commands.add('selectOption', (label: string, option: string) => {
+  logStep('selectOption', `Choose "${option}" in: ${label}`);
+
+  chooseOption(cy.get('label', quiet).not(DIALOG_LABELS).filter(hasText(label), quiet), option);
+});
+
+Cypress.Commands.add('selectDialogOption', (label: string, option: string) => {
+  logStep('selectDialogOption', `Choose "${option}" in dialog: ${label}`);
+
+  chooseOption(cy.get(DIALOG_LABELS, quiet).filter(hasText(label), quiet), option);
+});
+
+Cypress.Commands.add('typeInDialog', (label: string, text: string) => {
+  logStep('typeInDialog', `Type in dialog field "${label}": ${text}`);
+
+  findInputFor(cy.get(DIALOG_LABELS, quiet).filter(hasText(label), quiet)).type(text, quiet);
 });

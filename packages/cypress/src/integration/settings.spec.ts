@@ -186,9 +186,12 @@ describe('[Settings]', () => {
     cy.get('[data-cy="userImage"]').should('have.attr', 'src').and('include', userImage);
     cy.get('[data-cy="profile-cover-image"]').should('have.attr', 'src').and('include', coverImage);
 
-    cy.step('Updated settings display on contact section');
-    cy.contains(`Other users are able to contact you`);
     cy.get('[data-cy="profile-website"]').should('have.attr', 'href', website);
+
+    cy.step('Own contact button explains that others can contact you');
+    cy.get('[data-cy=SendMessageButton]').click();
+    cy.contains(`Other users are able to contact you`);
+    cy.closeDialog();
   });
 });
 
@@ -268,7 +271,7 @@ describe('[Precious Plastic]', () => {
     cy.step('Can see visitor policy');
     cy.get('[data-cy=tag-openToVisitors]').contains(visitorType).click();
     cy.get('[data-cy=VisitorModal]').contains(visitorDetails);
-    cy.get('[data-cy="close"]').click();
+    cy.closeDialog();
 
     cy.step('Set and display impact data');
     cy.visit('/settings');

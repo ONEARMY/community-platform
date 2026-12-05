@@ -2,7 +2,7 @@ import { MOCK_DATA } from '../../data';
 import { getTenantUser } from '../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
-const question = MOCK_DATA.questions[0];
+const question = MOCK_DATA.questions.find(({ slug }) => slug === 'question-for-admin-to-delete')!;
 
 describe('[Admin - Questions]', () => {
   it('[Admin can manage questions]', () => {

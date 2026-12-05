@@ -1,4 +1,6 @@
 // cypress.config.ts
+import fs from 'node:fs';
+
 import { defineConfig } from 'cypress';
 
 import { SupabaseTestsService } from './src/utils/supabaseTestsService';
@@ -29,6 +31,15 @@ export default defineConfig({
       const supabaseKey = config.env.SUPABASE_SERVICE_ROLE_KEY;
       const tenantId = config.env.TENANT_ID;
 
+      on('after:spec', (_spec, results) => {
+        const failed = results?.tests?.some((test) =>
+          test.attempts.some((attempt) => attempt.state === 'failed'),
+        );
+        if (results?.video && !failed) {
+          fs.rmSync(results.video, { force: true });
+        }
+      });
+
       on('task', {
         log(message) {
           console.log(message);
@@ -47,6 +58,11 @@ export default defineConfig({
           return profile ?? null;
         },
 
+        async 'countListedItems'(table: 'projects' | 'questions' | 'research') {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          return await supabaseService.countListedItems(table);
+        },
+
         async 'seed database'() {
           if (!supabaseUrl || !supabaseKey) {
             throw new Error(
@@ -55,12 +71,18 @@ export default defineConfig({
           }
 
           const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+
           await supabaseService.createStorage(tenantId);
 
-          const profileImages = await supabaseService.seedProfileImages();
-          const { profile_types } = await supabaseService.seedProfileTypes();
-          const { profile_badges } = await supabaseService.seedBadges();
-          const { profile_tags } = await supabaseService.seedProfileTags();
+          const [profileImages, { profile_types }, { profile_badges }, { profile_tags }, { tags }] =
+            await Promise.all([
+              supabaseService.seedProfileImages(),
+              supabaseService.seedProfileTypes(),
+              supabaseService.seedBadges(),
+              supabaseService.seedProfileTags(),
+              supabaseService.seedTags(),
+            ]);
+
           const { profiles } = await supabaseService.seedAccounts(
             profile_badges.data,
             profile_tags.data,
@@ -68,14 +90,15 @@ export default defineConfig({
             profileImages,
           );
 
-          await supabaseService.seedMap(profiles);
+          await Promise.all([
+            supabaseService.seedMap(profiles),
+            supabaseService.seedQuestions(profiles),
+            supabaseService.seedNews(profiles, tags),
+            supabaseService.seedResearch(profiles, tags),
+            supabaseService.seedLibrary(profiles, tags),
+            supabaseService.seedTenantSettings(),
+          ]);
 
-          const { tags } = await supabaseService.seedTags();
-          await supabaseService.seedQuestions(profiles);
-          await supabaseService.seedNews(profiles, tags);
-          await supabaseService.seedResearch(profiles, tags);
-          await supabaseService.seedLibrary(profiles, tags);
-          await supabaseService.seedTenantSettings();
           return null;
         },
         async 'clear database'() {
@@ -85,39 +108,31 @@ export default defineConfig({
 
           const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
 
+          await supabaseService.deleteAccounts();
+
           await supabaseService.clearDatabase(
             [
-              'categories',
               'comments',
+              'questions',
               'news',
               'research',
-              'research_updates',
-              'notifications',
-              'notifications_preferences',
-              'profiles',
-              'questions',
               'projects',
-              'project_steps',
+              'categories',
               'tags',
               'profile_badges',
-              'profile_badges_relations',
               'profile_tags',
-              'profile_tags_relations',
               'profile_types',
               'tenant_settings',
-              'organisation_applications',
-              'news_badges_relations',
               'poll_votes',
               'poll_options',
               'polls',
-              'useful_votes',
-              'map_pins',
+              'organisation_applications',
+              'profiles',
             ],
             tenantId,
           );
 
           await supabaseService.clearStorage(tenantId);
-          await supabaseService.deleteAccounts();
 
           return null;
         },

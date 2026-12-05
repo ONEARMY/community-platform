@@ -14,6 +14,7 @@ declare global {
       clearNotifications(): Chainable<void>;
       expectNewNotification(notification: ExpectedNewNotification): Chainable<void>;
       expectNoNewNotification(): Chainable<void>;
+      expectListedItemCount(table: 'projects' | 'questions' | 'research'): Chainable<void>;
       expectToast(text: string): Chainable<void>;
       interceptAddressSearchFetch(addressResponse): Chainable<void>;
       interceptAddressReverseFetch(addressResponse): Chainable<void>;
@@ -50,6 +51,14 @@ Cypress.Commands.add('step', (message: string) => {
   Cypress.log({
     displayName: 'step',
     message: [`**${message}**`],
+  });
+});
+
+Cypress.Commands.add('expectListedItemCount', (table) => {
+  Cypress.log({ displayName: 'expectListedItemCount', message: `Expect the ${table} item count` });
+
+  cy.task<number>('countListedItems', table, { log: false }).then((count) => {
+    cy.contains(new RegExp(`\\b${count} items?\\b`), { log: false });
   });
 });
 

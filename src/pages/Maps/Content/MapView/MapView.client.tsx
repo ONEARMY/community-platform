@@ -1,10 +1,11 @@
 import type { LatLngExpression, Map as LeafletMap } from 'leaflet';
-// biome-ignore lint/suspicious/noShadowRestrictedNames: this is an external library import
-import { Button, Map } from 'oa-components';
+import { Button } from 'oa-components';
 import { useCallback, useContext, useEffect, useRef } from 'react';
 import { useMapEvents } from 'react-leaflet';
 import { Box, Flex } from 'theme-ui';
 import { useDebouncedCallback } from 'use-debounce';
+// biome-ignore lint/suspicious/noShadowRestrictedNames: this is an external library import
+import { Map } from '@/components/ui/map.client';
 import { MapContext } from '../../MapContext';
 import { ButtonZoomIn } from './ButtonZoomIn.client';
 import { Clusters } from './Cluster.client';

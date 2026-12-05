@@ -16,3 +16,8 @@ export const Default: Story = {
 export const LongSiteName: Story = {
   args: { siteName: 'Project Kamp Community Platform' },
 };
+
+export const Mobile: Story = {
+  ...Default,
+  globals: { viewport: { value: 'mobile' } },
+};

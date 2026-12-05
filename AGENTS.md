@@ -35,7 +35,7 @@ If you changed anything under `src/pages/`, `src/components/`, `packages/compone
 2. Attach to the PR description:
    - a **before** and **after** screenshot,
    - the same view at **mobile width** (375px),
-   - for `src/components/ui/`, a screenshot from Storybook (`bun run storybook:ui`, port 6008).
+   - for `src/components/ui/`, a screenshot from Storybook (`bun run storybook:ui`, port 6008), including one at the `mobile` viewport.
 
 A PR that changes UI with no screenshot will be closed. "It should work" is not acceptable.
 
@@ -45,6 +45,7 @@ Storybook is the design reference for this library, not just a dev harness. Keep
 
 - **New or changed component:** add or update its `*.stories.tsx`, following the [story checklist](./src/components/ui/README.md#story-checklist).
 - **Changed a token in `src/styles/ui-globals.css`:** update the matching page in `src/components/ui/docs/foundations/`.
+- **Added a tenant, or a new tenant colour:** add it to `.storybook/tenants.ts`.
 
 `bun run test:unit` checks that every component has stories in a known sidebar group and that every colour token is documented. Fix the failure; do not add to the allowlist to get around it.
 

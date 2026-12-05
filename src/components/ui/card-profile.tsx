@@ -18,6 +18,8 @@ type CardProfileProps = {
 
 type CardDetailsProps = Required<CardProfileProps>;
 
+// Leaflet colours every link inside the map blue (`.leaflet-container a`), which beats the
+// button's own text colour when it renders as a link, so the colour is forced here.
 function SendMessageButton({ item }: { item: MapPin }) {
   const username = item.profile?.username;
   const isContactable = (item.profile?.isContactable ?? true) && username;
@@ -29,7 +31,7 @@ function SendMessageButton({ item }: { item: MapPin }) {
   return (
     <Button
       size="sm"
-      className="self-end"
+      className="self-end text-primary-foreground!"
       nativeButton={false}
       render={
         <Link to={`/u/${username}#contact`} target="_blank" data-cy="PinProfileMessageLink" />

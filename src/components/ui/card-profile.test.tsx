@@ -45,6 +45,12 @@ describe('CardProfile', () => {
     expect(await findByText('Send Message')).toBeInTheDocument();
   });
 
+  it('keeps the message link text dark so the map link colour does not apply', async () => {
+    const { findByText } = renderInRouter(<CardProfile item={pin(false)} />);
+
+    expect((await findByText('Send Message')).closest('a')).toHaveClass('text-primary-foreground!');
+  });
+
   it('hides the message link when the profile is not contactable', async () => {
     const { findByTestId, queryByText } = renderInRouter(
       <CardProfile item={pin(false, false)} />,

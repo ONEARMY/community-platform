@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority';
-import { visitorDisplayData } from 'oa-components';
 import type { Profile, ProfileTag, UserVisitorPreferencePolicy } from 'oa-shared';
 import { cn } from '@/lib/utils';
+import { visitorDisplayData } from './visitorDisplayData';
 
 const profileTagVariants = cva('rounded-full border font-heading', {
   variants: {

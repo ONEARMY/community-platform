@@ -32,6 +32,31 @@ export const Flat: Story = {
   ),
 };
 
+export const Flush: Story = {
+  render: () => (
+    <Card variant="flush" style={{ width: 320 }}>
+      <div className="aspect-hero rounded-t-card bg-muted" />
+      <div className="flex flex-col gap-2 p-4">
+        <h2 className="m-0 font-heading text-card-heading">Profile</h2>
+        <span className="text-sm text-muted-foreground">
+          Outlined, no padding, so media sits edge to edge.
+        </span>
+      </div>
+    </Card>
+  ),
+};
+
+export const Panel: Story = {
+  render: () => (
+    <Card variant="panel" style={{ width: 320 }}>
+      <h2 className="m-0 font-heading text-3xl">Main profile</h2>
+      <span className="text-sm text-muted-foreground">
+        Outlined from sm up, edge-to-edge with a shadow below.
+      </span>
+    </Card>
+  ),
+};
+
 const profileTypeCounts = [
   { name: 'Member', count: 812 },
   { name: 'Space', count: 46 },

@@ -23,6 +23,10 @@ export const Disabled: Story = {
   args: { disabled: true, defaultValue: 'Cannot edit this' },
 };
 
+export const Filled: Story = {
+  args: { variant: 'filled', defaultValue: 'A short description of this category.' },
+};
+
 export const Invalid: Story = {
   args: { 'aria-invalid': true, defaultValue: 'Too short' },
 };
@@ -35,6 +39,7 @@ export const AllVariants: Story = {
   render: () => (
     <div className="grid w-80 gap-3">
       <Textarea aria-label="Default" placeholder="Default" />
+      <Textarea aria-label="Filled" variant="filled" placeholder="Filled" />
       <Textarea aria-label="Caption" variant="caption" placeholder="Caption" />
     </div>
   ),

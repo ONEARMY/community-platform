@@ -41,6 +41,15 @@ export const Sizes: Story = {
   ),
 };
 
+export const Bordered: Story = {
+  render: () => (
+    <Avatar bordered className="size-16">
+      <AvatarImage src="https://i.pravatar.cc/80?img=12" alt="Ada Lovelace" />
+      <AvatarFallback>AL</AvatarFallback>
+    </Avatar>
+  ),
+};
+
 export const Square: Story = {
   render: () => (
     <Avatar shape="rounded" className="size-16">

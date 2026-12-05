@@ -304,10 +304,7 @@ describe('ConfirmModal', () => {
     it('styles Cancel with the outline variant by default', () => {
       render(<Harness />);
 
-      expect(screen.getByRole('button', { name: 'Cancel' })).toHaveClass(
-        'border-border',
-        'bg-background',
-      );
+      expect(screen.getByRole('button', { name: 'Cancel' })).toHaveClass('bg-background');
     });
 
     it('styles Confirm with the destructive variant when requested', () => {

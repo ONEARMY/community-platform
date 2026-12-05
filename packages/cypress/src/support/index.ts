@@ -17,5 +17,3 @@ import './commands';
 import './commandsUi';
 import './commandsAdmin';
 import './rules';
-
-Cypress.Keyboard.defaults({ keystrokeDelay: 0 });

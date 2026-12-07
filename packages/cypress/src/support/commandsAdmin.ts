@@ -6,6 +6,8 @@ declare global {
   namespace Cypress {
     interface Chainable {
       adminAction(action: AdminAction, name: string): Chainable<void>;
+      adminRowAction(action: AdminAction, rowText: string): Chainable<void>;
+      expectRowActionsDisabled(rowText: string): Chainable<void>;
       expectDeleteBlocked(name: string, reason: string): Chainable<void>;
       confirmDialog(): Chainable<void>;
       closeDialog(): Chainable<void>;
@@ -25,6 +27,8 @@ const DIALOG = '[data-slot=dialog-content]';
 const DIALOG_FOOTER_BUTTONS = `${DIALOG} [data-slot=dialog-footer] button`;
 const DIALOG_SUBMIT_BUTTON = `${DIALOG} button[type=submit]`;
 const DIALOG_LABELS = `${DIALOG} label`;
+const DIALOG_FIELDS = `${DIALOG} :is(input, textarea, select)`;
+const CONFIRM_MODAL_BUTTONS = '[data-slot=confirm-modal] button';
 const SELECT_OPTIONS = '[data-slot=select-item]';
 const TOAST_MESSAGE = '[data-cy=toast-message]';
 
@@ -40,7 +44,16 @@ const hasText = (text: string) => (_: number, element: HTMLElement) =>
 
 const isNotCancel = (_: number, element: HTMLElement) => element.innerText.trim() !== 'Cancel';
 
+const isLabelledBy = (label: string) => (_: number, element: HTMLElement) =>
+  element.getAttribute('aria-label') === label ||
+  Array.from((element as HTMLInputElement).labels ?? []).some(
+    (labelElement) => labelElement.innerText.trim() === label,
+  );
+
 const findByLabel = (label: string) => cy.get('[aria-label]', quiet).filter(hasLabel(label), quiet);
+
+const findRowActions = (action: AdminAction, rowText: string) =>
+  cy.contains('tr', rowText, quiet).find(`button[aria-label^="${action} "]`, quiet);
 
 const clickOnly = (elements: Cypress.Chainable<JQuery<HTMLElement>>) => {
   elements.should('have.length', 1).click(quiet);
@@ -67,6 +80,18 @@ Cypress.Commands.add('adminAction', (action: AdminAction, name: string) => {
   clickOnly(findByLabel(`${action} ${name}`));
 });
 
+Cypress.Commands.add('adminRowAction', (action: AdminAction, rowText: string) => {
+  logStep('adminRowAction', `Click "${action}" on the row with: ${rowText}`);
+
+  clickOnly(findRowActions(action, rowText));
+});
+
+Cypress.Commands.add('expectRowActionsDisabled', (rowText: string) => {
+  logStep('expectRowActionsDisabled', `Expect no actions on the row with: ${rowText}`);
+
+  cy.contains('tr', rowText, quiet).find('button', quiet).should('be.disabled');
+});
+
 Cypress.Commands.add('expectDeleteBlocked', (name: string, reason: string) => {
   logStep('expectDeleteBlocked', `Expect "${name}" can't be deleted: ${reason}`);
 
@@ -78,7 +103,9 @@ Cypress.Commands.add('expectDeleteBlocked', (name: string, reason: string) => {
 Cypress.Commands.add('confirmDialog', () => {
   logStep('confirmDialog', 'Confirm dialog');
 
-  clickOnly(cy.get(DIALOG_FOOTER_BUTTONS, quiet).filter(isNotCancel, quiet));
+  clickOnly(
+    cy.get(`${DIALOG_FOOTER_BUTTONS}, ${CONFIRM_MODAL_BUTTONS}`, quiet).filter(isNotCancel, quiet),
+  );
 });
 
 Cypress.Commands.add('closeDialog', () => {
@@ -127,5 +154,9 @@ Cypress.Commands.add('selectDialogOption', (label: string, option: string) => {
 Cypress.Commands.add('typeInDialog', (label: string, text: string) => {
   logStep('typeInDialog', `Type in dialog field "${label}": ${text}`);
 
-  findInputFor(cy.get(DIALOG_LABELS, quiet).filter(hasText(label), quiet)).type(text, quiet);
+  cy.get(DIALOG_FIELDS, quiet)
+    .filter(isLabelledBy(label), quiet)
+    .should('have.length', 1)
+    .clear(quiet)
+    .type(text, quiet);
 });

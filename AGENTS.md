@@ -8,6 +8,7 @@ Follow these exactly. PRs that ignore them are closed without review.
 
 - Work on **one** issue, and only an issue that is **assigned to you**. Do not open unsolicited PRs.
 - Do not touch files unrelated to that issue. No drive-by refactors, no reformatting, no dependency bumps.
+- Work on a new branch off `main`, named for the issue (for example `test/admin-comments`). Never work directly on `main`.
 
 ## Setup
 
@@ -25,7 +26,7 @@ bun run format     # biome, required
 bun run test:unit  # required
 ```
 
-E2E (Cypress) runs in CI. Do not run it locally unless asked. Before writing or changing e2e tests, read [Writing tests](./packages/cypress/README.md#writing-tests).
+E2E (Cypress) runs in CI. Do not run it locally unless asked. When asked, follow [Running specs headless locally](./packages/cypress/README.md#running-specs-headless-locally). Before writing or changing e2e tests, read [Writing tests](./packages/cypress/README.md#writing-tests).
 
 ## UI changes: screenshots are mandatory
 

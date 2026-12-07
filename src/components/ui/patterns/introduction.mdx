@@ -1,0 +1,58 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as AdminListPageStories from './admin-list-page.stories';
+import * as CommentStories from './comment.stories';
+import * as ContentListItemStories from './content-list-item.stories';
+import * as DestructiveConfirmationStories from './destructive-confirmation.stories';
+import * as EngagementFooterStories from './engagement-footer.stories';
+import * as FormDialogStories from './form-dialog.stories';
+import * as FormFieldStories from './form-field.stories';
+
+<Meta title="Patterns/Introduction" />
+
+# Patterns
+
+A pattern puts several components together the way the platform repeats them on more than one page. Each one mirrors a real page, so it shows how the components are meant to fit together. When you migrate a page, match its pattern.
+
+Patterns use only components from this library. Where a page still uses a piece from `oa-components`, the pattern leaves it out and its description says so.
+
+- [Form field](?path=/docs/patterns-formfield--docs) mirrors the title field on the research form. Built from Label, Input and CharacterCount.
+- [Content list item](?path=/docs/patterns-contentlistitem--docs) mirrors an item on the research list. Built from Card, Username, DisplayDate, TagList and UsefulButton.
+- [Comment](?path=/docs/patterns-comment--docs) mirrors a comment under research, projects, questions and news. Built from Avatar, Username, DisplayDate, LinkifyText and UsefulButtonLite.
+- [Destructive confirmation](?path=/docs/patterns-destructiveconfirmation--docs) mirrors deleting a project. Built from Button and ConfirmModal.
+- [Engagement footer](?path=/docs/patterns-engagementfooter--docs) mirrors the end of a project or research page. Built from ArticleCallToAction, Button and UsefulButton.
+- [Admin list page](?path=/docs/patterns-adminlistpage--docs) mirrors the admin pages, such as Categories. Built from Table, Input, Select, Badge and Button.
+- [Form dialog](?path=/docs/patterns-formdialog--docs) mirrors the admin form dialogs, such as New category. Built from Dialog, Label, Input, Select, Textarea and Button.
+
+## Form field
+
+<Canvas of={FormFieldStories.Invalid} />
+
+## Content list item
+
+<Canvas of={ContentListItemStories.Default} />
+
+## Comment
+
+<Canvas of={CommentStories.Default} />
+
+## Destructive confirmation
+
+<Canvas of={DestructiveConfirmationStories.Closed} />
+
+## Engagement footer
+
+<Canvas of={EngagementFooterStories.Project} />
+
+## Admin list page
+
+<Canvas of={AdminListPageStories.Default} />
+
+## Form dialog
+
+<Canvas of={FormDialogStories.Closed} />
+
+## Adding a pattern
+
+Add a pattern when the same group of components appears on more than one page. Put its stories in `src/components/ui/patterns/`, with a title in the `Patterns/` group, and add it to the list above. Its description names the page it mirrors and anything left out. Give it a `mobile` story too.
+
+If you change a component used in a pattern, include that pattern in your Storybook screenshot.

@@ -2,12 +2,12 @@ import type { ILabels } from 'src/common/Form/types';
 import { RESEARCH_MAX_LENGTH, RESEARCH_TITLE_MAX_LENGTH } from './constants';
 
 export const buttons = {
-  markCompleted: 'Mark as Completed',
-  markInProgress: 'Mark as In Progress',
+  markCompleted: 'Mark as completed',
+  markInProgress: 'Mark as in progress',
   deletion: {
     text: 'Delete this update',
     confirm: 'Delete',
-    message: 'Are you sure you want to delete this update?',
+    message: "Delete this update? This can't be undone.",
   },
   files: 'Re-upload files (this will delete the existing ones)',
   publish: 'Publish',
@@ -28,7 +28,7 @@ export const errors = {
   videoUrl: {
     both: 'Do not include both images and video',
     empty: 'Include either images or a video',
-    invalidUrl: 'Please provide a valid YouTube Url',
+    invalidUrl: "That doesn't look like a YouTube link. Try one like youtube.com/watch?v=…",
   },
 };
 
@@ -80,13 +80,9 @@ export const updateForm = {
 } satisfies ILabels;
 
 export const listing = {
-  author: 'Filter by author',
   create: 'Add Research',
-  filterCategory: 'Filter by category',
   heading: 'Help out with Research & Development',
   incompleteProfile: 'Complete your profile to add your research',
-  loadMore: 'Load More',
-  loggedOut: 'Oh we really want your research knowledge. Trust us. But a login is needed first.',
   sort: 'Sort by',
   status: 'Filter by status',
 };

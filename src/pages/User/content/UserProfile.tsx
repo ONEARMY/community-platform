@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import MapIcon from '@/components/ui/icons/map.svg?react';
 import { cn } from '@/lib/utils';
-import { Impact } from '../impact/Impact';
+import { hasVisibleImpact, Impact } from '../impact/Impact';
 import { ProfileContact } from './ProfileContact';
 import { ProfileContributions } from './ProfileContributions';
 import { ProfileHeader } from './ProfileHeader';
@@ -44,7 +44,7 @@ export const UserProfile = ({ docs, isViewingOwnProfile, user }: IProps) => {
     !tenantContext?.noMessaging && (isViewingOwnProfile || isUserContactable(user));
 
   const showSupport = !isMember && !!user.donationsEnabled;
-  const showImpact = !!impact && !!tenantContext?.showImpact;
+  const showImpact = hasVisibleImpact(impact) && !!tenantContext?.showImpact;
   const hasContributions = !!(docs.projects.length || docs.research.length || docs.answers.length);
   const showEmptyProfileAlert = isViewingOwnProfile && isComplete === false;
   const location = pin && [pin.administrative, pin.country].filter(Boolean).join(', ');

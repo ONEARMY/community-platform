@@ -11,7 +11,7 @@ function Tag({ label, className, ...props }: TagProps) {
   }
 
   return (
-    <span data-slot="tag" className={cn('text-xs/normal text-blue', className)} {...props}>
+    <span data-slot="tag" className={cn('text-xs/normal text-info', className)} {...props}>
       #{label}
     </span>
   );

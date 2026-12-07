@@ -46,7 +46,7 @@ export const OutlineVertical: Story = {
 
 export const OutlineMobile: Story = {
   render: () => renderTabs('outline'),
-  globals: { viewport: { value: 'mobile1' } },
+  globals: { viewport: { value: 'mobile' } },
 };
 
 export const AllVariants: Story = {

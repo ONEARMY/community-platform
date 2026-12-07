@@ -4,7 +4,7 @@ export const buttons = {
   deletion: {
     text: 'Delete this news',
     confirm: 'Delete',
-    message: 'Are you sure you want to delete this news?',
+    message: "Delete this news post? This can't be undone.",
   },
   publish: 'Publish',
   update: 'Update',
@@ -59,14 +59,10 @@ export const fields: ILabels = {
 
 export const listing = {
   create: 'Add news',
-  filterCategory: 'Filter by category',
   incompleteProfile: 'Complete your profile to add news',
-  loadMore: 'Load More',
   locked: 'Just for members',
-  loggedOut: 'Gotta log in please for the awesome power of news adding.',
-  noNews: 'No new has been added yet',
+  noNews: 'No news yet. Check back soon.',
   search: 'Search for news',
   sort: 'Sort by',
   totalComments: 'Total comments',
-  usefulness: 'How useful it is',
 };

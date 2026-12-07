@@ -20,7 +20,7 @@ const { black, white, softblue, red2, betaGreen, blue, grey, background, lightgr
 export const buttons = {
   primary: {
     ...BASE_BUTTON,
-    color: black,
+    color: '#000000',
     backgroundColor: 'var(--color-primary)',
     '&:hover': {
       backgroundColor: 'var(--color-primary-hover)',

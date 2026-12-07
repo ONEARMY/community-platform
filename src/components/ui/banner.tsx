@@ -8,7 +8,7 @@ const bannerVariants = cva(
     variants: {
       variant: {
         info: 'bg-softblue p-3 font-normal text-black',
-        accent: 'bg-accent px-3 py-2 font-bold text-white',
+        accent: 'bg-accent px-3 py-2 font-bold text-accent-foreground',
       },
     },
     defaultVariants: {

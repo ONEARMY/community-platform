@@ -5,7 +5,7 @@ export const buttons = {
   deletion: {
     text: 'Delete this question',
     confirm: 'Delete',
-    message: 'Are you sure you want to delete this question?',
+    message: "Delete this question? This can't be undone.",
   },
   draft: { create: 'Save as draft', update: 'Save to draft' },
   edit: 'Update',
@@ -40,13 +40,9 @@ export const fields: ILabels = {
 
 export const listing = {
   create: 'Ask a question',
-  filterCategory: 'Filter by category',
   incompleteProfile: 'Complete your profile to ask your question',
-  loadMore: 'Load More',
-  loggedOut: 'Gotta log in please for that sweet sweet question asking...',
-  noQuestions: 'No questions have been asked yet',
+  noQuestions: 'No questions yet. Ask the first one!',
   search: 'Search for questions',
   sort: 'Sort by',
   totalComments: 'Total comments',
-  usefulness: 'How useful it is',
 };

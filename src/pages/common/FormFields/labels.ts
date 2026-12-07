@@ -7,6 +7,6 @@ export const fileLabels = {
     title: 'Attach your file(s) for this update',
     description: 'Maximum file size 50MB',
     descriptionAdmin: 'Maximum file size 300MB',
-    error: 'Please provide either a file link or upload a file, not both.',
+    error: 'Add a download link or upload a file, not both.',
   },
 };

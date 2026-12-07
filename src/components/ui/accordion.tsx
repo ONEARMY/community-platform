@@ -46,7 +46,7 @@ function AccordionTrigger({
           <Heading as="h3" variant="h3">
             {title}
           </Heading>
-          {subtitle != undefined && <Text sx={{ fontSize: 1, color: 'gray' }}>{subtitle}</Text>}
+          {subtitle != undefined && <Text sx={{ fontSize: 1, color: 'grey' }}>{subtitle}</Text>}
         </div>
         {children}
         <ChevronDown

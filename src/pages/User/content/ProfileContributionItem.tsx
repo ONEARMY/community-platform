@@ -29,9 +29,7 @@ export const ProfileContributionItem = ({ type, layout = 'vertical', item }: IPr
   const stats = [
     { label: 'Useful count', value: usefulCount, Icon: StarActiveIcon },
     { label: 'Views', value: totalViews, Icon: EyeIcon },
-    ...(downloadCount === undefined
-      ? []
-      : [{ label: 'Downloads', value: downloadCount, Icon: DownloadIcon }]),
+    ...(downloadCount ? [{ label: 'Downloads', value: downloadCount, Icon: DownloadIcon }] : []),
   ];
 
   return (

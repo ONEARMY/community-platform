@@ -17,8 +17,8 @@ export const emailPreferences = {
     },
   },
   toast: {
-    loading: 'Saving your email preferences...',
-    success: 'Preferences saved!',
-    error: 'Could not save your preferences',
+    loading: 'Saving your email preferences…',
+    success: 'Preferences saved. You can change them any time in settings.',
+    error: "We couldn't save your preferences. Try again.",
   },
 };

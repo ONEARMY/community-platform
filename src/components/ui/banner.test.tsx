@@ -25,7 +25,7 @@ describe('Banner', () => {
   it('applies the accent variant', () => {
     const { getByRole } = render(<Banner variant="accent">Some words</Banner>);
 
-    expect(getByRole('alert')).toHaveClass('bg-accent', 'text-white');
+    expect(getByRole('alert')).toHaveClass('bg-accent', 'text-accent-foreground');
   });
 
   it('forwards className and other props', () => {

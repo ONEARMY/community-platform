@@ -1,3 +1,3 @@
 export const headings = {
-  errors: "Ouch, something's wrong",
+  errors: 'A few things need fixing',
 };

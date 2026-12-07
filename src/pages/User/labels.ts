@@ -6,5 +6,5 @@ export const contact = {
     title: `Message (max ${MESSAGE_MAX_CHARACTERS} characters)`,
     placeholder: 'What do you want to say?',
   },
-  successMessage: 'All sent',
+  successMessage: "Message sent. We've emailed it to them.",
 };

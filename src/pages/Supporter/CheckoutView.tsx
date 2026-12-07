@@ -1,5 +1,6 @@
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { type FormEvent, useState } from 'react';
+import { supporterFormLabels } from 'src/pages/Supporter/labels';
 import { Box, Flex, Link, Text } from 'theme-ui';
 import { SupporterCard } from './SupporterCard';
 import { useSupporterContext } from './SupporterContext';
@@ -65,7 +66,7 @@ const CheckoutForm = () => {
     });
 
     if (error) {
-      setErrorMessage(error.message || 'An unexpected error occurred.');
+      setErrorMessage(error.message || 'Something went wrong. Try again.');
       setIsSubmitting(false);
     } else {
       onPaymentSuccess();
@@ -97,12 +98,12 @@ const CheckoutForm = () => {
         >
           <SupporterCTA type="submit" disabled={disabled} color={tierColor}>
             {isSubmitting
-              ? 'Processing...'
-              : `Pay ${formatPrice(selectedAmount, currency)}/${label}  →`}
+              ? supporterFormLabels.processing
+              : `${`Pay ${formatPrice(selectedAmount, currency)}/${label}`}  →`}
           </SupporterCTA>
 
           <Text sx={{ fontSize: '12px', lineHeight: 1.4, color: 'darkGrey', textAlign: 'center' }}>
-            Read our Membership terms{' '}
+            Read our membership terms{' '}
             <Link
               href="/membership-terms"
               target="_blank"
@@ -157,7 +158,7 @@ export const CheckoutView = () => {
 
       <SupporterCard
         siteImage={siteImage}
-        heading={siteName ? `${siteName} Membership` : 'Checkout'}
+        heading={siteName ? supporterFormLabels.membership(siteName) : 'Checkout'}
       >
         <Elements
           stripe={stripeInstance}

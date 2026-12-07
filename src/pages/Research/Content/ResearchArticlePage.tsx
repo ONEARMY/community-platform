@@ -6,6 +6,7 @@ import { Link, useLocation } from 'react-router';
 import { ClientOnly } from 'remix-utils/client-only';
 import PageHeader from 'src/common/PageHeader';
 import { Breadcrumbs } from 'src/pages/common/Breadcrumbs/Breadcrumbs';
+import { contentLabels } from 'src/pages/common/labels';
 import { getResearchCommentId, getResearchUpdateId } from 'src/pages/Research/Content/helper';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { hasAdminRights } from 'src/utils/helpers';
@@ -59,7 +60,7 @@ export const ResearchArticlePage = observer(({ research }: IProps) => {
               {isEditable && (
                 <Link to={'/research/' + research.slug + '/edit'}>
                   <Button type="button" variant="primary" data-cy="edit">
-                    Edit
+                    {contentLabels.edit}
                   </Button>
                 </Link>
               )}

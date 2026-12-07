@@ -18,6 +18,8 @@ import { ThankYouLoginForm } from './ThankYouLoginForm';
 
 import { TIER_CONFIG } from './tierConfig';
 
+const ALREADY_SUPPORTER = "You're already a supporter.";
+
 export const formatPrice = (minorUnits: number, currency: string) =>
   formatCurrency(minorUnits, currency, navigator.language);
 
@@ -225,7 +227,7 @@ export const SupporterPage = ({
           (toastId) => (
             // might not need a custom one, just didn't want to apply custom styling / nowrap without knowing what all will be impacted yet
             <CustomToast
-              message="You're already a supporter."
+              message={ALREADY_SUPPORTER}
               description="Manage your support"
               type="warning"
               actionLink={{
@@ -238,7 +240,7 @@ export const SupporterPage = ({
           { unstyled: true, style: { whiteSpace: 'nowrap' } },
         );
       } else {
-        toast.warning("You're already a supporter.", {
+        toast.warning(ALREADY_SUPPORTER, {
           actionLink: {
             href: `/sign-in?returnUrl=${encodeURIComponent('/settings')}`,
             label: 'Log in',

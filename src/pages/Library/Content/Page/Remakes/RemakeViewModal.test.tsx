@@ -143,7 +143,7 @@ describe('RemakeViewModal', () => {
     mockUseProfileStore.mockReturnValue({ profile: { username: author.username, roles: [] } });
     getWrapper([FactoryRemake({ author })]);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Show Actions' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Show actions' }));
 
     const action = await screen.findByRole('menuitem', { name: 'Edit' });
     expect(document.querySelector('dialog')?.contains(action)).toBe(true);
@@ -157,7 +157,7 @@ describe('RemakeViewModal', () => {
     mockUseProfileStore.mockReturnValue({ profile: { username: author.username, roles: [] } });
     getWrapper([remake], vi.fn(), false, onEdit, onDelete);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Show Actions' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Show actions' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: action }));
 
     expect(action === 'Edit' ? onEdit : onDelete).toHaveBeenCalledWith(remake);
@@ -167,7 +167,7 @@ describe('RemakeViewModal', () => {
     mockUseProfileStore.mockReturnValue({ profile: { username: 'another-user', roles: [] } });
     getWrapper([FactoryRemake()]);
 
-    expect(screen.queryByRole('button', { name: 'Show Actions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show actions' })).not.toBeInTheDocument();
   });
 
   it('keeps carousel navigation separate from the action menu keyboard input', async () => {
@@ -175,7 +175,7 @@ describe('RemakeViewModal', () => {
     mockUseProfileStore.mockReturnValue({ profile: { username: author.username, roles: [] } });
     getWrapper([FactoryRemake({ author, images: [FactoryRemakeImage(), FactoryRemakeImage()] })]);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Show Actions' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Show actions' }));
     await screen.findByRole('menuitem', { name: 'Edit' });
     await userEvent.keyboard('{ArrowRight}');
 

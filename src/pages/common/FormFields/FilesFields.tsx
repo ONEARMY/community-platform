@@ -13,7 +13,19 @@ import { storageService } from 'src/services/storageService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { COMPARISONS } from 'src/utils/comparisons';
 import { Flex, Label, Spinner, Text } from 'theme-ui';
-import { fileLabels } from './labels';
+
+const fileLabels = {
+  fileLink: {
+    title: 'Or add a download link',
+    placeholder: 'Link to Google Drive, Dropbox, GrabCAD or similar',
+  },
+  files: {
+    title: 'Attach your file(s) for this update',
+    description: 'Maximum file size 50MB',
+    descriptionAdmin: 'Maximum file size 300MB',
+    error: 'Add a download link or upload a file, not both.',
+  },
+};
 
 interface FilesFieldsProps {
   contentType: 'projects' | 'research' | 'questions' | 'news';
@@ -142,7 +154,7 @@ const UploadNewFiles = observer(
         form.change('files', [...currentFiles, ...uploadedFiles]);
       } catch (error) {
         logger.error('Error uploading files:', error);
-        setUploadError('Failed to upload one or more files. Please try again.');
+        setUploadError("We couldn't upload some files. Try again.");
       } finally {
         setIsUploading(false);
       }
@@ -155,7 +167,7 @@ const UploadNewFiles = observer(
           {isUploading ? (
             <Flex sx={{ alignItems: 'center', mb: 2 }}>
               <Spinner sx={{ color: commonStyles.colors.darkGrey }} />
-              <Text sx={{ ml: 2 }}>Uploading files...</Text>
+              <Text sx={{ ml: 2 }}>Uploading files…</Text>
             </Flex>
           ) : (
             <Field

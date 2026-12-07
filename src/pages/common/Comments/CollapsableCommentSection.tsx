@@ -1,6 +1,7 @@
 import type { ResearchUpdate } from 'oa-shared';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router';
+import { discussionLabels } from 'src/common/labels';
 import { Box, Button } from 'theme-ui';
 import { CommentSection } from './CommentSection';
 
@@ -21,15 +22,15 @@ const CollapsableCommentSection = (props: Props) => {
     if (!isOpen) {
       switch (total) {
         case 0:
-          return 'Start a discussion';
+          return discussionLabels.start;
         case 1:
-          return 'View 1 comment';
+          return discussionLabels.viewOne;
         default:
-          return `View ${total} comments`;
+          return discussionLabels.viewMany(total);
       }
     }
 
-    return 'Collapse Comments';
+    return discussionLabels.collapse;
   }, [isOpen]);
 
   useEffect(() => {

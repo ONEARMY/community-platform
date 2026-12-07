@@ -23,7 +23,7 @@ describe('EditCommentDialog', () => {
   it('titles comments and replies', () => {
     renderModal({ isReply: true });
 
-    expect(screen.getByText('Edit Reply')).toBeInTheDocument();
+    expect(screen.getByText('Edit reply')).toBeInTheDocument();
   });
 
   it('submits the trimmed text and closes', async () => {

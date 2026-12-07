@@ -13,6 +13,8 @@ import { ContentReachRadioOptions } from './content/fields/ContentReachPreferenc
 import { ContentReachSwitch } from './content/fields/ContentReachSwitch';
 import { NotificationRow } from './NotificationRow';
 
+const SERVICE_REQUIRED = "We have to send these, so you can't turn them off.";
+
 const formId = 'SupabaseNotifications';
 
 const StyledFieldSwitch = (props) => {
@@ -65,7 +67,7 @@ export const SupabaseNotificationsForm = (props: IProps) => {
                 index={rowIndex++}
                 glyph="news"
                 name="News updates"
-                description="Get notified when news from HQ are posted"
+                description="Get notified when news is posted"
                 control={<ContentReachSwitch />}
                 subContent={<ContentReachRadioOptions />}
               />
@@ -74,7 +76,7 @@ export const SupabaseNotificationsForm = (props: IProps) => {
                 index={rowIndex++}
                 glyph="comment"
                 name="New comments"
-                description="Top-level comments on your contributions or contributions you follow"
+                description="Top-level comments on your contributions or ones you follow"
                 control={
                   <Field
                     component={StyledFieldSwitch}
@@ -88,7 +90,7 @@ export const SupabaseNotificationsForm = (props: IProps) => {
                 index={rowIndex++}
                 glyph="reply"
                 name="New replies"
-                description="Replies under your comment or a comment thread that you follow. Note that you can always choose to follow or unfollow a single reply thread in the comment's options."
+                description="Replies to your comments or threads you follow. You can follow or unfollow any thread from its comment options."
                 control={
                   <Field
                     component={StyledFieldSwitch}
@@ -101,8 +103,8 @@ export const SupabaseNotificationsForm = (props: IProps) => {
               <NotificationRow
                 index={rowIndex++}
                 glyph="update"
-                name="Research Updates"
-                description="Updates for the research that you follow."
+                name="Research updates"
+                description="Updates on research you follow."
                 control={
                   <Field
                     component={StyledFieldSwitch}
@@ -116,19 +118,17 @@ export const SupabaseNotificationsForm = (props: IProps) => {
                 index={rowIndex++}
                 glyph="service-email"
                 name="Service emails"
-                description="Password resets, email verifications and other service emails"
+                description="Password resets, email confirmations and other account emails"
                 control={
                   <Tooltip>
                     <TooltipTrigger
                       render={<span tabIndex={0} />}
-                      aria-label="Afraid we've got to send these to you, so you can't opt-out."
+                      aria-label={SERVICE_REQUIRED}
                       className="mr-2.5 inline-flex text-muted-foreground"
                     >
                       <InformationIcon className="size-5" />
                     </TooltipTrigger>
-                    <TooltipContent className="text-center">
-                      Afraid we've got to send these to you, so you can't opt-out.
-                    </TooltipContent>
+                    <TooltipContent className="text-center">{SERVICE_REQUIRED}</TooltipContent>
                   </Tooltip>
                 }
               />
@@ -138,7 +138,7 @@ export const SupabaseNotificationsForm = (props: IProps) => {
                   index={rowIndex++}
                   glyph="email"
                   name="Receiving messages"
-                  description="Through the contact form on your profile page"
+                  description="Through the contact form on your profile"
                   control={
                     <Link
                       data-cy="messages-link"
@@ -174,8 +174,8 @@ export const SupabaseNotificationsForm = (props: IProps) => {
               </Button>
               <ConfirmModal
                 isOpen={showDeleteModal}
-                message="Unsubscribe from all current email notification types and any others we might add in the future."
-                confirmButtonText="Confirm"
+                message="Unsubscribe from all emails? This includes any new types we add later."
+                confirmButtonText="Unsubscribe"
                 handleCancel={() => setShowDeleteModal(false)}
                 handleConfirm={() => {
                   onUnsubscribe();

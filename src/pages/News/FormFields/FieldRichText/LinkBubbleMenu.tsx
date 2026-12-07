@@ -12,6 +12,14 @@ import {
 } from 'src/components/ui/tooltip';
 import { Flex, Input } from 'theme-ui';
 
+const OPENS_IN_NEW_TAB = 'Opens in a new tab';
+
+const OPENS_IN_SAME_TAB = 'Opens in the same tab';
+
+const PREVIEW_LINK = 'Preview link';
+
+const REMOVE_LINK = 'Remove link';
+
 interface IProps {
   editor: Editor;
 }
@@ -105,7 +113,7 @@ export const LinkBubbleMenu = ({ editor }: IProps) => {
           <Input
             ref={inputRef}
             value={href}
-            placeholder="https://..."
+            placeholder="https://…"
             onChange={(e) => setHref(e.target.value)}
             onBlur={applyHref}
             onKeyDown={(e) => {
@@ -124,16 +132,14 @@ export const LinkBubbleMenu = ({ editor }: IProps) => {
                   small
                   variant={openInNewTab ? 'primary' : 'subtle'}
                   type="button"
-                  aria-label={openInNewTab ? 'Opens in a new tab' : 'Opens in the same tab'}
+                  aria-label={openInNewTab ? OPENS_IN_NEW_TAB : OPENS_IN_SAME_TAB}
                   onClick={toggleNewTab}
                 />
               }
             >
               <ExternalLink size={14} />
             </TooltipTrigger>
-            <TooltipContent>
-              {openInNewTab ? 'Opens in a new tab' : 'Opens in the same tab'}
-            </TooltipContent>
+            <TooltipContent>{openInNewTab ? OPENS_IN_NEW_TAB : OPENS_IN_SAME_TAB}</TooltipContent>
           </Tooltip>
 
           {activeHref && (
@@ -144,14 +150,14 @@ export const LinkBubbleMenu = ({ editor }: IProps) => {
                     small
                     variant="subtle"
                     type="button"
-                    aria-label="Preview link"
+                    aria-label={PREVIEW_LINK}
                     onClick={() => window.open(activeHref, '_blank', 'noopener,noreferrer')}
                   />
                 }
               >
                 <Eye size={14} />
               </TooltipTrigger>
-              <TooltipContent>Preview link</TooltipContent>
+              <TooltipContent>{PREVIEW_LINK}</TooltipContent>
             </Tooltip>
           )}
 
@@ -162,14 +168,14 @@ export const LinkBubbleMenu = ({ editor }: IProps) => {
                   small
                   variant="subtle"
                   type="button"
-                  aria-label="Remove link"
+                  aria-label={REMOVE_LINK}
                   onClick={() => editor.chain().focus().extendMarkRange('link').unsetLink().run()}
                 />
               }
             >
               <Link2Off size={14} />
             </TooltipTrigger>
-            <TooltipContent>Remove link</TooltipContent>
+            <TooltipContent>{REMOVE_LINK}</TooltipContent>
           </Tooltip>
         </Flex>
       </TooltipProvider>

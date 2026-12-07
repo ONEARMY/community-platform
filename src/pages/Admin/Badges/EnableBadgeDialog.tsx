@@ -59,7 +59,7 @@ export function EnableBadgeDialog({ profileBadge, onOpenChange }: IProps) {
         <DialogHeader>
           <DialogTitle>Enable Badge</DialogTitle>
           <DialogDescription>
-            Are you sure you want to enable "{profileBadge?.badge.displayName}"?
+            Are you sure you want to enable "{profileBadge?.badge.displayName ?? ''}"?
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

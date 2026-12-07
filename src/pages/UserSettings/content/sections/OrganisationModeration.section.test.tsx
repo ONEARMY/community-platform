@@ -1,3 +1,4 @@
+import { organisationModeration } from '../../labels';
 import '@testing-library/jest-dom/vitest';
 import { render } from '@testing-library/react';
 import type { Moderation } from 'oa-shared';
@@ -30,6 +31,8 @@ const banner = (container: HTMLElement) =>
 const feedback = (container: HTMLElement) =>
   container.querySelector('[data-cy="organisation-moderation-feedback"]');
 
+const changes = organisationModeration['improvements-needed'];
+
 describe('OrganisationModerationSection', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -39,7 +42,7 @@ describe('OrganisationModerationSection', () => {
     const { container } = renderWith('awaiting-moderation');
 
     expect(banner(container)).toBeInTheDocument();
-    expect(container.textContent).toContain('being reviewed');
+    expect(container.textContent).toContain(organisationModeration['awaiting-moderation'].title);
     expect(container.querySelector('a[href="mailto:hello@example.com"]')).toBeInTheDocument();
   });
 
@@ -47,9 +50,9 @@ describe('OrganisationModerationSection', () => {
     const { container } = renderWith('improvements-needed');
 
     expect(banner(container)).toBeInTheDocument();
-    expect(container.textContent).toContain('needs changes');
-    expect(container.textContent).toContain('save your profile and send the application again');
-    expect(container.textContent).toContain('your profile is not visible to others');
+    expect(container.textContent).toContain(changes.title);
+    expect(container.textContent).toContain(changes.bodyWithoutFeedback);
+    expect(container.textContent).toContain(changes.afterContact);
   });
 
   it('shows the moderator feedback inline when there is some', () => {
@@ -60,23 +63,23 @@ describe('OrganisationModerationSection', () => {
     );
 
     expect(feedback(container)).toBeInTheDocument();
-    expect(container.textContent).toContain('Moderator feedback');
+    expect(container.textContent).toContain(changes.feedbackHeading);
     expect(container.textContent).toContain('The pictures do not show a workspace.');
-    expect(container.textContent).not.toContain('Check your email');
+    expect(container.textContent).not.toContain(changes.bodyWithoutFeedback);
   });
 
   it('falls back to pointing at email when the moderator left no feedback', () => {
     const { container } = renderWith('improvements-needed');
 
     expect(feedback(container)).toBeNull();
-    expect(container.textContent).toContain('Check your email');
+    expect(container.textContent).toContain(changes.bodyWithoutFeedback);
   });
 
   it('ignores whitespace-only feedback', () => {
     const { container } = renderWith('improvements-needed', 'hello@example.com', '   ');
 
     expect(feedback(container)).toBeNull();
-    expect(container.textContent).toContain('Check your email');
+    expect(container.textContent).toContain(changes.bodyWithoutFeedback);
   });
 
   it('does not show feedback while still awaiting moderation', () => {

@@ -6,10 +6,11 @@ import { Form } from 'react-final-form';
 import { FormWrapper } from 'src/common/Form/FormWrapper';
 import { useToast } from 'src/common/Toast/useToast';
 import { logger } from 'src/logger';
+import { draftToasts } from 'src/pages/common/labels';
 import { errorSet } from 'src/pages/Library/Content/utils/transformLibraryErrors';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { FilesFields } from '../../../common/FormFields/FilesFields';
-import { buttons, headings, updateForm } from '../../labels';
+import { buttons, updateForm } from '../../labels';
 import { researchService } from '../../research.service';
 import { DescriptionField } from '../CreateResearch/Form/DescriptionField';
 import { ResearchImagesField } from '../CreateResearch/Form/ResearchImagesField';
@@ -48,15 +49,15 @@ export const ResearchUpdateForm = ({ id, formData, research }: IProps) => {
     const promise = researchService.upsertUpdate(research.id, id, formData, isDraft);
 
     toast.promise(promise, {
-      loading: isDraft ? 'Saving draft...' : 'Publishing research update...',
+      loading: isDraft ? draftToasts.saving : 'Publishing research update…',
       success: (data) => {
         form.reset(formData);
 
         return {
-          message: isDraft ? 'Draft saved!' : 'Research update published!',
+          message: isDraft ? draftToasts.saved : 'Research update published!',
           actionLink: {
             href: `/research/${research.slug}#update_${data.researchUpdate.id}`,
-            label: isDraft ? 'View draft' : 'View research update',
+            label: isDraft ? draftToasts.view : 'View research update',
           },
         };
       },
@@ -82,7 +83,7 @@ export const ResearchUpdateForm = ({ id, formData, research }: IProps) => {
   };
 
   const isEdit = !!id;
-  const heading = isEdit ? headings.update.edit : headings.update.create;
+  const heading = isEdit ? 'Edit your update' : 'New update';
 
   return (
     <>
@@ -119,7 +120,7 @@ export const ResearchUpdateForm = ({ id, formData, research }: IProps) => {
                   disabled={submitting}
                   sx={{ alignSelf: 'stretch', justifyContent: 'center' }}
                 >
-                  {buttons.deletion.text}
+                  Delete this update
                 </Button>
               ) : null}
 
@@ -158,8 +159,8 @@ export const ResearchUpdateForm = ({ id, formData, research }: IProps) => {
       />
       <ConfirmModal
         isOpen={showDeleteModal}
-        message={buttons.deletion.message}
-        confirmButtonText={buttons.deletion.confirm}
+        message="Delete this update? This can't be undone."
+        confirmButtonText="Delete"
         handleCancel={() => setShowDeleteModal(false)}
         handleConfirm={handleDelete}
         confirmVariant="destructive"

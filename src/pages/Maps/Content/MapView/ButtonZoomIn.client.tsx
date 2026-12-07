@@ -10,9 +10,6 @@ interface IProps {
   setZoom: (value: number) => void;
 }
 
-const ZOOM_IN_TOOLTIP = 'Zoom in to your location';
-const DENIED_TOOLTIP = 'Request to get your location already denied';
-
 export const ButtonZoomIn = ({ setCenter, setZoom }: IProps) => {
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
 
@@ -56,7 +53,9 @@ export const ButtonZoomIn = ({ setCenter, setZoom }: IProps) => {
     setZoom(9);
   };
 
-  const label = isDisabled ? DENIED_TOOLTIP : ZOOM_IN_TOOLTIP;
+  const label = isDisabled
+    ? 'Location access is blocked in your browser'
+    : 'Zoom in to your location';
 
   return (
     <Tooltip>

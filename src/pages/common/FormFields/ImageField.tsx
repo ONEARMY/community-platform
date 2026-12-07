@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Field, useForm } from 'react-final-form';
 import { FieldContainer } from 'src/common/Form/FieldContainer';
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
+import { uploadLabels } from 'src/pages/common/FormFields/labels';
 import { storageService } from 'src/services/storageService';
 import { required } from 'src/utils/validators';
 import { Box, Spinner, Text } from 'theme-ui';
@@ -39,9 +40,7 @@ export const ImageField = (props: ImageFieldProps) => {
       // Only then set the form state with the uploaded metadata
       form.change('coverImage', uploadedImage);
     } catch (error) {
-      setUploadError(
-        error instanceof Error ? error.message : 'Failed to upload image. Please try again.',
-      );
+      setUploadError(error instanceof Error ? error.message : uploadLabels.imageError);
       form.change('coverImage', null);
     } finally {
       setIsUploading(false);
@@ -80,7 +79,7 @@ export const ImageField = (props: ImageFieldProps) => {
               {isUploading ? (
                 <>
                   <Spinner sx={{ color: commonStyles.colors.darkGrey }} />
-                  <Text sx={{ ml: 2 }}>Uploading image...</Text>
+                  <Text sx={{ ml: 2 }}>{uploadLabels.uploadingImage}</Text>
                 </>
               ) : (
                 <ImageInputV2

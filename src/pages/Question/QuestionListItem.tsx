@@ -9,7 +9,10 @@ import { Avatar, Box, Card, Flex, Heading, Text } from 'theme-ui';
 import { DisplayDate } from '@/components/ui/display-date';
 import CommentIcon from '@/components/ui/icons/comment.svg?react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { listing } from './labels';
+
+const ANSWERED = 'Answered';
+
+const TOTAL_COMMENTS = 'Total comments';
 
 interface IProps {
   question: Question;
@@ -135,25 +138,25 @@ export const QuestionListItem = ({ question, query }: IProps) => {
                 <Tooltip>
                   <TooltipTrigger
                     render={<span tabIndex={0} />}
-                    aria-label="Answered"
+                    aria-label={ANSWERED}
                     className="inline-flex"
                   >
                     <CheckmarkSuccessIcon width={20} height={20} aria-hidden="true" />
                   </TooltipTrigger>
-                  <TooltipContent>Answered</TooltipContent>
+                  <TooltipContent>{ANSWERED}</TooltipContent>
                 </Tooltip>
               )}
               <Tooltip>
                 <TooltipTrigger
                   render={<span tabIndex={0} />}
                   data-cy="question-list-item-comments"
-                  aria-label={`${listing.totalComments}: ${question.commentCount || 0}`}
+                  aria-label={`${TOTAL_COMMENTS}: ${question.commentCount || 0}`}
                   className="inline-flex items-center text-xs text-foreground sm:text-sm"
                 >
                   {shortFormatNumber(question.commentCount || 0)}
                   <CommentIcon className="ml-1 size-4" />
                 </TooltipTrigger>
-                <TooltipContent>{listing.totalComments}</TooltipContent>
+                <TooltipContent>{TOTAL_COMMENTS}</TooltipContent>
               </Tooltip>
             </Flex>
           </Flex>

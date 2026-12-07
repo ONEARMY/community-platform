@@ -25,6 +25,8 @@ import {
 } from '@/components/ui/table';
 import { ModerateOrganisationDialog } from './ModerateOrganisationDialog';
 
+const STATUS = 'Status';
+
 export type OrganisationStatusFilter = Moderation | 'all';
 
 export const STATUS_FILTERS: OrganisationStatusFilter[] = [...MODERATIONS, 'all'];
@@ -73,7 +75,7 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
               className="w-56"
             />
           </form>
-          <Label htmlFor="organisation-status">Status</Label>
+          <Label htmlFor="organisation-status">{STATUS}</Label>
           <Select
             items={STATUS_FILTER_OPTIONS}
             value={status}
@@ -100,7 +102,7 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
           <TableRow>
             <TableHead>Organisation</TableHead>
             <TableHead>Type</TableHead>
-            <TableHead>Status</TableHead>
+            <TableHead>{STATUS}</TableHead>
             <TableHead>About</TableHead>
             <TableHead>Feedback</TableHead>
             <TableHead>Created</TableHead>

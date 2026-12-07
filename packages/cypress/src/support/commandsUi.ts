@@ -101,7 +101,7 @@ Cypress.Commands.add('saveSettingsForm', () => {
   cy.get('[data-cy=save]').click({ force: true });
 
   cy.wait('@profileUpdate');
-  cy.expectToast('Profile updated!');
+  cy.expectToast('Profile updated.');
 });
 
 Cypress.Commands.add('setSettingVisitorPolicy', (policyText: string, details?: string) => {
@@ -146,7 +146,7 @@ Cypress.Commands.add('setSettingImpactData', (year: number, fields: { name: stri
     field.visible === false && cy.get(`[data-cy="impactForm-${year}-field-${field.name}-isVisible"]`).click();
   });
   cy.get(`[data-cy="impactForm-${year}-button-save"]`).click();
-  cy.contains('Impact updated!').should('be.visible');
+  cy.contains('Impact updated.').should('be.visible');
 });
 
 Cypress.Commands.add('fillSettingMapPin', (mapPin: IMapPin) => {
@@ -361,7 +361,7 @@ Cypress.Commands.add('setProfileUsername', (username: string) => {
   cy.get('[data-cy=info-about').clear().type(`${username} profile`);
   cy.get('[data-cy=save]').click({ force: true });
   cy.get('[data-cy=errors-container]').should('not.exist');
-  cy.expectToast('Username updated!');
+  cy.expectToast('Username updated.');
 });
 
 Cypress.Commands.add('signUpCompletedUser', (user?) => {

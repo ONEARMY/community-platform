@@ -75,7 +75,7 @@ describe('RemakeFormModal', () => {
     await userEvent.click(wrapper.container.querySelector('[data-cy=remake-submit]'));
 
     await waitFor(() => {
-      expect(wrapper.getByText('Upload at least 1 image')).toBeInTheDocument();
+      expect(wrapper.getByText('Add at least one image.')).toBeInTheDocument();
       expect(wrapper.getByText('A few things need fixing')).toBeInTheDocument();
       expect(mockCreateRemake).not.toHaveBeenCalled();
     });

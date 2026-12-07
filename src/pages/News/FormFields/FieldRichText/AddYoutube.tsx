@@ -4,7 +4,10 @@ import { Button, Modal } from 'oa-components';
 import { extractYouTubeId } from 'oa-shared';
 import { useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from 'src/components/ui/tooltip';
+import { contentLabels } from 'src/pages/common/labels';
 import { Box, Flex, Input } from 'theme-ui';
+
+const INSERT_VIDEO = 'Insert YouTube video';
 
 interface IProps {
   editor: Editor;
@@ -24,7 +27,7 @@ export const AddYoutube = ({ editor }: IProps) => {
   const handleConfirm = () => {
     const videoId = extractYouTubeId(url.trim());
     if (!videoId) {
-      setError('Enter a valid YouTube URL.');
+      setError("That doesn't look like a YouTube link. Try one like youtube.com/watch?v=…");
       return;
     }
     editor.chain().focus().insertContent({ type: 'youtube', attrs: { videoId } }).run();
@@ -40,14 +43,14 @@ export const AddYoutube = ({ editor }: IProps) => {
               small
               variant="subtle"
               type="button"
-              aria-label="Insert YouTube video"
+              aria-label={INSERT_VIDEO}
               onClick={() => setIsOpen(true)}
             />
           }
         >
           <SquarePlay size={16} />
         </TooltipTrigger>
-        <TooltipContent>Insert YouTube video</TooltipContent>
+        <TooltipContent>{INSERT_VIDEO}</TooltipContent>
       </Tooltip>
 
       <Modal isOpen={isOpen} width={420} onDismiss={close}>
@@ -56,7 +59,7 @@ export const AddYoutube = ({ editor }: IProps) => {
           <Input
             autoFocus
             value={url}
-            placeholder="https://www.youtube.com/watch?v=..."
+            placeholder="https://www.youtube.com/watch?v=…"
             onChange={(e) => setUrl(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -67,7 +70,7 @@ export const AddYoutube = ({ editor }: IProps) => {
           />
           <Flex sx={{ gap: 2, justifyContent: 'flex-end' }}>
             <Button variant="secondary" type="button" onClick={close}>
-              Cancel
+              {contentLabels.cancel}
             </Button>
             <Button variant="primary" type="button" onClick={handleConfirm}>
               Add video

@@ -46,7 +46,7 @@ export const ImageNodeView = ({ node, updateAttributes, selected }: NodeViewProp
           Enter is swallowed and any pasted newlines are stripped. */}
       <Textarea
         value={captionDraft}
-        placeholder="Add a caption..."
+        placeholder="Add a caption"
         rows={1}
         maxLength={CAPTION_MAX_LENGTH}
         onChange={(e) => setCaptionDraft(e.target.value.replace(/\s*[\r\n]+\s*/g, ' ').trimStart())}

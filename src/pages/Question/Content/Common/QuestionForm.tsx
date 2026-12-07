@@ -9,17 +9,29 @@ import type { MainFormAction } from 'src/common/Form/types';
 import { useToast } from 'src/common/Toast';
 import { logger } from 'src/logger';
 import { CategoryField, TagsField, TitleField } from 'src/pages/common/FormFields';
+import { draftToasts } from 'src/pages/common/labels';
 import { errorSet } from 'src/pages/Library/Content/utils/transformLibraryErrors';
 import { QuestionPostingGuidelines } from 'src/pages/Question/Content/Common';
 import {
   QuestionDescriptionField,
   QuestionImagesField,
 } from 'src/pages/Question/Content/Common/FormFields';
-import * as LABELS from 'src/pages/Question/labels';
+import { fields, headings } from 'src/pages/Question/labels';
 import { questionService } from 'src/services/questionService';
 import { composeValidators, endsWithQuestionMark, minValue, required } from 'src/utils/validators';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { QUESTION_MAX_IMAGES, QUESTION_MIN_TITLE_LENGTH } from '../../constants';
+
+const buttons = {
+  create: 'Publish',
+  deletion: {
+    text: 'Delete this question',
+    confirm: 'Delete',
+    message: "Delete this question? This can't be undone.",
+  },
+  draft: { create: 'Save as draft', update: 'Save to draft' },
+  edit: 'Update',
+};
 
 interface IProps {
   'data-testid'?: string;
@@ -79,14 +91,14 @@ export const QuestionForm = (props: IProps) => {
     });
 
     toast.promise(promise, {
-      loading: isDraft ? 'Saving draft...' : 'Submitting question...',
+      loading: isDraft ? draftToasts.saving : 'Publishing question…',
       success: (data) => {
         form.reset(values);
         return {
-          message: isDraft ? 'Draft saved!' : 'Question submitted!',
+          message: isDraft ? draftToasts.saved : 'Question published!',
           actionLink: {
             href: `/questions/${data.slug}`,
-            label: isDraft ? 'View draft' : 'View question',
+            label: isDraft ? draftToasts.view : 'View question',
           },
         };
       },
@@ -121,7 +133,7 @@ export const QuestionForm = (props: IProps) => {
           form,
           values,
         }) => {
-          const errorsClientSide = [errorSet(errors, LABELS.fields)];
+          const errorsClientSide = [errorSet(errors, fields)];
 
           const handleSubmitDraft = async () => {
             setIsSubmittingDraft(true);
@@ -151,28 +163,28 @@ export const QuestionForm = (props: IProps) => {
               disabled={submitting || isSubmittingDraft}
               sx={{ alignSelf: 'stretch', justifyContent: 'center' }}
             >
-              {LABELS.buttons.deletion.text}
+              {buttons.deletion.text}
             </Button>
           ) : null;
 
           return (
             <FormWrapper
-              buttonLabel={LABELS.buttons[props.formAction]}
+              buttonLabel={buttons[props.formAction]}
               errorsClientSide={errorsClientSide}
               guidelines={<QuestionPostingGuidelines />}
               handleSubmit={handleSubmit}
               handleSubmitDraft={handleSubmitDraft}
               hasValidationErrors={hasValidationErrors}
-              heading={LABELS.headings[props.formAction]}
+              heading={headings[props.formAction]}
               sidebar={sidebar}
               submitFailed={submitFailed}
               submitting={submitting || isSubmittingDraft}
               hideSubmittingMessage={true}
             >
               <TitleField
-                placeholder={LABELS.fields.title.placeholder}
+                placeholder={fields.title.placeholder}
                 validate={validate}
-                title={LABELS.fields.title.title}
+                title={fields.title.title}
               />
               <QuestionDescriptionField />
               <QuestionImagesField
@@ -180,8 +192,8 @@ export const QuestionForm = (props: IProps) => {
                 contentId={id}
                 maxImages={QUESTION_MAX_IMAGES}
               />
-              <CategoryField type="questions" title={LABELS.fields.category.title} required />
-              <TagsField title={LABELS.fields.tags.title} />
+              <CategoryField type="questions" title={fields.category.title} required />
+              <TagsField title={fields.tags.title} />
               <Field name="website">
                 {({ input }) => (
                   <input
@@ -207,8 +219,8 @@ export const QuestionForm = (props: IProps) => {
       />
       <ConfirmModal
         isOpen={showDeleteModal}
-        message={LABELS.buttons.deletion.message}
-        confirmButtonText={LABELS.buttons.deletion.confirm}
+        message={buttons.deletion.message}
+        confirmButtonText={buttons.deletion.confirm}
         handleCancel={() => setShowDeleteModal(false)}
         handleConfirm={handleDelete}
         confirmVariant="destructive"

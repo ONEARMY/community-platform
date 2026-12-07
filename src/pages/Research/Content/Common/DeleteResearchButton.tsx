@@ -11,6 +11,8 @@ import { hasAdminRights } from 'src/utils/helpers';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { researchService } from '../../research.service';
 
+const DELETE = 'Delete';
+
 type DeleteResearchButtonProps = {
   research: ResearchItem;
 };
@@ -31,7 +33,7 @@ const DeleteResearchButton = observer(({ research }: DeleteResearchButtonProps) 
     const promise = researchService.deleteResearch(research.id);
 
     toast.promise(promise, {
-      loading: 'Deleting research...',
+      loading: 'Deleting research…',
       success: () => {
         trackEvent({
           category: 'research',
@@ -40,7 +42,7 @@ const DeleteResearchButton = observer(({ research }: DeleteResearchButtonProps) 
         });
         navigate('/research');
         return {
-          message: `Research deleted!`,
+          message: 'Research deleted.',
         };
       },
       error: (error) => {
@@ -65,14 +67,14 @@ const DeleteResearchButton = observer(({ research }: DeleteResearchButtonProps) 
         sx={{ justifyContent: 'center' }}
         onClick={() => setShowDeleteModal(true)}
       >
-        Delete
+        {DELETE}
       </Button>
 
       <ConfirmModal
         key={research?.id}
         isOpen={showDeleteModal}
-        message="Are you sure you want to delete this Research?"
-        confirmButtonText="Delete"
+        message="Delete this research? This can't be undone."
+        confirmButtonText={DELETE}
         handleCancel={() => setShowDeleteModal(false)}
         handleConfirm={() => handleDelete && handleDelete(research)}
         confirmVariant="destructive"

@@ -12,6 +12,10 @@ import StarActiveIcon from '@/components/ui/icons/star-active.svg?react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Username } from '@/components/ui/username';
 
+const VIEWS = 'Views';
+
+const USEFUL = 'How useful it is';
+
 type ProjectCardProps = {
   item: Project;
   query?: string;
@@ -113,24 +117,24 @@ export const ProjectCard = ({ item, query }: ProjectCardProps) => {
               <Tooltip>
                 <TooltipTrigger
                   render={<span tabIndex={0} />}
-                  aria-label={`Views: ${item.totalViews || 0}`}
+                  aria-label={`${VIEWS}: ${item.totalViews || 0}`}
                   className="inline-flex items-center text-xs text-foreground sm:text-sm"
                 >
                   {shortFormatNumber(item.totalViews || 0)}
                   <EyeIcon className="ml-1 size-4" />
                 </TooltipTrigger>
-                <TooltipContent>Views</TooltipContent>
+                <TooltipContent>{VIEWS}</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger
                   render={<span tabIndex={0} />}
-                  aria-label={`How useful is it: ${item.usefulCount || 0}`}
+                  aria-label={`${USEFUL}: ${item.usefulCount || 0}`}
                   className="inline-flex items-center text-xs text-foreground sm:text-sm"
                 >
                   {shortFormatNumber(item.usefulCount || 0)}
                   <StarActiveIcon className="ml-1 size-4" />
                 </TooltipTrigger>
-                <TooltipContent>How useful is it</TooltipContent>
+                <TooltipContent>{USEFUL}</TooltipContent>
               </Tooltip>
             </Flex>
           </Flex>

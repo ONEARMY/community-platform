@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useRevalidator } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
+import { adminLabels } from 'src/pages/Admin/labels';
 import { ProfileBadgeService } from 'src/services/profileBadgeService';
 import type { AdminProfileBadge } from 'src/utils/profileBadges';
 import { Button } from '@/components/ui/button';
@@ -51,8 +52,7 @@ export function DeleteBadgeDialog({ profileBadge, onOpenChange }: IProps) {
         <DialogHeader>
           <DialogTitle>Delete Badge</DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete "{profileBadge?.badge.displayName}"? This cannot be
-            undone.
+            {adminLabels.confirmDelete(profileBadge?.badge.displayName ?? '')}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

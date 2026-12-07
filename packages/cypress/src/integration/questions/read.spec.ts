@@ -61,7 +61,7 @@ describe('[Questions]', () => {
       cy.contains('a', 'https://www.onearmy.earth/');
 
       cy.step('Breadcrumbs work');
-      cy.get('[data-cy=breadcrumbsItem]').first().should('contain', 'Question');
+      cy.get('[data-cy=breadcrumbsItem]').first().should('contain', 'Questions');
       cy.get('[data-cy=breadcrumbsItem]').first().children().should('have.attr', 'href').and('equal', `/questions`);
 
       cy.get('[data-cy=breadcrumbsItem]').eq(1).should('contain', 'Machines');

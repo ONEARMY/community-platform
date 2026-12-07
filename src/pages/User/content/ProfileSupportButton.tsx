@@ -5,6 +5,8 @@ import { DonationRequestModalContainer } from 'src/common/DonationRequestModalCo
 import { Button } from '@/components/ui/button';
 import DonateIcon from '@/components/ui/icons/donate.svg?react';
 
+const SUPPORT_THIS = (type: string) => `Support this ${type}`;
+
 interface IProps {
   profile: Profile;
 }
@@ -31,7 +33,7 @@ export const ProfileSupportButton = ({ profile }: IProps) => {
         }}
       >
         <DonateIcon data-icon="inline-start" aria-hidden="true" className="text-primary" />
-        Support this {profile.type?.displayName || 'space'}
+        {SUPPORT_THIS(profile.type?.displayName || 'space')}
       </Button>
     </>
   );

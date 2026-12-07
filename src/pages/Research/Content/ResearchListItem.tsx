@@ -15,6 +15,12 @@ import { Username } from '@/components/ui/username';
 import defaultResearchThumbnail from '../../../assets/images/default-research-thumbnail.jpg';
 import { researchStatusColour } from '../researchHelpers';
 
+const USEFUL = 'How useful it is';
+
+const COMMENTS = 'Total comments';
+
+const UPDATES = 'Number of updates';
+
 interface IProps {
   item: ResearchItem;
   showWeeklyVotes?: boolean;
@@ -81,7 +87,7 @@ const ResearchListItem = observer(({ item, showWeeklyVotes }: IProps) => {
             />
             {isSubscribed && (
               <FollowIcon
-                tooltip="You are following updates"
+                tooltip="You're following updates"
                 sx={{
                   position: 'absolute',
                   top: 1,
@@ -249,38 +255,38 @@ const ResearchListItem = observer(({ item, showWeeklyVotes }: IProps) => {
                       <TooltipTrigger
                         render={<span tabIndex={0} />}
                         data-cy="ItemUsefulText"
-                        aria-label={`How useful is it: ${usefulDisplayCount}`}
+                        aria-label={`${USEFUL}: ${usefulDisplayCount}`}
                         className="inline-flex items-center text-xs text-foreground sm:text-sm"
                       >
                         {shortFormatNumber(usefulDisplayCount)}
                         <StarActiveIcon className="ml-1 size-4" />
                       </TooltipTrigger>
-                      <TooltipContent>How useful is it</TooltipContent>
+                      <TooltipContent>{USEFUL}</TooltipContent>
                     </Tooltip>
                     <Tooltip>
                       <TooltipTrigger
                         render={<span tabIndex={0} />}
                         data-cy="ItemCommentText"
-                        aria-label={`Total comments: ${item.commentCount || 0}`}
+                        aria-label={`${COMMENTS}: ${item.commentCount || 0}`}
                         className="inline-flex items-center text-xs text-foreground sm:text-sm"
                       >
                         {shortFormatNumber(item.commentCount || 0)}
                         <CommentIcon className="ml-1 size-4" />
                       </TooltipTrigger>
-                      <TooltipContent>Total comments</TooltipContent>
+                      <TooltipContent>{COMMENTS}</TooltipContent>
                     </Tooltip>
 
                     <Tooltip>
                       <TooltipTrigger
                         render={<span tabIndex={0} />}
                         data-cy="ItemUpdateText"
-                        aria-label={`Amount of updates: ${item.updateCount}`}
+                        aria-label={`${UPDATES}: ${item.updateCount}`}
                         className="inline-flex items-center text-xs text-foreground sm:text-sm"
                       >
                         {shortFormatNumber(item.updateCount)}
                         <UpdateIcon className="ml-1 size-4" />
                       </TooltipTrigger>
-                      <TooltipContent>Amount of updates</TooltipContent>
+                      <TooltipContent>{UPDATES}</TooltipContent>
                     </Tooltip>
                   </Box>
                   {/* Show these on mobile, hide on tablet & above. */}

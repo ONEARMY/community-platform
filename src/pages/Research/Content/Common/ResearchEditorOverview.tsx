@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
 import { logger } from 'src/logger';
+import { contentLabels } from 'src/pages/common/labels';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -45,10 +46,10 @@ export const ResearchEditorOverview = (props: IProps) => {
         updates.map((u) => u.id),
       );
       setSavedUpdates(updates);
-      toast.success('Update order saved');
+      toast.success('Update order saved.');
     } catch (error) {
       logger.error(error);
-      toast.error(`Error: ${error.message}`);
+      toast.error("We couldn't save the new order. Try again.");
     } finally {
       setIsSaving(false);
     }
@@ -76,7 +77,7 @@ export const ResearchEditorOverview = (props: IProps) => {
                       to={`/research/${research.slug}/edit-update/${item.id}`}
                       className="text-info underline-offset-4 hover:underline"
                     >
-                      Edit
+                      {contentLabels.edit}
                     </Link>
                   )}
                 </span>
@@ -134,7 +135,7 @@ export const ResearchEditorOverview = (props: IProps) => {
               onClick={() => setUpdates(savedUpdates)}
             >
               <CloseIcon />
-              Cancel
+              {contentLabels.cancel}
             </Button>
           </>
         )}

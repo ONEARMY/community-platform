@@ -16,7 +16,7 @@ describe('NotFoundPage', () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByText(/We couldn't find that page/)).toBeInTheDocument();
+    expect(screen.getByText("We couldn't find that page.", { exact: false })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'home page' })).toHaveAttribute('href', '/');
   });
 });

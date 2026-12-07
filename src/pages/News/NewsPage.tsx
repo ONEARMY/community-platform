@@ -6,6 +6,7 @@ import { Link } from 'react-router';
 import { ClientOnly } from 'remix-utils/client-only';
 import PageHeader from 'src/common/PageHeader';
 import { Breadcrumbs } from 'src/pages/common/Breadcrumbs/Breadcrumbs';
+import { contentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { buildStatisticsLabel } from 'src/utils/helpers';
 import { AspectRatio, Box, Button, Card, Divider, Flex, Heading, Image, Text } from 'theme-ui';
@@ -134,7 +135,7 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
                 {() => (
                   <Link to={'/news/' + news.slug + '/edit'}>
                     <Button type="button" variant="primary" data-cy="edit">
-                      Edit
+                      {contentLabels.edit}
                     </Button>
                   </Link>
                 )}

@@ -16,7 +16,7 @@ function ProfileBadgeContentLabel({ profileBadge, className }: ProfileBadgeConte
       className={className}
     >
       <UserBadge badge={profileBadge} />
-      <span className="truncate">{profileBadge.displayName}</span>
+      <span>{profileBadge.displayName}</span>
     </Badge>
   );
 }

@@ -36,7 +36,7 @@ function MasonryColumns({ children }: { children: ReactNode }) {
   return (
     <div ref={containerRef} className="flex gap-4">
       {columns.map((column, index) => (
-        <div key={index} className="flex flex-1 flex-col">
+        <div key={index} className="flex min-w-0 flex-1 flex-col">
           {column}
         </div>
       ))}

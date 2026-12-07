@@ -321,6 +321,10 @@ describe('notifyMembershipEvent', () => {
     });
 
     it('announces a planned pause that was canceled before it started', async () => {
+      const getScheduledPauseAt = vi
+        .spyOn(StripeServiceServer, 'getScheduledPauseAt')
+        .mockResolvedValue(Date.UTC(2027, 0, 7) / 1000);
+
       await notify(
         subscriptionEvent(
           'customer.subscription.updated',
@@ -329,7 +333,22 @@ describe('notifyMembershipEvent', () => {
         ),
       );
 
+      expect(getScheduledPauseAt).toHaveBeenCalledWith('sub_sched_1');
       expect(lastMessage()).toBe('💚 Michael canceled their planned pause and kept their support');
+    });
+
+    it('stays quiet when a schedule that was not a pause is released', async () => {
+      vi.spyOn(StripeServiceServer, 'getScheduledPauseAt').mockResolvedValue(null);
+
+      await notify(
+        subscriptionEvent(
+          'customer.subscription.updated',
+          { schedule: null },
+          { schedule: 'sub_sched_1' },
+        ),
+      );
+
+      expect(posted()).toHaveLength(0);
     });
 
     it('announces the pause, not a canceled plan, when a planned pause starts', async () => {

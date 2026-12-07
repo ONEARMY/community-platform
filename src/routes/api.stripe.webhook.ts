@@ -8,6 +8,21 @@ import { sendMembershipWelcomeEmail } from 'src/services/welcomeEmailService.ser
 import { methodNotAllowedError, validationError } from 'src/utils/httpException';
 import type Stripe from 'stripe';
 
+const syncTierBadge = async (
+  customerId: string,
+  authId: string,
+  tenantId: string,
+  stripeAdmin: StripeAdminService,
+) => {
+  const subscription = await StripeServiceServer.getSubscription(customerId);
+
+  if (subscription?.status === 'active') {
+    await stripeAdmin.assignBadgeForActiveSubscription(subscription, authId, tenantId);
+  } else {
+    await stripeAdmin.removeTierBadges(authId, tenantId);
+  }
+};
+
 export const action = async ({ request }: ActionFunctionArgs) => {
   if (request.method !== 'POST') {
     throw methodNotAllowedError();
@@ -60,13 +75,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
           break;
         }
 
-        if (tenantId && isActive) {
-          await stripeAdmin.assignBadgeForActiveSubscription(subscription, authId, tenantId);
-        } else if (
-          tenantId &&
-          (await StripeServiceServer.getSubscription(customerId))?.status !== 'active'
-        ) {
-          await stripeAdmin.removeTierBadges(authId, tenantId);
+        if (tenantId) {
+          await syncTierBadge(customerId, authId, tenantId, stripeAdmin);
         }
         break;
       }
@@ -86,11 +96,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
           break;
         }
 
-        if (
-          tenantId &&
-          (await StripeServiceServer.getSubscription(customerId))?.status !== 'active'
-        ) {
-          await stripeAdmin.removeTierBadges(authId, tenantId);
+        if (tenantId) {
+          await syncTierBadge(customerId, authId, tenantId, stripeAdmin);
         }
         break;
       }

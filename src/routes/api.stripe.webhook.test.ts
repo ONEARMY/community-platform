@@ -45,7 +45,7 @@ const setup = (opts: {
     return admin;
   });
 
-  return { admin, subscription };
+  return { admin };
 };
 
 const deliver = () =>
@@ -93,21 +93,35 @@ describe('membership badge webhook', () => {
   });
 
   it('gives the tier badge back when a paused membership resumes', async () => {
-    const { admin, subscription } = setup({
+    const current = { id: 'sub_1', status: 'active' };
+    const { admin } = setup({
       subscription: { status: 'active' },
       previousAttributes: { status: 'paused' },
-      currentSubscription: { id: 'sub_1', status: 'active' },
+      currentSubscription: current,
     });
 
     const res = await deliver();
 
     expect(res.status).toBe(200);
     expect(admin.assignBadgeForActiveSubscription).toHaveBeenCalledWith(
-      subscription,
+      current,
       'user-1',
       'tenant-1',
     );
     expect(admin.removeTierBadges).not.toHaveBeenCalled();
+  });
+
+  it('does not give the badge back for a late active event once the pause has started', async () => {
+    const { admin } = setup({
+      subscription: { status: 'active', schedule: 'sub_sched_1' },
+      previousAttributes: { schedule: null },
+      currentSubscription: { id: 'sub_1', status: 'paused' },
+    });
+
+    await deliver();
+
+    expect(admin.assignBadgeForActiveSubscription).not.toHaveBeenCalled();
+    expect(admin.removeTierBadges).toHaveBeenCalledWith('user-1', 'tenant-1');
   });
 
   it('removes the tier badge when a subscription ends and the only one left is paused', async () => {
@@ -123,15 +137,21 @@ describe('membership badge webhook', () => {
     expect(admin.removeTierBadges).toHaveBeenCalledWith('user-1', 'tenant-1');
   });
 
-  it('keeps the tier badge when a subscription ends but another is still active', async () => {
+  it('keeps the tier badge of the subscription still active when another ends', async () => {
+    const current = { id: 'sub_2', status: 'active' };
     const { admin } = setup({
       type: 'customer.subscription.deleted',
       subscription: { status: 'canceled' },
-      currentSubscription: { id: 'sub_2', status: 'active' },
+      currentSubscription: current,
     });
 
     await deliver();
 
     expect(admin.removeTierBadges).not.toHaveBeenCalled();
+    expect(admin.assignBadgeForActiveSubscription).toHaveBeenCalledWith(
+      current,
+      'user-1',
+      'tenant-1',
+    );
   });
 });

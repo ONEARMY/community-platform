@@ -8,6 +8,8 @@ declare global {
       adminAction(action: AdminAction, name: string): Chainable<void>;
       adminRowAction(action: AdminAction, rowText: string): Chainable<void>;
       expectRowActionsDisabled(rowText: string): Chainable<void>;
+      expectModerationStatus(rowText: string, status: string): Chainable<void>;
+      expectTableRows(count: number): Chainable<void>;
       expectDeleteBlocked(name: string, reason: string): Chainable<void>;
       confirmDialog(): Chainable<void>;
       closeDialog(): Chainable<void>;
@@ -31,6 +33,8 @@ const DIALOG_FIELDS = `${DIALOG} :is(input, textarea, select)`;
 const CONFIRM_MODAL_BUTTONS = '[data-slot=confirm-modal] button';
 const SELECT_OPTIONS = '[data-slot=select-item]';
 const TOAST_MESSAGE = '[data-cy=toast-message]';
+const MODERATION_BADGE = '[data-slot=badge]';
+const TABLE_ROWS = '[data-slot=table-body] [data-slot=table-row]';
 
 const logStep = (displayName: string, message: string) => {
   Cypress.log({ displayName, message });
@@ -90,6 +94,18 @@ Cypress.Commands.add('expectRowActionsDisabled', (rowText: string) => {
   logStep('expectRowActionsDisabled', `Expect no actions on the row with: ${rowText}`);
 
   cy.contains('tr', rowText, quiet).find('button', quiet).should('be.disabled');
+});
+
+Cypress.Commands.add('expectModerationStatus', (rowText: string, status: string) => {
+  logStep('expectModerationStatus', `Expect "${status}" on the row with: ${rowText}`);
+
+  cy.contains('tr', rowText, quiet).find(MODERATION_BADGE, quiet).should('have.text', status);
+});
+
+Cypress.Commands.add('expectTableRows', (count: number) => {
+  logStep('expectTableRows', `Expect ${count} rows in the table`);
+
+  cy.get(TABLE_ROWS, quiet).should('have.length', count);
 });
 
 Cypress.Commands.add('expectDeleteBlocked', (name: string, reason: string) => {

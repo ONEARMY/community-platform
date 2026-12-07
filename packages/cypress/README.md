@@ -125,5 +125,6 @@ Running Cypress E2E Tests
    - `--reporter spec` prints the failure message. The default reporter writes JUnit XML and the terminal shows only pass/fail counts.
    - `retries=0` stops a flaky spec passing on its second try. To check a new spec is stable, run it three times in a row.
    - A failing test leaves a screenshot in `src/screenshots/`.
+   - To run several specs in one go, pass `--browser electron` and a comma-separated or brace list, for example `--spec "src/integration/admin/{news,research}.spec.ts"`. Chrome crashes with `* is not a valid URL` when it moves to the second spec.
 
 If a spec fails in a way that doesn't make sense, run a spec you didn't touch (for example `src/integration/admin/questions.spec.ts`). If that fails too, the problem is the environment, not your spec.

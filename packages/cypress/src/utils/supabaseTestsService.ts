@@ -444,6 +444,20 @@ export class SupabaseTestsService {
     // seed comments
     const { comments } = await this.seedComment(profiles, projects, 'projects');
     await this.seedReply(profiles, comments, projects);
+
+    await this.seedRemakes(profiles, projects);
+  }
+
+  async seedRemakes(profiles, projects) {
+    return await this.seedDatabase({
+      remakes: MOCK_DATA.remakes.map((remake) => ({
+        project_id: projects.data.find((x) => x.slug === remake.projectSlug).id,
+        created_by: profiles.find((x) => x.username === remake.createdBy).id,
+        description: remake.description,
+        images: [],
+        tenant_id: this.tenantId,
+      })),
+    });
   }
 
   async seedBadges() {

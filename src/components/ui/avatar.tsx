@@ -24,10 +24,6 @@ const avatarVariants = cva(
       ring: false,
       bordered: false,
     },
-    bordered: {
-      true: 'border-2 border-outline',
-      false: '',
-    },
   },
 );
 

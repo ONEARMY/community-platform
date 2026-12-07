@@ -1,11 +1,13 @@
 import { Canvas, Meta } from '@storybook/addon-docs/blocks';
-import * as AdminListPageStories from './admin-list-page.stories';
 import * as CommentStories from './comment.stories';
 import * as ContentListItemStories from './content-list-item.stories';
 import * as DestructiveConfirmationStories from './destructive-confirmation.stories';
 import * as EngagementFooterStories from './engagement-footer.stories';
 import * as FormDialogStories from './form-dialog.stories';
 import * as FormFieldStories from './form-field.stories';
+import * as PageAlertStories from './page-alert.stories';
+import * as SettingsToggleSectionStories from './settings-toggle-section.stories';
+import * as SiteHeaderStories from './site-header.stories';
 
 <Meta title="Patterns/Introduction" />
 
@@ -20,8 +22,12 @@ Patterns use only components from this library. Where a page still uses a piece 
 - [Comment](?path=/docs/patterns-comment--docs) mirrors a comment under research, projects, questions and news. Built from Avatar, Username, DisplayDate, LinkifyText and UsefulButtonLite.
 - [Destructive confirmation](?path=/docs/patterns-destructiveconfirmation--docs) mirrors deleting a project. Built from Button and ConfirmModal.
 - [Engagement footer](?path=/docs/patterns-engagementfooter--docs) mirrors the end of a project or research page. Built from ArticleCallToAction, Button and UsefulButton.
-- [Admin list page](?path=/docs/patterns-adminlistpage--docs) mirrors the admin pages, such as Categories. Built from Table, Input, Select, Badge and Button.
 - [Form dialog](?path=/docs/patterns-formdialog--docs) mirrors the admin form dialogs, such as New category. Built from Dialog, Label, Input, Select, Textarea and Button.
+- [Settings toggle section](?path=/docs/patterns-settingstogglesection--docs) mirrors the contact and visitor sections in profile settings. Built from Label, Switch, Select and Textarea.
+- [Page alert](?path=/docs/patterns-pagealert--docs) mirrors the banners under the header. Built from Banner and Button.
+- [Site header](?path=/docs/patterns-siteheader--docs) mirrors the header on every page, and the tab bar on mobile. Built from DropdownMenu, Button and Avatar.
+
+Whole pages built from these live in [Layouts](?path=/docs/layouts-introduction--docs).
 
 ## Form field
 
@@ -43,13 +49,21 @@ Patterns use only components from this library. Where a page still uses a piece 
 
 <Canvas of={EngagementFooterStories.Project} />
 
-## Admin list page
-
-<Canvas of={AdminListPageStories.Default} />
-
 ## Form dialog
 
 <Canvas of={FormDialogStories.Closed} />
+
+## Settings toggle section
+
+<Canvas of={SettingsToggleSectionStories.RevealsFields} />
+
+## Page alert
+
+<Canvas of={PageAlertStories.Stacked} />
+
+## Site header
+
+<Canvas of={SiteHeaderStories.Default} />
 
 ## Adding a pattern
 

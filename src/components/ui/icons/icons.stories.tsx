@@ -53,6 +53,7 @@ const icons = {
 
 const meta: Meta = {
   title: 'Foundations/Icons',
+  tags: ['!autodocs'],
 };
 export default meta;
 

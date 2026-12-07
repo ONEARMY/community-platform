@@ -47,7 +47,7 @@ Storybook is the design reference for this library, not just a dev harness. Keep
 - **New or changed component:** add or update its `*.stories.tsx`, following the [story checklist](./src/components/ui/README.md#story-checklist).
 - **Changed a token in `src/styles/ui-globals.css`:** update the matching page in `src/components/ui/docs/foundations/`.
 - **Added a tenant, or a new tenant colour:** add it to `.storybook/tenants.ts`.
-- **Changed a component used in a `Patterns/` story:** include that pattern in your Storybook screenshot.
+- **Changed a component used in a `Patterns/` or `Layouts/` story:** include that pattern or layout in your Storybook screenshot.
 
 `bun run test:unit` checks that every component has stories in a known sidebar group and that every colour token is documented. Fix the failure; do not add to the allowlist to get around it.
 
@@ -57,6 +57,10 @@ Storybook is the design reference for this library, not just a dev harness. Keep
 - Keep the description short, **under 400 words**. Say what changed and why (why only if not already in context). Nothing else.
 - No summaries of your own reasoning, no changelog of your process, no restating the diff, no emoji headings you invented.
 - Link the issue: `Closes #123`.
+
+## Designing
+
+Read [docs/design-guidance.md](./docs/design-guidance.md) before designing or changing anything people see: a page, a pattern, a component or a ticket.
 
 ## Interface text
 

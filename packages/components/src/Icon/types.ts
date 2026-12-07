@@ -93,6 +93,8 @@ export type availableGlyphs =
   | 'error'
   | 'warning'
   | 'nav-academy'
+  | 'nav-admin'
+  | 'nav-design-guide'
   | 'nav-library'
   | 'nav-logout'
   | 'nav-map'

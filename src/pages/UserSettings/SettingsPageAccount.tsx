@@ -1,6 +1,7 @@
 import { observer } from 'mobx-react';
 import { Button, Icon } from 'oa-components';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { headings } from 'src/pages/UserSettings/labels';
 import { stripeService } from 'src/services/stripeService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
@@ -13,6 +14,7 @@ import { DeleteAccountForm } from './content/sections/DeleteAccount.form';
 export const SettingsPageAccount = observer(() => {
   const { profile } = useProfileStore();
   const [hasSubscription, setHasSubscription] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [isRedirecting, setIsRedirecting] = useState(false);
 
   useEffect(() => {
@@ -20,6 +22,7 @@ export const SettingsPageAccount = observer(() => {
       if (status?.hasSubscription) {
         setHasSubscription(true);
       }
+      setIsLoading(false);
     });
   }, []);
 
@@ -107,8 +110,7 @@ export const SettingsPageAccount = observer(() => {
         </Flex>
       )}
 
-      {/* TODO: Show "Become a supporter" section for non-subscribers
-      {!hasSubscription && (
+      {!isLoading && !hasSubscription && (
         <Flex
           sx={{
             alignItems: 'flex-start',
@@ -126,7 +128,8 @@ export const SettingsPageAccount = observer(() => {
                 Become a supporter
               </Heading>
               <Text variant="quiet">
-                As a supporter you get a badge on the platform, special insights and voting rights on decisions.
+                As a supporter you get a badge on the platform, special insights and voting rights
+                on decisions.
               </Text>
             </Flex>
           </Flex>
@@ -137,7 +140,6 @@ export const SettingsPageAccount = observer(() => {
           </Link>
         </Flex>
       )}
-      */}
       <Accordion multiple>
         <ChangePasswordForm />
         <ChangeEmailForm />

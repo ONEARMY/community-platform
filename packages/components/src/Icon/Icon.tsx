@@ -135,6 +135,8 @@ export const glyphs: IGlyphs = {
   warning: iconMap.warning,
   info: iconMap.info,
   'nav-academy': iconMap.navAcademy,
+  'nav-admin': iconMap.navAdmin,
+  'nav-design-guide': iconMap.navDesignGuide,
   'nav-library': iconMap.navLibrary,
   'nav-logout': iconMap.navLogout,
   'nav-map': iconMap.navMap,

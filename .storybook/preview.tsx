@@ -62,6 +62,7 @@ const preview: Preview = {
           'Navigation',
           'Platform',
           'Patterns',
+          ['Introduction'],
         ],
       },
     },

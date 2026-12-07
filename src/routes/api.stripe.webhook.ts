@@ -102,7 +102,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
           break;
         }
 
-        if (tenantId && !(await StripeServiceServer.getSubscription(customerId))) {
+        if (
+          tenantId &&
+          (await StripeServiceServer.getSubscription(customerId))?.status !== 'active'
+        ) {
           await stripeAdmin.removeTierBadges(authId, tenantId);
         }
         break;

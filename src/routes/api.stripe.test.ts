@@ -11,8 +11,9 @@ vi.mock('src/services/geoBlock.server');
 vi.mock('src/services/profileService.server');
 vi.mock('src/services/secretsService.server');
 
-const active = { id: 'sub_1', status: 'active', cancel_at: null };
-const paused = { id: 'sub_1', status: 'paused', cancel_at: null };
+const active = { id: 'sub_1', status: 'active', cancel_at: null, schedule: null };
+const paused = { id: 'sub_1', status: 'paused', cancel_at: null, schedule: null };
+const pauseScheduled = { ...active, schedule: 'sub_sched_1' };
 
 const setup = (opts: {
   authed?: boolean;
@@ -67,14 +68,23 @@ describe('pausing and resuming a membership', () => {
     vi.stubEnv('TENANT_ID', 'tenant-1');
   });
 
-  it('pauses an active membership', async () => {
+  it('pauses an active membership at the end of the paid period', async () => {
     const { getCustomerByAuthId } = setup({ subscription: active });
 
     const res = await post('pause');
 
     expect(res.status).toBe(200);
     expect(getCustomerByAuthId).toHaveBeenCalledWith('user-1');
-    expect(StripeServiceServer.pauseSubscription).toHaveBeenCalledWith('sub_1');
+    expect(StripeServiceServer.pauseAtPeriodEnd).toHaveBeenCalledWith(active);
+  });
+
+  it('will not pause a membership that is already set to pause', async () => {
+    setup({ subscription: pauseScheduled });
+
+    const res = await post('pause');
+
+    expect(res.status).toBe(409);
+    expect(StripeServiceServer.pauseAtPeriodEnd).not.toHaveBeenCalled();
   });
 
   it('will not pause a membership that is set to cancel', async () => {
@@ -84,7 +94,7 @@ describe('pausing and resuming a membership', () => {
 
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ error: FRIENDLY_MESSAGES['supporter/not-pausable'] });
-    expect(StripeServiceServer.pauseSubscription).not.toHaveBeenCalled();
+    expect(StripeServiceServer.pauseAtPeriodEnd).not.toHaveBeenCalled();
   });
 
   it('will not pause a membership that is already paused', async () => {
@@ -93,7 +103,7 @@ describe('pausing and resuming a membership', () => {
     const res = await post('pause');
 
     expect(res.status).toBe(409);
-    expect(StripeServiceServer.pauseSubscription).not.toHaveBeenCalled();
+    expect(StripeServiceServer.pauseAtPeriodEnd).not.toHaveBeenCalled();
   });
 
   it('resumes a paused membership', async () => {
@@ -103,6 +113,16 @@ describe('pausing and resuming a membership', () => {
 
     expect(res.status).toBe(200);
     expect(StripeServiceServer.resumeSubscription).toHaveBeenCalledWith('sub_1');
+  });
+
+  it('cancels a pause that has not started yet, without charging', async () => {
+    setup({ subscription: pauseScheduled });
+
+    const res = await post('resume');
+
+    expect(res.status).toBe(200);
+    expect(StripeServiceServer.cancelScheduledPause).toHaveBeenCalledWith('sub_sched_1');
+    expect(StripeServiceServer.resumeSubscription).not.toHaveBeenCalled();
   });
 
   it('links to the payment page when the resume payment is not complete', async () => {
@@ -131,7 +151,7 @@ describe('pausing and resuming a membership', () => {
 
   it('does not pass a raw Stripe error on to the member', async () => {
     setup({ subscription: active });
-    vi.mocked(StripeServiceServer.pauseSubscription).mockRejectedValue(
+    vi.mocked(StripeServiceServer.pauseAtPeriodEnd).mockRejectedValue(
       new Error('This subscription uses classic billing mode'),
     );
 
@@ -169,7 +189,7 @@ describe('pausing and resuming a membership', () => {
     const res = await post('pause');
 
     expect(res.status).toBe(401);
-    expect(StripeServiceServer.pauseSubscription).not.toHaveBeenCalled();
+    expect(StripeServiceServer.pauseAtPeriodEnd).not.toHaveBeenCalled();
   });
 });
 
@@ -202,7 +222,24 @@ describe('membership status', () => {
         cancelAtPeriodEnd: false,
         cancelAt: null,
         pausedAt: 1790856000,
+        pauseScheduledAt: null,
       },
     });
+  });
+
+  it('reports when a scheduled pause starts', async () => {
+    setup({ subscription: { ...pauseScheduled, cancel_at_period_end: false } });
+    vi.mocked(StripeServiceServer.getScheduledPauseAt).mockResolvedValue(1799331364);
+
+    const res = await get();
+
+    expect((await res.json()).subscription).toEqual({
+      status: 'active',
+      cancelAtPeriodEnd: false,
+      cancelAt: null,
+      pausedAt: null,
+      pauseScheduledAt: 1799331364,
+    });
+    expect(StripeServiceServer.getScheduledPauseAt).toHaveBeenCalledWith('sub_sched_1');
   });
 });

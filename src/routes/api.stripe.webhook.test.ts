@@ -8,7 +8,11 @@ vi.mock('src/services/membershipNotifier.server');
 vi.mock('src/services/secretsService.server');
 vi.mock('src/services/stripeService.server');
 
-const setup = (subscriptionFields: Record<string, unknown>) => {
+const setup = (
+  subscriptionFields: Record<string, unknown>,
+  type = 'customer.subscription.updated',
+  remaining: Record<string, unknown> | null = null,
+) => {
   const subscription = {
     id: 'sub_1',
     customer: 'cus_1',
@@ -17,13 +21,15 @@ const setup = (subscriptionFields: Record<string, unknown>) => {
   };
 
   vi.mocked(StripeServiceServer.constructWebhookEvent).mockResolvedValue({
-    type: 'customer.subscription.updated',
+    type,
     data: { object: subscription },
     // biome-ignore lint/suspicious/noExplicitAny: event stub
   } as any);
 
-  // biome-ignore lint/suspicious/noExplicitAny: subscription stub
-  vi.mocked(StripeServiceServer.getSubscription).mockResolvedValue(subscription as any);
+  vi.mocked(StripeServiceServer.getSubscription).mockResolvedValue(
+    // biome-ignore lint/suspicious/noExplicitAny: subscription stub
+    (type === 'customer.subscription.updated' ? subscription : remaining) as any,
+  );
 
   (StripeServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
     return { getAuthIdByStripeCustomerId: vi.fn().mockResolvedValue('user-1') };
@@ -78,5 +84,17 @@ describe('membership badge webhook', () => {
     expect(res.status).toBe(200);
     expect(admin.assignBadgeForSubscription).toHaveBeenCalledWith('user-1', 'tenant-1', 42);
     expect(admin.removeTierBadges).not.toHaveBeenCalled();
+  });
+
+  it('removes the tier badge when a subscription ends and the only one left is paused', async () => {
+    const admin = setup({ status: 'canceled' }, 'customer.subscription.deleted', {
+      id: 'sub_2',
+      status: 'paused',
+    });
+
+    const res = await deliver();
+
+    expect(res.status).toBe(200);
+    expect(admin.removeTierBadges).toHaveBeenCalledWith('user-1', 'tenant-1');
   });
 });

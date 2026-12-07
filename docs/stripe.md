@@ -75,7 +75,7 @@ them; leave it unset and nothing is posted.
 
 ### 6. Pausing memberships
 
-The Stripe customer portal can't pause a subscription, so the app does it: `POST /api/stripe` with `action: 'pause'` or `'resume'`. Pausing stops invoicing with no credit for the rest of the paid period, and the tier badge is removed until the member resumes. Resuming charges straight away only if the paid period is over; if that payment fails the membership stays paused. Subscriptions must use flexible billing mode, the default for anything created through the app.
+The Stripe customer portal can't pause a subscription, so the app does it: `POST /api/stripe` with `action: 'pause'` or `'resume'`. Pausing adds a subscription schedule that pauses the membership at the end of the paid period, so the member keeps it and their tier badge until then and isn't charged again. Stripe releases the schedule when the pause starts, and the badge is removed until the member resumes. Resuming before then releases the schedule, which cancels the pause with no charge. Resuming after the pause has started charges straight away and starts a new billing period that day; if that payment fails the membership stays paused. Subscriptions must use flexible billing mode, the default for anything created through the app.
 
 ### 7. Geo-blocking (optional)
 

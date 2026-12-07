@@ -95,8 +95,6 @@ const STUB_TIER_CONFIG: { tiers: TierConfigMap; thankYouImageUrl: string | null 
 const isMissingPaymentMethod = (error: unknown) =>
   error instanceof Stripe.errors.StripeInvalidRequestError && error.code === 'resource_missing';
 
-const CURRENT_SUBSCRIPTION_STATUSES: Stripe.Subscription.Status[] = ['active', 'paused'];
-
 let stripeInstance: Stripe | null = null;
 let stripeUnavailable = false;
 
@@ -171,21 +169,50 @@ export class StripeServiceServer {
     const subscriptions = await stripe.subscriptions.list({ customer: customerId, limit: 100 });
 
     return (
-      subscriptions.data.find((subscription) =>
-        CURRENT_SUBSCRIPTION_STATUSES.includes(subscription.status),
-      ) ?? null
+      subscriptions.data.find((subscription) => subscription.status === 'active') ??
+      subscriptions.data.find((subscription) => subscription.status === 'paused') ??
+      null
     );
   }
 
-  static async pauseSubscription(subscriptionId: string): Promise<void> {
+  static async pauseAtPeriodEnd(subscription: Stripe.Subscription): Promise<void> {
     const stripe = await getStripe();
     if (!stripe) {
       throw new Error('Stripe is not configured');
     }
 
-    await stripe.subscriptions.pause(subscriptionId, {
-      bill_for: { unused_time_from: { type: 'none' } },
+    await stripe.subscriptionSchedules.create({
+      from_subscription: subscription.id,
+      pause_schedules: [
+        {
+          pause: {
+            pause_at: {
+              type: 'timestamp',
+              timestamp: subscription.items.data[0].current_period_end,
+            },
+          },
+        },
+      ],
     });
+  }
+
+  static async cancelScheduledPause(scheduleId: string): Promise<void> {
+    const stripe = await getStripe();
+    if (!stripe) {
+      throw new Error('Stripe is not configured');
+    }
+
+    await stripe.subscriptionSchedules.release(scheduleId);
+  }
+
+  static async getScheduledPauseAt(scheduleId: string): Promise<number | null> {
+    const stripe = await getStripe();
+    if (!stripe) {
+      return null;
+    }
+
+    const schedule = await stripe.subscriptionSchedules.retrieve(scheduleId);
+    return schedule.pause_schedules?.[0]?.pause?.pause_at ?? null;
   }
 
   static async resumeSubscription(subscriptionId: string): Promise<ResumeResult> {

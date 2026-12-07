@@ -8,8 +8,10 @@ const {
   mockList,
   mockCancel,
   mockCreate,
-  mockPause,
   mockResume,
+  mockScheduleCreate,
+  mockScheduleRelease,
+  mockScheduleRetrieve,
   mockCustomersList,
   mockCustomersUpdate,
   mockCustomersCreate,
@@ -27,8 +29,10 @@ const {
   mockList: vi.fn(),
   mockCancel: vi.fn(),
   mockCreate: vi.fn(),
-  mockPause: vi.fn(),
   mockResume: vi.fn(),
+  mockScheduleCreate: vi.fn(),
+  mockScheduleRelease: vi.fn(),
+  mockScheduleRetrieve: vi.fn(),
   mockCustomersList: vi.fn(),
   mockCustomersUpdate: vi.fn(),
   mockCustomersCreate: vi.fn(),
@@ -46,8 +50,12 @@ vi.mock('stripe', () => ({
       list: mockList,
       cancel: mockCancel,
       create: mockCreate,
-      pause: mockPause,
       resume: mockResume,
+    };
+    subscriptionSchedules = {
+      create: mockScheduleCreate,
+      release: mockScheduleRelease,
+      retrieve: mockScheduleRetrieve,
     };
     customers = { list: mockCustomersList, update: mockCustomersUpdate, create: mockCustomersCreate };
     invoicePayments = { list: mockInvoicePaymentsList };
@@ -452,6 +460,19 @@ describe('getSubscription', () => {
     expect(subscription?.id).toBe('sub_1');
   });
 
+  it('prefers an active subscription over a newer paused one', async () => {
+    mockList.mockResolvedValueOnce({
+      data: [
+        { id: 'sub_new', status: 'paused' },
+        { id: 'sub_old', status: 'active' },
+      ],
+    });
+
+    const StripeServiceServer = await loadService();
+
+    expect((await StripeServiceServer.getSubscription('cus_1'))?.id).toBe('sub_old');
+  });
+
   it('returns an active subscription', async () => {
     mockList.mockResolvedValueOnce({ data: [{ id: 'sub_1', status: 'active' }] });
 
@@ -469,18 +490,24 @@ describe('getSubscription', () => {
   });
 });
 
-describe('pauseSubscription', () => {
+describe('pausing at the end of the paid period', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGetSecret.mockResolvedValue('sk_test_123');
   });
 
-  it('pauses without crediting the rest of the paid period', async () => {
-    const StripeServiceServer = await loadService();
-    await StripeServiceServer.pauseSubscription('sub_1');
+  const subscription = {
+    id: 'sub_1',
+    items: { data: [{ current_period_end: 1799331364 }] },
+  } as never;
 
-    expect(mockPause).toHaveBeenCalledWith('sub_1', {
-      bill_for: { unused_time_from: { type: 'none' } },
+  it('schedules the pause for when the paid period ends', async () => {
+    const StripeServiceServer = await loadService();
+    await StripeServiceServer.pauseAtPeriodEnd(subscription);
+
+    expect(mockScheduleCreate).toHaveBeenCalledWith({
+      from_subscription: 'sub_1',
+      pause_schedules: [{ pause: { pause_at: { type: 'timestamp', timestamp: 1799331364 } } }],
     });
   });
 
@@ -489,9 +516,26 @@ describe('pauseSubscription', () => {
 
     const StripeServiceServer = await loadService();
 
-    await expect(StripeServiceServer.pauseSubscription('sub_1')).rejects.toThrow(
+    await expect(StripeServiceServer.pauseAtPeriodEnd(subscription)).rejects.toThrow(
       'Stripe is not configured',
     );
+  });
+
+  it('cancels a scheduled pause by releasing the schedule', async () => {
+    const StripeServiceServer = await loadService();
+    await StripeServiceServer.cancelScheduledPause('sub_sched_1');
+
+    expect(mockScheduleRelease).toHaveBeenCalledWith('sub_sched_1');
+  });
+
+  it('reports when a scheduled pause starts', async () => {
+    mockScheduleRetrieve.mockResolvedValueOnce({
+      pause_schedules: [{ pause: { pause_at: 1799331364 } }],
+    });
+
+    const StripeServiceServer = await loadService();
+
+    expect(await StripeServiceServer.getScheduledPauseAt('sub_sched_1')).toBe(1799331364);
   });
 });
 

@@ -21,7 +21,7 @@ export default function ReceiverMessage({
   const isMessengerName = messengerName && messengerName !== 'undefined';
   const name = isMessengerName ? messengerName : messengerUsername || 'Someone';
 
-  const preview = `${name} wants to chat to you!`;
+  const preview = `${name} sent you a message`;
 
   return (
     <Html>
@@ -51,7 +51,7 @@ export default function ReceiverMessage({
           >
             <Section>
               <Img width="85" alt={settings.siteName} src={settings.siteImage} />
-              <p>Hey {receiverName},</p>
+              <p>Hi {receiverName},</p>
               <p>
                 {messengerUsername ? (
                   <a href={`${settings.siteUrl}/u/${messengerUsername}`}>{name}</a>
@@ -64,14 +64,14 @@ export default function ReceiverMessage({
                 </a>
                 .
               </p>
-              <p>Please reply directly to their email: {messengerEmailAddress}.</p>
+              <p>Reply to them directly at {messengerEmailAddress}.</p>
               ---
               <p>
                 <strong>{text}</strong>
               </p>
               ---
               <p>
-                Cheers,
+                Thanks,
                 <br />
                 {settings.messageSignOff}
               </p>
@@ -83,9 +83,8 @@ export default function ReceiverMessage({
             }}
           >
             <p style={{ textAlign: 'center' }}>
-              You've received this because you're opted in to be contacted by other community
-              members. If you want to opt out,{' '}
-              <a href={settings.siteUrl + '/settings'}>change that here</a>.
+              You're getting this because you've chosen to let other community members contact you.
+              To stop, <a href={settings.siteUrl + '/settings'}>change your settings</a>.
             </p>
           </Container>
         </Container>

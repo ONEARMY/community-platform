@@ -3,7 +3,7 @@ import { Field } from 'react-final-form';
 import { COMPARISONS } from 'src/utils/comparisons';
 import { Flex, Label } from 'theme-ui';
 
-import { errors as errorsLabel, updateForm as updateLabels } from '../../../labels';
+import { updateForm as updateLabels } from '../../../labels';
 
 const VideoUrlField = () => {
   const { title, placeholder } = updateLabels.videoUrl;
@@ -32,15 +32,17 @@ const validateMedia = (videoUrl: string, values: any) => {
 
   if (videoUrl) {
     if ((images && images[0]) || (existingImages && existingImages[0])) {
-      return errorsLabel.videoUrl.both;
+      return 'Add images or a video, not both.';
     }
     const youtubeRegex = new RegExp(/(youtu\.be\/|youtube\.com\/(watch\?v=|embed\/|v\/))/gi);
     const urlValid = youtubeRegex.test(videoUrl);
-    return urlValid ? null : errorsLabel.videoUrl.invalidUrl;
+    return urlValid
+      ? null
+      : "That doesn't look like a YouTube link. Try one like youtube.com/watch?v=…";
   }
   return (images && images[0]) || (existingImages && existingImages[0])
     ? null
-    : errorsLabel.videoUrl.empty;
+    : 'Include either images or a video';
 };
 
 export default VideoUrlField;

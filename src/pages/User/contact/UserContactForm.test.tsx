@@ -4,8 +4,6 @@ import { Toaster } from 'sonner';
 import { ProfileStoreProvider } from 'src/stores/Profile/profile.store';
 import { FactoryUser } from 'src/test/factories/User';
 import { describe, expect, it, vi } from 'vitest';
-
-import { contact } from '../labels';
 import { UserContactForm } from './UserContactForm';
 
 import type { Profile } from 'oa-shared';
@@ -35,7 +33,7 @@ describe('UserContactForm', () => {
 
     const submitButton = screen.getByTestId('contact-submit');
     await user.click(submitButton);
-    await screen.findByText(contact.successMessage);
+    await screen.findByText("Message sent. We've emailed it to them.");
   });
 
   it('renders nothing if not profile is not contactable', () => {

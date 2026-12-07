@@ -1,48 +1,20 @@
-import type { ILabels } from 'src/common/Form/types';
 import { RESEARCH_MAX_LENGTH, RESEARCH_TITLE_MAX_LENGTH } from './constants';
 
 export const buttons = {
-  markCompleted: 'Mark as completed',
-  markInProgress: 'Mark as in progress',
-  deletion: {
-    text: 'Delete this update',
-    confirm: 'Delete',
-    message: "Delete this update? This can't be undone.",
-  },
-  files: 'Re-upload files (this will delete the existing ones)',
   publish: 'Publish',
-};
-
-export const headings = {
-  overview: {
-    create: 'Start your Research',
-    edit: 'Edit your Research',
-  },
-  update: {
-    create: 'New update',
-    edit: 'Edit your update',
-  },
-};
-
-export const errors = {
-  videoUrl: {
-    both: 'Do not include both images and video',
-    empty: 'Include either images or a video',
-    invalidUrl: "That doesn't look like a YouTube link. Try one like youtube.com/watch?v=…",
-  },
 };
 
 export const researchForm = {
   categories: {
     placeholder: 'Select category',
-    title: 'Which category fit your research?',
+    title: 'Which category fits your research?',
   },
   collaborators: {
-    placeholder: 'Select collaborators or start typing to find them',
+    placeholder: 'Start typing to find collaborators',
     title: 'Who is collaborating with you on this research?',
   },
   description: {
-    placeholder: `Introduction to your research question. Mention what you want to do, whats the goal and what challenges you see etc (max ${RESEARCH_MAX_LENGTH} characters)`,
+    placeholder: `Introduce your research question. Say what you want to do, your goal and the challenges you see (max ${RESEARCH_MAX_LENGTH} characters)`,
     title: 'What are you trying to find out?',
   },
   status: {
@@ -54,12 +26,12 @@ export const researchForm = {
   },
   title: {
     placeholder: `Can we make a chair from... (max ${RESEARCH_TITLE_MAX_LENGTH} characters)`,
-    title: 'Research Title',
+    title: 'Research title',
   },
   coverImage: {
     title: 'Cover image',
   },
-} satisfies ILabels;
+};
 
 export const updateForm = {
   description: {
@@ -77,12 +49,9 @@ export const updateForm = {
     title: 'Or embed a YouTube video',
     placeholder: 'https://youtube.com/watch?v=',
   },
-} satisfies ILabels;
+};
 
-export const listing = {
-  create: 'Add Research',
-  heading: 'Help out with Research & Development',
-  incompleteProfile: 'Complete your profile to add your research',
-  sort: 'Sort by',
-  status: 'Filter by status',
+export const researchPageLabels = {
+  followUpdates: 'Follow to get notified about new updates',
+  unfollowUpdates: 'Unfollow to stop getting notified about new updates',
 };

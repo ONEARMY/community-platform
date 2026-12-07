@@ -139,7 +139,7 @@ const renderYoutube = (node: JSONContent, key: number | string): React.ReactNode
             style={youtubeThumbnailStyle}
           />
           <Text style={youtubeCaptionStyle}>
-            <span style={youtubeCaptionUnderlineStyle}>🎥 Click to watch the video 👆</span>
+            <span style={youtubeCaptionUnderlineStyle}>Click to watch the video</span>
           </Text>
         </Link>
       </Column>

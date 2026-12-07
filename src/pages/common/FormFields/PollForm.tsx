@@ -7,6 +7,8 @@ import { FieldArray } from 'react-final-form-arrays';
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
 import { NEWS_MAX_TITLE_LENGTH, NEWS_MIN_TITLE_LENGTH } from 'src/pages/News/constants';
 
+const ADD = 'Add poll';
+
 interface IProps {
   validate: FieldValidator<string>;
   pollData: PollDTO | null;
@@ -21,7 +23,7 @@ export const PollForm = ({ validate }: IProps) => {
       return 'A poll must have at least 2 options.';
     }
     if (options.some((o) => !o.description)) {
-      return 'Every options has to have a description.';
+      return 'Every option needs a description.';
     }
   };
 
@@ -42,14 +44,14 @@ export const PollForm = ({ validate }: IProps) => {
             })
           }
         >
-          Add poll
+          {ADD}
         </Button>
       ) : (
         <Card sx={{ borderColor: 'offWhite' }}>
           <Flex p={3} sx={{ flexDirection: 'column', gap: 3 }}>
             <Flex p={0}>
               <Heading as="h3" variant="small" sx={{ flex: 1 }} mb={3}>
-                Add poll
+                {ADD}
               </Heading>
               <Button
                 data-cy={`delete-poll`}
@@ -140,7 +142,7 @@ export const PollForm = ({ validate }: IProps) => {
                         checked={!input.value}
                         onChange={() => input.onChange(!input.value)}
                       />
-                      <Text> Allow users to vote on more than one option </Text>
+                      <Text>Allow people to vote for more than one option</Text>
                     </Flex>
                   )}
                 </Field>

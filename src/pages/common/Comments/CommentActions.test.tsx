@@ -1,3 +1,4 @@
+import { commentLabels } from 'src/pages/common/labels';
 import '@testing-library/jest-dom/vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -80,7 +81,7 @@ describe('Comment action menus', () => {
   it('redirects visitors to sign in when following replies', async () => {
     const user = userEvent.setup();
     const router = renderActions();
-    await user.click(screen.getByRole('button', { name: 'Show Actions' }));
+    await user.click(screen.getByRole('button', { name: commentLabels.showActions }));
     await user.click(await screen.findByRole('menuitem', { name: 'Follow replies' }));
 
     expect(router.state.location.pathname).toBe('/sign-in');
@@ -95,7 +96,7 @@ describe('Comment action menus', () => {
     mocks.profile.mockReturnValue({ profile: { username: 'another-user', roles: [] } });
     mocks.subscription.mockReturnValue({ isSubscribed: isFollowing, toggle: mocks.toggleFollow });
     renderActions();
-    await user.click(screen.getByRole('button', { name: 'Show Actions' }));
+    await user.click(screen.getByRole('button', { name: commentLabels.showActions }));
     await user.click(
       await screen.findByRole('menuitem', {
         name: isFollowing ? 'Unfollow replies' : 'Follow replies',
@@ -111,8 +112,8 @@ describe('Comment action menus', () => {
   ])('keeps copy link available without edit or delete for a visitor (reply: %s)', async (isReply) => {
     const user = userEvent.setup();
     renderActions(isReply);
-    await user.click(screen.getByRole('button', { name: 'Show Actions' }));
-    const copy = await screen.findByRole('menuitem', { name: 'Copy Link' });
+    await user.click(screen.getByRole('button', { name: commentLabels.showActions }));
+    const copy = await screen.findByRole('menuitem', { name: commentLabels.copyLink });
 
     expect(screen.queryByRole('menuitem', { name: 'Edit' })).not.toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Delete' })).not.toBeInTheDocument();
@@ -124,7 +125,7 @@ describe('Comment action menus', () => {
     const user = userEvent.setup();
     mocks.profile.mockReturnValue({ profile: { username: 'author', roles: [] } });
     renderActions(isReply);
-    await user.click(screen.getByRole('button', { name: 'Show Actions' }));
+    await user.click(screen.getByRole('button', { name: commentLabels.showActions }));
 
     expect(await screen.findByRole('menuitem', { name: 'Edit' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Delete' })).toBeInTheDocument();
@@ -140,7 +141,7 @@ describe('Comment action menus', () => {
       onAccept,
     });
     renderActions();
-    await user.click(screen.getByRole('button', { name: 'Show Actions' }));
+    await user.click(screen.getByRole('button', { name: commentLabels.showActions }));
     const action = await screen.findByRole('menuitem', { name: 'Mark as accepted answer' });
 
     expect(action).toHaveAttribute('aria-disabled', 'true');

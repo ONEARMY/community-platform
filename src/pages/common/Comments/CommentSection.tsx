@@ -298,8 +298,8 @@ export const CommentSection = observer((props: IProps) => {
             <FollowButton
               isFollowing={isSubscribed}
               isLoggedIn={!!profile}
-              labelFollow="Follow Comments"
-              labelUnfollow="Following Comments"
+              labelFollow="Follow comments"
+              labelUnfollow="Following comments"
               onFollowClick={toggleFollowReplies}
             />
           </Flex>
@@ -329,7 +329,7 @@ export const CommentSection = observer((props: IProps) => {
               data-cy="show-more-comments"
               onClick={() => setCommentLimit((prev) => prev + commentPageSize)}
             >
-              {`show ${remainingCommentsCount} more comment${remainingCommentsCount === 1 ? '' : 's'}`}
+              show {remainingCommentsCount} more comment{remainingCommentsCount === 1 ? '' : 's'}
             </Button>
           </Flex>
         )}

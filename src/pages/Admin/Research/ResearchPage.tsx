@@ -11,6 +11,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 
+const PREVIOUS = 'Previous';
+
+const NEXT = 'Next';
+
 const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium',
   timeZone: 'UTC',
@@ -166,12 +170,12 @@ export function ResearchPage({ research, page, totalPages, totalCount }: Researc
                 render={<Link to={`/admin/research?page=${page - 1}`} />}
               >
                 <ChevronLeftIcon className="size-4 mr-1" />
-                Previous
+                {PREVIOUS}
               </Button>
             ) : (
               <Button variant="outline" size="sm" disabled>
                 <ChevronLeftIcon className="size-4 mr-1" />
-                Previous
+                {PREVIOUS}
               </Button>
             )}
             {hasNext ? (
@@ -181,12 +185,12 @@ export function ResearchPage({ research, page, totalPages, totalCount }: Researc
                 nativeButton={false}
                 render={<Link to={`/admin/research?page=${page + 1}`} />}
               >
-                Next
+                {NEXT}
                 <ChevronRightIcon className="size-4 ml-1" />
               </Button>
             ) : (
               <Button variant="outline" size="sm" disabled>
-                Next
+                {NEXT}
                 <ChevronRightIcon className="size-4 ml-1" />
               </Button>
             )}

@@ -1,3 +1,4 @@
+import { supporterFormLabels } from 'src/pages/Supporter/labels';
 import { Box, Flex, Text } from 'theme-ui';
 import { TierStarIcon } from './TierStarIcons';
 import type { TierConfigEntry } from './tierConfig';
@@ -25,7 +26,9 @@ export const TierBanner = ({
     }}
   >
     <Flex sx={{ flexDirection: 'column', gap: '4px' }}>
-      <Text sx={{ fontWeight: 500, fontSize: '22px' }}>{tierConfig.name} Membership</Text>
+      <Text sx={{ fontWeight: 500, fontSize: '22px' }}>
+        {supporterFormLabels.membership(tierConfig.name)}
+      </Text>
       <Text sx={{ fontSize: '14px', lineHeight: 1.4, color: 'darkGrey' }}>
         {tierConfig.description}
       </Text>

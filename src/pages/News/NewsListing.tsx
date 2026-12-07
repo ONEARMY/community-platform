@@ -8,7 +8,6 @@ import { Flex, Heading } from 'theme-ui';
 import { Spinner } from '@/components/ui/spinner';
 import useDrafts from '../common/Drafts/useDraftsSupabase';
 import { ITEMS_PER_PAGE } from './constants';
-import { listing } from './labels';
 import { NewsListHeader } from './NewsListHeader';
 import { NewsListItem } from './NewsListItem';
 import type { NewsSortOption } from './NewsSortOptions';
@@ -88,7 +87,7 @@ export const NewsListing = () => {
       >
         {news?.length === 0 && !isFetching && (
           <Heading as="h1" sx={{ marginTop: 4 }}>
-            {listing.noNews}
+            No news yet. Check back soon.
           </Heading>
         )}
 

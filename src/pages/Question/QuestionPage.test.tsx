@@ -102,7 +102,7 @@ describe('Questions', () => {
       await waitFor(() => {
         const breadcrumbItems = wrapper.getAllByTestId('breadcrumbsItem');
         expect(breadcrumbItems).toHaveLength(3);
-        expect(breadcrumbItems[0]).toHaveTextContent('Question');
+        expect(breadcrumbItems[0]).toHaveTextContent('Questions');
         expect(breadcrumbItems[1]).toHaveTextContent('Preference');
         expect(breadcrumbItems[2]).toHaveTextContent('Do you prefer camping near a lake or in a forest?');
 
@@ -133,7 +133,7 @@ describe('Questions', () => {
       await waitFor(() => {
         const breadcrumbItems = wrapper.getAllByTestId('breadcrumbsItem');
         expect(breadcrumbItems).toHaveLength(2);
-        expect(breadcrumbItems[0]).toHaveTextContent('Question');
+        expect(breadcrumbItems[0]).toHaveTextContent('Questions');
         expect(breadcrumbItems[1]).toHaveTextContent('Do you prefer camping near a lake or in a forest?');
 
         // Assert: Check that the first breadcrumb item contains a link

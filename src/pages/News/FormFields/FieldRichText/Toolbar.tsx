@@ -240,7 +240,7 @@ export const Toolbar = ({ editor, imageUploadHandler }: IProps) => {
           <AlignLeft size={16} />
         </ToolbarButton>
         <ToolbarButton
-          label="Align center"
+          label="Align centre"
           active={editor.isActive({ textAlign: 'center' })}
           onClick={() => editor.chain().focus().setTextAlign('center').run()}
         >

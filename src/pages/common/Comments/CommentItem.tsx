@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from 'src/components/ui/dropdown-menu';
 import { UsefulButtonLite } from 'src/components/ui/useful-button-lite';
+import { commentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useSubscription } from 'src/stores/Subscription/useSubscription';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
@@ -136,7 +137,7 @@ export const CommentItem = observer((props: ICommentItemProps) => {
                   }
                 >
                   <EllipsisVerticalIcon aria-hidden="true" className="size-3" />
-                  <span className="sr-only">Show Actions</span>
+                  <span className="sr-only">{commentLabels.showActions}</span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="min-w-40">
                   <DropdownMenuItem
@@ -160,7 +161,7 @@ export const CommentItem = observer((props: ICommentItemProps) => {
                       onClick={() => setShowEditModal(true)}
                     >
                       <Icon aria-hidden="true" glyph="edit" />
-                      Edit
+                      {commentLabels.edit}
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem
@@ -168,7 +169,7 @@ export const CommentItem = observer((props: ICommentItemProps) => {
                     onClick={copyCommentLink}
                   >
                     <Icon aria-hidden="true" glyph="copy-link" />
-                    Copy Link
+                    {commentLabels.copyLink}
                   </DropdownMenuItem>
                   {isEditable && (
                     <DropdownMenuItem
@@ -176,7 +177,7 @@ export const CommentItem = observer((props: ICommentItemProps) => {
                       onClick={() => setShowDeleteModal(true)}
                     >
                       <Icon aria-hidden="true" glyph="delete" />
-                      Delete
+                      {commentLabels.delete}
                     </DropdownMenuItem>
                   )}
                   {acceptedAnswer?.canMarkAsAccepted && (
@@ -258,8 +259,8 @@ export const CommentItem = observer((props: ICommentItemProps) => {
 
       <ConfirmModal
         isOpen={showDeleteModal}
-        message="Are you sure you want to delete this comment?"
-        confirmButtonText="Delete"
+        message={commentLabels.deleteConfirm}
+        confirmButtonText={commentLabels.delete}
         handleCancel={() => setShowDeleteModal(false)}
         handleConfirm={async () => {
           onDelete(comment.id);

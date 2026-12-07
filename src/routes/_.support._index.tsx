@@ -82,7 +82,7 @@ export default function Index() {
           <Text variant="quiet">
             {blocked
               ? FRIENDLY_MESSAGES['supporter/region-blocked']
-              : "We're having trouble loading pricing. Please try again later."}
+              : "We couldn't load the prices. Try again later."}
           </Text>
         </Flex>
       </Main>

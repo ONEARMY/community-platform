@@ -8,6 +8,7 @@ import { UserAction } from 'src/common/UserAction';
 import { CategoryHorizontalList } from 'src/pages/common/Category/CategoryHorizontalList';
 import type { FilterSection } from 'src/pages/common/Layout/MobileSortModal';
 import { MobileSortModal } from 'src/pages/common/Layout/MobileSortModal';
+import { contentLabels } from 'src/pages/common/labels';
 import { categoryService } from 'src/services/categoryService';
 import { Box, Button, Flex } from 'theme-ui';
 import { useDebouncedCallback } from 'use-debounce';
@@ -18,6 +19,10 @@ import { headings, listing } from './labels';
 import type { QuestionSortOption } from './QuestionSortOptions';
 import { QuestionSortOptions } from './QuestionSortOptions';
 import { QuestionSearchParams } from './question.service';
+
+const CREATE = 'Ask a question';
+
+const SEARCH = 'Search for questions';
 
 interface IProps {
   itemCount?: number;
@@ -132,7 +137,7 @@ export const QuestionListHeader = (props: IProps) => {
 
   const sortSections: FilterSection[] = [
     {
-      title: 'Sort',
+      title: contentLabels.sort,
       options: sortOptions,
       selectedValue: pendingSort,
       onSelect: (value) => setPendingSort(value as QuestionSortOption),
@@ -149,7 +154,7 @@ export const QuestionListHeader = (props: IProps) => {
         <Tooltip>
           <TooltipTrigger render={<Link to="/settings" />}>
             <Button type="button" data-cy="complete-profile-question" variant="disabled">
-              {listing.create}
+              {CREATE}
             </Button>
           </TooltipTrigger>
           <TooltipContent>{listing.incompleteProfile}</TooltipContent>
@@ -164,7 +169,7 @@ export const QuestionListHeader = (props: IProps) => {
           />
           <Link to="/questions/create">
             <Button type="button" data-cy="create-question" variant="primary">
-              {listing.create}
+              {CREATE}
             </Button>
           </Link>
         </>
@@ -172,7 +177,7 @@ export const QuestionListHeader = (props: IProps) => {
       loggedOut={
         <ReturnPathLink to="/sign-up">
           <Button type="button" data-cy="sign-up" variant="primary">
-            {listing.create}
+            {CREATE}
           </Button>
         </ReturnPathLink>
       }
@@ -205,7 +210,7 @@ export const QuestionListHeader = (props: IProps) => {
         <FieldContainer>
           <Select
             options={QuestionSortOptions.toArray(!!q)}
-            placeholder={listing.sort}
+            placeholder="Sort by"
             value={sort ? { label: QuestionSortOptions.get(sort), value: sort } : undefined}
             onChange={(sortBy) => updateFilter(QuestionSearchParams.sort, sortBy.value)}
           />
@@ -214,7 +219,7 @@ export const QuestionListHeader = (props: IProps) => {
       <Flex sx={{ width: ['100%', '100%', '300px'] }}>
         <SearchField
           dataCy="questions-search-box"
-          placeHolder={listing.search}
+          placeHolder={SEARCH}
           value={searchString}
           onChange={(value) => {
             setSearchString(value);
@@ -288,7 +293,7 @@ export const QuestionListHeader = (props: IProps) => {
             isExpanded
             autoFocus
             dataCy="questions-search-box"
-            placeHolder={listing.search}
+            placeHolder={SEARCH}
             value={searchString}
             onChange={(value) => {
               setSearchString(value);
@@ -323,7 +328,7 @@ export const QuestionListHeader = (props: IProps) => {
       <MobileSortModal
         isOpen={isSortModalOpen}
         onDismiss={handleCloseSortModal}
-        title="Sort"
+        title={contentLabels.sort}
         sections={sortSections}
         onApply={handleApplySort}
         onReset={handleResetSort}

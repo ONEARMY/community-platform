@@ -8,6 +8,8 @@ import { logger } from 'src/logger';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { libraryService } from '../../library.service';
 
+const DELETE = 'Delete';
+
 type DeleteProjectButtonProps = {
   id: number;
 };
@@ -24,7 +26,7 @@ const DeleteProjectButton = observer(({ id }: DeleteProjectButtonProps) => {
     const promise = libraryService.deleteProject(id);
 
     toast.promise(promise, {
-      loading: 'Deleting project...',
+      loading: 'Deleting project…',
       success: () => {
         trackEvent({
           category: 'projects',
@@ -33,7 +35,7 @@ const DeleteProjectButton = observer(({ id }: DeleteProjectButtonProps) => {
         });
         navigate('/library');
         return {
-          message: `Project deleted!`,
+          message: 'Project deleted.',
         };
       },
       error: (error) => {
@@ -54,14 +56,14 @@ const DeleteProjectButton = observer(({ id }: DeleteProjectButtonProps) => {
         sx={{ justifyContent: 'center' }}
         onClick={() => setShowDeleteModal(true)}
       >
-        Delete
+        {DELETE}
       </Button>
 
       <ConfirmModal
         key={id}
         isOpen={showDeleteModal}
-        message="Are you sure you want to delete this Project?"
-        confirmButtonText="Delete"
+        message="Delete this project? This can't be undone."
+        confirmButtonText={DELETE}
         handleCancel={() => setShowDeleteModal(false)}
         handleConfirm={handleDelete}
         confirmVariant="destructive"

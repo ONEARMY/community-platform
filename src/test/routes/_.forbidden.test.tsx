@@ -1,3 +1,4 @@
+import { getForbiddenMessage } from 'src/pages/Forbidden/labels';
 import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
 import { ThemeProvider } from '@theme-ui/core';
@@ -32,23 +33,27 @@ describe('forbidden route', () => {
   it('shows the default message without page details', async () => {
     renderRoute('/forbidden');
 
-    expect(await screen.findByText(/You don't have access to this page yet/)).toBeInTheDocument();
-    expect(screen.getByText('Let us know')).toBeInTheDocument();
+    const { body, actionLabel } = getForbiddenMessage(null);
+
+    expect(await screen.findByText(body)).toBeInTheDocument();
+    expect(screen.getByText(actionLabel)).toBeInTheDocument();
   });
 
   it('shows the early-access message for research-create', async () => {
     renderRoute('/forbidden?page=research-create');
 
-    expect(await screen.findByText(/This is a new feature/)).toBeInTheDocument();
-    expect(screen.getByText('I want to use it')).toBeInTheDocument();
+    const { body, actionLabel } = getForbiddenMessage('research-create');
+
+    expect(await screen.findByText(body)).toBeInTheDocument();
+    expect(screen.getByText(actionLabel)).toBeInTheDocument();
   });
 
   it('shows a plain permission message for news-create', async () => {
     renderRoute('/forbidden?page=news-create');
 
-    expect(
-      await screen.findByText("You don't have permission to create news posts."),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Let us know')).toBeInTheDocument();
+    const { body, actionLabel } = getForbiddenMessage('news-create');
+
+    expect(await screen.findByText(body)).toBeInTheDocument();
+    expect(screen.getByText(actionLabel)).toBeInTheDocument();
   });
 });

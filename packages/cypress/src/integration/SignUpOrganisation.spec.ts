@@ -50,7 +50,7 @@ describe('[Organisation sign-up]', () => {
         .and('have.attr', 'href', '/academy');
 
       cy.step('The heads-up info box + Learn more link are shown');
-      cy.contains('Heads up. After this you need to fill in some information.').should(
+      cy.contains("Next, we'll ask for some details about your organisation.").should(
         'be.visible',
       );
       cy.get('[data-cy=organisation-signup-learn-more]')
@@ -81,7 +81,7 @@ describe('[Organisation sign-up]', () => {
 
       cy.step('The application form is gated until all mandatory fields are filled (step 3)');
       cy.visit('/organisation-application');
-      cy.contains('One last step!').should('be.visible');
+      cy.contains('One last step').should('be.visible');
       cy.get('[data-cy=Stepper]').should('be.visible');
       cy.get('[data-cy=FocusSection]').should('contain', 'Check out our guidelines');
       cy.get('[data-cy=submit]').should('be.disabled');

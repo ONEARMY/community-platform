@@ -32,7 +32,7 @@ describe('[User sign-up]', () => {
       cy.get('[data-cy="tab-Account"]').click();
 
       cy.step('Update Email');
-      cy.contains('[data-cy="accordionTrigger"]', 'Change Email').click();
+      cy.contains('[data-cy="accordionTrigger"]', 'Change email').click();
       cy.get('[data-cy="changeEmailContainer"]').contains(`Current email address: ${email}`).should('be.visible');
       cy.get('[data-cy="newEmail"]').clear().type(newEmail);
       cy.get('[data-cy="password"]').clear().type(password);
@@ -40,7 +40,7 @@ describe('[User sign-up]', () => {
       cy.expectToast(FRIENDLY_MESSAGES['auth/email-changed']);
 
       cy.step('Update Password');
-      cy.contains('[data-cy="accordionTrigger"]', 'Change Password').click();
+      cy.contains('[data-cy="accordionTrigger"]', 'Change password').click();
 
       cy.get('[data-cy="oldPassword"]').clear().type(password);
       cy.get('[data-cy="newPassword"]').clear().type(newPassword);
@@ -71,7 +71,7 @@ describe('[User sign-up]', () => {
       cy.get('[data-cy="Confirm.modal: Confirm"]').click({ force: true });
 
       cy.step('Account deletion successful');
-      cy.expectToast('Your account has been deleted');
+      cy.expectToast('Account deleted.');
     });
   });
 

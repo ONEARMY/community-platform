@@ -27,6 +27,8 @@ import {
   SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 
+const COMING_SOON = 'Coming soon';
+
 const ADMIN_NAV_ITEMS = [
   {
     label: 'Users',
@@ -120,7 +122,7 @@ export function AdminSidebar() {
                               ) : (
                                 <SidebarMenuSubButton aria-disabled render={<span />}>
                                   <span>{subItem.label}</span>
-                                  <span className="ml-auto text-xs">Coming soon</span>
+                                  <span className="ml-auto text-xs">{COMING_SOON}</span>
                                 </SidebarMenuSubButton>
                               )}
                             </SidebarMenuSubItem>
@@ -145,7 +147,7 @@ export function AdminSidebar() {
                     <SidebarMenuButton disabled>
                       <item.icon />
                       <span>{item.label}</span>
-                      <span className="ml-auto text-xs">Coming soon</span>
+                      <span className="ml-auto text-xs">{COMING_SOON}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ),

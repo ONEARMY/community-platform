@@ -74,7 +74,7 @@ export const ProfilePage = observer((props: IProps) => {
                   )}
                   <Link to="/settings">
                     <Button type="button" data-cy="EditYourProfile">
-                      Edit Your Profile
+                      Edit your profile
                     </Button>
                   </Link>
                 </>

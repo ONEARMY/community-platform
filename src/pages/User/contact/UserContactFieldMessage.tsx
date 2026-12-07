@@ -16,7 +16,7 @@ export const UserContactFieldMessage = () => (
   <Field
     name="message"
     aria-label={contact.message.title}
-    placeholder={contact.message.placeholder}
+    placeholder="What do you want to say?"
     minLength={MESSAGE_MIN_CHARACTERS}
     maxLength={MESSAGE_MAX_CHARACTERS}
     data-cy="message"

@@ -7,6 +7,7 @@ export type SubscriptionStatus = {
     cancelAtPeriodEnd: boolean;
     cancelAt: number | null;
     pausedAt: number | null;
+    pauseScheduledAt: number | null;
   } | null;
 };
 

@@ -26,6 +26,10 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
   try {
     const subscription = await StripeServiceServer.getSubscription(customerId);
+    const pauseScheduledAt =
+      typeof subscription?.schedule === 'string'
+        ? await StripeServiceServer.getScheduledPauseAt(subscription.schedule)
+        : null;
     return Response.json(
       {
         hasSubscription: !!subscription,
@@ -35,6 +39,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
               cancelAtPeriodEnd: subscription.cancel_at_period_end,
               cancelAt: subscription.cancel_at,
               pausedAt: subscription.status_details?.paused?.transitioned_at ?? null,
+              pauseScheduledAt,
             }
           : null,
       },
@@ -182,14 +187,19 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       }
 
       if (actionType === 'pause') {
-        if (subscription.status !== 'active' || subscription.cancel_at) {
+        if (subscription.status !== 'active' || subscription.cancel_at || subscription.schedule) {
           return Response.json(
             { error: FRIENDLY_MESSAGES['supporter/not-pausable'] },
             { headers, status: 409 },
           );
         }
 
-        await StripeServiceServer.pauseSubscription(subscription.id);
+        await StripeServiceServer.pauseAtPeriodEnd(subscription);
+        return Response.json({}, { headers, status: 200 });
+      }
+
+      if (subscription.status === 'active' && typeof subscription.schedule === 'string') {
+        await StripeServiceServer.cancelScheduledPause(subscription.schedule);
         return Response.json({}, { headers, status: 200 });
       }
 

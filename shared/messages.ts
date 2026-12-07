@@ -26,7 +26,8 @@ export const FRIENDLY_MESSAGES = {
   'supporter/already-subscribed': 'This account already has a membership.',
   'supporter/region-blocked': "Supporter memberships aren't available in your region.",
   'supporter/no-membership': "We couldn't find a membership on this account.",
-  'supporter/not-pausable': "Only an active membership that isn't set to cancel can be paused.",
+  'supporter/not-pausable':
+    "This membership can't be paused because it's already paused, set to pause, or set to cancel.",
   'supporter/not-paused': "This membership isn't paused.",
   'supporter/resume-payment-incomplete':
     "We couldn't take the payment to resume your membership. Complete it on the payment page to finish resuming.",

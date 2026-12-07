@@ -22,6 +22,7 @@ const setup = (opts: {
   subscription?: any;
   // biome-ignore lint/suspicious/noExplicitAny: resume result stub
   resumeResult?: any;
+  scheduledPauseAt?: number | null;
 }) => {
   const getClaims = vi
     .fn()
@@ -46,6 +47,9 @@ const setup = (opts: {
   vi.mocked(StripeServiceServer.resumeSubscription).mockResolvedValue(
     opts.resumeResult ?? { resumed: true },
   );
+  vi.mocked(StripeServiceServer.getScheduledPauseAt).mockResolvedValue(
+    opts.scheduledPauseAt === undefined ? 1799331364 : opts.scheduledPauseAt,
+  );
 
   return { getCustomerByAuthId };
 };
@@ -64,7 +68,7 @@ const post = (actionType: 'pause' | 'resume') =>
 
 describe('pausing and resuming a membership', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
     vi.stubEnv('TENANT_ID', 'tenant-1');
   });
 
@@ -78,17 +82,12 @@ describe('pausing and resuming a membership', () => {
     expect(StripeServiceServer.pauseAtPeriodEnd).toHaveBeenCalledWith(active);
   });
 
-  it('will not pause a membership that is already set to pause', async () => {
-    setup({ subscription: pauseScheduled });
-
-    const res = await post('pause');
-
-    expect(res.status).toBe(409);
-    expect(StripeServiceServer.pauseAtPeriodEnd).not.toHaveBeenCalled();
-  });
-
-  it('will not pause a membership that is set to cancel', async () => {
-    setup({ subscription: { ...active, cancel_at: 1893456000 } });
+  it.each([
+    ['set to cancel', { ...active, cancel_at: 1893456000 }],
+    ['already paused', paused],
+    ['already set to pause', pauseScheduled],
+  ])('will not pause a membership that is %s', async (_, subscription) => {
+    setup({ subscription });
 
     const res = await post('pause');
 
@@ -97,13 +96,25 @@ describe('pausing and resuming a membership', () => {
     expect(StripeServiceServer.pauseAtPeriodEnd).not.toHaveBeenCalled();
   });
 
-  it('will not pause a membership that is already paused', async () => {
-    setup({ subscription: paused });
+  it('cancels a pause that has not started yet, without charging', async () => {
+    setup({ subscription: pauseScheduled });
 
-    const res = await post('pause');
+    const res = await post('resume');
+
+    expect(res.status).toBe(200);
+    expect(StripeServiceServer.getScheduledPauseAt).toHaveBeenCalledWith('sub_sched_1');
+    expect(StripeServiceServer.cancelScheduledPause).toHaveBeenCalledWith('sub_sched_1');
+    expect(StripeServiceServer.resumeSubscription).not.toHaveBeenCalled();
+  });
+
+  it('leaves a schedule alone when it is not a pause', async () => {
+    setup({ subscription: pauseScheduled, scheduledPauseAt: null });
+
+    const res = await post('resume');
 
     expect(res.status).toBe(409);
-    expect(StripeServiceServer.pauseAtPeriodEnd).not.toHaveBeenCalled();
+    expect(await res.json()).toEqual({ error: FRIENDLY_MESSAGES['supporter/not-paused'] });
+    expect(StripeServiceServer.cancelScheduledPause).not.toHaveBeenCalled();
   });
 
   it('resumes a paused membership', async () => {
@@ -112,17 +123,7 @@ describe('pausing and resuming a membership', () => {
     const res = await post('resume');
 
     expect(res.status).toBe(200);
-    expect(StripeServiceServer.resumeSubscription).toHaveBeenCalledWith('sub_1');
-  });
-
-  it('cancels a pause that has not started yet, without charging', async () => {
-    setup({ subscription: pauseScheduled });
-
-    const res = await post('resume');
-
-    expect(res.status).toBe(200);
-    expect(StripeServiceServer.cancelScheduledPause).toHaveBeenCalledWith('sub_sched_1');
-    expect(StripeServiceServer.resumeSubscription).not.toHaveBeenCalled();
+    expect(StripeServiceServer.resumeSubscription).toHaveBeenCalledWith(paused);
   });
 
   it('links to the payment page when the resume payment is not complete', async () => {
@@ -194,7 +195,7 @@ describe('pausing and resuming a membership', () => {
 });
 
 describe('membership status', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => vi.resetAllMocks());
 
   const get = () =>
     loader({
@@ -225,11 +226,11 @@ describe('membership status', () => {
         pauseScheduledAt: null,
       },
     });
+    expect(StripeServiceServer.getScheduledPauseAt).not.toHaveBeenCalled();
   });
 
   it('reports when a scheduled pause starts', async () => {
     setup({ subscription: { ...pauseScheduled, cancel_at_period_end: false } });
-    vi.mocked(StripeServiceServer.getScheduledPauseAt).mockResolvedValue(1799331364);
 
     const res = await get();
 
@@ -241,5 +242,16 @@ describe('membership status', () => {
       pauseScheduledAt: 1799331364,
     });
     expect(StripeServiceServer.getScheduledPauseAt).toHaveBeenCalledWith('sub_sched_1');
+  });
+
+  it('still reports the membership when the scheduled pause cannot be loaded', async () => {
+    setup({ subscription: { ...pauseScheduled, cancel_at_period_end: false } });
+    vi.mocked(StripeServiceServer.getScheduledPauseAt).mockRejectedValue(new Error('Stripe down'));
+
+    const res = await get();
+    const body = await res.json();
+
+    expect(body.hasSubscription).toBe(true);
+    expect(body.subscription.pauseScheduledAt).toBeNull();
   });
 });

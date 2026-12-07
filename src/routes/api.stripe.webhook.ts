@@ -61,23 +61,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         }
 
         if (tenantId && isActive) {
-          const productId = subscription.items.data[0]?.price?.product as string;
-          if (!productId) {
-            logger.warn(
-              `Subscription ${subscription.id} has no product, so Stripe customer ${customerId} did not get a badge.`,
-            );
-            break;
-          }
-
-          const badgeId = await stripeAdmin.getBadgeIdForProduct(productId);
-          if (!badgeId) {
-            logger.warn(
-              `No badge is linked to Stripe product ${productId}, so subscription ${subscription.id} did not get a badge. Link the product to a badge in Admin > Badges.`,
-            );
-            break;
-          }
-
-          await stripeAdmin.assignBadgeForSubscription(authId, tenantId, badgeId);
+          await stripeAdmin.assignBadgeForActiveSubscription(subscription, authId, tenantId);
         } else if (
           tenantId &&
           (await StripeServiceServer.getSubscription(customerId))?.status !== 'active'

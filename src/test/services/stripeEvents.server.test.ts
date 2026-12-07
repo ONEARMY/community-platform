@@ -3,8 +3,10 @@ import {
   cancellationReversed,
   deletionIsWorthAnnouncing,
   pauseEnded,
+  pauseScheduled,
   pauseStarted,
   priceIdOf,
+  scheduledPauseCancelled,
   stripeCustomerUrl,
   tierChange,
 } from 'src/services/stripeEvents.server';
@@ -82,6 +84,36 @@ describe('pauseEnded', () => {
 
   it('ignores a status change that did not involve a pause', () => {
     expect(pauseEnded({ status: 'active' }, { status: 'past_due' })).toBe(false);
+  });
+});
+
+describe('pauseScheduled', () => {
+  it('detects a schedule just added to an active subscription', () => {
+    expect(
+      pauseScheduled({ status: 'active', schedule: 'sub_sched_1' }, { schedule: null }),
+    ).toBe(true);
+  });
+
+  it('ignores an update that did not add the schedule', () => {
+    expect(pauseScheduled({ status: 'active', schedule: 'sub_sched_1' }, {})).toBe(false);
+    expect(pauseScheduled({ status: 'active', schedule: 'sub_sched_1' }, undefined)).toBe(false);
+  });
+});
+
+describe('scheduledPauseCancelled', () => {
+  it('detects a schedule removed while the subscription stays active', () => {
+    expect(
+      scheduledPauseCancelled({ status: 'active', schedule: null }, { schedule: 'sub_sched_1' }),
+    ).toBe(true);
+  });
+
+  it('ignores the schedule ending because the pause started', () => {
+    expect(
+      scheduledPauseCancelled(
+        { status: 'paused', schedule: null },
+        { status: 'active', schedule: 'sub_sched_1' },
+      ),
+    ).toBe(false);
   });
 });
 

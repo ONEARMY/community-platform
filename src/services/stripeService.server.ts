@@ -92,8 +92,18 @@ const STUB_TIER_CONFIG: { tiers: TierConfigMap; thankYouImageUrl: string | null 
   thankYouImageUrl: null,
 };
 
-const isMissingPaymentMethod = (error: unknown) =>
-  error instanceof Stripe.errors.StripeInvalidRequestError && error.code === 'resource_missing';
+const hasPaymentMethod = async (stripe: Stripe, subscription: Stripe.Subscription) => {
+  if (subscription.default_payment_method || subscription.default_source) {
+    return true;
+  }
+
+  const customer = await stripe.customers.retrieve(subscription.customer as string);
+
+  return (
+    !customer.deleted &&
+    !!(customer.invoice_settings.default_payment_method || customer.default_source)
+  );
+};
 
 let stripeInstance: Stripe | null = null;
 let stripeUnavailable = false;
@@ -215,34 +225,31 @@ export class StripeServiceServer {
     return schedule.pause_schedules?.[0]?.pause?.pause_at ?? null;
   }
 
-  static async resumeSubscription(subscriptionId: string): Promise<ResumeResult> {
+  static async resumeSubscription(subscription: Stripe.Subscription): Promise<ResumeResult> {
     const stripe = await getStripe();
     if (!stripe) {
       throw new Error('Stripe is not configured');
     }
 
-    try {
-      const subscription = await stripe.subscriptions.resume(subscriptionId, {
-        payment_behavior: 'resume_on_payment_success',
-        expand: ['latest_invoice'],
-      });
-
-      if (subscription.status === 'active') {
-        return { resumed: true };
-      }
-
-      const invoice = subscription.latest_invoice as Stripe.Invoice | null;
-
-      return {
-        resumed: false,
-        paymentUrl: invoice?.status === 'open' ? (invoice.hosted_invoice_url ?? null) : null,
-      };
-    } catch (error) {
-      if (isMissingPaymentMethod(error)) {
-        return { resumed: false, paymentUrl: null };
-      }
-      throw error;
+    if (!(await hasPaymentMethod(stripe, subscription))) {
+      return { resumed: false, paymentUrl: null };
     }
+
+    const resumed = await stripe.subscriptions.resume(subscription.id, {
+      payment_behavior: 'resume_on_payment_success',
+      expand: ['latest_invoice'],
+    });
+
+    if (resumed.status === 'active') {
+      return { resumed: true };
+    }
+
+    const invoice = resumed.latest_invoice as Stripe.Invoice | null;
+
+    return {
+      resumed: false,
+      paymentUrl: invoice?.status === 'open' ? (invoice.hosted_invoice_url ?? null) : null,
+    };
   }
 
   static async cancelActiveSubscriptions(customerId: string): Promise<number> {
@@ -726,10 +733,20 @@ export class StripeAdminService {
     }
 
     const productId = subscription.items.data[0]?.price?.product as string;
-    const badgeId = productId ? await this.getBadgeIdForProduct(productId) : null;
-    if (badgeId) {
-      await this.assignBadgeForSubscription(authId, tenantId, badgeId);
+    if (!productId) {
+      logger.warn(`Subscription ${subscription.id} has no product, so it did not get a badge.`);
+      return;
     }
+
+    const badgeId = await this.getBadgeIdForProduct(productId);
+    if (!badgeId) {
+      logger.warn(
+        `No badge is linked to Stripe product ${productId}, so subscription ${subscription.id} did not get a badge. Link the product to a badge in Admin > Badges.`,
+      );
+      return;
+    }
+
+    await this.assignBadgeForSubscription(authId, tenantId, badgeId);
   }
 
   async assignBadgeForSubscription(

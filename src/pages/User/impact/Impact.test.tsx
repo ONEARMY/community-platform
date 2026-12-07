@@ -3,7 +3,7 @@ import { ProfileStoreProvider } from 'src/stores/Profile/profile.store';
 import { FactoryUser } from 'src/test/factories/User';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Impact } from './Impact';
+import { hasVisibleImpact, Impact } from './Impact';
 
 vi.mock('src/stores/Profile/profile.store', () => ({
   useProfileStore: () => ({
@@ -62,5 +62,17 @@ describe('Impact', () => {
     screen.getByText(2022);
     expect(screen.queryByText(2021)).toBe(null);
     expect(screen.queryByText(2023)).toBe(null);
+  });
+});
+
+describe('hasVisibleImpact', () => {
+  it('is false when no year has a visible field', () => {
+    expect(hasVisibleImpact(null)).toBe(false);
+    expect(hasVisibleImpact({})).toBe(false);
+    expect(hasVisibleImpact({ 2022: [{ id: 'machines', value: 8, isVisible: false }] })).toBe(false);
+  });
+
+  it('is true when a year has a visible field', () => {
+    expect(hasVisibleImpact({ 2022: [{ id: 'machines', value: 8, isVisible: true }] })).toBe(true);
   });
 });

@@ -52,7 +52,7 @@ export const fields: ILabels = {
   },
   coverImages: {
     description:
-      "They're shown at the top your profile and helps us evaluate your account. Make sure the first image shows your space. Best size is 1920x1080.",
+      'Shown at the top of your profile. They help us review your account. Show your space in the first image. Best size is 1920x1080.',
     title: 'Cover images',
   },
   userImage: {
@@ -102,7 +102,7 @@ export const fields: ILabels = {
     title: 'Password',
   },
   publicContentPreference: {
-    title: 'Contact Preference',
+    title: 'Contact preference',
     description:
       "Regardless of your email notifications setting, do you want people to be able to contact you? We'll email you their message whenever they do.",
     placeholder: 'I want people to be able to contact me',
@@ -214,14 +214,13 @@ export const notificationForm = {
 };
 
 export const mapForm = {
-  confirmDeletePin:
-    'If you delete your location now, adding a new map pin in the future might need approving.',
+  confirmDeletePin: 'Delete your map pin? A new one may need approval again.',
   descriptionMember: 'Add yourself to the map so that people can reach out and collaborate!',
   loading: 'Loading your map pin',
   locationLabel: 'Your current map pin is here:',
   needsChanges:
     'This map pin has been marked as requiring further changes. Specifically the moderator comments are:',
-  noLocationLabel: 'No map pin currently saved',
+  noLocationLabel: 'No map pin yet. Add one so people nearby can find you.',
   notApprovedYet: 'Your pin will show on the map once your organisation has been approved.',
   successfulSave: 'Map pin saved successfully - whoop',
   successfulDelete: 'Location data removed',
@@ -229,5 +228,4 @@ export const mapForm = {
 
 export const missingData = 'Do you have impact data for this year?';
 
-export const inCompleteProfile =
-  'In order to add yourself to the map, you need to complete your profile';
+export const inCompleteProfile = 'Complete your profile to add yourself to the map.';

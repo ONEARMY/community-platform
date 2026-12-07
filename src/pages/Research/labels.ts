@@ -2,12 +2,12 @@ import type { ILabels } from 'src/common/Form/types';
 import { RESEARCH_MAX_LENGTH, RESEARCH_TITLE_MAX_LENGTH } from './constants';
 
 export const buttons = {
-  markCompleted: 'Mark as Completed',
-  markInProgress: 'Mark as In Progress',
+  markCompleted: 'Mark as completed',
+  markInProgress: 'Mark as in progress',
   deletion: {
     text: 'Delete this update',
     confirm: 'Delete',
-    message: 'Are you sure you want to delete this update?',
+    message: "Delete this update? This can't be undone.",
   },
   files: 'Re-upload files (this will delete the existing ones)',
   publish: 'Publish',

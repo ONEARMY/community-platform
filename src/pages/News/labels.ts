@@ -59,14 +59,10 @@ export const fields: ILabels = {
 
 export const listing = {
   create: 'Add news',
-  filterCategory: 'Filter by category',
   incompleteProfile: 'Complete your profile to add news',
-  loadMore: 'Load More',
   locked: 'Just for members',
-  loggedOut: 'Gotta log in please for the awesome power of news adding.',
   noNews: 'No news yet. Check back soon.',
   search: 'Search for news',
   sort: 'Sort by',
   totalComments: 'Total comments',
-  usefulness: 'How useful it is',
 };

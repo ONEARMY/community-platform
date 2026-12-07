@@ -10,7 +10,6 @@ import {
 export const headings = {
   create: 'Add your project',
   edit: 'Edit your project',
-  errors: "Ouch, something's wrong",
   files: 'Do you have supporting files to help others replicate your project?',
   uploading: 'Uploading project',
 };
@@ -154,13 +153,8 @@ export const steps: ILabels = {
 
 export const listing = {
   create: 'Add your project',
-  empty: 'No projects to show!',
-  filterCategory: 'Filter by category',
   incompleteProfile: 'Complete your profile to add your project',
-  loadMore: 'Load More',
-  loggedOut: 'We need that password of yours before learning about your awesome project...',
   totalComments: 'Total comments',
   search: 'Search the library',
   sort: 'Sort by category',
-  usefulness: 'How useful it is',
 };

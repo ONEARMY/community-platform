@@ -80,13 +80,9 @@ export const updateForm = {
 } satisfies ILabels;
 
 export const listing = {
-  author: 'Filter by author',
   create: 'Add Research',
-  filterCategory: 'Filter by category',
   heading: 'Help out with Research & Development',
   incompleteProfile: 'Complete your profile to add your research',
-  loadMore: 'Load More',
-  loggedOut: 'Oh we really want your research knowledge. Trust us. But a login is needed first.',
   sort: 'Sort by',
   status: 'Filter by status',
 };

@@ -112,6 +112,7 @@ export default defineConfig({
               'polls',
               'useful_votes',
               'map_pins',
+              'remakes',
             ],
             tenantId,
           );

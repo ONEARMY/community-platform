@@ -69,13 +69,13 @@ Pausing and resuming a membership arrive as `customer.subscription.updated` (sta
 
 ### 5. Membership notifications (optional)
 
-Successful payments, cancellations, planned and started pauses, resumes, tier changes and failed renewals post to an
+Successful payments, cancellations, planned, cancelled and started pauses, resumes, tier changes and failed renewals post to an
 admin Discord channel. Set `DISCORD_MEMBERSHIP_WEBHOOK_URL` in `.env.local` to a Discord webhook URL to see
 them; leave it unset and nothing is posted.
 
 ### 6. Pausing memberships
 
-The Stripe customer portal can't pause a subscription, so the app does it: `POST /api/stripe` with `action: 'pause'` or `'resume'`. Pausing adds a subscription schedule that pauses the membership at the end of the paid period, so the member keeps it and their tier badge until then and isn't charged again. Stripe releases the schedule when the pause starts, and the badge is removed until the member resumes. Resuming before then releases the schedule, which cancels the pause with no charge. Resuming after the pause has started charges straight away and starts a new billing period that day; if that payment fails the membership stays paused, and with no saved card it isn't attempted. While a pause is pending, Stripe won't let the member cancel through the customer portal because the schedule manages the subscription, so they need to resume first. Subscriptions must use flexible billing mode, the default for anything created through the app.
+The Stripe customer portal can't pause a subscription, so the app does it: `POST /api/stripe` with `action: 'pause'` or `'resume'`. Pausing adds a subscription schedule that pauses the membership at the end of the paid period, so the member keeps it and their tier badge until then and isn't charged again. Stripe releases the schedule when the pause starts, and the badge is removed until the member resumes. Resuming before then releases the schedule, which cancels the pause with no charge. Resuming after the pause has started charges straight away and starts a new billing period that day; if that payment fails the membership stays paused, and with no saved card it isn't attempted. While a pause is pending, Stripe won't let the member cancel through the customer portal because the schedule manages the subscription, so they need to resume first. Subscriptions must use flexible billing mode, the default for anything created through the app; one created elsewhere in classic mode can't be paused until it's migrated, and Stripe's error in the logs says so.
 
 ### 7. Geo-blocking (optional)
 

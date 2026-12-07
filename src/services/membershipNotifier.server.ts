@@ -89,7 +89,9 @@ export async function notifyMembershipEvent(
         }
 
         if (scheduledPauseCancelled(subscription, changes)) {
-          membership.scheduledPauseCancelled(await nameFor(subscription.customer as string));
+          if (await StripeServiceServer.getScheduledPauseAt(changes?.schedule as string)) {
+            membership.scheduledPauseCancelled(await nameFor(subscription.customer as string));
+          }
           break;
         }
 

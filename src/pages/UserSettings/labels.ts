@@ -1,35 +1,19 @@
 import type { ILabels } from 'src/common/Form/types';
 
 export const buttons = {
-  changeEmail: 'Change email',
-  changePassword: 'Change password',
   deleteAccount: 'Delete account',
-  deleteLink: {
-    message: 'Are you sure you want to delete this link?',
-    text: 'Delete',
-  },
   impact: {
     create: 'Add data now',
     edit: 'Edit data',
-    expandOpen: 'Expand and edit',
-    expandClose: 'Close',
     save: 'Save impact data',
   },
   guidelines: 'Check out our guidelines',
   change: 'Change',
   saveFocus: 'Save focus',
-  link: {
-    add: 'Add link',
-    type: 'type',
-  },
-  map: 'Add a map pin',
-  notifications: 'Update notifications',
   editPin: 'Save map pin',
   removePin: 'Remove map pin',
   save: 'Save profile',
   saveAndResend: 'Save profile and resend the application',
-  success: 'Profile saved successfully',
-  submit: 'Submit',
   submitNewEmail: 'Save new email address',
   submitNewPassword: 'Save new password',
 };
@@ -143,8 +127,6 @@ export const avatarField = {
 };
 
 export const form = {
-  defaultError: 'This field is required',
-  saveSuccess: 'Yay! Impact data saved.',
   saveNotificationPreferences: "Preferences saved. We'll email you based on these.",
   focusChanging: 'Updating focus…',
   focusChanged: 'Profile focus changed.',
@@ -188,10 +170,6 @@ export const organisationModeration: Record<
 
 export const headings = {
   accountSettings: 'Account settings',
-  changeEmail: 'Change Email',
-  changePassword: 'Change Password',
-  createProfile: 'Create profile',
-  editProfile: 'Edit profile',
   focus: 'Focus',
   images: 'Images',
   infos: 'Main profile',
@@ -200,7 +178,6 @@ export const headings = {
     description:
       'Add yourself to the map as an individual who wants to get started. Find local community members and meetup to join forces and collaborate.',
     yourPinTitle: 'Your map pin',
-    existingPinLabel: 'The map pin you registered has the following description:',
   },
   visitors: 'Visitors',
   workspace: {
@@ -208,22 +185,12 @@ export const headings = {
   },
 };
 
-export const notificationForm = {
-  loading: 'Loading your notification setting',
-  successfulSave: 'Notification setting saved successfully - whoop',
-};
-
 export const mapForm = {
   confirmDeletePin: 'Delete your map pin? A new one may need approval again.',
   descriptionMember: 'Add yourself to the map so that people can reach out and collaborate!',
-  loading: 'Loading your map pin',
   locationLabel: 'Your current map pin is here:',
-  needsChanges:
-    'This map pin has been marked as requiring further changes. Specifically the moderator comments are:',
   noLocationLabel: 'No map pin yet. Add one so people nearby can find you.',
   notApprovedYet: 'Your pin will show on the map once your organisation has been approved.',
-  successfulSave: 'Map pin saved successfully - whoop',
-  successfulDelete: 'Location data removed',
 };
 
 export const missingData = 'Do you have impact data for this year?';

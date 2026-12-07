@@ -40,13 +40,9 @@ export const fields: ILabels = {
 
 export const listing = {
   create: 'Ask a question',
-  filterCategory: 'Filter by category',
   incompleteProfile: 'Complete your profile to ask your question',
-  loadMore: 'Load More',
-  loggedOut: 'Gotta log in please for that sweet sweet question asking...',
   noQuestions: 'No questions yet. Ask the first one!',
   search: 'Search for questions',
   sort: 'Sort by',
   totalComments: 'Total comments',
-  usefulness: 'How useful it is',
 };

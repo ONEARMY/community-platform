@@ -67,6 +67,7 @@ it('[Admin can manage questions]', () => {
 - **Keep the specifics in the spec.** Paths, headings and names a reader needs to follow the journey stay in the test. A helper that hides what page you're on or what you're checking is too DRY.
 - **No loops.** Instead of `forEach` over cases, write a small named function and call it once per case.
 - **Take seeded values from `MOCK_DATA`** rather than typing them into the spec.
+- **A member who posts or comments needs a complete profile** (about text and a photo), or the page asks them to complete it instead. `howto_creator` is complete; `subscriber` (`demo_user`) is not.
 
 #### Commands
 
@@ -82,3 +83,47 @@ it('[Admin can manage questions]', () => {
 Running Cypress E2E Tests
 
 `bun test` to start local environment and open the cypress UI
+
+### Running specs headless locally
+
+`bun test` opens the interactive UI. To run specs from a terminal (for example as an agent), start the app and run Cypress yourself. All commands run from the repo root unless stated.
+
+1. **Local Supabase is running and up to date.** `supabase status` should say it's running. `supabase migration list --local` shows any migration with an empty Local column; apply them with `supabase migration up --local`. A missing migration shows up as a blank page or a `PGRST202` error in the server log.
+
+2. **Build the app like CI does.** Don't test against the dev server (`bun start`): Vite reloads the page when it optimises dependencies and whenever Cypress writes to `src/downloads`, so specs fail at random points.
+
+   ```
+   VITE_SITE_VARIANT=test-ci bun run build
+   ```
+
+   Rebuild after changing app code. Changes to specs and commands don't need a rebuild.
+
+3. **Write `packages/cypress/cypress.env.json`** (gitignored). `TENANT_ID` is any 8 lowercase letters or digits. The other values come from `packages/cypress/.env.local`.
+
+   ```json
+   {
+     "TENANT_ID": "abcd1234",
+     "RESEND_API_KEY": "…",
+     "SUPABASE_API_URL": "…",
+     "SUPABASE_KEY": "…",
+     "SUPABASE_SERVICE_ROLE_KEY": "…"
+   }
+   ```
+
+4. **Start the app on port 3456** with the same `TENANT_ID`, and leave it running:
+
+   ```
+   VITE_SITE_VARIANT=test-ci PORT=3456 TENANT_ID=abcd1234 NODE_ENV=production bun ./server.js
+   ```
+
+5. **Run the spec** from `packages/cypress`:
+
+   ```
+   VITE_SITE_VARIANT=test-ci node_modules/.bin/cypress run --headless --browser chrome --reporter spec --config retries=0,video=false --spec src/integration/admin/comments.spec.ts
+   ```
+
+   - `--reporter spec` prints the failure message. The default reporter writes JUnit XML and the terminal shows only pass/fail counts.
+   - `retries=0` stops a flaky spec passing on its second try. To check a new spec is stable, run it three times in a row.
+   - A failing test leaves a screenshot in `src/screenshots/`.
+
+If a spec fails in a way that doesn't make sense, run a spec you didn't touch (for example `src/integration/admin/questions.spec.ts`). If that fails too, the problem is the environment, not your spec.

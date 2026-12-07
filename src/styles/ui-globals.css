@@ -48,6 +48,11 @@
   --color-green: var(--green);
   --color-softblue: var(--softblue);
   --color-blue: var(--blue);
+  --color-grey: var(--grey);
+  --color-offwhite: var(--offwhite);
+  --color-profile-tag: var(--profile-tag);
+  --color-visitor-open: var(--visitor-open);
+  --color-visitor-appointment: var(--visitor-appointment);
   --color-highlight: var(--highlight);
   --color-highlight-hover: var(--highlight-hover);
   --color-outline: var(--outline);
@@ -134,6 +139,11 @@
   --green: #00c3a9;
   --softblue: #e2edf7;
   --blue: #83ceeb;
+  --grey: #61646b;
+  --offwhite: #ececec;
+  --profile-tag: #999999;
+  --visitor-open: #116503;
+  --visitor-appointment: #005471;
   --highlight: #20b7eb;
   --highlight-hover: #97cdeb;
   --outline: #1b1b1b;

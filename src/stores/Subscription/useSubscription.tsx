@@ -9,10 +9,12 @@ import { useSubscriptionStore } from './subscription.store';
  *
  * @example
  * ```tsx
+ * const { profile } = useProfileStore();
  * const { isSubscribed, toggle, isLoading } = useSubscription('comments', comment.id);
  *
  * return (
  *   <FollowButton
+ *     isLoggedIn={!!profile}
  *     isFollowing={isSubscribed ?? false}
  *     onFollowClick={toggle}
  *   />

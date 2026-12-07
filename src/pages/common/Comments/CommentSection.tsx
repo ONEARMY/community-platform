@@ -1,11 +1,11 @@
 import { observer } from 'mobx-react';
-import { FollowButton } from 'oa-components';
 import type { DiscussionContentType, Reply } from 'oa-shared';
 import { Comment } from 'oa-shared';
 import type { Dispatch, SetStateAction } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { CommentsTitle } from 'src/components/ui/comments-title';
+import { FollowButton } from 'src/components/ui/follow-button';
 import { logger } from 'src/logger';
 import { commentService } from 'src/services/commentService';
 import { subscribersService } from 'src/services/subscribersService';

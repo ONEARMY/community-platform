@@ -13,6 +13,7 @@ const storyGroups = [
   'Navigation',
   'Platform',
   'Patterns',
+  'Layouts',
 ];
 
 const notComponents: string[] = [];
@@ -24,6 +25,8 @@ const files = readdirSync(uiDir, { recursive: true, encoding: 'utf8' }).map((fil
 const storyFiles = files.filter((file) => file.endsWith('.stories.tsx'));
 
 const patternStoryFiles = storyFiles.filter((file) => file.startsWith('patterns/'));
+
+const layoutStoryFiles = storyFiles.filter((file) => file.startsWith('layouts/'));
 
 const storyTitle = (file: string) =>
   readFileSync(join(uiDir, file), 'utf8').match(/title:\s*['"]([^'"]+)['"]/)?.[1];
@@ -67,6 +70,14 @@ describe('Platform UI Storybook coverage', () => {
 
   it.each(patternStoryFiles)('%s is in the Patterns group', (file) => {
     expect(storyTitle(file)).toMatch(/^Patterns\//);
+  });
+
+  it('finds the layout stories', () => {
+    expect(layoutStoryFiles.length).toBeGreaterThan(0);
+  });
+
+  it.each(layoutStoryFiles)('%s is in the Layouts group', (file) => {
+    expect(storyTitle(file)).toMatch(/^Layouts\//);
   });
 
   it.each(colourTokens)('%s is documented on the Colour page', (token) => {

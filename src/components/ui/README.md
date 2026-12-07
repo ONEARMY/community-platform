@@ -98,7 +98,7 @@ Runs on port 6008, config at `.storybook` (repo root). It intentionally does not
 
 Every component in this folder has a `*.stories.tsx` next to it. A story file should:
 
-- **Sit in the right sidebar group.** Set `title` to one of `Foundations/`, `Primitives/`, `Forms/`, `Feedback/`, `Overlays/`, `Navigation/`, `Platform/` (components specific to this platform, such as `Username`) or `Patterns/` (several components composed together).
+- **Sit in the right sidebar group.** Set `title` to one of `Foundations/`, `Primitives/`, `Forms/`, `Feedback/`, `Overlays/`, `Navigation/`, `Platform/` (components specific to this platform, such as `Username`) `Patterns/` (several components composed together) or `Layouts/` (a whole page).
 - **Say when to use it.** Put this in `parameters.docs.description.component`. The codebase has no code comments, so don't use JSDoc for it. Where the component overlaps with another, say which to pick.
 - **Show every variant and size** the component exposes through `cva`, plus an `AllVariants` grid.
 - **Show every state it can be in:** disabled, invalid, loading, empty and long content. Form controls show a label, help text and an error message together.
@@ -107,6 +107,8 @@ Every component in this folder has a `*.stories.tsx` next to it. A story file sh
 - **Pass the Accessibility panel** in every tenant theme.
 
 `patterns/` holds stories that compose several components the way the platform repeats them on more than one page, such as a comment or a form field. Patterns use only components from this folder. Each pattern's description names the page it mirrors and any piece left out because it still comes from `oa-components`. Add new patterns to the list on `patterns/introduction.mdx`.
+
+`layouts/` holds stories for whole pages, such as the settings page or an admin list page. Layouts reuse patterns and components from this folder, and show how the page changes on small screens. Add new layouts to the list on `layouts/introduction.mdx`.
 
 ### Docs pages
 

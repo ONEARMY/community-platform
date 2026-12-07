@@ -177,7 +177,7 @@ function AdminListPage({ rows, page, totalPages }: AdminListPageProps) {
 }
 
 const meta = {
-  title: 'Patterns/AdminListPage',
+  title: 'Layouts/AdminListPage',
   component: AdminListPage,
   args: { rows: sampleRows, page: 1, totalPages: 3 },
   parameters: {

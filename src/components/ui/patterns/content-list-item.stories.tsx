@@ -26,7 +26,7 @@ type ContentListItemProps = {
   tags: string[];
 };
 
-function ContentListItem({ title, description, tags }: ContentListItemProps) {
+export function ContentListItem({ title, description, tags }: ContentListItemProps) {
   const [hasVoted, setHasVoted] = useState(false);
 
   return (
@@ -58,6 +58,7 @@ function ContentListItem({ title, description, tags }: ContentListItemProps) {
 
 const meta = {
   title: 'Patterns/ContentListItem',
+  excludeStories: ['ContentListItem'],
   component: ContentListItem,
   args: {
     title: 'Shredding PET bottles with a small shredder',

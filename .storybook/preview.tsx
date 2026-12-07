@@ -6,6 +6,7 @@ import '../src/styles/ui-globals.css';
 import {
   defaultTenantId,
   getTenantVariables,
+  scopedTenantTokens,
   TenantVariables,
   tenantIds,
   tenants,
@@ -18,13 +19,6 @@ const FAKER_SEED = 2026;
 faker.seed(FAKER_SEED);
 
 const ALL_TENANTS = 'all';
-
-const scopedTenantTokens = {
-  '--primary': 'var(--color-primary)',
-  '--primary-hover': 'var(--color-primary-hover)',
-  '--accent': 'var(--color-accent)',
-  '--secondary': 'var(--color-brand-secondary, oklch(0.97 0 0))',
-};
 
 function AllTenants({ children }: { children: ReactNode }) {
   return (
@@ -53,8 +47,18 @@ const preview: Preview = {
     options: {
       storySort: {
         order: [
+          'Home',
           'Foundations',
-          ['Introduction', 'Colour', 'Typography', 'Spacing', 'Radii', 'Icons'],
+          [
+            'Design guidance',
+            'Colour',
+            'Typography',
+            'Spacing',
+            'Radii',
+            'Icons',
+            'Brand art',
+            'Tone of voice',
+          ],
           'Primitives',
           'Forms',
           'Feedback',
@@ -62,6 +66,8 @@ const preview: Preview = {
           'Navigation',
           'Platform',
           'Patterns',
+          ['Introduction'],
+          'Layouts',
           ['Introduction'],
         ],
       },

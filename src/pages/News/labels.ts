@@ -4,7 +4,7 @@ export const buttons = {
   deletion: {
     text: 'Delete this news',
     confirm: 'Delete',
-    message: 'Are you sure you want to delete this news?',
+    message: "Delete this news post? This can't be undone.",
   },
   publish: 'Publish',
   update: 'Update',

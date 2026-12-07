@@ -123,7 +123,7 @@ describe('[Settings]', () => {
     cy.get('[data-cy=EditYourProfile]').click({ force: true });
     cy.get('[data-cy="tab-Map"]').click();
     cy.get('[data-cy=descriptionMember]').should('be.visible');
-    cy.contains('No map pin currently saved');
+    cy.contains('No map pin yet');
     cy.get('[data-cy=IncompleteProfileTextDisplay]').should('not.exist');
     cy.get('[data-cy=complete-profile-button]').should('not.exist');
     cy.fillSettingMapPin(mapDetails);
@@ -137,7 +137,7 @@ describe('[Settings]', () => {
     cy.get('[data-cy="tab-Map"]').click();
     cy.get('[data-cy=remove-map-pin]').click();
     cy.get('[data-cy="Confirm.modal: Confirm"]').click();
-    cy.contains('No map pin currently saved');
+    cy.contains('No map pin yet');
     cy.get('[data-cy="tab-Profile"]').click();
     cy.get('[data-cy=country-dropdown]').should('be.visible');
   });

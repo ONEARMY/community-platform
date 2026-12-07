@@ -106,6 +106,8 @@ Every component in this folder has a `*.stories.tsx` next to it. A story file sh
 - **Cover mobile** if the layout changes below the `desktop-nav` breakpoint: add a story at the `mobile` viewport.
 - **Pass the Accessibility panel** in every tenant theme.
 
+`patterns/` holds stories that compose several components the way the platform repeats them on more than one page, such as a comment or a form field. Patterns use only components from this folder. Each pattern's description names the page it mirrors and any piece left out because it still comes from `oa-components`. Add new patterns to the list on `patterns/introduction.mdx`.
+
 ### Docs pages
 
 `docs/foundations/` holds the Foundations pages: Introduction (the Storybook's landing page), Colour, Typography, Spacing and Radii. They show each token in `src/styles/ui-globals.css` with the value the browser computes, using the helpers in `.storybook/foundations.tsx`.

@@ -8,27 +8,28 @@ vi.mock('src/services/membershipNotifier.server');
 vi.mock('src/services/secretsService.server');
 vi.mock('src/services/stripeService.server');
 
-const setup = (
-  subscriptionFields: Record<string, unknown>,
-  type = 'customer.subscription.updated',
-  remaining: Record<string, unknown> | null = null,
-) => {
+const setup = (opts: {
+  type?: string;
+  subscription: Record<string, unknown>;
+  previousAttributes?: Record<string, unknown>;
+  currentSubscription: Record<string, unknown> | null;
+}) => {
   const subscription = {
     id: 'sub_1',
     customer: 'cus_1',
     items: { data: [{ price: { product: 'prod_1' } }] },
-    ...subscriptionFields,
+    ...opts.subscription,
   };
 
   vi.mocked(StripeServiceServer.constructWebhookEvent).mockResolvedValue({
-    type,
-    data: { object: subscription },
+    type: opts.type ?? 'customer.subscription.updated',
+    data: { object: subscription, previous_attributes: opts.previousAttributes },
     // biome-ignore lint/suspicious/noExplicitAny: event stub
   } as any);
 
   vi.mocked(StripeServiceServer.getSubscription).mockResolvedValue(
     // biome-ignore lint/suspicious/noExplicitAny: subscription stub
-    (type === 'customer.subscription.updated' ? subscription : remaining) as any,
+    opts.currentSubscription as any,
   );
 
   (StripeServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
@@ -36,8 +37,7 @@ const setup = (
   });
 
   const admin = {
-    getBadgeIdForProduct: vi.fn().mockResolvedValue(42),
-    assignBadgeForSubscription: vi.fn(),
+    assignBadgeForActiveSubscription: vi.fn(),
     removeTierBadges: vi.fn(),
   };
 
@@ -45,7 +45,7 @@ const setup = (
     return admin;
   });
 
-  return admin;
+  return { admin, subscription };
 };
 
 const deliver = () =>
@@ -62,39 +62,76 @@ const deliver = () =>
 
 describe('membership badge webhook', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
     vi.stubEnv('TENANT_ID', 'tenant-1');
   });
 
   it('removes the tier badge when a membership is paused', async () => {
-    const admin = setup({ status: 'paused' });
-
-    const res = await deliver();
-
-    expect(res.status).toBe(200);
-    expect(admin.removeTierBadges).toHaveBeenCalledWith('user-1', 'tenant-1');
-    expect(admin.assignBadgeForSubscription).not.toHaveBeenCalled();
-  });
-
-  it('gives the tier badge back when a paused membership resumes', async () => {
-    const admin = setup({ status: 'active' });
-
-    const res = await deliver();
-
-    expect(res.status).toBe(200);
-    expect(admin.assignBadgeForSubscription).toHaveBeenCalledWith('user-1', 'tenant-1', 42);
-    expect(admin.removeTierBadges).not.toHaveBeenCalled();
-  });
-
-  it('removes the tier badge when a subscription ends and the only one left is paused', async () => {
-    const admin = setup({ status: 'canceled' }, 'customer.subscription.deleted', {
-      id: 'sub_2',
-      status: 'paused',
+    const { admin } = setup({
+      subscription: { status: 'paused' },
+      previousAttributes: { status: 'active', schedule: 'sub_sched_1' },
+      currentSubscription: { id: 'sub_1', status: 'paused' },
     });
 
     const res = await deliver();
 
     expect(res.status).toBe(200);
     expect(admin.removeTierBadges).toHaveBeenCalledWith('user-1', 'tenant-1');
+    expect(admin.assignBadgeForActiveSubscription).not.toHaveBeenCalled();
+  });
+
+  it('keeps the tier badge on a paused update while another subscription is still active', async () => {
+    const { admin } = setup({
+      subscription: { status: 'paused' },
+      previousAttributes: { status: 'active' },
+      currentSubscription: { id: 'sub_2', status: 'active' },
+    });
+
+    await deliver();
+
+    expect(admin.removeTierBadges).not.toHaveBeenCalled();
+  });
+
+  it('gives the tier badge back when a paused membership resumes', async () => {
+    const { admin, subscription } = setup({
+      subscription: { status: 'active' },
+      previousAttributes: { status: 'paused' },
+      currentSubscription: { id: 'sub_1', status: 'active' },
+    });
+
+    const res = await deliver();
+
+    expect(res.status).toBe(200);
+    expect(admin.assignBadgeForActiveSubscription).toHaveBeenCalledWith(
+      subscription,
+      'user-1',
+      'tenant-1',
+    );
+    expect(admin.removeTierBadges).not.toHaveBeenCalled();
+  });
+
+  it('removes the tier badge when a subscription ends and the only one left is paused', async () => {
+    const { admin } = setup({
+      type: 'customer.subscription.deleted',
+      subscription: { status: 'canceled' },
+      currentSubscription: { id: 'sub_2', status: 'paused' },
+    });
+
+    const res = await deliver();
+
+    expect(res.status).toBe(200);
+    expect(admin.removeTierBadges).toHaveBeenCalledWith('user-1', 'tenant-1');
+  });
+
+  it('keeps the tier badge when a subscription ends but another is still active', async () => {
+    const { admin } = setup({
+      type: 'customer.subscription.deleted',
+      subscription: { status: 'canceled' },
+      currentSubscription: { id: 'sub_2', status: 'active' },
+    });
+
+    await deliver();
+
+    expect(admin.removeTierBadges).not.toHaveBeenCalled();
   });
 });

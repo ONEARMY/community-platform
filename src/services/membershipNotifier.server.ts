@@ -7,9 +7,11 @@ import {
   cancellationReversed,
   deletionIsWorthAnnouncing,
   pauseEnded,
+  pauseScheduled,
   pauseStarted,
   priceIdOf,
   type SubscriptionChanges,
+  scheduledPauseCancelled,
   stripeCustomerUrl,
   tierChange,
 } from './stripeEvents.server';
@@ -65,6 +67,29 @@ export async function notifyMembershipEvent(
 
         if (pauseEnded(subscription, changes)) {
           membership.subscriptionPauseEnded(await nameFor(subscription.customer as string));
+          break;
+        }
+
+        if (pauseScheduled(subscription, changes)) {
+          const pauseAt = await StripeServiceServer.getScheduledPauseAt(
+            subscription.schedule as string,
+          );
+          if (pauseAt) {
+            membership.pauseScheduled(
+              await nameFor(subscription.customer as string),
+              new Date(pauseAt * 1000).toLocaleDateString(MESSAGE_LOCALE, {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                timeZone: 'UTC',
+              }),
+            );
+          }
+          break;
+        }
+
+        if (scheduledPauseCancelled(subscription, changes)) {
+          membership.scheduledPauseCancelled(await nameFor(subscription.customer as string));
           break;
         }
 

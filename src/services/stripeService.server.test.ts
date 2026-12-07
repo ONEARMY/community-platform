@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const {
   mockPricesList,
   mockPricesRetrieve,
-  MockInvalidRequestError,
   mockList,
   mockCancel,
   mockCreate,
@@ -15,17 +14,14 @@ const {
   mockCustomersList,
   mockCustomersUpdate,
   mockCustomersCreate,
+  mockCustomersRetrieve,
   mockInvoicePaymentsList,
   mockGetSecret,
   mockLoggerError,
+  mockLoggerWarn,
 } = vi.hoisted(() => ({
   mockPricesList: vi.fn(),
   mockPricesRetrieve: vi.fn(),
-  MockInvalidRequestError: class extends Error {
-    constructor(readonly code: string) {
-      super(code);
-    }
-  },
   mockList: vi.fn(),
   mockCancel: vi.fn(),
   mockCreate: vi.fn(),
@@ -36,15 +32,16 @@ const {
   mockCustomersList: vi.fn(),
   mockCustomersUpdate: vi.fn(),
   mockCustomersCreate: vi.fn(),
+  mockCustomersRetrieve: vi.fn(),
   mockInvoicePaymentsList: vi.fn(),
   mockGetSecret: vi.fn(),
   mockLoggerError: vi.fn(),
+  mockLoggerWarn: vi.fn(),
 }));
 
 vi.mock('stripe', () => ({
   __esModule: true,
   default: class {
-    static errors = { StripeInvalidRequestError: MockInvalidRequestError };
     prices = { list: mockPricesList, retrieve: mockPricesRetrieve };
     subscriptions = {
       list: mockList,
@@ -57,7 +54,12 @@ vi.mock('stripe', () => ({
       release: mockScheduleRelease,
       retrieve: mockScheduleRetrieve,
     };
-    customers = { list: mockCustomersList, update: mockCustomersUpdate, create: mockCustomersCreate };
+    customers = {
+      list: mockCustomersList,
+      update: mockCustomersUpdate,
+      create: mockCustomersCreate,
+      retrieve: mockCustomersRetrieve,
+    };
     invoicePayments = { list: mockInvoicePaymentsList };
   },
 }));
@@ -74,7 +76,7 @@ vi.mock('src/repository/supabaseAdmin.server', () => ({
 // in loadService() below, so a vi.spyOn() on an already-imported `logger`
 // instance would watch a stale module - this mock survives resetModules().
 vi.mock('src/logger', () => ({
-  logger: { error: mockLoggerError },
+  logger: { error: mockLoggerError, warn: mockLoggerWarn },
 }));
 
 import { StripeServiceServer } from './stripeService.server';
@@ -545,12 +547,21 @@ describe('resumeSubscription', () => {
     mockGetSecret.mockResolvedValue('sk_test_123');
   });
 
+  const paused = (fields: Record<string, unknown> = {}) =>
+    ({
+      id: 'sub_1',
+      customer: 'cus_1',
+      default_payment_method: 'pm_1',
+      default_source: null,
+      ...fields,
+    }) as never;
+
   it('only resumes once the resumption payment succeeds', async () => {
     mockResume.mockResolvedValueOnce({ status: 'active' });
 
     const StripeServiceServer = await loadService();
 
-    expect(await StripeServiceServer.resumeSubscription('sub_1')).toEqual({ resumed: true });
+    expect(await StripeServiceServer.resumeSubscription(paused())).toEqual({ resumed: true });
     expect(mockResume).toHaveBeenCalledWith('sub_1', {
       payment_behavior: 'resume_on_payment_success',
       expand: ['latest_invoice'],
@@ -565,30 +576,48 @@ describe('resumeSubscription', () => {
 
     const StripeServiceServer = await loadService();
 
-    expect(await StripeServiceServer.resumeSubscription('sub_1')).toEqual({
+    expect(await StripeServiceServer.resumeSubscription(paused())).toEqual({
       resumed: false,
       paymentUrl: 'https://invoice.stripe.com/i/1',
     });
   });
 
-  it('reports a customer with no payment method to charge', async () => {
-    mockResume.mockRejectedValueOnce(new MockInvalidRequestError('resource_missing'));
+  it('charges the customer default card when the subscription has none of its own', async () => {
+    mockCustomersRetrieve.mockResolvedValueOnce({
+      invoice_settings: { default_payment_method: 'pm_2' },
+      default_source: null,
+    });
+    mockResume.mockResolvedValueOnce({ status: 'active' });
 
     const StripeServiceServer = await loadService();
 
-    expect(await StripeServiceServer.resumeSubscription('sub_1')).toEqual({
-      resumed: false,
-      paymentUrl: null,
-    });
+    expect(
+      await StripeServiceServer.resumeSubscription(paused({ default_payment_method: null })),
+    ).toEqual({ resumed: true });
+    expect(mockCustomersRetrieve).toHaveBeenCalledWith('cus_1');
   });
 
-  it('rethrows any other Stripe error', async () => {
-    mockResume.mockRejectedValueOnce(new MockInvalidRequestError('parameter_invalid'));
+  it('does not try to resume when there is no payment method to charge', async () => {
+    mockCustomersRetrieve.mockResolvedValueOnce({
+      invoice_settings: { default_payment_method: null },
+      default_source: null,
+    });
 
     const StripeServiceServer = await loadService();
 
-    await expect(StripeServiceServer.resumeSubscription('sub_1')).rejects.toThrow(
-      'parameter_invalid',
+    expect(
+      await StripeServiceServer.resumeSubscription(paused({ default_payment_method: null })),
+    ).toEqual({ resumed: false, paymentUrl: null });
+    expect(mockResume).not.toHaveBeenCalled();
+  });
+
+  it('passes on any Stripe error from resuming', async () => {
+    mockResume.mockRejectedValueOnce(new Error('No such subscription'));
+
+    const StripeServiceServer = await loadService();
+
+    await expect(StripeServiceServer.resumeSubscription(paused())).rejects.toThrow(
+      'No such subscription',
     );
   });
 });
@@ -624,12 +653,12 @@ describe('StripeAdminService.assignBadgeForActiveSubscription', () => {
     mockGetSecret.mockResolvedValue('sk_test_123');
   });
 
-  const loadAdmin = async () => {
+  const loadAdmin = async (badgeId: number | null = 42) => {
     vi.resetModules();
     const { StripeAdminService } = await import('src/services/stripeService.server');
     const admin = new StripeAdminService();
     const assign = vi.spyOn(admin, 'assignBadgeForSubscription').mockResolvedValue();
-    vi.spyOn(admin, 'getBadgeIdForProduct').mockResolvedValue(42);
+    vi.spyOn(admin, 'getBadgeIdForProduct').mockResolvedValue(badgeId);
 
     return { admin, assign };
   };
@@ -656,5 +685,16 @@ describe('StripeAdminService.assignBadgeForActiveSubscription', () => {
     await admin.assignBadgeForActiveSubscription('cus_1', 'user-1', 'tenant-1');
 
     expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('warns when the product is not linked to a badge', async () => {
+    const { admin, assign } = await loadAdmin(null);
+
+    await admin.assignBadgeForActiveSubscription(subscription('active'), 'user-1', 'tenant-1');
+
+    expect(assign).not.toHaveBeenCalled();
+    expect(mockLoggerWarn).toHaveBeenCalledWith(
+      expect.stringContaining('No badge is linked to Stripe product prod_1'),
+    );
   });
 });

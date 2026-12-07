@@ -78,6 +78,14 @@ export const membershipNotifications = () => {
       post(`💔 ${name} canceled their support`);
     },
 
+    pauseScheduled(name: string, pauseDate: string) {
+      post(`🗓️ ${name} will pause their support on ${pauseDate}`);
+    },
+
+    scheduledPauseCancelled(name: string) {
+      post(`💚 ${name} canceled their planned pause and kept their support`);
+    },
+
     subscriptionPaused(name: string) {
       post(`⏸️ ${name} paused their support`);
     },

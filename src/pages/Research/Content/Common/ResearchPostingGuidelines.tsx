@@ -1,4 +1,4 @@
-import { Guidelines } from 'oa-components';
+import { Guidelines } from '@/components/ui/guidelines';
 
 export const ResearchPostingGuidelines = () => {
   return (

@@ -9,7 +9,6 @@ export { DownloadStaticFile } from './DownloadStaticFile/DownloadStaticFile';
 export { FieldInput } from './FieldInput/FieldInput';
 export { FieldSwitch } from './FieldSwitch/FieldSwitch';
 export { FieldTextarea } from './FieldTextarea/FieldTextarea';
-export { FollowButton } from './FollowButton/FollowButton';
 export { FollowIcon } from './FollowIcon/FollowIcon';
 export { GlobalStyles } from './GlobalStyles/GlobalStyles';
 export { Guidelines } from './Guidelines/Guidelines';

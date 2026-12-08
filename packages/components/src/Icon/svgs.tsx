@@ -15,8 +15,6 @@ import crossCloseModalSVG from '../../assets/icons/cross-close-modal.svg';
 import declinedSVG from '../../assets/icons/declined.svg';
 import deleteSVG from '../../assets/icons/delete.svg';
 import discussionSVG from '../../assets/icons/discussion.svg';
-import doubleArrowLeft from '../../assets/icons/double-arrow-left.svg';
-import doubleArrowRight from '../../assets/icons/double-arrow-right.svg';
 import editSVG from '../../assets/icons/edit.svg';
 import emailSVG from '../../assets/icons/email.svg';
 import emailOffSVG from '../../assets/icons/email-off.svg';
@@ -65,8 +63,6 @@ import navSettingsSVG from '../../assets/icons/nav-settings.svg';
 import navSupporterSVG from '../../assets/icons/nav-supporter.svg';
 import navUpdatesSVG from '../../assets/icons/nav-updates.svg';
 import newsSVG from '../../assets/icons/news.svg';
-import paginationSingleLeftSVG from '../../assets/icons/pagination-arrow-left.svg';
-import paginationSingleRightSVG from '../../assets/icons/pagination-arrow-right.svg';
 import profileSVG from '../../assets/icons/profile.svg';
 import remakeSVG from '../../assets/icons/remake.svg';
 import replySVG from '../../assets/icons/reply.svg';
@@ -120,22 +116,6 @@ export const iconMap = {
   delete: <ImageIcon src={deleteSVG} />,
   difficultyLevel: <ImageIcon src={difficultyLevel} />,
   discussion: <ImageIcon src={discussionSVG} />,
-  doubleArrowLeft: (
-    <ImageIcon
-      src={doubleArrowLeft}
-      style={{
-        maxWidth: 'none',
-      }}
-    />
-  ),
-  doubleArrowRight: (
-    <ImageIcon
-      src={doubleArrowRight}
-      style={{
-        maxWidth: 'none',
-      }}
-    />
-  ),
   edit: <ImageIcon src={editSVG} />,
   email: <ImageIcon src={emailSVG} />,
   emailOff: <ImageIcon src={emailOffSVG} />,
@@ -156,22 +136,6 @@ export const iconMap = {
   megaphoneActive: <ImageIcon src={megaphoneActiveSVG} />,
   megaphoneInactive: <ImageIcon src={megaphoneInactiveSVG} />,
   news: <ImageIcon src={newsSVG} />,
-  paginationSingleLeft: (
-    <ImageIcon
-      src={paginationSingleLeftSVG}
-      style={{
-        maxWidth: 'none',
-      }}
-    />
-  ),
-  paginationSingleRight: (
-    <ImageIcon
-      src={paginationSingleRightSVG}
-      style={{
-        maxWidth: 'none',
-      }}
-    />
-  ),
   profile: <ImageIcon src={profileSVG} />,
   remake: <ImageIcon src={remakeSVG} />,
   reply: <ImageIcon src={replySVG} />,

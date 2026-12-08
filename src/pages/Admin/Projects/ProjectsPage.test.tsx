@@ -125,8 +125,8 @@ describe('ProjectsPage', () => {
   it('pages through the projects', () => {
     renderPage([project], 2, 3);
 
-    expect(screen.getByText('Page 2 of 3')).toBeInTheDocument();
-    expect(screen.getByText('Previous').closest('a')).toHaveAttribute('href', '/?page=1');
-    expect(screen.getByText('Next').closest('a')).toHaveAttribute('href', '/?page=3');
+    expect(screen.getByLabelText('Go to page 2')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByLabelText('Go to previous page')).toHaveAttribute('href', '/?page=1');
+    expect(screen.getByLabelText('Go to next page')).toHaveAttribute('href', '/?page=3');
   });
 });

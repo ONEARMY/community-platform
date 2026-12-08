@@ -126,8 +126,8 @@ describe('MapPinsPage', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('Page 2 of 5')).toBeInTheDocument();
-    expect(screen.getByText('Previous')).toBeInTheDocument();
-    expect(screen.getByText('Next')).toBeInTheDocument();
+    expect(screen.getByLabelText('Go to page 2')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByLabelText('Go to previous page')).toBeInTheDocument();
+    expect(screen.getByLabelText('Go to next page')).toBeInTheDocument();
   });
 });

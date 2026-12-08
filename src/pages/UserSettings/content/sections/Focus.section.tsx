@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react';
-import { Button, MemberBadge } from 'oa-components';
+import { Button } from 'oa-components';
 import { useContext, useState } from 'react';
 import { Form } from 'react-final-form';
 import { useToast } from 'src/common/Toast';
@@ -8,6 +8,7 @@ import { profileService } from 'src/services/profileService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Box, Flex, Grid, Paragraph, Text } from 'theme-ui';
 import { Card } from '@/components/ui/card';
+import { MemberBadge } from '@/components/ui/member-badge';
 import { buttons, fields, focusSection, form as formLabels, headings } from '../../labels';
 import { SettingsCardHeading } from '../elements';
 import { ProfileTypeRadioField } from '../fields/ProfileTypeRadio.field';
@@ -86,7 +87,7 @@ export const FocusSection = observer(() => {
           backgroundColor: 'background',
         }}
       >
-        <MemberBadge size={90} profileType={currentType} />
+        <MemberBadge size="lg" profileType={currentType} />
         <Box sx={{ flex: 1, minWidth: '200px' }}>
           <Text sx={{ display: 'block', fontFamily: 'title', fontSize: 1 }}>
             {focusSection.currentLabel}

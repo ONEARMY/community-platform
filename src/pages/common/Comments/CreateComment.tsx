@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react';
-import { Button, MemberBadge, ReturnPathLink } from 'oa-components';
+import { Button, ReturnPathLink } from 'oa-components';
 import type { DiscussionContentType } from 'oa-shared';
 import type { ChangeEvent } from 'react';
 import { useMemo, useState } from 'react';
@@ -10,6 +10,7 @@ import { useProfileStore } from 'src/stores/Profile/profile.store';
 import type { ThemeUIStyleObject } from 'theme-ui';
 import { Box, Flex, Text, Textarea } from 'theme-ui';
 import { Avatar, AvatarImage } from '@/components/ui/avatar';
+import { MemberBadge } from '@/components/ui/member-badge';
 
 import './CreateComment.css';
 
@@ -79,7 +80,7 @@ export const CreateComment = observer((props: IProps) => {
                 />
               </Avatar>
             ) : (
-              <MemberBadge profileType={profileType} useLowDetailVersion />
+              <MemberBadge profileType={profileType} />
             )}
           </Box>
           <Box

@@ -1,5 +1,4 @@
 import { format, formatDistanceToNow } from 'date-fns';
-import { MemberBadge } from 'oa-components';
 import type { Profile } from 'oa-shared';
 import { UserRole } from 'oa-shared';
 import DefaultMemberImage from 'src/assets/images/default_member.svg';
@@ -9,6 +8,7 @@ import { Avatar, AvatarImage } from '@/components/ui/avatar';
 import EyeIcon from '@/components/ui/icons/eye.svg?react';
 import StarActiveIcon from '@/components/ui/icons/star-active.svg?react';
 import WebsiteIcon from '@/components/ui/icons/website.svg?react';
+import { MemberBadge } from '@/components/ui/member-badge';
 import { Username } from '@/components/ui/username';
 import { ProfileTags } from './ProfileTags';
 import { ProfileVisitorPolicy } from './ProfileVisitorPolicy';
@@ -43,7 +43,7 @@ export const ProfileHeader = ({ user, location, onContact, children }: IProps) =
           </Avatar>
           {type && (
             <span className="absolute right-0 bottom-0 flex">
-              <MemberBadge profileType={type} size={40} useLowDetailVersion />
+              <MemberBadge profileType={type} />
             </span>
           )}
         </div>

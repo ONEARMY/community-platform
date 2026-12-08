@@ -1,7 +1,7 @@
 import { ExternalLinkIcon } from 'lucide-react';
 import { Link } from 'react-router';
-import { AdminPagination } from 'src/pages/Admin/AdminPagination';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
   TableBody,
@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { usePageHref } from '@/hooks/use-page-href';
 
 export interface AdminMapPinItem {
   id: number;
@@ -41,6 +42,8 @@ export interface MapPinsPageProps {
 }
 
 export function MapPinsPage({ mapPins, page, totalPages, totalCount }: MapPinsPageProps) {
+  const getPageHref = usePageHref();
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
@@ -114,7 +117,7 @@ export function MapPinsPage({ mapPins, page, totalPages, totalCount }: MapPinsPa
         </TableBody>
       </Table>
 
-      <AdminPagination page={page} totalPages={totalPages} />
+      <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
     </div>
   );
 }

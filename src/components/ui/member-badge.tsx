@@ -6,11 +6,11 @@ import starActive from './icons/star-active.svg';
 const memberBadgeVariants = cva('', {
   variants: {
     size: {
-      sm: 'size-6.5',
-      default: 'size-8',
-      md: 'size-12',
-      lg: 'size-18',
-      xl: 'size-26',
+      sm: 'size-6.5 aspect-square h-auto max-w-full',
+      default: 'size-8 aspect-square h-auto max-w-full',
+      md: 'size-12 aspect-square h-auto max-w-full',
+      lg: 'size-18 aspect-square h-auto max-w-full',
+      xl: 'size-26 aspect-square h-auto max-w-full',
     },
   },
   defaultVariants: {
@@ -44,7 +44,7 @@ function MemberBadge({ profileType, size = 'default', ring = false }: MemberBadg
     >
       <AvatarImage src={src || undefined} alt={profileType.displayName} loading="lazy" />
       <AvatarFallback>
-        <img src={starActive} alt={profileType.displayName} className="size-full" />
+        <img src={starActive} alt={profileType.displayName} className="size-2/3" />
       </AvatarFallback>
     </Avatar>
   );

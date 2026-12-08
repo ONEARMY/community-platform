@@ -84,7 +84,7 @@ export const StarFallback: Story = {
 
 export const OverlappingWithRing: Story = {
   render: () => (
-    <div className="flex -space-x-2.5">
+    <div className="flex -space-x-2.5 rounded-md bg-muted p-4">
       {[workspace, withoutImages, brokenImages].map((profileType) => (
         <MemberBadge key={profileType.name} profileType={profileType} size="md" ring />
       ))}
@@ -94,7 +94,7 @@ export const OverlappingWithRing: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 rounded-md bg-muted p-4">
       {[workspace, withoutImages].map((profileType) => (
         <div key={profileType.name} className="flex items-end gap-4">
           {sizes.map((size) =>

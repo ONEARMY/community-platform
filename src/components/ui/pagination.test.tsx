@@ -109,6 +109,71 @@ describe('Pagination', () => {
     });
   });
 
+  describe('mobile slots', () => {
+    const mobileSlots = () =>
+      screen
+        .getAllByRole('listitem')
+        .slice(1, -1)
+        .map((item) => {
+          const slot = item.getAttribute('data-mobile-slot');
+          if (slot === 'hide') {
+            return 'hide';
+          }
+          if (slot === 'ellipsis') {
+            return '…';
+          }
+          return item.textContent?.replace('More pages', '') ?? '';
+        });
+
+    it('hides the page after the current one in the middle', () => {
+      renderLinks(50, 120);
+
+      expect(mobileSlots()).toEqual(['1', '…', '49', '50', 'hide', '…', '120']);
+    });
+
+    it('hides the last leading page near the start', () => {
+      renderLinks(1, 120);
+
+      expect(mobileSlots()).toEqual(['1', '2', '3', '4', 'hide', '…', '120']);
+    });
+
+    it('hides the first trailing page near the end', () => {
+      renderLinks(120, 120);
+
+      expect(mobileSlots()).toEqual(['1', '…', 'hide', '117', '118', '119', '120']);
+    });
+
+    it('turns a page into a gap when seven pages are listed in a row, near the start', () => {
+      renderLinks(2, 7);
+
+      expect(mobileSlots()).toEqual(['1', '2', '3', '4', '…', 'hide', '7']);
+    });
+
+    it('turns a page into a gap when seven pages are listed in a row, near the end', () => {
+      renderLinks(6, 7);
+
+      expect(mobileSlots()).toEqual(['1', 'hide', '…', '4', '5', '6', '7']);
+    });
+
+    it('keeps every page when six or fewer are listed', () => {
+      renderLinks(3, 6);
+
+      expect(mobileSlots()).toEqual(['1', '2', '3', '4', '5', '6']);
+    });
+
+    it('marks hidden slots with max-sm:hidden and keeps the data-cy hooks', () => {
+      renderLinks(50, 120);
+
+      const hidden = document.querySelector('[data-mobile-slot="hide"]');
+      expect(hidden).toHaveClass('max-sm:hidden');
+      expect(screen.getByRole('navigation')).toHaveAttribute('data-cy', 'pagination');
+      expect(screen.getByLabelText('Go to next page')).toHaveAttribute(
+        'data-cy',
+        'pagination-icon-paginationSingleRight',
+      );
+    });
+  });
+
   describe('link mode', () => {
     it('builds links with getPageHref', () => {
       renderLinks(4, 10);

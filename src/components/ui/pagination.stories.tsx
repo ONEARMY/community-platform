@@ -11,7 +11,7 @@ const meta: Meta<typeof Pagination> = {
     docs: {
       description: {
         component:
-          'Numbered page navigation with gaps (1 … 4 5 6 … 12). Use it under any paged list or table. Pass `getPageHref` to render plain links that keep the page in the URL, as the public lists and admin tables do. Pass `onPageChange` when the page lives in local state, as in the remakes section. It renders nothing when there is only one page.',
+          'Numbered page navigation with gaps (1 … 4 5 6 … 12). Use it under any paged list or table. Pass `getPageHref` to render plain links that keep the page in the URL, as the public lists and admin tables do. Pass `onPageChange` when the page lives in local state, as in the remakes section. It renders nothing when there is only one page. Below the `sm` breakpoint it shows one slot fewer (six instead of seven) and narrows the controls, so the next arrow stays on the same line on small phones.',
       },
     },
   },
@@ -45,6 +45,11 @@ export const OnePageRendersNothing: Story = {
 
 export const Mobile: Story = {
   args: { page: 6 },
+  globals: { viewport: { value: 'mobile' } },
+};
+
+export const MobileNarrow: Story = {
+  args: { page: 50, totalPages: 120 },
   globals: { viewport: { value: 'mobile' } },
 };
 

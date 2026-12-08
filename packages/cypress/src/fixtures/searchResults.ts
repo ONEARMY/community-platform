@@ -14,3 +14,20 @@ export const SingaporeStubResponse = [
     icon: 'https://nominatim.openstreetmap.org/ui/mapicons/poi_boundary_administrative.p.20.png',
   },
 ];
+
+export const TokyoStubResponse = [
+  {
+    place_id: 297710748,
+    licence: 'Data © OpenStreetMap contributors, ODbL 1.0. https://osm.org/copyright',
+    osm_type: 'relation',
+    osm_id: 1543125,
+    boundingbox: ['35.5', '35.9', '139.4', '139.95'],
+    lat: '35.6768601',
+    lon: '139.7638947',
+    display_name: 'Tokyo, Japan',
+    class: 'boundary',
+    type: 'administrative',
+    importance: 0.8932767551059058,
+    icon: 'https://nominatim.openstreetmap.org/ui/mapicons/poi_boundary_administrative.p.20.png',
+  },
+];

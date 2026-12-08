@@ -109,7 +109,7 @@ Settings are cached for up to an hour per server in production. Saving from thes
 ## Adding an admin screen
 
 1. Add a route `src/routes/_.admin.<name>.tsx`. It sits under `_.admin.tsx`, so it's already admin-only.
-2. Put the page in `src/pages/Admin/<Name>/` and use `AdminPagination` for long tables.
+2. Put the page in `src/pages/Admin/<Name>/` and use `Pagination` from `@/components/ui/pagination` for long tables.
 3. Add it to `AdminSidebar.tsx`.
 4. Any API route it writes to must gate itself with `requireRoleApi(UserRole.ADMIN)`. The page being admin-only doesn't protect the API.
 5. Add a Cypress test that signs in as an admin and checks the page loads.

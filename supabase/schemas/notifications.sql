@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS "public"."notifications" (
     "modified_at" timestamp with time zone DEFAULT ("now"() AT TIME ZONE 'utc'::"text"),
     "title" text,
     "owned_by_id" bigint NOT NULL,
-    "triggered_by_id" bigint NOT NULL,
+    "triggered_by_id" bigint,
     "content_type" "public"."notification_content_types" NOT NULL,
     "content_id" bigint NOT NULL,
     "is_read" boolean DEFAULT false,
@@ -68,7 +68,7 @@ ALTER TABLE ONLY "public"."notifications_preferences"
     ADD CONSTRAINT "notifications_preferences_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."profiles"("id") ON UPDATE CASCADE ON DELETE CASCADE;
 
 ALTER TABLE ONLY "public"."notifications"
-    ADD CONSTRAINT "notifications_triggered_by_id_fkey" FOREIGN KEY ("triggered_by_id") REFERENCES "public"."profiles"("id") ON UPDATE CASCADE;
+    ADD CONSTRAINT "notifications_triggered_by_id_fkey" FOREIGN KEY ("triggered_by_id") REFERENCES "public"."profiles"("id") ON UPDATE CASCADE ON DELETE SET NULL;
 
 ALTER TABLE "public"."notifications" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."notifications_preferences" ENABLE ROW LEVEL SECURITY;

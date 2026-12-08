@@ -1,11 +1,12 @@
-import { Pagination } from 'oa-components';
 import type { ResearchItem, ResearchStatus } from 'oa-shared';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { logger } from 'src/logger';
 import useDrafts from 'src/pages/common/Drafts/useDraftsSupabase';
 import { Box, Flex } from 'theme-ui';
+import { Pagination } from '@/components/ui/pagination';
 import { Spinner } from '@/components/ui/spinner';
+import { usePageHref } from '@/hooks/use-page-href';
 import { ITEMS_PER_PAGE } from '../constants';
 import type { ResearchSortOption } from '../ResearchSortOptions';
 import { researchService } from '../research.service';
@@ -24,6 +25,7 @@ const ResearchList = () => {
   const [total, setTotal] = useState(0);
 
   const [searchParams, setSearchParams] = useSearchParams();
+  const getPageHref = usePageHref(ResearchSearchParams.page);
   const q = searchParams.get(ResearchSearchParams.q) || '';
   const category = searchParams.get(ResearchSearchParams.category) || '';
   const status = searchParams.get(ResearchSearchParams.status) as ResearchStatus | null;
@@ -47,13 +49,6 @@ const ResearchList = () => {
       fetchResearchItems(skip);
     }
   }, [q, category, status, sort, pageNumber]);
-
-  const updatePageNumber = (value: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-
-    params.set(ResearchSearchParams.page, value.toString());
-    setSearchParams(params, { replace: true });
-  };
 
   const fetchResearchItems = async (skip: number = 0) => {
     setIsFetching(true);
@@ -128,7 +123,7 @@ const ResearchList = () => {
         >
           <Pagination
             totalPages={Math.ceil(total / ITEMS_PER_PAGE)}
-            onPageChange={updatePageNumber}
+            getPageHref={getPageHref}
             page={pageNumber || 1}
           />
         </Flex>

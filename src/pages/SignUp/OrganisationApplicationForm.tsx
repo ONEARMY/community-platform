@@ -1,4 +1,4 @@
-import { MemberBadge, MultipleImageInput } from 'oa-components';
+import { MultipleImageInput } from 'oa-components';
 import type { OrganisationApplicationFormData, ProfileType } from 'oa-shared';
 import { useContext, useState } from 'react';
 import { Field, Form } from 'react-final-form';
@@ -25,6 +25,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { MemberBadge } from '@/components/ui/member-badge';
 import { Stepper } from '@/components/ui/stepper';
 
 interface IProps {
@@ -103,13 +104,16 @@ export const OrganisationApplicationForm = ({ profileTypes }: IProps) => {
             <div className="mx-auto mt-10 mb-4 w-full max-w-124 px-2 md:mt-20">
               <div className="mx-auto flex w-full max-w-110 flex-col gap-4">
                 <div className="flex flex-col items-center gap-2 text-center">
-                  <div data-cy="organisation-application-badges" className="flex justify-center">
-                    {profileTypes.map((profileType, index) => (
+                  <div
+                    data-cy="organisation-application-badges"
+                    className="flex justify-center -space-x-2.5"
+                  >
+                    {profileTypes.map((profileType) => (
                       <MemberBadge
                         key={profileType.name}
-                        size={60}
+                        size="md"
                         profileType={profileType}
-                        sx={{ marginLeft: index === 0 ? 0 : '-12px' }}
+                        ring
                       />
                     ))}
                   </div>

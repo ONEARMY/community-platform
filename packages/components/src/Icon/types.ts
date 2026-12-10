@@ -95,6 +95,7 @@ export type availableGlyphs =
   | 'nav-academy'
   | 'nav-admin'
   | 'nav-design-guide'
+  | 'nav-edit-profile'
   | 'nav-library'
   | 'nav-logout'
   | 'nav-map'

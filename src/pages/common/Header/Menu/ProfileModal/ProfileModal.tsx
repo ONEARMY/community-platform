@@ -49,7 +49,7 @@ const RowReturnLink = styled(ReturnPathLink)`
 
 type ProfileGlyph =
   | 'nav-profile'
-  | 'edit'
+  | 'nav-edit-profile'
   | 'nav-supporter'
   | 'nav-settings'
   | 'nav-admin'
@@ -160,7 +160,7 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
         </RowLink>
         <AuthWrapper>
           <RowLink to="/settings/profile" data-cy="menu-EditProfile">
-            <RowContent icon="edit">Edit profile</RowContent>
+            <RowContent icon="nav-edit-profile">Edit profile</RowContent>
           </RowLink>
           <RowLink to="/settings/account" data-cy="menu-Membership">
             <RowContent icon="nav-supporter">Your membership</RowContent>

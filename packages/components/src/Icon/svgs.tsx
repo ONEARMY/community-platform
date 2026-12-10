@@ -56,6 +56,7 @@ import megaphoneInactiveSVG from '../../assets/icons/megaphone-inactive.svg';
 import navAcademySVG from '../../assets/icons/nav-academy.svg';
 import navAdminSVG from '../../assets/icons/nav-admin.svg';
 import navDesignGuideSVG from '../../assets/icons/nav-design-guide.svg';
+import navEditProfileSVG from '../../assets/icons/nav-edit-profile.svg';
 import navLibrarySVG from '../../assets/icons/nav-library.svg';
 import navLogoutSVG from '../../assets/icons/nav-logout.svg';
 import navMapSVG from '../../assets/icons/nav-map.svg';
@@ -207,6 +208,7 @@ export const iconMap = {
   navAcademy: <ImageIcon src={navAcademySVG} />,
   navAdmin: <ImageIcon src={navAdminSVG} />,
   navDesignGuide: <ImageIcon src={navDesignGuideSVG} />,
+  navEditProfile: <ImageIcon src={navEditProfileSVG} />,
   navLibrary: <ImageIcon src={navLibrarySVG} />,
   navLogout: <ImageIcon src={navLogoutSVG} />,
   navMap: <ImageIcon src={navMapSVG} />,

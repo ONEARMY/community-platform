@@ -7,7 +7,7 @@ import { useToast } from 'src/common/Toast/useToast';
 import { AccordionContent, AccordionItem, AccordionTrigger } from 'src/components/ui/accordion';
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
 import { SessionContext } from 'src/pages/common/SessionContext';
-import { buttons, fields } from 'src/pages/UserSettings/labels';
+import { accountLabels, buttons, fields } from 'src/pages/UserSettings/labels';
 import { Flex } from 'theme-ui';
 import { accountService } from '../../services/account.service';
 
@@ -27,7 +27,7 @@ export const ChangeEmailForm = () => {
     const promise = accountService.changeEmail(newEmail, password);
 
     toast.promise(promise, {
-      loading: 'Changing your email...',
+      loading: 'Changing your email…',
       success: () => FRIENDLY_MESSAGES['auth/email-changed'],
       error: (error) => `Error: ${error.message}`,
     });
@@ -37,7 +37,7 @@ export const ChangeEmailForm = () => {
     <Flex data-cy="changeEmailContainer" sx={{ flexDirection: 'column', gap: 2 }}>
       <AccordionItem>
         <AccordionTrigger
-          title="Change Email"
+          title="Change email"
           subtitle={`${fields.email.title}: ${claims?.email}`}
         />
         <AccordionContent>
@@ -69,7 +69,7 @@ export const ChangeEmailForm = () => {
                       data-cy="password"
                       name="password"
                       required
-                      placeholder="Password"
+                      placeholder={accountLabels.password}
                     />
                   </FormFieldWrapper>
 

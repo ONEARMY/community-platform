@@ -98,7 +98,7 @@ describe('[Question]', () => {
 
       cy.step('All ready for a discussion');
       cy.get('[data-cy=DiscussionTitle]').contains('Start the discussion');
-      cy.get('[data-cy=follow-button]').first().should('contain', 'Following Comments');
+      cy.get('[data-cy=follow-button]').first().should('contain', 'Following comments');
 
       cy.step('Edit question');
       cy.get('[data-cy=edit]').click().url().should('include', `/questions/${initialExpectedSlug}/edit`);

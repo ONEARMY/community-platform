@@ -128,7 +128,7 @@ describe('[Settings]', () => {
     cy.get('[data-cy=complete-profile-button]').should('not.exist');
     cy.fillSettingMapPin(mapDetails);
     cy.get('[data-cy=save-map-pin]').click();
-    cy.contains('Map pin saved!');
+    cy.contains('Map pin saved.');
     cy.contains('Your current map pin is here:');
     cy.contains(locationStub.country);
 
@@ -190,7 +190,7 @@ describe('[Settings]', () => {
 
     cy.step('Own contact button explains that others can contact you');
     cy.get('[data-cy=SendMessageButton]').click();
-    cy.contains(`Other users are able to contact you`);
+    cy.contains('People can contact you');
     cy.closeDialog();
   });
 });
@@ -319,7 +319,7 @@ describe('[Account subscription]', () => {
     cy.step('Clicking Manage subscription shows the redirecting state');
     cy.get('[data-cy=manage-subscription]').should('contain', 'Manage subscription').click();
     cy.get('[data-cy=manage-subscription]')
-      .should('contain', 'Redirecting...')
+      .should('contain', 'Redirecting…')
       .and('be.disabled');
 
     cy.step('Returning via the back/forward cache resets the button');

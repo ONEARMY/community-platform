@@ -1,6 +1,7 @@
 import { Button, Icon } from 'oa-components';
 import { useNavigate } from 'react-router';
 import thankYouDefault from 'src/assets/images/thank-you-lg.webp';
+import { thankYouLabels } from 'src/pages/Supporter/labels';
 import { Flex, Image } from 'theme-ui';
 import { useSupporterContext } from './SupporterContext';
 
@@ -24,7 +25,7 @@ export const ThankYouAuthenticatedView = () => {
     >
       <Image
         src={thankYouImageUrl || thankYouDefault}
-        alt="Thank you for your support"
+        alt={thankYouLabels.image}
         sx={{ maxWidth: '100%' }}
       />
 

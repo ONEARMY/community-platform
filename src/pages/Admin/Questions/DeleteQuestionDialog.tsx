@@ -2,6 +2,7 @@ import type { AdminQuestion } from 'oa-shared';
 import { useState } from 'react';
 import { useRevalidator } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
+import { adminLabels } from 'src/pages/Admin/labels';
 import { questionService } from 'src/services/questionService';
 import { Button } from '@/components/ui/button';
 import {
@@ -48,9 +49,7 @@ export function DeleteQuestionDialog({ question, onOpenChange }: IProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Delete Question</DialogTitle>
-          <DialogDescription>
-            Are you sure you want to delete "{question?.title}"? This cannot be undone.
-          </DialogDescription>
+          <DialogDescription>{adminLabels.confirmDelete(question?.title ?? '')}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>

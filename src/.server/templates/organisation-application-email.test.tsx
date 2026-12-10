@@ -2,8 +2,9 @@ import type { Moderation, TenantSettings } from 'oa-shared';
 import { createElement } from 'react';
 import { render } from 'react-email';
 import { describe, expect, it } from 'vitest';
-
 import { OrganisationApplicationEmail } from './organisation-application-email';
+
+const escaped = (text: string) => text.replace(/'/g, '&#x27;');
 
 const settings = {
   siteName: 'Precious Plastic',
@@ -30,15 +31,15 @@ describe('organisation application email', () => {
   it('confirms a freshly submitted application', async () => {
     const out = await html('awaiting-moderation');
 
-    expect(out).toContain('Thanks the_shop!');
-    expect(out).toContain('our team is reviewing it');
+    expect(out).toContain('Thanks the_shop! Your application is in');
+    expect(out).toContain(escaped("We've received your organisation profile and our team is reviewing it. We'll email you as soon as there's an update — no action needed for now."));
     expect(out).toContain('See your profile');
   });
 
   it('welcomes an approved organisation and links to its public profile', async () => {
     const out = await html('accepted');
 
-    expect(out).toContain("You&#x27;re in, the_shop!");
+    expect(out).toContain(escaped("You're in, the_shop!"));
     expect(out).toContain('/u/the_shop');
     expect(out).toContain('See your profile');
   });
@@ -64,6 +65,6 @@ describe('organisation application email', () => {
   it('omits the detail line when there is no feedback', async () => {
     const out = await html('improvements-needed', null);
 
-    expect(out).not.toContain('What to update:');
+    expect(out).not.toContain('What to update: '.trim());
   });
 });

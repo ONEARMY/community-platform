@@ -1,7 +1,6 @@
 import { LockIcon } from 'lucide-react';
 import type { News } from 'oa-shared';
 import { cn } from '@/lib/utils';
-import { listing } from './labels';
 
 interface IProps {
   news: News;
@@ -24,7 +23,7 @@ export const NewsLockedImage = ({ news, className }: IProps) => {
       <div className="absolute inset-0 flex items-center justify-center">
         <span className="flex items-center gap-2 rounded-full bg-background px-4 py-2 font-heading text-sm text-foreground shadow-sm">
           <LockIcon className="size-4" />
-          {badge ? <>Just for {badge.displayName}s</> : listing.locked}
+          {badge ? `Just for ${badge.displayName}s` : 'Just for members'}
         </span>
       </div>
     </div>

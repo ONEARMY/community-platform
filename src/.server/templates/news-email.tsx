@@ -65,7 +65,7 @@ export const NewsEmail = (props: IProps) => {
       >
         {isPreview && (
           <BoxText>
-            <Text>PREVIEW: if you haven't saved the news as a draft yet, links will not work.</Text>
+            <Text>Preview: if you haven't saved this news as a draft yet, links won't work.</Text>
           </BoxText>
         )}
 

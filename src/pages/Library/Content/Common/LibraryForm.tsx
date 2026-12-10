@@ -10,8 +10,9 @@ import { logger } from 'src/logger';
 import { FilesFields } from 'src/pages/common/FormFields/FilesFields';
 import { ImageField } from 'src/pages/common/FormFields/ImageField';
 import { TagsField } from 'src/pages/common/FormFields/Tags.field';
+import { draftToasts } from 'src/pages/common/labels';
 import { Flex } from 'theme-ui';
-import { buttons, headings, intro } from '../../labels';
+import { buttons, intro } from '../../labels';
 import { libraryService } from '../../library.service';
 import { transformLibraryErrors } from '../utils';
 import DeleteProjectButton from './DeleteProjectButton';
@@ -54,7 +55,7 @@ export const LibraryForm = ({ id, formData }: LibraryFormProps) => {
     [],
   );
 
-  const headingText = id ? headings.edit : headings.create;
+  const headingText = id ? 'Edit your project' : 'Add your project';
 
   const onSubmit = async (
     form: FormApi<ProjectFormData, Partial<ProjectFormData>>,
@@ -65,14 +66,14 @@ export const LibraryForm = ({ id, formData }: LibraryFormProps) => {
       const promise = libraryService.upsert(id || null, values, isDraft);
 
       toast.promise(promise, {
-        loading: isDraft ? 'Saving draft...' : 'Publishing project...',
+        loading: isDraft ? draftToasts.saving : 'Publishing project…',
         success: (data) => {
           form.reset(values);
           return {
-            message: isDraft ? 'Draft saved!' : 'Project published!',
+            message: isDraft ? draftToasts.saved : 'Project published!',
             actionLink: {
               href: `/library/${data.project.slug}`,
-              label: isDraft ? 'View draft' : 'View project',
+              label: isDraft ? draftToasts.view : 'View project',
             },
           };
         },
@@ -153,7 +154,11 @@ export const LibraryForm = ({ id, formData }: LibraryFormProps) => {
                 <LibraryTitleField />
                 <LibraryDescriptionField />
                 <LibraryCategoryField />
-                <ImageField title="Cover Image" contentType="projects" contentId={id ?? null} />
+                <ImageField
+                  title={intro.coverImage.title}
+                  contentType="projects"
+                  contentId={id ?? null}
+                />
                 <LibraryTimeField />
                 <LibraryDifficultyField />
                 <TagsField title={intro.tags.title} />

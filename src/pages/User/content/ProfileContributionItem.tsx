@@ -1,5 +1,6 @@
 import type { Image as ImageType } from 'oa-shared';
 import { Link } from 'react-router';
+import { profileLabels } from 'src/pages/User/labels';
 import { shortFormatNumber } from 'src/utils/helpers';
 import DownloadIcon from '@/components/ui/icons/download.svg?react';
 import EyeIcon from '@/components/ui/icons/eye.svg?react';
@@ -28,7 +29,7 @@ export const ProfileContributionItem = ({ type, layout = 'vertical', item }: IPr
   const isHorizontal = layout === 'horizontal';
   const stats = [
     { label: 'Useful count', value: usefulCount, Icon: StarActiveIcon },
-    { label: 'Views', value: totalViews, Icon: EyeIcon },
+    { label: profileLabels.views, value: totalViews, Icon: EyeIcon },
     ...(downloadCount ? [{ label: 'Downloads', value: downloadCount, Icon: DownloadIcon }] : []),
   ];
 

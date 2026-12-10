@@ -15,9 +15,10 @@ import { useToast } from 'src/common/Toast';
 import { logger } from 'src/logger';
 import { TagsField } from 'src/pages/common/FormFields';
 import { ImageField } from 'src/pages/common/FormFields/ImageField';
+import { draftToasts } from 'src/pages/common/labels';
 import { errorSet } from 'src/pages/Library/Content/utils/transformLibraryErrors';
 import { ResearchPostingGuidelines } from 'src/pages/Research/Content/Common';
-import { buttons, headings, researchForm } from '../../labels';
+import { buttons, researchForm } from '../../labels';
 import { researchService } from '../../research.service';
 import DeleteResearchButton from './DeleteResearchButton';
 import { ResearchCollaboratorsField } from './FormFields/ResearchCollaboratorsField';
@@ -25,6 +26,8 @@ import { ResearchDescriptionField } from './FormFields/ResearchDescriptionField'
 import { ResearchTitleField } from './FormFields/ResearchTitleField';
 import ResearchFieldCategory from './ResearchCategorySelect';
 import { ResearchEditorOverview } from './ResearchEditorOverview';
+
+const VIEW = 'View research';
 
 interface IProps {
   id: number | null;
@@ -57,14 +60,14 @@ const ResearchForm = ({ id, formData, research }: IProps) => {
     const promise = researchService.updateResearchStatus(id!, status);
 
     toast.promise(promise, {
-      loading: 'Updating research status...',
+      loading: 'Updating status…',
       success: () => {
         setStatus(status);
         return {
           message: `Status changed to "${ResearchStatusRecord[status]}"`,
           actionLink: {
             href: `/research/${research!.slug}`,
-            label: 'View research',
+            label: VIEW,
           },
         };
       },
@@ -89,14 +92,14 @@ const ResearchForm = ({ id, formData, research }: IProps) => {
     const promise = researchService.upsert(id || null, values, isDraft);
 
     toast.promise(promise, {
-      loading: isDraft ? 'Saving draft...' : 'Publishing research...',
+      loading: isDraft ? draftToasts.saving : 'Publishing research…',
       success: (data) => {
         form.reset(values);
         return {
-          message: isDraft ? 'Draft saved!' : 'Research published!',
+          message: isDraft ? draftToasts.saved : 'Research published!',
           actionLink: {
             href: `/research/${data.research.slug}`,
-            label: isDraft ? 'View draft' : 'View research',
+            label: isDraft ? draftToasts.view : VIEW,
           },
         };
       },
@@ -116,7 +119,7 @@ const ResearchForm = ({ id, formData, research }: IProps) => {
     }
   };
 
-  const heading = id ? headings.overview.edit : headings.overview.create;
+  const heading = id ? 'Edit your research' : 'Start your research';
 
   return (
     <Form<ResearchFormData>
@@ -161,7 +164,7 @@ const ResearchForm = ({ id, formData, research }: IProps) => {
                   display: 'block',
                 }}
               >
-                {status === 'complete' ? buttons.markInProgress : buttons.markCompleted}
+                {status === 'complete' ? 'Mark as in progress' : 'Mark as completed'}
               </Button>
             )}
 
@@ -189,7 +192,11 @@ const ResearchForm = ({ id, formData, research }: IProps) => {
           >
             <ResearchTitleField />
             <ResearchDescriptionField />
-            <ImageField title="Cover Image" contentType="research" contentId={id} />
+            <ImageField
+              title={researchForm.coverImage.title}
+              contentType="research"
+              contentId={id}
+            />
             <ResearchFieldCategory />
             <TagsField title={researchForm.tags.title} />
             <ResearchCollaboratorsField />

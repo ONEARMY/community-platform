@@ -1,5 +1,6 @@
 import type { Profile } from 'oa-shared';
 import { UserAction } from 'src/common/UserAction';
+import { contact } from 'src/pages/User/labels';
 import { isUserContactable } from 'src/utils/helpers';
 import { Button } from '@/components/ui/button';
 import {
@@ -36,7 +37,7 @@ export const ProfileContact = ({ user, isViewingOwnProfile, open, onOpenChange }
           }
         >
           <SendIcon data-icon="inline-start" aria-hidden="true" />
-          Send message
+          {contact.button}
         </DialogTrigger>
         <DialogContent variant="soft" className="sm:max-w-lg">
           {isViewingOwnProfile ? (
@@ -50,7 +51,7 @@ export const ProfileContact = ({ user, isViewingOwnProfile, open, onOpenChange }
             <>
               <DialogHeader>
                 <DialogTitle>Send a message to {user.displayName}</DialogTitle>
-                <DialogDescription>Your message will be sent to their email</DialogDescription>
+                <DialogDescription>We'll send your message to their email.</DialogDescription>
               </DialogHeader>
               <UserAction
                 loggedIn={<UserContactForm user={user} />}

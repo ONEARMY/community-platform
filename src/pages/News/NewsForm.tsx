@@ -16,8 +16,9 @@ import { CategoryField } from 'src/pages/common/FormFields/Category.field';
 import { ContentReachField } from 'src/pages/common/FormFields/ContentReachField';
 import { TagsField } from 'src/pages/common/FormFields/Tags.field';
 import { TitleField } from 'src/pages/common/FormFields/Title.field';
+import { draftToasts } from 'src/pages/common/labels';
 import { errorSet } from 'src/pages/Library/Content/utils/transformLibraryErrors';
-import * as LABELS from 'src/pages/News/labels';
+import { fields, headings } from 'src/pages/News/labels';
 import { NewsPostingGuidelines } from 'src/pages/News/NewsPostingGuidelines';
 import { newsService } from 'src/services/newsService';
 import { storageService } from 'src/services/storageService';
@@ -92,15 +93,15 @@ export const NewsForm = (props: IProps) => {
     });
 
     toast.promise(promise, {
-      loading: isDraft ? 'Saving draft news...' : 'Publishing news...',
+      loading: isDraft ? draftToasts.saving : 'Publishing news…',
       success: (data) => {
         form.reset(formValues);
         !isDraft && fireConfetti();
         return {
-          message: isDraft ? 'Draft news saved' : 'News published',
+          message: isDraft ? draftToasts.saved : 'News published',
           actionLink: {
             href: '/news/' + data.slug,
-            label: isDraft ? 'View draft news' : 'View news',
+            label: isDraft ? draftToasts.view : 'View news',
           },
         };
       },
@@ -142,10 +143,10 @@ export const NewsForm = (props: IProps) => {
   const validateForm = useCallback((values) => {
     const errors = {};
     if (!extractPlainTextFromTiptapJson(values.body).trim()) {
-      errors['body'] = 'Body field required. Gotta have something to say...';
+      errors['body'] = 'Write something in the body.';
     }
     if (values.heroImage == null && values.existingHeroImage === null) {
-      errors['heroImage'] = 'An image is required (either new or existing).';
+      errors['heroImage'] = 'Add a cover image.';
     }
 
     if (values.poll) {
@@ -156,7 +157,7 @@ export const NewsForm = (props: IProps) => {
         options.length < 2 ||
         options.some((o) => !o.description)
       ) {
-        errors['pollError'] = 'A poll must have a title and at least two options.';
+        errors['pollError'] = 'Give your poll a title and at least two options.';
       }
     }
     return errors;
@@ -188,7 +189,7 @@ export const NewsForm = (props: IProps) => {
             form.change('heroImage', null);
           };
 
-          const errorsClientSide = [errorSet(errors, LABELS.fields)];
+          const errorsClientSide = [errorSet(errors, fields)];
 
           const handleSubmitDraft = async (e: React.MouseEvent) => {
             e.preventDefault();
@@ -221,7 +222,7 @@ export const NewsForm = (props: IProps) => {
                   disabled={submitting}
                   sx={{ alignSelf: 'stretch', justifyContent: 'center' }}
                 >
-                  {LABELS.buttons.deletion.text}
+                  Delete this news post
                 </Button>
               )}
               {!isPublished && (
@@ -237,41 +238,37 @@ export const NewsForm = (props: IProps) => {
 
           return (
             <FormWrapper
-              buttonLabel={LABELS.buttons.publish}
+              buttonLabel="Publish"
               errorsClientSide={errorsClientSide}
               guidelines={<NewsPostingGuidelines />}
               handleSubmit={handleSubmit}
               handleSubmitDraft={props.formData?.isDraft === false ? undefined : handleSubmitDraft}
               hasValidationErrors={hasValidationErrors}
-              heading={LABELS.headings[props.formAction]}
+              heading={headings[props.formAction]}
               sidebar={sidebar}
               hideSubmittingMessage={true}
               submitFailed={submitFailed}
               submitting={submitting}
               unsavedChangesDialog={unsavedChangesDialog}
             >
-              <TitleField
-                placeholder={LABELS.fields.title.placeholder}
-                validate={validate}
-                title={LABELS.fields.title.title}
-              />
+              <TitleField validate={validate} title={fields.title.title} />
               <NewsImageField
                 image={values.heroImage}
                 removeImage={removeImage}
                 contentId={props.id || null}
               />
-              <CategoryField type="news" title={LABELS.fields.category.title} />
-              <TagsField title={LABELS.fields.tags.title} />
+              <CategoryField type="news" title={fields.category.title} />
+              <TagsField title={fields.tags.title} />
 
               <BadgeVisibilityField
-                description={LABELS.fields.profileBadge.description as string}
-                placeholder={LABELS.fields.profileBadge.placeholder as string}
-                title={LABELS.fields.profileBadge.title}
+                description={fields.profileBadge.description as string}
+                placeholder={fields.profileBadge.placeholder as string}
+                title={fields.profileBadge.title}
                 showPublicBadge={true}
               />
               <ContentReachField
-                placeholder={LABELS.fields.contentReach.placeholder as string}
-                title={LABELS.fields.contentReach.title}
+                placeholder={fields.contentReach.placeholder as string}
+                title={fields.contentReach.title}
                 shouldDisableContentReach={
                   !!(props.id && props.formData?.contentReach && props.formData?.isDraft === false)
                 }
@@ -288,8 +285,8 @@ export const NewsForm = (props: IProps) => {
       />
       <ConfirmModal
         isOpen={showDeleteModal}
-        message={LABELS.buttons.deletion.message}
-        confirmButtonText={LABELS.buttons.deletion.confirm}
+        message="Delete this news post? This can't be undone."
+        confirmButtonText="Delete"
         handleCancel={() => setShowDeleteModal(false)}
         handleConfirm={handleDelete}
         confirmVariant="destructive"

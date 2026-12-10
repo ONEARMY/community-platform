@@ -8,7 +8,7 @@ const randomKey = Math.random().toString();
 export const FRIENDLY_MESSAGES = {
   '': '',
   'auth/argument-error': 'Please provide a valid email',
-  'auth/email-already-in-use': 'The email address is already in use',
+  'auth/email-already-in-use': 'Another account already uses that email.',
   'auth/email-changed': "We've sent you an email. Click the link in it to confirm your new email.",
   'auth/invalid-email': "That doesn't look like an email address. Check it and try again.",
   'auth/password-changed': 'Password changed. Use it next time you log in.',
@@ -16,11 +16,11 @@ export const FRIENDLY_MESSAGES = {
   'auth/wrong-password': 'Password does not match the user account',
   'auth/email-not-confirmed':
     "Your email address isn't confirmed yet. Check your inbox, or request a new confirmation email.",
-  'auth/confirmation-resent': 'Confirmation email sent, check your inbox (and spam folder).',
+  'auth/confirmation-resent': 'Confirmation email sent. Check your inbox and spam folder.',
   'auth/confirmation-link-requested':
     'If that address has an unconfirmed account, a new link is on its way. Check your inbox (and spam folder).',
-  'auth/resend-rate-limited': 'Please wait a minute before requesting another link.',
-  'auth/resend-failed': "We couldn't send a new link right now. Please try again in a moment.",
+  'auth/resend-rate-limited': 'Wait a minute before asking for another link.',
+  'auth/resend-failed': "We couldn't send a new link. Try again in a minute.",
   'generic-error':
     "We couldn't complete your registration. If you already have an account, try logging in or resetting your password.",
   'supporter/already-subscribed': 'You already have a membership. Thanks for your support.',
@@ -44,7 +44,7 @@ export const FRIENDLY_MESSAGES = {
   'sign-up/password-required': 'Enter a password.',
   'sign-up/password-mismatch': "The passwords don't match. Try typing them again.",
   'sign-up/password-weak': "Your password isn't strong enough, try something else?",
-  'sign-up/captcha-required': 'Please complete the verification challenge',
+  'sign-up/captcha-required': 'Complete the verification check to continue.',
   'sign-up/terms': 'Tick the box to agree to the terms.',
   'sign-up/username-short': 'Username must be at least 2 characters',
   'sign-up/username-taken': 'Oh wow, that username is already taken!',

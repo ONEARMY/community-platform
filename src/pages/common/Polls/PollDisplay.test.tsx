@@ -138,7 +138,7 @@ describe('Poll', () => {
       // Assert: The button is disabled
       await waitFor(() => {
         const submitButton = wrapper.getByRole('button', {
-          name: /Votes submitted/i,
+          name: 'Votes submitted',
         });
         expect(submitButton).toBeDisabled();
       });

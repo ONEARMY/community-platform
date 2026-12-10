@@ -25,7 +25,7 @@ export const ChangePasswordForm = () => {
     const promise = accountService.changePassword(oldPassword, newPassword);
 
     toast.promise(promise, {
-      loading: 'Changing your password...',
+      loading: 'Changing your password…',
       success: () => FRIENDLY_MESSAGES['auth/password-changed'],
       error: (error) => `Error: ${error.message}`,
     });
@@ -35,8 +35,8 @@ export const ChangePasswordForm = () => {
     <Flex data-cy="changePasswordContainer" sx={{ flexDirection: 'column', gap: 2 }}>
       <AccordionItem>
         <AccordionTrigger
-          title="Change Password"
-          subtitle="Here you can change your password to a stronger one."
+          title="Change password"
+          subtitle="Change your password to a stronger one."
         />
         <AccordionContent>
           <Form

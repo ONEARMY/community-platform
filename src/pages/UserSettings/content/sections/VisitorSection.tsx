@@ -8,7 +8,7 @@ import { TextareaField } from 'src/common/Form/Textarea.field';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { visitorDisplayData } from '@/components/ui/visitorDisplayData';
-import { fields, headings } from '../../labels';
+import { fields } from '../../labels';
 import { SettingsField, SettingsSubheading } from '../elements';
 
 interface Props {
@@ -37,7 +37,7 @@ export const VisitorSection = ({ visitorPolicy }: Props) => {
 
   return (
     <div data-testid="VisitorSection" data-cy="VisitorSection" className="flex flex-col gap-2">
-      <SettingsSubheading>{headings.visitors}</SettingsSubheading>
+      <SettingsSubheading>Visitors</SettingsSubheading>
       <p className="text-sm text-muted-foreground">{preferenceDescription}</p>
       <Field name="showVisitorPolicy">
         {({ input }) => (

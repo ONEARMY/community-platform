@@ -4,7 +4,7 @@ import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Button, Flex, Heading, Text } from 'theme-ui';
 
 import DraftButton from '../common/Drafts/DraftButton';
-import { headings, listing } from './labels';
+import { headings } from './labels';
 
 interface IProps {
   draftCount: number;
@@ -37,7 +37,7 @@ export const NewsListHeader = (props: IProps) => {
       >
         {profile ? (
           <Heading as="h1" sx={{ fontSize: 6 }}>
-            {`${headings.greeting}, ${profile.displayName}`}
+            {headings.greeting}, {profile.displayName}
           </Heading>
         ) : (
           <>
@@ -72,7 +72,7 @@ export const NewsListHeader = (props: IProps) => {
             />
             <Link to="/news/create">
               <Button type="button" data-cy="create-news" variant="primary">
-                {listing.create}
+                Add news
               </Button>
             </Link>
           </Flex>

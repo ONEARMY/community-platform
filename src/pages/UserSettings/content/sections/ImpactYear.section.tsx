@@ -72,13 +72,13 @@ export const ImpactYearSection = observer(({ year }: Props) => {
     const fields = transformImpactInputs(values);
     const promise = profileService.updateImpact(year, fields);
     toast.promise(promise, {
-      loading: 'Updating your impact...',
+      loading: 'Updating your impact…',
       success: (impact) => {
         updateImpact(impact);
         setIsEditMode(false);
         setImpact(sortImpactYearDisplayFields(fields));
 
-        return 'Impact updated!';
+        return 'Impact updated.';
       },
       error: (error) => `Error: ${error.message}`,
     });
@@ -90,7 +90,7 @@ export const ImpactYearSection = observer(({ year }: Props) => {
         {year}
       </Heading>
       <Text as="h4" variant="quiet" sx={{ marginBottom: 2 }}>
-        All fields optional
+        All fields are optional
       </Text>
 
       <Form

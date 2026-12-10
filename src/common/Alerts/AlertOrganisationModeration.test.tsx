@@ -31,7 +31,7 @@ describe('AlertOrganisationModeration', () => {
     const { container } = renderWith('awaiting-moderation');
 
     expect(banner(container)).toBeInTheDocument();
-    expect(container.textContent).toContain('not visible to others');
+    expect(container.textContent).toContain("Your organisation application is being reviewed. Until it's approved, only you can see your profile.");
   });
 
   it('warns while changes have been requested', () => {

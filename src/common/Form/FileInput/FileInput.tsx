@@ -29,7 +29,7 @@ export const FileInput = (props: IProps) => {
 
     // Check number of files
     if (files.length + selectedFiles.length > 5) {
-      setError(`You can only upload up to 5 files`);
+      setError('You can upload up to 5 files.');
       return;
     }
 
@@ -38,7 +38,7 @@ export const FileInput = (props: IProps) => {
 
     if (oversizedFiles.length > 0) {
       const maxSizeMB = Math.floor(maxFileSize / 1048576);
-      setError(`Some files exceed the maximum size of ${maxSizeMB}MB`);
+      setError(`Some files are over ${maxSizeMB}MB. Choose smaller files.`);
       return;
     }
 
@@ -81,7 +81,7 @@ export const FileInput = (props: IProps) => {
         sx={{ mb: 1, width: 'fit-content ' }}
         data-cy={props['data-cy']}
       >
-        Add Files
+        Add files
       </Button>
 
       {error && <Text sx={{ color: 'error', fontSize: 1, mb: 1 }}>{error}</Text>}

@@ -30,7 +30,7 @@ export function ImagePickerDialog({ open, path, onOpenChange, onSelect }: IProps
     imagePickerService
       .list(path)
       .then(setImages)
-      .catch(() => toast.error('Failed to load images'))
+      .catch(() => toast.error("We couldn't load the images. Try again."))
       .finally(() => setLoading(false));
   }, [open, path]);
 
@@ -47,14 +47,14 @@ export function ImagePickerDialog({ open, path, onOpenChange, onSelect }: IProps
     const promise = imagePickerService.upload(path, file).finally(() => setUploading(false));
 
     toast.promise(promise, {
-      loading: 'Uploading image...',
+      loading: 'Uploading image…',
       success: (image) => {
         setImages((prev) => [image, ...prev]);
         onSelect(image.publicUrl);
         onOpenChange(false);
-        return 'Image uploaded';
+        return 'Image uploaded.';
       },
-      error: (error) => error.message || 'Error uploading image',
+      error: (error) => error.message || "We couldn't upload the image. Try again.",
     });
   };
 
@@ -85,9 +85,7 @@ export function ImagePickerDialog({ open, path, onOpenChange, onSelect }: IProps
 
           <div className="grid max-h-80 grid-cols-4 gap-2 overflow-auto">
             {loading && (
-              <p className="col-span-4 py-6 text-center text-sm text-muted-foreground">
-                Loading...
-              </p>
+              <p className="col-span-4 py-6 text-center text-sm text-muted-foreground">Loading…</p>
             )}
             {!loading && images.length === 0 && (
               <p className="col-span-4 py-6 text-center text-sm text-muted-foreground">

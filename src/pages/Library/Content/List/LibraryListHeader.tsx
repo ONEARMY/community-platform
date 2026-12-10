@@ -10,6 +10,7 @@ import DraftButton from 'src/pages/common/Drafts/DraftButton';
 import { ListHeader } from 'src/pages/common/Layout/ListHeader';
 import type { FilterSection } from 'src/pages/common/Layout/MobileSortModal';
 import { MobileSortModal } from 'src/pages/common/Layout/MobileSortModal';
+import { contentLabels } from 'src/pages/common/labels';
 import { TenantContext } from 'src/pages/common/TenantContext';
 import { categoryService } from 'src/services/categoryService';
 import { Box, Button, Flex } from 'theme-ui';
@@ -19,6 +20,10 @@ import { listing } from '../../labels';
 import { LibrarySearchParams } from '../../library.service';
 import type { LibrarySortOption } from './LibrarySortOptions';
 import { LibrarySortOptions } from './LibrarySortOptions';
+
+const SEARCH = 'Search the library';
+
+const CREATE = 'Add your project';
 
 interface IProps {
   itemCount?: number;
@@ -135,7 +140,7 @@ export const LibraryListHeader = (props: IProps) => {
 
   const sortSections: FilterSection[] = [
     {
-      title: 'Sort',
+      title: contentLabels.sort,
       options: sortOptions,
       selectedValue: pendingSort,
       onSelect: (value) => setPendingSort(value as LibrarySortOption),
@@ -164,7 +169,7 @@ export const LibraryListHeader = (props: IProps) => {
         <FieldContainer>
           <Select
             options={sortOptions}
-            placeholder={listing.sort}
+            placeholder="Sort by category"
             value={sort ? { label: LibrarySortOptions.get(sort), value: sort } : undefined}
             onChange={(sortBy) => updateFilter(LibrarySearchParams.sort, sortBy.value)}
           />
@@ -173,7 +178,7 @@ export const LibraryListHeader = (props: IProps) => {
       <Flex sx={{ width: ['100%', '100%', '270px'] }}>
         <SearchField
           dataCy="library-search-box"
-          placeHolder={listing.search}
+          placeHolder={SEARCH}
           value={searchString}
           onChange={(value) => {
             setSearchString(value);
@@ -195,7 +200,7 @@ export const LibraryListHeader = (props: IProps) => {
         <Tooltip>
           <TooltipTrigger render={<Link to="/settings" />}>
             <Button type="button" data-cy="complete-profile-project" variant="disabled">
-              {listing.create}
+              {CREATE}
             </Button>
           </TooltipTrigger>
           <TooltipContent>{listing.incompleteProfile}</TooltipContent>
@@ -210,7 +215,7 @@ export const LibraryListHeader = (props: IProps) => {
           />
           <Link to="/library/create">
             <Button type="button" sx={{ width: '100%' }} variant="primary" data-cy="create-project">
-              {listing.create}
+              {CREATE}
             </Button>
           </Link>
         </Flex>
@@ -218,7 +223,7 @@ export const LibraryListHeader = (props: IProps) => {
       loggedOut={
         <ReturnPathLink to="/sign-up">
           <Button type="button" sx={{ width: '100%' }} variant="primary" data-cy="sign-up">
-            {listing.create}
+            {CREATE}
           </Button>
         </ReturnPathLink>
       }
@@ -283,7 +288,7 @@ export const LibraryListHeader = (props: IProps) => {
             isExpanded
             autoFocus
             dataCy="library-search-box"
-            placeHolder={listing.search}
+            placeHolder={SEARCH}
             value={searchString}
             onChange={(value) => {
               setSearchString(value);
@@ -318,7 +323,7 @@ export const LibraryListHeader = (props: IProps) => {
       <MobileSortModal
         isOpen={isSortModalOpen}
         onDismiss={handleCloseSortModal}
-        title="Sort"
+        title={contentLabels.sort}
         sections={sortSections}
         onApply={handleApplySort}
         onReset={handleResetSort}

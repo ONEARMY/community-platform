@@ -3,6 +3,7 @@ import type { MediaWithPublicUrl } from 'oa-shared';
 import { commonStyles } from 'oa-themes';
 import { useState } from 'react';
 import { useForm, useFormState } from 'react-final-form';
+import { uploadLabels } from 'src/pages/common/FormFields/labels';
 import { steps } from 'src/pages/Library/labels';
 import { storageService } from 'src/services/storageService';
 import { Flex, Spinner, Text } from 'theme-ui';
@@ -55,9 +56,7 @@ export const StepImagesField = ({
 
       onImageUploaded?.();
     } catch (error) {
-      setUploadError(
-        error instanceof Error ? error.message : 'Failed to upload image. Please try again.',
-      );
+      setUploadError(error instanceof Error ? error.message : uploadLabels.imageError);
     } finally {
       setIsUploading(false);
     }

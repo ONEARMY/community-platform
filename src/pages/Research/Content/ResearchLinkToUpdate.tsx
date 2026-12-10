@@ -9,9 +9,6 @@ interface IProps {
   update: ResearchUpdate;
 }
 
-const COPY_TO_CLIPBOARD = 'Share this update';
-const SUCCESS = 'Link copied to clipboard!';
-
 export const ResearchLinkToUpdate = ({ research, update }: IProps) => {
   const [showCheck, setShowCheck] = useState(false);
 
@@ -27,7 +24,7 @@ export const ResearchLinkToUpdate = ({ research, update }: IProps) => {
     }, 2000);
   };
 
-  const label = showCheck ? SUCCESS : COPY_TO_CLIPBOARD;
+  const label = showCheck ? 'Link copied.' : 'Share this update';
 
   return (
     <Tooltip>

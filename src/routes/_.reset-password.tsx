@@ -85,7 +85,7 @@ export default function Index() {
                           data-cy="no-account"
                           className="underline underline-offset-3 hover:no-underline"
                         >
-                          Go back to Login
+                          Back to log in
                         </Link>
                       </p>
                     )}
@@ -104,10 +104,9 @@ export default function Index() {
                           <span className="font-semibold">
                             {actionResponse.email || 'your email address'}
                           </span>
-                          . If it's a registered account you will receive an email with
-                          instructions.
+                          . If it matches an account, it has a link to reset your password.
                         </p>
-                        <p>Please check your inbox (and spam folder).</p>
+                        <p>Check your inbox and spam folder.</p>
                         <Button
                           data-cy="go-back"
                           variant="outline"
@@ -116,7 +115,7 @@ export default function Index() {
                           onClick={() => navigate('.')}
                         >
                           <ChevronLeft data-icon="inline-start" />
-                          Go back to reset form
+                          Back to the reset form
                         </Button>
                       </>
                     ) : (

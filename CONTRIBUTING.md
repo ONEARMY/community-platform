@@ -110,7 +110,7 @@ We expect code to follow standard practices:
 
 ### Interface text
 
-All text people see follows our [Tone of voice guide](./docs/tone-of-voice.md). Keep it in the feature's `labels.ts` file, not inline in components.
+All text people see follows our [Tone of voice guide](./docs/tone-of-voice.md). Text used in more than one file goes in a `labels.ts`. Text used once stays inline where it's used, and text used more than once in a file goes in a constant at the top of it. See [Where text lives](./docs/tone-of-voice.md#where-text-lives).
 
 ## ✅ Testing
 
@@ -123,6 +123,7 @@ Test Writing Guidelines:
 - Focus on testing significant aspects and edge cases, not for the sake of coverage.
 - Adhere to the testing conventions and styles established in the project.
 - If your changes affect existing functionality, update the corresponding tests to reflect the new behaviour.
+- To check interface text, unit tests import the label when the text is in a `labels.ts`, and use the literal text otherwise. E2E tests look for the exact text people see.
 
 ## Security
 

@@ -10,6 +10,8 @@ import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
+const BUTTON = 'Ban user';
+
 interface BanUserButtonProps {
   profile: Profile;
 }
@@ -39,9 +41,9 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
   // Determine if button should be disabled and why
   const isDisabled = isViewingOwnProfile || targetHasProtectedRole;
   const tooltipMessage = isViewingOwnProfile
-    ? 'Cannot ban your own profile'
+    ? "You can't ban your own profile"
     : targetHasProtectedRole
-      ? 'Cannot ban users with protected roles (Admin, Editor, Moderator, Research Creator)'
+      ? "You can't ban people with protected roles (Admin, Editor, Moderator, Research Creator)"
       : '';
 
   const handleBanUser = async () => {
@@ -52,16 +54,16 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
     setShowBanModal(false);
 
     toast.promise(profileService.ban(profile.id), {
-      loading: 'Banning user...',
+      loading: 'Banning user…',
       success: () => {
         navigate('/');
         return {
           message: 'User banned successfully',
-          description: 'The user profile and all their content has been deleted.',
+          description: 'Their profile and all their content have been deleted.',
         };
       },
       error: (error) => {
-        return `Error: ${error.message || 'Failed to ban user'}`;
+        return `Error: ${error.message || "We couldn't ban this user. Try again."}`;
       },
     });
   };
@@ -82,27 +84,25 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
           aria-disabled={isDisabled}
           onClick={handleClick}
         >
-          Ban User
+          {BUTTON}
         </TooltipTrigger>
         <TooltipContent>{tooltipMessage}</TooltipContent>
       </Tooltip>
 
       <ConfirmModal
         isOpen={showBanModal}
-        message="Ban User - This action will:"
-        confirmButtonText="Ban User"
+        message="Ban this user? This will:"
+        confirmButtonText={BUTTON}
         handleCancel={() => setShowBanModal(false)}
         handleConfirm={handleBanUser}
         confirmVariant="destructive"
-        checkboxLabel="I understand this action cannot be undone"
+        checkboxLabel="I understand this can't be undone"
         width={500}
       >
         <ul>
-          <li>Prevent the user from logging in again</li>
-          <li>Delete the user profile permanently</li>
-          <li>
-            Soft delete all content created by this user (comments, questions, research, etc.)
-          </li>
+          <li>Stop them logging in again</li>
+          <li>Permanently delete their profile</li>
+          <li>Soft delete all their content (comments, questions, research and so on)</li>
         </ul>
       </ConfirmModal>
     </>

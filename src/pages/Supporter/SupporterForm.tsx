@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
+import { supporterFormLabels } from 'src/pages/Supporter/labels';
 import { Box, Flex, Input, Link, Text } from 'theme-ui';
 import { CurrencyDropdown } from './CurrencyDropdown';
 import { SupporterCard } from './SupporterCard';
@@ -102,7 +103,7 @@ export const SupporterForm = () => {
     >
       <SupporterCard
         siteImage={siteImage}
-        heading={siteName ? `${siteName} Membership` : 'Become a supporter'}
+        heading={siteName ? supporterFormLabels.membership(siteName) : 'Become a supporter'}
       >
         <Flex
           sx={{
@@ -264,10 +265,10 @@ export const SupporterForm = () => {
             color={tierColor}
           >
             {isLoading ? (
-              'Processing...'
+              supporterFormLabels.processing
             ) : (
               <>
-                {`Support for ${formatPrice(selectedAmount, currency)}/${label}`}
+                Support for {formatPrice(selectedAmount, currency)}/{label}
                 <ArrowRight className="size-5" />
               </>
             )}

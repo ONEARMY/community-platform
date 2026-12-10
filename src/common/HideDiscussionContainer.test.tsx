@@ -1,3 +1,4 @@
+import { discussionLabels } from 'src/common/labels';
 import '@testing-library/jest-dom/vitest';
 
 import { fireEvent, render } from '@testing-library/react';
@@ -12,11 +13,11 @@ describe('HideDiscussionContainer', () => {
         <>Hidden</>
       </HideDiscussionContainer>,
     );
-    const button = getByText('Start a discussion');
+    const button = getByText(discussionLabels.start);
     expect(() => getByText('Hidden')).toThrow();
 
     fireEvent.click(button);
-    getByText('Collapse Comments');
+    getByText(discussionLabels.collapse);
     expect(getByText('Hidden')).toBeInTheDocument();
   });
 
@@ -26,7 +27,7 @@ describe('HideDiscussionContainer', () => {
         <></>
       </HideDiscussionContainer>,
     );
-    expect(getByText('View 1 comment')).toBeInTheDocument();
+    expect(getByText(discussionLabels.viewOne)).toBeInTheDocument();
   });
 
   it('renders right text for 567 comments', () => {

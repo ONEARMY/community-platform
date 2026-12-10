@@ -1,3 +1,4 @@
+import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -87,7 +88,7 @@ describe('signing in with an unconfirmed email', () => {
     expect(res.data).toEqual({
       email: 'new@example.com',
       emailNotConfirmed: true,
-      error: 'Please wait a minute before requesting another link.',
+      error: FRIENDLY_MESSAGES['auth/resend-rate-limited'],
     });
   });
 
@@ -98,6 +99,6 @@ describe('signing in with an unconfirmed email', () => {
 
     expect(resend).not.toHaveBeenCalled();
     expect(res.init?.status).toBe(400);
-    expect(res.data).toEqual({ email: 'new@example.com', error: 'Invalid email or password.' });
+    expect(res.data).toEqual({ email: 'new@example.com', error: "That email and password don't match. Try again." });
   });
 });

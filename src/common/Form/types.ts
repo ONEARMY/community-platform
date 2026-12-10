@@ -23,21 +23,10 @@ export interface ITopLevelErrorsList {
   [key: string]: string | IStepErrorsList;
 }
 
-interface Label {
-  title: string;
-  description?: string;
-  error?: string;
-  placeholder?: string;
-}
-
-export interface ILabels {
-  [key: string]: Label;
-}
-
 export interface IErrorsListSet {
   errors: ITopLevelErrorsList;
   keys: string[];
-  labels: ILabels;
+  labels: Record<string, { title: string }>;
   title?: string;
 }
 

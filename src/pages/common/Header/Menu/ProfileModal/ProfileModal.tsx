@@ -8,10 +8,9 @@ import { UserRole } from 'oa-shared';
 import { theme } from 'oa-themes';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
-import { trackEvent } from 'src/common/Analytics';
 import { AuthWrapper } from 'src/common/AuthWrapper';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
-import { Avatar, Box, Flex, Image, Text } from 'theme-ui';
+import { Avatar, Box, Divider, Flex, Text } from 'theme-ui';
 import { FlagIcon } from '@/components/ui/flag-icon';
 
 const rowStyles = ({ theme }: { theme: Theme }) => `
@@ -37,39 +36,37 @@ const RowLink = styled(NavLink)`
   ${rowStyles}
 `;
 
+const RowExternalLink = styled.a`
+  font-family: ${({ theme }) => theme.fonts.nav};
+  ${rowStyles}
+`;
+
 const RowReturnLink = styled(ReturnPathLink)`
   font-family: ${({ theme }) => theme.fonts.nav};
   ${rowStyles}
   opacity: 0.55;
 `;
 
-type ProfileGlyph = 'nav-profile' | 'nav-settings' | 'nav-supporter' | 'nav-logout';
+type ProfileGlyph =
+  | 'nav-profile'
+  | 'nav-edit-profile'
+  | 'nav-supporter'
+  | 'nav-settings'
+  | 'nav-admin'
+  | 'nav-design-guide'
+  | 'nav-logout';
 
-const RowContent = ({
-  icon,
-  imageUrl,
-  children,
-}: {
-  icon: ProfileGlyph;
-  imageUrl?: string;
-  children: ReactNode;
-}) => (
+const RowContent = ({ icon, children }: { icon: ProfileGlyph; children: ReactNode }) => (
   <>
-    {imageUrl ? (
-      <Image
-        src={imageUrl}
-        alt=""
-        sx={{ width: 22, height: 22, flexShrink: 0, objectFit: 'contain' }}
-      />
-    ) : (
-      <Icon glyph={icon} size={22} />
-    )}
+    <Icon glyph={icon} size={22} />
     <span>{children}</span>
   </>
 );
 
+const RowDivider = () => <Divider sx={{ my: 0, borderColor: 'popoverBorder' }} />;
+
 export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
-  const { profile, upgradeBadgeForCurrentUser: upgradeBadge } = useProfileStore();
+  const { profile } = useProfileStore();
   const profilePath = profile?.username ? '/u/' + profile.username : '/settings/profile';
 
   const rawCountry = profile?.country?.trim() || null;
@@ -162,32 +159,38 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
           <RowContent icon="nav-profile">Profile</RowContent>
         </RowLink>
         <AuthWrapper>
-          <RowLink to="/settings/profile" data-cy="menu-Settings">
+          <RowLink to="/settings/profile" data-cy="menu-EditProfile">
+            <RowContent icon="nav-edit-profile">Edit profile</RowContent>
+          </RowLink>
+          <RowLink to="/settings/account" data-cy="menu-Membership">
+            <RowContent icon="nav-supporter">Your membership</RowContent>
+          </RowLink>
+          <RowLink to="/settings/notifications" data-cy="menu-Settings">
             <RowContent icon="nav-settings">Settings</RowContent>
           </RowLink>
         </AuthWrapper>
-        <AuthWrapper roleRequired={UserRole.ADMIN}>
-          <RowLink to="/admin" data-cy="menu-Admin">
-            <RowContent icon="nav-settings">Admin</RowContent>
-          </RowLink>
-        </AuthWrapper>
-        {upgradeBadge?.actionUrl && (
-          <RowLink
-            to={upgradeBadge.actionUrl}
-            data-cy="menu-Supporter"
-            onClick={() =>
-              trackEvent({
-                action: 'clickSupport',
-                category: 'profiles',
-                label: upgradeBadge.actionLabel,
-              })
-            }
+        <AuthWrapper roleRequired={[UserRole.ADMIN, UserRole.BETA_TESTER]}>
+          <RowDivider />
+          <AuthWrapper roleRequired={UserRole.ADMIN}>
+            <RowLink to="/admin" data-cy="menu-Admin">
+              <RowContent icon="nav-admin">Admin</RowContent>
+            </RowLink>
+          </AuthWrapper>
+          <RowExternalLink
+            href="https://storybook.onearmy.earth"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cy="menu-DesignGuide"
           >
-            <RowContent icon="nav-supporter" imageUrl={upgradeBadge.imageUrl}>
-              {upgradeBadge.actionLabel}
+            <RowContent icon="nav-design-guide">
+              Design guide <span className="sr-only">(opens in a new tab)</span>
             </RowContent>
-          </RowLink>
-        )}
+            <Box as="span" aria-hidden="true" sx={{ display: 'flex', ml: 'auto' }}>
+              <Icon glyph="external-url" size={14} />
+            </Box>
+          </RowExternalLink>
+        </AuthWrapper>
+        <RowDivider />
         <RowReturnLink to="/logout" data-cy="menu-Logout">
           <RowContent icon="nav-logout">Log out</RowContent>
         </RowReturnLink>

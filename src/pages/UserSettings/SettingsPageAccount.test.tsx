@@ -2,17 +2,17 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
 import { ThemeProvider } from '@theme-ui/core';
 import { theme } from 'oa-themes';
+import { MemoryRouter } from 'react-router';
 import { FactoryUser } from 'src/test/factories/User';
 import { describe, expect, it, vi } from 'vitest';
 import { SettingsPageAccount } from './SettingsPageAccount';
 
 const mockUseProfileStore = vi.hoisted(() => vi.fn());
+const mockGetSubscriptionStatus = vi.hoisted(() => vi.fn());
 
 vi.mock('src/stores/Profile/profile.store', () => ({ useProfileStore: mockUseProfileStore }));
 vi.mock('src/services/stripeService', () => ({
-  stripeService: {
-    getSubscriptionStatus: vi.fn().mockResolvedValue({ hasSubscription: true, subscription: null }),
-  },
+  stripeService: { getSubscriptionStatus: mockGetSubscriptionStatus },
 }));
 vi.mock('./content/sections/ChangeEmail.form', () => ({ ChangeEmailForm: () => null }));
 vi.mock('./content/sections/ChangePassword.form', () => ({ ChangePasswordForm: () => null }));
@@ -26,12 +26,15 @@ const tier = (premiumTier: number, displayName: string) => ({
   premiumTier,
 });
 
-const renderPage = (badges: ReturnType<typeof tier>[]) => {
+const renderPage = (badges: ReturnType<typeof tier>[], hasSubscription = true) => {
   mockUseProfileStore.mockReturnValue({ profile: FactoryUser({ badges }) });
+  mockGetSubscriptionStatus.mockResolvedValue({ hasSubscription, subscription: null });
 
   render(
     <ThemeProvider theme={theme}>
-      <SettingsPageAccount />
+      <MemoryRouter>
+        <SettingsPageAccount />
+      </MemoryRouter>
     </ThemeProvider>,
   );
 };
@@ -43,6 +46,7 @@ describe('SettingsPageAccount', () => {
     await screen.findByText('Manage your subscription');
     expect(screen.getByAltText('Boost')).toHaveAttribute('src', 'https://example.com/Boost.svg');
     expect(screen.queryByAltText('Start')).not.toBeInTheDocument();
+    expect(screen.queryByText('Become a supporter')).not.toBeInTheDocument();
   });
 
   it('falls back to the supporter icon without a tier badge', async () => {
@@ -50,5 +54,13 @@ describe('SettingsPageAccount', () => {
 
     await screen.findByText('Manage your subscription');
     expect(document.querySelector('img')).not.toBeInTheDocument();
+  });
+
+  it('invites non-subscribers to become a supporter', async () => {
+    renderPage([], false);
+
+    await screen.findByText('Become a supporter');
+    expect(screen.getByText('Support us').closest('a')).toHaveAttribute('href', '/support');
+    expect(screen.queryByText('Manage your subscription')).not.toBeInTheDocument();
   });
 });

@@ -23,18 +23,19 @@ export const FRIENDLY_MESSAGES = {
   'auth/resend-failed': "We couldn't send a new link right now. Please try again in a moment.",
   'generic-error':
     "We couldn't complete your registration. If you already have an account, try logging in or resetting your password.",
-  'supporter/already-subscribed': 'This account already has a membership.',
+  'supporter/already-subscribed': 'You already have a membership. Thanks for your support.',
   'supporter/region-blocked': "Supporter memberships aren't available in your region.",
-  'supporter/no-membership': "We couldn't find a membership on this account.",
+  'supporter/no-membership':
+    "We couldn't find a membership on your account. If that seems wrong, let us know.",
   'supporter/not-pausable':
-    "This membership can't be paused because it's already paused, set to pause, or set to cancel.",
-  'supporter/not-paused': "This membership isn't paused.",
+    "You can't pause your membership right now. It's already paused, or due to pause or end.",
+  'supporter/not-paused': "Your membership isn't paused, so there's nothing to resume.",
   'supporter/resume-payment-incomplete':
-    "We couldn't take the payment to resume your membership. Complete it on the payment page to finish resuming.",
+    "We couldn't take your payment yet. Finish paying on the payment page to resume your membership.",
   'supporter/resume-no-payment-method':
-    "There's no payment method on your account. Add one under Manage subscription, then resume again.",
+    "You don't have a payment method saved. Add one in Manage subscription, then try again.",
   'supporter/membership-change-failed':
-    "We couldn't update your membership. Please try again later.",
+    "We couldn't update your membership. Try again in a minute. If it keeps failing, let us know.",
   required: 'Required field',
   'reset email sent': 'Reset email sent, check your inbox/spam',
   'profile saved': 'Profile Saved',

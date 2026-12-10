@@ -2,7 +2,11 @@ import {
   cancellationJustScheduled,
   cancellationReversed,
   deletionIsWorthAnnouncing,
+  pauseEnded,
+  pauseScheduled,
+  pauseStarted,
   priceIdOf,
+  scheduledPauseCancelled,
   stripeCustomerUrl,
   tierChange,
 } from 'src/services/stripeEvents.server';
@@ -51,6 +55,65 @@ describe('cancellationReversed', () => {
 
   it('ignores a subscription that is still cancelling', () => {
     expect(cancellationReversed({ cancel_at: CANCEL_AT }, { cancel_at: CANCEL_AT })).toBe(false);
+  });
+});
+
+describe('pauseStarted', () => {
+  it('detects a subscription that just paused', () => {
+    expect(pauseStarted({ status: 'paused' }, { status: 'active' })).toBe(true);
+  });
+
+  it('ignores an unrelated update to a paused subscription', () => {
+    expect(pauseStarted({ status: 'paused' }, {})).toBe(false);
+    expect(pauseStarted({ status: 'paused' }, undefined)).toBe(false);
+  });
+
+  it('ignores a subscription that is not paused', () => {
+    expect(pauseStarted({ status: 'past_due' }, { status: 'active' })).toBe(false);
+  });
+});
+
+describe('pauseEnded', () => {
+  it('detects a paused subscription that resumed', () => {
+    expect(pauseEnded({ status: 'active' }, { status: 'paused' })).toBe(true);
+  });
+
+  it('ignores a subscription that is still paused', () => {
+    expect(pauseEnded({ status: 'paused' }, {})).toBe(false);
+  });
+
+  it('ignores a status change that did not involve a pause', () => {
+    expect(pauseEnded({ status: 'active' }, { status: 'past_due' })).toBe(false);
+  });
+});
+
+describe('pauseScheduled', () => {
+  it('detects a schedule just added to an active subscription', () => {
+    expect(
+      pauseScheduled({ status: 'active', schedule: 'sub_sched_1' }, { schedule: null }),
+    ).toBe(true);
+  });
+
+  it('ignores an update that did not add the schedule', () => {
+    expect(pauseScheduled({ status: 'active', schedule: 'sub_sched_1' }, {})).toBe(false);
+    expect(pauseScheduled({ status: 'active', schedule: 'sub_sched_1' }, undefined)).toBe(false);
+  });
+});
+
+describe('scheduledPauseCancelled', () => {
+  it('detects a schedule removed while the subscription stays active', () => {
+    expect(
+      scheduledPauseCancelled({ status: 'active', schedule: null }, { schedule: 'sub_sched_1' }),
+    ).toBe(true);
+  });
+
+  it('ignores the schedule ending because the pause started', () => {
+    expect(
+      scheduledPauseCancelled(
+        { status: 'paused', schedule: null },
+        { status: 'active', schedule: 'sub_sched_1' },
+      ),
+    ).toBe(false);
   });
 });
 

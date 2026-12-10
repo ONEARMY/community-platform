@@ -2,6 +2,7 @@ import { CheckCheckIcon } from 'lucide-react';
 import type { NotificationDisplay } from 'oa-shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { notifications as notificationLabels } from 'src/pages/common/labels';
 import { Button } from '@/components/ui/button';
 import AccountIcon from '@/components/ui/icons/account.svg?react';
 import CloseIcon from '@/components/ui/icons/close.svg?react';
@@ -112,7 +113,7 @@ export const NotificationList = (props: IProps) => {
 
       {!isInitialLoad && notificationList.length === 0 && (
         <div className="rounded-xl bg-muted p-5 text-center">
-          {filter === 'unread' ? 'Wow... No unread notifications!' : 'No notifications yet.'}
+          {filter === 'unread' ? notificationLabels.noUnread : notificationLabels.empty}
         </div>
       )}
     </div>

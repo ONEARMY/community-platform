@@ -1,4 +1,3 @@
-import { visitorDisplayData } from 'oa-components';
 import type { Profile, UserVisitorPreferencePolicy } from 'oa-shared';
 import { badgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,6 +16,7 @@ import SendIcon from '@/components/ui/icons/send.svg?react';
 import VisitorsAppointmentIcon from '@/components/ui/icons/visitors-appointment.svg?react';
 import VisitorsClosedIcon from '@/components/ui/icons/visitors-closed.svg?react';
 import VisitorsOpenIcon from '@/components/ui/icons/visitors-open.svg?react';
+import { visitorDisplayData } from '@/components/ui/visitorDisplayData';
 import { cn } from '@/lib/utils';
 
 const policyVariants: Record<UserVisitorPreferencePolicy, 'success' | 'info' | 'outline'> = {

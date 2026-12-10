@@ -2,67 +2,14 @@ import { Global } from '@emotion/react';
 import type { Preview } from '@storybook/react-vite';
 import { ThemeProvider } from '@theme-ui/core';
 import { theme } from 'oa-themes';
-import { useEffect } from 'react';
 import { createRoutesStub } from 'react-router';
+import {
+  defaultTenantId,
+  TenantVariables,
+  tenantToolbarItems,
+  toTenantId,
+} from '../../../.storybook/tenants';
 import { GlobalStyles } from '../src/GlobalStyles/GlobalStyles';
-
-export const themeColors = {
-  'precious-plastic': {
-    primary: '#fee77b',
-    primaryHover: '#ffde45',
-    accent: '#fee77b',
-    accentHover: '#ffde45',
-  },
-  'project-kamp': {
-    primary: '#8ab57f',
-    primaryHover: 'hsl(108, 25%, 68%)',
-    accent: '#8ab57f',
-    accentHover: 'hsl(108, 25%, 68%)',
-  },
-  'fixing-fashion': {
-    primary: '#f82f03',
-    primaryHover: 'hsl(14, 81%, 63%)',
-    accent: '#f82f03',
-    accentHover: 'hsl(14, 81%, 63%)',
-  },
-} as const;
-
-export type ThemeName = keyof typeof themeColors;
-
-export function getThemeCSSVariables(themeName: ThemeName): string {
-  const colors = themeColors[themeName];
-  return `
-    --color-primary: ${colors.primary};
-    --color-primary-hover: ${colors.primaryHover};
-    --color-accent: ${colors.accent};
-    --color-accent-hover: ${colors.accentHover};
-  `.trim();
-}
-
-const themeMap: Record<string, ThemeName> = {
-  pp: 'precious-plastic',
-  pk: 'project-kamp',
-  ff: 'fixing-fashion',
-};
-
-// Component to inject CSS variables dynamically
-function ThemeVariables({ themeName }: { themeName: ThemeName }) {
-  useEffect(() => {
-    const cssVars = getThemeCSSVariables(themeName);
-    const styleId = 'theme-variables';
-
-    let styleTag = document.getElementById(styleId) as HTMLStyleElement;
-    if (!styleTag) {
-      styleTag = document.createElement('style');
-      styleTag.id = styleId;
-      document.head.appendChild(styleTag);
-    }
-
-    styleTag.textContent = `:root { ${cssVars} }`;
-  }, [themeName]);
-
-  return null;
-}
 
 const preview: Preview = {
   parameters: {
@@ -83,27 +30,23 @@ const preview: Preview = {
     theme: {
       name: 'Theme',
       description: 'Platform Theme',
-      defaultValue: 'pp',
+      defaultValue: defaultTenantId,
       toolbar: {
         icon: 'paintbrush',
-        items: [
-          { value: 'pp', title: 'Precious Plastic' },
-          { value: 'pk', title: 'Project Kamp' },
-          { value: 'ff', title: 'Fixing Fashion' },
-        ],
+        items: tenantToolbarItems,
       },
     },
   },
   decorators: [
     (Story, context) => {
-      const themeName = themeMap[context.globals.theme] || 'precious-plastic';
+      const tenantId = toTenantId(context.globals.theme);
 
       const RouterStub = createRoutesStub([
         {
           path: '/',
           Component: () => (
             <>
-              <ThemeVariables themeName={themeName} />
+              <TenantVariables tenantId={tenantId} />
               <Global styles={GlobalStyles} />
               <ThemeProvider theme={theme}>
                 <Story />

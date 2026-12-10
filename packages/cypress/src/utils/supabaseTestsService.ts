@@ -45,29 +45,40 @@ export class SupabaseTestsService {
   }
 
   async deleteAccounts() {
-    let page = 1;
-    const toDelete: string[] = [];
+    const [profiles, applications] = await Promise.all(
+      ['profiles', 'organisation_applications'].map((table) =>
+        this.adminClient.from(table).select('auth_id').eq('tenant_id', this.tenantId),
+      ),
+    );
 
-    while (true) {
-      const { data, error } = await this.adminClient.auth.admin.listUsers({
-        perPage: 1000,
-        page,
-      });
-      if (error) throw new Error(`listUsers failed: ${error.message}`);
-      if (!data.users.length) break;
-
-      for (const user of data.users) {
-        if (user.email?.includes(`+${this.tenantId}`)) {
-          toDelete.push(user.id);
-        }
-      }
-
-      if (data.users.length < 1000) break;
-      page++;
+    for (const { error } of [profiles, applications]) {
+      if (error) throw new Error(`Looking up auth users failed: ${error.message}`);
     }
 
-    console.log(`Deleting ${toDelete.length} auth users for tenant ${this.tenantId}`);
-    await Promise.all(toDelete.map((id) => this.adminClient.auth.admin.deleteUser(id)));
+    const toDelete = new Set<string>(
+      [...profiles.data, ...applications.data].map((row) => row.auth_id).filter(Boolean),
+    );
+
+    console.log(`Deleting ${toDelete.size} auth users for tenant ${this.tenantId}`);
+    await Promise.all([...toDelete].map((id) => this.adminClient.auth.admin.deleteUser(id)));
+  }
+
+  async countListedItems(table: 'projects' | 'questions' | 'research') {
+    let query = this.client
+      .from(table)
+      .select('id, profiles!inner(id)', { count: 'exact', head: true })
+      .eq('tenant_id', this.tenantId)
+      .not('is_draft', 'is', true)
+      .not('deleted', 'is', true);
+
+    if (table === 'projects') {
+      query = query.eq('moderation', 'accepted');
+    }
+
+    const { count, error } = await query;
+    if (error) throw new Error(`Counting ${table} failed: ${error.message}`);
+
+    return count;
   }
 
   async seedDatabase(data: SeedData) {
@@ -425,25 +436,35 @@ export class SupabaseTestsService {
     });
 
     // seed steps
-    for (let i = 0; i < MOCK_DATA.projects.length; i++) {
-      const project = MOCK_DATA.projects[i];
-
-      if (project.steps && project.steps.length) {
-        await this.seedDatabase({
-          project_steps: project.steps.map((item) => ({
-            title: item.title,
-            project_id: projects.data[i].id,
-            description: item.description,
-            video_url: item.video_url,
-            tenant_id: this.tenantId,
-          })),
-        });
-      }
-    }
+    await this.seedDatabase({
+      project_steps: MOCK_DATA.projects.flatMap((project, i) =>
+        (project.steps || []).map((item) => ({
+          title: item.title,
+          project_id: projects.data[i].id,
+          description: item.description,
+          video_url: item.video_url,
+          tenant_id: this.tenantId,
+        })),
+      ),
+    });
 
     // seed comments
     const { comments } = await this.seedComment(profiles, projects, 'projects');
     await this.seedReply(profiles, comments, projects);
+
+    await this.seedRemakes(profiles, projects);
+  }
+
+  async seedRemakes(profiles, projects) {
+    return await this.seedDatabase({
+      remakes: MOCK_DATA.remakes.map((remake) => ({
+        project_id: projects.data.find((x) => x.slug === remake.projectSlug).id,
+        created_by: profiles.find((x) => x.username === remake.createdBy).id,
+        description: remake.description,
+        images: [],
+        tenant_id: this.tenantId,
+      })),
+    });
   }
 
   async seedBadges() {
@@ -470,7 +491,7 @@ export class SupabaseTestsService {
   }
 
   async seedAccounts(profileBadges, profileTags, profileTypes, profileImages) {
-    const accounts = Object.values(MOCK_DATA.users).map((user) => ({
+    const accounts = [...Object.values(MOCK_DATA.users), ...Object.values(MOCK_DATA.organisations)].map((user) => ({
       ...user,
       email: user['email'].replace('@', `+${this.tenantId}@`),
       password: user['password'],
@@ -581,6 +602,8 @@ export class SupabaseTestsService {
       is_contactable: user.isContactable || true,
       last_active: user.lastActive || null,
       website: user.website || null,
+      moderation: user.moderation || null,
+      moderation_feedback: user.moderationFeedback || null,
     };
 
     const profileResult = await this.adminClient.from('profiles').insert(profileDB).select('*');

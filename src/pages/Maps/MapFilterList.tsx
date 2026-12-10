@@ -1,6 +1,7 @@
-import { Button, ButtonIcon, MapFilterListItem, MemberBadge, UserBadge } from 'oa-components';
+import { Button, ButtonIcon, MemberBadge, UserBadge } from 'oa-components';
 import { useContext, useMemo } from 'react';
 import { Checkbox, Flex, Heading, Label, Text } from 'theme-ui';
+import { MapFilterListItem } from '@/components/ui/map-filter-list-item';
 
 import { MapContext } from './MapContext';
 
@@ -109,7 +110,7 @@ export const MapFilterList = ({ onClose }: MapFilterListProps) => {
                   active={mapState.activeTagFilters?.includes(tag.id) || false}
                   key={tag.id}
                   onClick={() => mapState.toggleActiveTagFilter?.(tag.id)}
-                  sx={{ maxWidth: 'auto', width: 'auto' }}
+                  className="w-auto max-w-none sm:max-w-none"
                   filterType="tag"
                 >
                   <Text variant="quiet" sx={{ fontSize: 1 }}>

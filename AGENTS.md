@@ -8,6 +8,7 @@ Follow these exactly. PRs that ignore them are closed without review.
 
 - Work on **one** issue, and only an issue that is **assigned to you**. Do not open unsolicited PRs.
 - Do not touch files unrelated to that issue. No drive-by refactors, no reformatting, no dependency bumps.
+- Work on a new branch off `main`, named for the issue (for example `test/admin-comments`). Never work directly on `main`.
 
 ## Setup
 
@@ -25,7 +26,7 @@ bun run format     # biome, required
 bun run test:unit  # required
 ```
 
-E2E (Cypress) runs in CI. Do not run it locally unless asked. Before writing or changing e2e tests, read [Writing tests](./packages/cypress/README.md#writing-tests).
+E2E (Cypress) runs in CI. Do not run it locally unless asked. When asked, follow [Running specs headless locally](./packages/cypress/README.md#running-specs-headless-locally). Before writing or changing e2e tests, read [Writing tests](./packages/cypress/README.md#writing-tests).
 
 ## UI changes: screenshots are mandatory
 
@@ -35,7 +36,7 @@ If you changed anything under `src/pages/`, `src/components/`, `packages/compone
 2. Attach to the PR description:
    - a **before** and **after** screenshot,
    - the same view at **mobile width** (375px),
-   - for `src/components/ui/`, a screenshot from Storybook (`bun run storybook:ui`, port 6008).
+   - for `src/components/ui/`, a screenshot from Storybook (`bun run storybook:ui`, port 6008), including one at the `mobile` viewport.
 
 A PR that changes UI with no screenshot will be closed. "It should work" is not acceptable.
 
@@ -45,6 +46,8 @@ Storybook is the design reference for this library, not just a dev harness. Keep
 
 - **New or changed component:** add or update its `*.stories.tsx`, following the [story checklist](./src/components/ui/README.md#story-checklist).
 - **Changed a token in `src/styles/ui-globals.css`:** update the matching page in `src/components/ui/docs/foundations/`.
+- **Added a tenant, or a new tenant colour:** add it to `.storybook/tenants.ts`.
+- **Changed a component used in a `Patterns/` or `Layouts/` story:** include that pattern or layout in your Storybook screenshot.
 
 `bun run test:unit` checks that every component has stories in a known sidebar group and that every colour token is documented. Fix the failure; do not add to the allowlist to get around it.
 
@@ -54,6 +57,20 @@ Storybook is the design reference for this library, not just a dev harness. Keep
 - Keep the description short, **under 400 words**. Say what changed and why (why only if not already in context). Nothing else.
 - No summaries of your own reasoning, no changelog of your process, no restating the diff, no emoji headings you invented.
 - Link the issue: `Closes #123`.
+
+## Designing
+
+Read [docs/design-guidance.md](./docs/design-guidance.md) before designing or changing anything people see: a page, a pattern, a component or a ticket.
+
+## Interface text
+
+Read [docs/tone-of-voice.md](./docs/tone-of-voice.md) before writing or changing any text people see: labels, buttons, headings, placeholders, toasts, errors, empty pages, emails.
+
+- **Never write interface text inline in a component.** Put it in the feature's `labels.ts` and import it. See [Where text lives](./docs/tone-of-voice.md#where-text-lives).
+- Follow [Words we use](./docs/tone-of-voice.md#words-we-use) exactly: "log in" not "sign in", "map pin" not "location", "organisation" not "organization", "project" not "guide".
+- Sentence case, UK spelling, no emoji, no slang. Sentences under 15 words.
+- Match the energy to the moment with [Tone by situation](./docs/tone-of-voice.md#tone-by-situation). Errors say what happened and how to fix it. Deletes ask a question and say what it means.
+- If you change copy that a unit or e2e test looks for, update the test in the same PR.
 
 ## Code style
 

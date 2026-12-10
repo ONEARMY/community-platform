@@ -1,25 +1,49 @@
-[![Gitpod Ready-to-Code](https://img.shields.io/badge/Gitpod-Ready--to--Code-blue?logo=gitpod)](https://gitpod.io/from-referrer/)
+```
+    .-(  )-.          |"""|             .-(  )-.
+   (________)         | X |            (________)
+                   o  |___|
+                  /|\_|
+                  / \ |
+                ______|_____
+               / ~ o        \
+              / ~ /|_[]  [#] \
+             /    / \    \o/  \      _____
+   /\       / /^^\    |=| |    \     \   /
+  /__\     /  \o/     |=|/ \    \     |o|     o   [__|__]
+  |[]|    /    |  (@) |=|        \   /.:.\   /|\_[__|__|__]
+,,|__|,, /    / \ (@) |=|         \ .:.:.:.: / \ |__|__|__|
+```
+
 [![Build Status](https://circleci.com/gh/ONEARMY/community-platform/tree/main.svg?style=shield)](https://app.circleci.com/pipelines/github/ONEARMY/community-platform?branch=main)
 [![GitHub license](https://badgen.net/github/license/ONEARMY/community-platform)](https://github.com/ONEARMY/community-platform/blob/main/LICENSE)
-[![GitHub license](https://badgen.net/github/tag/ONEARMY/community-platform)](https://github.com/ONEARMY/community-platform/blob/main/LICENSE)
+[![Latest release](https://badgen.net/github/tag/ONEARMY/community-platform)](https://github.com/ONEARMY/community-platform/tags)
 [![GitHub contributors](https://img.shields.io/github/contributors/ONEARMY/community-platform)](https://github.com/ONEARMY/community-platform/graphs/contributors/)
 [![discord](https://badges.aleen42.com/src/discord.svg)](https://discord.gg/gJ7Yyk4)
+
+![React Router 7](https://img.shields.io/badge/React_Router-7-CA4245?logo=reactrouter&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres-3FCF8E?logo=supabase&logoColor=white)
+![Bun](https://img.shields.io/badge/Bun-1.4-000000?logo=bun&logoColor=white)
+![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)
+![Storybook](https://img.shields.io/badge/Storybook-FF4785?logo=storybook&logoColor=white)
 
 # 🔗 &nbsp; tl;dr Quick Links
 
 - [Our Project Website](https://www.onearmy.earth/community-platform)
-- [Precious Plastic Community (live site)](http://community.preciousplastic.com/)
-- [Project Kamp Community (live site)](http://community.projectkamp.com/)
+- [Precious Plastic Community (live site)](https://community.preciousplastic.com/)
+- [Project Kamp Community (live site)](https://community.projectkamp.com/)
+- [Fixing Fashion (live site)](https://community.fixing.fashion/)
 - [Developer documentation](/CONTRIBUTING.md)
 
 # 🌍 &nbsp; Community Platform
 
 Welcome to our Community Platform!
-At [One Army](https://www.onearmy.earth) we are building this platform to help unite people and contribute to social & environmental projects, such as [Precious Plastic](https://preciousplastic.com), [Project Kamp](https://projectkamp.com/) and [Fixing Fashion](https://fixing.fashion). A platform to connect, educate and empower our global community (65K) to solve society's greatest challenges. Together.
+At [One Army](https://www.onearmy.earth) we are building this platform to help unite people and contribute to social & environmental projects, such as [Precious Plastic](https://preciousplastic.com), [Project Kamp](https://projectkamp.com/) and [Fixing Fashion](https://fixing.fashion). A platform to connect, educate and empower our global community to solve society's greatest challenges. Together.
+
+<!-- TODO: add a screenshot or short GIF of the live platform, e.g. ![The Precious Plastic community](docs/assets/platform-screenshot.png) -->
 
 ## 👀 &nbsp; Why?
 
-For the past 5+ years we’ve worked together with thousands of people from all over the world on open hardware projects to tackle some of the most pressing environmental issues, building machines and tools to fix the mess. The more we worked on these projects, the more we realised that there are two main hurdles to the success of a project:
+For years we've worked together with thousands of people from all over the world on open hardware projects to tackle some of the most pressing environmental issues, building machines and tools to fix the mess. The more we worked on these projects, the more we realised that there are two main hurdles to the success of a project:
 
 - A project's success is closely linked to its community, and for a new project starting up, finding and creating their own strong community is often a time-consuming activity that can take lots of resources.
 - While working on a project we often find ourselves having to use a multitude of digital tools that are often incomplete, disconnected, privately owned and not open source.
@@ -28,29 +52,55 @@ This platform aims to tackle these problems by creating a strong unified communi
 
 ## ⚡️ &nbsp; What is this platform?
 
-Our platform helps communities to grow and makes it easier to collaborate on environmental projects in one single place. A place where people can meet, help each other, ask and answer questions, share their innovative ways of fixing problems, discover people around them, connect locally and more. It aims to provide the tools to connect both online and offline. Amongst other features we have a library of projects, research, questions, news updates and a map.
+A place where people can meet, help each other and share their ways of fixing problems, both online and offline.
+
+|     | Feature   | What it's for                                         |
+| --- | --------- | ----------------------------------------------------- |
+| 📚  | Library   | Step-by-step projects anyone can follow and remake    |
+| 🔬  | Research  | Long-running experiments, documented as they happen   |
+| ❓  | Questions | Ask the community, answer what you know               |
+| 📰  | News      | Updates from the projects and the people behind them  |
+| 🗺️  | Map       | Find workspaces, members and machine builders nearby  |
 
 ### Have a look on our [website](https://www.onearmy.earth/community-platform) to have a clear overview
 
 ## 👐 Open Source
 
-Society and the environment are kind of screwed 💩 in many ways. We think free knowledge and open source are the fastest and most efficient ways to bring about innovation to tackle some of the most pressing humanity’s fuck ups. Simple.
+Society and the environment are kind of screwed 💩 in many ways. We think free knowledge and open source are the fastest and most efficient ways to bring about innovation to tackle some of the most pressing humanity's fuck ups. Simple.
+
+## 🚀 &nbsp; Quickstart
+
+You'll need [Bun 1.4.4+](https://bun.sh/docs/installation) and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for local Supabase).
+
+```bash
+# 1. Install dependencies
+bun install
+
+# 2. Start a local Supabase instance and seed it
+#    (full steps, including .env.local: docs/supabase.md)
+supabase start
+bun run db:seed
+
+# 3. Run the app
+bun start
+```
+
+The full walkthrough is in [Getting started](/CONTRIBUTING.md#-getting-started).
 
 ## 🤝 &nbsp; Contributions
 
 Contributions, issues and feature requests are very welcome.
 Please make sure to read the [Contributing Guide](/CONTRIBUTING.md) before making a pull request.
 
-It also covers lots of handy additional information such as setting up a local server, or finding [good first issues](https://github.com/ONEARMY/community-platform/issues?q=is%3Aissue+is%3Aopen+label%3A%22Good+first+issue%22) to work on.
-
-To startup the project locally use `bun start`, but before that, follow [Getting Started](/docs/supabase.md)
+> [!TIP]
+> New here? Pick up a [good first issue](https://github.com/ONEARMY/community-platform/issues?q=is%3Aissue+is%3Aopen+label%3A%22Good+first+issue%22) and say hello in [Discord](https://discord.gg/gJ7Yyk4) before you start.
 
 If needed you can [drop us a line here](mailto:platform@onearmy.earth?subject=contact%20from%20github) 👋
-Or join our [Discord channel](https://discord.gg/gJ7Yyk4)
 
 ## Contributors ✨
 
-Thanks go to these wonderful people ([emoji key](https://allcontributors.org/docs/en/emoji-key)):
+<details>
+<summary>Thanks go to these wonderful people (<a href="https://allcontributors.org/docs/en/emoji-key">emoji key</a>)</summary>
 
 <!--- spell-checker: disable --->
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
@@ -260,6 +310,7 @@ Thanks go to these wonderful people ([emoji key](https://allcontributors.org/doc
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/MAmmaadTehseen"><img src="https://avatars.githubusercontent.com/u/97141225?v=4&size=60" width="60px" height="60px" alt="Muhammad Ammaad Tehseen"/><br /><sub><b>Muhammad Ammaad Tehseen</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=MAmmaadTehseen" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Danielkombou"><img src="https://avatars.githubusercontent.com/u/154423983?v=4&size=60" width="60px" height="60px" alt="Daniel Kombou"/><br /><sub><b>Daniel Kombou</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=Danielkombou" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="http://nikhil-shrivastava.is-a.dev"><img src="https://avatars.githubusercontent.com/u/136172973?v=4&size=60" width="60px" height="60px" alt="Nikhil Shrivastava"/><br /><sub><b>Nikhil Shrivastava</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=nikhil-304" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://sahilkolge-fe-dev.vercel.app/"><img src="https://avatars.githubusercontent.com/u/264102740?v=4&size=60" width="60px" height="60px" alt="Sahil Kolge"/><br /><sub><b>Sahil Kolge</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=sahil-dev28" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>
@@ -269,6 +320,8 @@ Thanks go to these wonderful people ([emoji key](https://allcontributors.org/doc
 
 <!-- ALL-CONTRIBUTORS-LIST:END -->
 <!--- spell-checker: enable --->
+
+</details>
 
 This project adopted the [all-contributors](https://allcontributors.org) specification in June 2022.
 Contributions of any kind are welcome!

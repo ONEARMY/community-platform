@@ -71,7 +71,9 @@ export const ProfileContributions = ({ docs }: IProps) => {
         const isAnswers = type === 'questions';
         const hasMore = !isAnswers && !expanded.includes(type) && items.length > MAX_ITEMS;
         const layout = isAnswers ? 'horizontal' : 'vertical';
-        const sorted = [...items].sort((a, b) => b.id - a.id);
+        const sorted = [...items].sort(
+          (a, b) => b.usefulCount - a.usefulCount || b.totalViews - a.totalViews || b.id - a.id,
+        );
         const visible = hasMore ? sorted.slice(0, MAX_ITEMS) : sorted;
 
         return (

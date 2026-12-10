@@ -1,4 +1,4 @@
-import { Select, visitorDisplayData } from 'oa-components';
+import { Select } from 'oa-components';
 import type { Profile, UserVisitorPreferencePolicy } from 'oa-shared';
 import { userVisitorPreferencePolicies } from 'oa-shared';
 import { useEffect, useState } from 'react';
@@ -7,6 +7,7 @@ import { FieldContainer } from 'src/common/Form/FieldContainer';
 import { TextareaField } from 'src/common/Form/Textarea.field';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { visitorDisplayData } from '@/components/ui/visitorDisplayData';
 import { fields, headings } from '../../labels';
 import { SettingsField, SettingsSubheading } from '../elements';
 

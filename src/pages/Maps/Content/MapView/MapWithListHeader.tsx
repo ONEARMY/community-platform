@@ -1,7 +1,9 @@
 import { LatLngBounds } from 'leaflet';
-import { Button, MapCardList, Modal, OsmGeocoding } from 'oa-components';
+import { Button, Modal } from 'oa-components';
 import { useContext, useState } from 'react';
 import { Flex, Text } from 'theme-ui';
+import { MapCardList } from '@/components/ui/map-card-list';
+import { OsmGeocoding } from '@/components/ui/osm-geocoding';
 import { Spinner } from '@/components/ui/spinner';
 import { MapContext } from '../../MapContext';
 import { MapFilterList } from '../../MapFilterList';
@@ -71,7 +73,6 @@ export const MapWithListHeader = ({ viewport }: IProps) => {
                 mapState.setIsMobile?.(false);
               }
             }}
-            countrycodes=""
             acceptLanguage="en"
             placeholder="Search for a place"
           />

@@ -1,70 +1,41 @@
 import { faker } from '@faker-js/faker';
 import type { Preview } from '@storybook/react-vite';
-import { useEffect } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { createRoutesStub } from 'react-router';
 import '../src/styles/ui-globals.css';
-
-// Mirrors packages/components/.storybook/preview.tsx's tenant switcher so both
-// component libraries can be previewed under the same set of tenant brand colors.
-export const themeColors = {
-  'precious-plastic': {
-    primary: '#fee77b',
-    primaryHover: '#ffde45',
-    accent: '#fee77b',
-    accentHover: '#ffde45',
-  },
-  'project-kamp': {
-    primary: '#8ab57f',
-    primaryHover: 'hsl(108, 25%, 68%)',
-    accent: '#8ab57f',
-    accentHover: 'hsl(108, 25%, 68%)',
-  },
-  'fixing-fashion': {
-    primary: '#f82f03',
-    primaryHover: 'hsl(14, 81%, 63%)',
-    accent: '#f82f03',
-    accentHover: 'hsl(14, 81%, 63%)',
-  },
-} as const;
-
-export type ThemeName = keyof typeof themeColors;
+import {
+  defaultTenantId,
+  getTenantVariables,
+  scopedTenantTokens,
+  TenantVariables,
+  tenantIds,
+  tenants,
+  tenantToolbarItems,
+  toTenantId,
+} from './tenants';
 
 const FAKER_SEED = 2026;
 
 faker.seed(FAKER_SEED);
 
-export function getThemeCSSVariables(themeName: ThemeName): string {
-  const colors = themeColors[themeName];
-  return `
-    --color-primary: ${colors.primary};
-    --color-primary-hover: ${colors.primaryHover};
-    --color-accent: ${colors.accent};
-    --color-accent-hover: ${colors.accentHover};
-  `.trim();
-}
+const ALL_TENANTS = 'all';
 
-const themeMap: Record<string, ThemeName> = {
-  pp: 'precious-plastic',
-  pk: 'project-kamp',
-  ff: 'fixing-fashion',
-};
-
-function ThemeVariables({ themeName }: { themeName: ThemeName }) {
-  useEffect(() => {
-    const cssVars = getThemeCSSVariables(themeName);
-    const styleId = 'theme-variables';
-
-    let styleTag = document.getElementById(styleId) as HTMLStyleElement;
-    if (!styleTag) {
-      styleTag = document.createElement('style');
-      styleTag.id = styleId;
-      document.head.appendChild(styleTag);
-    }
-
-    styleTag.textContent = `:root { ${cssVars} }`;
-  }, [themeName]);
-
-  return null;
+function AllTenants({ children }: { children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-3 gap-6">
+      {tenantIds.map((id) => (
+        <section
+          key={id}
+          data-tenant={id}
+          className="flex min-w-0 flex-col gap-3"
+          style={{ ...getTenantVariables(id), ...scopedTenantTokens } as CSSProperties}
+        >
+          <h2 className="text-sm font-bold text-muted-foreground">{tenants[id].name}</h2>
+          {children}
+        </section>
+      ))}
+    </div>
+  );
 }
 
 const preview: Preview = {
@@ -76,8 +47,18 @@ const preview: Preview = {
     options: {
       storySort: {
         order: [
+          'Home',
           'Foundations',
-          ['Introduction', 'Colour', 'Typography', 'Spacing', 'Radii', 'Icons'],
+          [
+            'Design guidance',
+            'Colour',
+            'Typography',
+            'Spacing',
+            'Radii',
+            'Icons',
+            'Brand art',
+            'Tone of voice',
+          ],
           'Primitives',
           'Forms',
           'Feedback',
@@ -85,7 +66,32 @@ const preview: Preview = {
           'Navigation',
           'Platform',
           'Patterns',
+          ['Introduction'],
+          'Layouts',
+          ['Introduction'],
         ],
+      },
+    },
+    a11y: {
+      test: 'todo',
+    },
+    viewport: {
+      options: {
+        mobile: {
+          name: 'Mobile (375px)',
+          styles: { width: '375px', height: '812px' },
+          type: 'mobile',
+        },
+        'desktop-nav': {
+          name: 'Desktop nav breakpoint (832px)',
+          styles: { width: '832px', height: '900px' },
+          type: 'tablet',
+        },
+        desktop: {
+          name: 'Desktop (1280px)',
+          styles: { width: '1280px', height: '900px' },
+          type: 'desktop',
+        },
       },
     },
     actions: { argTypesRegex: '^on[A-Z].*' },
@@ -100,28 +106,31 @@ const preview: Preview = {
     theme: {
       name: 'Theme',
       description: 'Platform Theme',
-      defaultValue: 'pp',
+      defaultValue: defaultTenantId,
       toolbar: {
         icon: 'paintbrush',
-        items: [
-          { value: 'pp', title: 'Precious Plastic' },
-          { value: 'pk', title: 'Project Kamp' },
-          { value: 'ff', title: 'Fixing Fashion' },
-        ],
+        items: [...tenantToolbarItems, { value: ALL_TENANTS, title: 'All tenants' }],
       },
     },
   },
   decorators: [
     (Story, context) => {
-      const themeName = themeMap[context.globals.theme] || 'precious-plastic';
+      const showAllTenants = context.globals.theme === ALL_TENANTS;
+      const tenantId = toTenantId(context.globals.theme);
 
       const RouterStub = createRoutesStub([
         {
           path: '/',
           Component: () => (
             <>
-              <ThemeVariables themeName={themeName} />
-              <Story />
+              <TenantVariables tenantId={tenantId} />
+              {showAllTenants ? (
+                <AllTenants>
+                  <Story />
+                </AllTenants>
+              ) : (
+                <Story />
+              )}
             </>
           ),
         },

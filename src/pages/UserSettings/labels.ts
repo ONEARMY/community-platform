@@ -1,35 +1,19 @@
 import type { ILabels } from 'src/common/Form/types';
 
 export const buttons = {
-  changeEmail: 'Change email',
-  changePassword: 'Change password',
   deleteAccount: 'Delete account',
-  deleteLink: {
-    message: 'Are you sure you want to delete this link?',
-    text: 'Delete',
-  },
   impact: {
     create: 'Add data now',
     edit: 'Edit data',
-    expandOpen: 'Expand and edit',
-    expandClose: 'Close',
     save: 'Save impact data',
   },
   guidelines: 'Check out our guidelines',
   change: 'Change',
   saveFocus: 'Save focus',
-  link: {
-    add: 'Add link',
-    type: 'type',
-  },
-  map: 'Add a map pin',
-  notifications: 'Update notifications',
   editPin: 'Save map pin',
   removePin: 'Remove map pin',
   save: 'Save profile',
   saveAndResend: 'Save profile and resend the application',
-  success: 'Profile saved successfully',
-  submit: 'Submit',
   submitNewEmail: 'Save new email address',
   submitNewPassword: 'Save new password',
 };
@@ -52,7 +36,7 @@ export const fields: ILabels = {
   },
   coverImages: {
     description:
-      "They're shown at the top your profile and helps us evaluate your account. Make sure the first image shows your space. Best size is 1920x1080.",
+      'Shown at the top of your profile. They help us review your account. Show your space in the first image. Best size is 1920x1080.',
     title: 'Cover images',
   },
   userImage: {
@@ -65,7 +49,7 @@ export const fields: ILabels = {
   },
   displayName: {
     title: 'Display Name',
-    description: 'Shown on your profile page. You can use spaces and everything!',
+    description: 'Shown on your profile. You can use spaces.',
   },
   email: {
     title: 'Current email address',
@@ -76,7 +60,7 @@ export const fields: ILabels = {
   },
   impact: {
     description:
-      "Let's track our collective positive impact! Add data about your recycling work and show the world the power of a movement of small scale recyclers!",
+      'Add data about your recycling work. Together, we show what small-scale recycling can do.',
     title: 'Positive impact',
   },
   website: {
@@ -102,7 +86,7 @@ export const fields: ILabels = {
     title: 'Password',
   },
   publicContentPreference: {
-    title: 'Contact Preference',
+    title: 'Contact preference',
     description:
       "Regardless of your email notifications setting, do you want people to be able to contact you? We'll email you their message whenever they do.",
     placeholder: 'I want people to be able to contact me',
@@ -143,15 +127,13 @@ export const avatarField = {
 };
 
 export const form = {
-  defaultError: 'This field is required',
-  saveSuccess: 'Yay! Impact data saved.',
-  saveNotificationPreferences: 'Whoop. Preferences updated.',
-  focusChanging: 'Updating focus...',
+  saveNotificationPreferences: "Preferences saved. We'll email you based on these.",
+  focusChanging: 'Updating focus…',
   focusChanged: 'Profile focus changed.',
 };
 
 export const focusSection = {
-  currentLabel: 'CURRENT PROFILE TYPE:',
+  currentLabel: 'Current profile type:',
 };
 
 type OrganisationModerationMessage = {
@@ -170,7 +152,7 @@ export const organisationModeration: Record<
 > = {
   'awaiting-moderation': {
     title: 'Your application as an organisation is being reviewed.',
-    body: 'Until approved, your profile is not visible to others. In the meantime, you can add more details to your profile. The review should not take more than 3 days.',
+    body: 'Reviews are done by humans, so this can take up to 3 days. Until then, only you can see your profile. Thanks for your patience.',
     contactPrefix: 'If something is wrong, contact us at',
     background: 'softblue',
   },
@@ -188,10 +170,6 @@ export const organisationModeration: Record<
 
 export const headings = {
   accountSettings: 'Account settings',
-  changeEmail: 'Change Email',
-  changePassword: 'Change Password',
-  createProfile: 'Create profile',
-  editProfile: 'Edit profile',
   focus: 'Focus',
   images: 'Images',
   infos: 'Main profile',
@@ -200,7 +178,6 @@ export const headings = {
     description:
       'Add yourself to the map as an individual who wants to get started. Find local community members and meetup to join forces and collaborate.',
     yourPinTitle: 'Your map pin',
-    existingPinLabel: 'The map pin you registered has the following description:',
   },
   visitors: 'Visitors',
   workspace: {
@@ -208,26 +185,14 @@ export const headings = {
   },
 };
 
-export const notificationForm = {
-  loading: 'Loading your notification setting',
-  successfulSave: 'Notification setting saved successfully - whoop',
-};
-
 export const mapForm = {
-  confirmDeletePin:
-    'If you delete your location now, adding a new map pin in the future might need approving.',
+  confirmDeletePin: 'Delete your map pin? A new one may need approval again.',
   descriptionMember: 'Add yourself to the map so that people can reach out and collaborate!',
-  loading: 'Loading your map pin',
   locationLabel: 'Your current map pin is here:',
-  needsChanges:
-    'This map pin has been marked as requiring further changes. Specifically the moderator comments are:',
-  noLocationLabel: 'No map pin currently saved',
+  noLocationLabel: 'No map pin yet. Add one so people nearby can find you.',
   notApprovedYet: 'Your pin will show on the map once your organisation has been approved.',
-  successfulSave: 'Map pin saved successfully - whoop',
-  successfulDelete: 'Location data removed',
 };
 
 export const missingData = 'Do you have impact data for this year?';
 
-export const inCompleteProfile =
-  'In order to add yourself to the map, you need to complete your profile';
+export const inCompleteProfile = 'Complete your profile to add yourself to the map.';

@@ -1,0 +1,44 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as IconsStories from './icons.stories';
+
+<Meta of={IconsStories} />
+
+# Icons
+
+Our icons are part of the platform's look. Most are drawn by hand for the platform, with a loose, slightly uneven line. That makes them feel made by people, like the projects on the platform.
+
+<Canvas of={IconsStories.AllIcons} />
+
+## When to use an icon
+
+- **To help people scan.** Navigation, actions and counts, such as comments, downloads and useful votes.
+- **To show a status.** The visitor policy icons say open, by appointment or closed at a glance.
+- **Not as decoration.** If an icon doesn't help someone find or understand something, leave it out.
+
+## Icons and words
+
+- Put a text label next to an icon. Many readers use a second language, and a word is clearer than a picture.
+- Use an icon on its own only for actions everyone knows: close, search, edit, and the chevrons for back, next and expand.
+- An icon on its own needs a name for screen readers, and a tooltip if the meaning could be unclear.
+
+## One icon, one meaning
+
+- Use the same icon for the same thing everywhere. Don't reuse an icon for something else.
+- Don't swap in a similar icon because it looks better in one place.
+- Meaning never comes from an icon alone, or from its colour alone. Add a label or text.
+
+## Colour and size
+
+- Single-colour icons take the colour of the text around them. Don't recolour one to give it meaning.
+- Some icons are drawn in colour, such as the useful star, the map and the visitor policy icons. They keep their own colours.
+- Next to text and inside buttons, an icon matches the text size. Buttons size their icons for you.
+- Use larger icons only for navigation and empty pages.
+
+<Canvas of={IconsStories.CustomColor} />
+
+## When an icon is missing
+
+- Use the platform's own icons, not a generic icon library such as lucide.
+- If nothing fits, say so in the design. Don't fill the gap with a generic icon.
+- New icons are drawn in the style of the hand-drawn navigation icons (`nav-*`), then added to `src/components/ui/icons`.
+- Many older icons still live only in `oa-components`. Check there before asking for a new one.

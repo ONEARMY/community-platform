@@ -5,6 +5,7 @@ import { logger } from 'src/logger';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
 import { getSecret } from 'src/services/secretsService.server';
 import Stripe from 'stripe';
+import { type BillingInterval, isBillingInterval } from './membership.server';
 
 export type SupporterPrice = {
   id: string;
@@ -14,6 +15,8 @@ export type SupporterPrice = {
   tier: number | null;
   tierName: string | null;
 };
+
+export type ResumeResult = { resumed: true } | { resumed: false; paymentUrl: string | null };
 
 export type TierConfigMap = Record<number, { color: string; name: string; description: string }>;
 
@@ -89,6 +92,19 @@ const STUB_TIER_CONFIG: { tiers: TierConfigMap; thankYouImageUrl: string | null 
   thankYouImageUrl: null,
 };
 
+const hasPaymentMethod = async (stripe: Stripe, subscription: Stripe.Subscription) => {
+  if (subscription.default_payment_method || subscription.default_source) {
+    return true;
+  }
+
+  const customer = await stripe.customers.retrieve(subscription.customer as string);
+
+  return (
+    !customer.deleted &&
+    !!(customer.invoice_settings.default_payment_method || customer.default_source)
+  );
+};
+
 let stripeInstance: Stripe | null = null;
 let stripeUnavailable = false;
 
@@ -133,7 +149,7 @@ export class StripeServiceServer {
     }
   }
 
-  static async getPriceInterval(priceId: string): Promise<Stripe.Price.Recurring.Interval | null> {
+  static async getPriceInterval(priceId: string): Promise<BillingInterval | null> {
     const stripe = await getStripe();
     if (!stripe) {
       return null;
@@ -146,7 +162,9 @@ export class StripeServiceServer {
         return null;
       }
 
-      return price.recurring.interval;
+      const { interval } = price.recurring;
+
+      return isBillingInterval(interval) ? interval : null;
     } catch {
       return null;
     }
@@ -158,13 +176,80 @@ export class StripeServiceServer {
       return null;
     }
 
-    const subscriptions = await stripe.subscriptions.list({
-      customer: customerId,
-      status: 'active',
-      limit: 1,
+    const subscriptions = await stripe.subscriptions.list({ customer: customerId, limit: 100 });
+
+    return (
+      subscriptions.data.find((subscription) => subscription.status === 'active') ??
+      subscriptions.data.find((subscription) => subscription.status === 'paused') ??
+      null
+    );
+  }
+
+  static async pauseAtPeriodEnd(subscription: Stripe.Subscription): Promise<void> {
+    const stripe = await getStripe();
+    if (!stripe) {
+      throw new Error('Stripe is not configured');
+    }
+
+    await stripe.subscriptionSchedules.create({
+      from_subscription: subscription.id,
+      pause_schedules: [
+        {
+          pause: {
+            pause_at: {
+              type: 'timestamp',
+              timestamp: subscription.items.data[0].current_period_end,
+            },
+          },
+        },
+      ],
+    });
+  }
+
+  static async cancelScheduledPause(scheduleId: string): Promise<void> {
+    const stripe = await getStripe();
+    if (!stripe) {
+      throw new Error('Stripe is not configured');
+    }
+
+    await stripe.subscriptionSchedules.release(scheduleId);
+  }
+
+  static async getScheduledPauseAt(scheduleId: string): Promise<number | null> {
+    const stripe = await getStripe();
+    if (!stripe) {
+      return null;
+    }
+
+    const schedule = await stripe.subscriptionSchedules.retrieve(scheduleId);
+    return schedule.pause_schedules?.[0]?.pause?.pause_at ?? null;
+  }
+
+  static async resumeSubscription(subscription: Stripe.Subscription): Promise<ResumeResult> {
+    const stripe = await getStripe();
+    if (!stripe) {
+      throw new Error('Stripe is not configured');
+    }
+
+    if (!(await hasPaymentMethod(stripe, subscription))) {
+      return { resumed: false, paymentUrl: null };
+    }
+
+    const resumed = await stripe.subscriptions.resume(subscription.id, {
+      payment_behavior: 'resume_on_payment_success',
+      expand: ['latest_invoice'],
     });
 
-    return subscriptions.data[0] || null;
+    if (resumed.status === 'active') {
+      return { resumed: true };
+    }
+
+    const invoice = resumed.latest_invoice as Stripe.Invoice | null;
+
+    return {
+      resumed: false,
+      paymentUrl: invoice?.status === 'open' ? (invoice.hosted_invoice_url ?? null) : null,
+    };
   }
 
   static async cancelActiveSubscriptions(customerId: string): Promise<number> {
@@ -492,7 +577,7 @@ export class StripeServiceServer {
             }
             const amount =
               opts.unit_amount ??
-              (opts.unit_amount_decimal ? Math.round(parseFloat(opts.unit_amount_decimal)) : null);
+              (opts.unit_amount_decimal ? Math.round(Number(opts.unit_amount_decimal)) : null);
             if (amount != null) {
               entries.push({
                 id: p.id,
@@ -635,6 +720,32 @@ export class StripeAdminService {
       .single();
 
     return data?.badge_id ?? null;
+  }
+
+  async assignBadgeForActiveSubscription(
+    subscription: Stripe.Subscription | null,
+    authId: string,
+    tenantId: string,
+  ): Promise<void> {
+    if (subscription?.status !== 'active') {
+      return;
+    }
+
+    const productId = subscription.items.data[0]?.price?.product as string;
+    if (!productId) {
+      logger.warn(`Subscription ${subscription.id} has no product, so it did not get a badge.`);
+      return;
+    }
+
+    const badgeId = await this.getBadgeIdForProduct(productId);
+    if (!badgeId) {
+      logger.warn(
+        `No badge is linked to Stripe product ${productId}, so subscription ${subscription.id} did not get a badge. Link the product to a badge in Admin > Badges.`,
+      );
+      return;
+    }
+
+    await this.assignBadgeForSubscription(authId, tenantId, badgeId);
   }
 
   async assignBadgeForSubscription(

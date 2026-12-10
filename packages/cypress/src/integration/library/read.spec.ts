@@ -3,7 +3,6 @@ import { users } from 'oa-shared/mocks/data';
 import { MOCK_DATA } from '../../data';
 
 const library = MOCK_DATA.projects;
-const label = MOCK_DATA.questions.length === 1 ? 'item' : 'items';
 
 describe('[Library]', () => {
   beforeEach(() => {
@@ -17,7 +16,7 @@ describe('[Library]', () => {
       cy.step('Has expected page title');
       cy.title().should('include', `Library`);
       cy.step('Displays Item count');
-      cy.contains(`${MOCK_DATA.projects.filter((p) => !p.deleted && p.moderation === 'accepted').length} ${label}`);
+      cy.expectListedItemCount('projects');
 
       cy.step('Can search for items');
       cy.get('[data-cy=library-search-box]').click().type('brick');
@@ -159,6 +158,11 @@ describe('[Library]', () => {
 
         cy.step(`Comment functionality prompts user to login`);
         cy.get(`[data-cy="comments-login-prompt"]`).should('be.visible');
+
+        cy.step('Existing comments and replies are shown');
+        cy.get('[data-cy=comment-text]').contains('First comment');
+        cy.get('[data-cy=show-replies]').first().click();
+        cy.get('[data-cy="ReplyItem"]').contains('First Reply');
 
         cy.step('Video embed exists');
         cy.get('[data-testid="VideoPlayer"]').within(() => {

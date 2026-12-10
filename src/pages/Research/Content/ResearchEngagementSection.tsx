@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react';
-import { Button, FollowButton, UserEngagementWrapper } from 'oa-components';
+import { Button, UserEngagementWrapper } from 'oa-components';
 import type { ResearchItem } from 'oa-shared';
 import { useState } from 'react';
 import { trackEvent } from 'src/common/Analytics';
@@ -9,6 +9,7 @@ import { useSubscription } from 'src/stores/Subscription/useSubscription';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
 import { Box } from 'theme-ui';
 import { ArticleCallToAction } from '@/components/ui/article-call-to-action';
+import { FollowButton } from '@/components/ui/follow-button';
 import { UsefulButton } from '@/components/ui/useful-button';
 
 type ResearchEngagementSectionProps = {
@@ -45,7 +46,7 @@ const ResearchEngagementSection = observer(({ research }: ResearchEngagementSect
               isFollowing={isSubscribed}
               tooltipFollow="Follow to be notified about new updates"
               tooltipUnfollow="Unfollow to stop being notified about new updates"
-              sx={{ backgroundColor: '#fff' }}
+              surface="solid"
             />
             {research.author?.profileType?.isSpace && research.author?.donationsEnabled && (
               <>

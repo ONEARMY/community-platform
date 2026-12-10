@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import Account from './account.svg?react';
+import ArrowFullDown from './arrow-full-down.svg?react';
 import ChevronDown from './chevron-down.svg?react';
 import ChevronLeft from './chevron-left.svg?react';
 import ChevronRight from './chevron-right.svg?react';
 import ChevronUp from './chevron-up.svg?react';
 import Close from './close.svg?react';
 import Comment from './comment.svg?react';
+import Contact from './contact.svg?react';
 import Donate from './donate.svg?react';
 import Download from './download.svg?react';
 import Edit from './edit.svg?react';
@@ -41,6 +43,8 @@ const icons = {
   Eye,
   StarActive,
   Website,
+  Contact,
+  ArrowFullDown,
   MapGlobe,
   Send,
   Donate,
@@ -53,6 +57,7 @@ const icons = {
 
 const meta: Meta = {
   title: 'Foundations/Icons',
+  tags: ['!autodocs'],
 };
 export default meta;
 

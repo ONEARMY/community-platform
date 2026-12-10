@@ -8,6 +8,9 @@ interface Props {
   user: Profile | undefined;
 }
 
+export const hasVisibleImpact = (impact: IUserImpact | null) =>
+  !!impact && IMPACT_YEARS.some((year) => impact[year]?.some((field) => field.isVisible));
+
 export const Impact = (props: Props) => {
   const impact = props.impact || [];
 

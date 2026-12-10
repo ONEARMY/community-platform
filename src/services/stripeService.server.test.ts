@@ -3,34 +3,63 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const {
   mockPricesList,
+  mockPricesRetrieve,
   mockList,
   mockCancel,
   mockCreate,
+  mockResume,
+  mockScheduleCreate,
+  mockScheduleRelease,
+  mockScheduleRetrieve,
   mockCustomersList,
   mockCustomersUpdate,
   mockCustomersCreate,
+  mockCustomersRetrieve,
   mockInvoicePaymentsList,
   mockGetSecret,
   mockLoggerError,
+  mockLoggerWarn,
 } = vi.hoisted(() => ({
   mockPricesList: vi.fn(),
+  mockPricesRetrieve: vi.fn(),
   mockList: vi.fn(),
   mockCancel: vi.fn(),
   mockCreate: vi.fn(),
+  mockResume: vi.fn(),
+  mockScheduleCreate: vi.fn(),
+  mockScheduleRelease: vi.fn(),
+  mockScheduleRetrieve: vi.fn(),
   mockCustomersList: vi.fn(),
   mockCustomersUpdate: vi.fn(),
   mockCustomersCreate: vi.fn(),
+  mockCustomersRetrieve: vi.fn(),
   mockInvoicePaymentsList: vi.fn(),
   mockGetSecret: vi.fn(),
   mockLoggerError: vi.fn(),
+  mockLoggerWarn: vi.fn(),
 }));
 
 vi.mock('stripe', () => ({
   __esModule: true,
   default: class {
-    prices = { list: mockPricesList };
-    subscriptions = { list: mockList, cancel: mockCancel, create: mockCreate };
-    customers = { list: mockCustomersList, update: mockCustomersUpdate, create: mockCustomersCreate };
+    prices = { list: mockPricesList, retrieve: mockPricesRetrieve };
+    subscriptions = {
+      list: mockList,
+      cancel: mockCancel,
+      create: mockCreate,
+      resume: mockResume,
+    };
+    subscriptionSchedules = {
+      create: mockScheduleCreate,
+      release: mockScheduleRelease,
+      retrieve: mockScheduleRetrieve,
+    };
+    customers = {
+      list: mockCustomersList,
+      update: mockCustomersUpdate,
+      create: mockCustomersCreate,
+      retrieve: mockCustomersRetrieve,
+    };
     invoicePayments = { list: mockInvoicePaymentsList };
   },
 }));
@@ -47,7 +76,7 @@ vi.mock('src/repository/supabaseAdmin.server', () => ({
 // in loadService() below, so a vi.spyOn() on an already-imported `logger`
 // instance would watch a stale module - this mock survives resetModules().
 vi.mock('src/logger', () => ({
-  logger: { error: mockLoggerError },
+  logger: { error: mockLoggerError, warn: mockLoggerWarn },
 }));
 
 import { StripeServiceServer } from './stripeService.server';
@@ -58,7 +87,7 @@ type StripePrice = {
   currency: string;
   recurring: { interval: string } | null;
   product: { id: string; active?: boolean; deleted?: boolean } | string;
-  currency_options?: Record<string, { unit_amount: number | null }>;
+  currency_options?: Record<string, { unit_amount: number | null; unit_amount_decimal?: string }>;
 };
 
 const price = (overrides: Partial<StripePrice> & { id: string }): StripePrice => ({
@@ -136,6 +165,23 @@ describe('StripeServiceServer.getPrices', () => {
     const result = await service.getPrices();
 
     expect(result.map((p) => p.id)).toEqual(['price_active']);
+  });
+
+  it('rounds a currency option priced only by its decimal string', async () => {
+    mockPricesList.mockResolvedValue({
+      data: [
+        price({
+          id: 'price_active',
+          product: { id: 'prod_active', active: true },
+          currency_options: { gbp: { unit_amount: null, unit_amount_decimal: '450.6' } },
+        }),
+      ],
+    });
+
+    const service = new StripeServiceServer(makeClient([activeTierRows[0]]));
+    const result = await service.getPrices();
+
+    expect(result.find((p) => p.currency === 'gbp')?.unitAmount).toBe(451);
   });
 });
 
@@ -391,6 +437,263 @@ describe('StripeAdminService.assignBadgeForSubscription', () => {
     expect(upsert).toHaveBeenCalledWith(
       { profile_id: 7, profile_badge_id: 3, tenant_id: 'tenant_1' },
       { onConflict: 'profile_id,profile_badge_id', ignoreDuplicates: true },
+    );
+  });
+});
+
+describe('getSubscription', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetSecret.mockResolvedValue('sk_test_123');
+  });
+
+  it('returns a paused subscription so the member can still resume it', async () => {
+    mockList.mockResolvedValueOnce({
+      data: [
+        { id: 'sub_old', status: 'incomplete_expired' },
+        { id: 'sub_1', status: 'paused' },
+      ],
+    });
+
+    const StripeServiceServer = await loadService();
+    const subscription = await StripeServiceServer.getSubscription('cus_1');
+
+    expect(mockList).toHaveBeenCalledWith({ customer: 'cus_1', limit: 100 });
+    expect(subscription?.id).toBe('sub_1');
+  });
+
+  it('prefers an active subscription over a newer paused one', async () => {
+    mockList.mockResolvedValueOnce({
+      data: [
+        { id: 'sub_new', status: 'paused' },
+        { id: 'sub_old', status: 'active' },
+      ],
+    });
+
+    const StripeServiceServer = await loadService();
+
+    expect((await StripeServiceServer.getSubscription('cus_1'))?.id).toBe('sub_old');
+  });
+
+  it('returns an active subscription', async () => {
+    mockList.mockResolvedValueOnce({ data: [{ id: 'sub_1', status: 'active' }] });
+
+    const StripeServiceServer = await loadService();
+
+    expect((await StripeServiceServer.getSubscription('cus_1'))?.id).toBe('sub_1');
+  });
+
+  it('returns null when nothing is active or paused', async () => {
+    mockList.mockResolvedValueOnce({ data: [{ id: 'sub_1', status: 'incomplete' }] });
+
+    const StripeServiceServer = await loadService();
+
+    expect(await StripeServiceServer.getSubscription('cus_1')).toBeNull();
+  });
+});
+
+describe('pausing at the end of the paid period', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetSecret.mockResolvedValue('sk_test_123');
+  });
+
+  const subscription = {
+    id: 'sub_1',
+    items: { data: [{ current_period_end: 1799331364 }] },
+  } as never;
+
+  it('schedules the pause for when the paid period ends', async () => {
+    const StripeServiceServer = await loadService();
+    await StripeServiceServer.pauseAtPeriodEnd(subscription);
+
+    expect(mockScheduleCreate).toHaveBeenCalledWith({
+      from_subscription: 'sub_1',
+      pause_schedules: [{ pause: { pause_at: { type: 'timestamp', timestamp: 1799331364 } } }],
+    });
+  });
+
+  it('throws when Stripe is not configured', async () => {
+    mockGetSecret.mockRejectedValue(new Error('no key'));
+
+    const StripeServiceServer = await loadService();
+
+    await expect(StripeServiceServer.pauseAtPeriodEnd(subscription)).rejects.toThrow(
+      'Stripe is not configured',
+    );
+  });
+
+  it('cancels a scheduled pause by releasing the schedule', async () => {
+    const StripeServiceServer = await loadService();
+    await StripeServiceServer.cancelScheduledPause('sub_sched_1');
+
+    expect(mockScheduleRelease).toHaveBeenCalledWith('sub_sched_1');
+  });
+
+  it('reports when a scheduled pause starts', async () => {
+    mockScheduleRetrieve.mockResolvedValueOnce({
+      pause_schedules: [{ pause: { pause_at: 1799331364 } }],
+    });
+
+    const StripeServiceServer = await loadService();
+
+    expect(await StripeServiceServer.getScheduledPauseAt('sub_sched_1')).toBe(1799331364);
+  });
+});
+
+describe('resumeSubscription', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetSecret.mockResolvedValue('sk_test_123');
+  });
+
+  const paused = (fields: Record<string, unknown> = {}) =>
+    ({
+      id: 'sub_1',
+      customer: 'cus_1',
+      default_payment_method: 'pm_1',
+      default_source: null,
+      ...fields,
+    }) as never;
+
+  it('only resumes once the resumption payment succeeds', async () => {
+    mockResume.mockResolvedValueOnce({ status: 'active' });
+
+    const StripeServiceServer = await loadService();
+
+    expect(await StripeServiceServer.resumeSubscription(paused())).toEqual({ resumed: true });
+    expect(mockResume).toHaveBeenCalledWith('sub_1', {
+      payment_behavior: 'resume_on_payment_success',
+      expand: ['latest_invoice'],
+    });
+  });
+
+  it('links to the open invoice when the payment needs action or was declined', async () => {
+    mockResume.mockResolvedValueOnce({
+      status: 'paused',
+      latest_invoice: { status: 'open', hosted_invoice_url: 'https://invoice.stripe.com/i/1' },
+    });
+
+    const StripeServiceServer = await loadService();
+
+    expect(await StripeServiceServer.resumeSubscription(paused())).toEqual({
+      resumed: false,
+      paymentUrl: 'https://invoice.stripe.com/i/1',
+    });
+  });
+
+  it('charges the customer default card when the subscription has none of its own', async () => {
+    mockCustomersRetrieve.mockResolvedValueOnce({
+      invoice_settings: { default_payment_method: 'pm_2' },
+      default_source: null,
+    });
+    mockResume.mockResolvedValueOnce({ status: 'active' });
+
+    const StripeServiceServer = await loadService();
+
+    expect(
+      await StripeServiceServer.resumeSubscription(paused({ default_payment_method: null })),
+    ).toEqual({ resumed: true });
+    expect(mockCustomersRetrieve).toHaveBeenCalledWith('cus_1');
+  });
+
+  it('does not try to resume when there is no payment method to charge', async () => {
+    mockCustomersRetrieve.mockResolvedValueOnce({
+      invoice_settings: { default_payment_method: null },
+      default_source: null,
+    });
+
+    const StripeServiceServer = await loadService();
+
+    expect(
+      await StripeServiceServer.resumeSubscription(paused({ default_payment_method: null })),
+    ).toEqual({ resumed: false, paymentUrl: null });
+    expect(mockResume).not.toHaveBeenCalled();
+  });
+
+  it('passes on any Stripe error from resuming', async () => {
+    mockResume.mockRejectedValueOnce(new Error('No such subscription'));
+
+    const StripeServiceServer = await loadService();
+
+    await expect(StripeServiceServer.resumeSubscription(paused())).rejects.toThrow(
+      'No such subscription',
+    );
+  });
+});
+
+describe('getPriceInterval', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetSecret.mockResolvedValue('sk_test_123');
+  });
+
+  it('returns the interval of a single-interval recurring price', async () => {
+    mockPricesRetrieve.mockResolvedValueOnce({ recurring: { interval: 'year', interval_count: 1 } });
+
+    const StripeServiceServer = await loadService();
+
+    expect(await StripeServiceServer.getPriceInterval('price_1')).toBe('year');
+  });
+
+  it('returns null for an interval it has no word for', async () => {
+    mockPricesRetrieve.mockResolvedValueOnce({
+      recurring: { interval: 'fortnight', interval_count: 1 },
+    });
+
+    const StripeServiceServer = await loadService();
+
+    expect(await StripeServiceServer.getPriceInterval('price_1')).toBeNull();
+  });
+});
+
+describe('StripeAdminService.assignBadgeForActiveSubscription', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetSecret.mockResolvedValue('sk_test_123');
+  });
+
+  const loadAdmin = async (badgeId: number | null = 42) => {
+    vi.resetModules();
+    const { StripeAdminService } = await import('src/services/stripeService.server');
+    const admin = new StripeAdminService();
+    const assign = vi.spyOn(admin, 'assignBadgeForSubscription').mockResolvedValue();
+    vi.spyOn(admin, 'getBadgeIdForProduct').mockResolvedValue(badgeId);
+
+    return { admin, assign };
+  };
+
+  const subscription = (status: string) =>
+    ({
+      id: 'sub_1',
+      status,
+      items: { data: [{ price: { product: 'prod_1' } }] },
+    }) as never;
+
+  it('assigns the tier badge for an active subscription', async () => {
+    const { admin, assign } = await loadAdmin();
+
+    await admin.assignBadgeForActiveSubscription(subscription('active'), 'user-1', 'tenant-1');
+
+    expect(assign).toHaveBeenCalledWith('user-1', 'tenant-1', 42);
+  });
+
+  it('does not give a paused member their badge back', async () => {
+    const { admin, assign } = await loadAdmin();
+
+    await admin.assignBadgeForActiveSubscription(subscription('paused'), 'user-1', 'tenant-1');
+
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('warns when the product is not linked to a badge', async () => {
+    const { admin, assign } = await loadAdmin(null);
+
+    await admin.assignBadgeForActiveSubscription(subscription('active'), 'user-1', 'tenant-1');
+
+    expect(assign).not.toHaveBeenCalled();
+    expect(mockLoggerWarn).toHaveBeenCalledWith(
+      expect.stringContaining('No badge is linked to Stripe product prod_1'),
     );
   });
 });

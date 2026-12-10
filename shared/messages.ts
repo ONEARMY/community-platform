@@ -9,10 +9,9 @@ export const FRIENDLY_MESSAGES = {
   '': '',
   'auth/argument-error': 'Please provide a valid email',
   'auth/email-already-in-use': 'The email address is already in use',
-  'auth/email-changed':
-    "Roger that. We've sent you an email, please click the confirmation link to make the change happen",
-  'auth/invalid-email': `That email address doesn't quite look right`,
-  'auth/password-changed': 'All done. Password changed',
+  'auth/email-changed': "We've sent you an email. Click the link in it to confirm your new email.",
+  'auth/invalid-email': "That doesn't look like an email address. Check it and try again.",
+  'auth/password-changed': 'Password changed. Use it next time you log in.',
   'auth/user-not-found': 'No account found, typo maybe?',
   'auth/wrong-password': 'Password does not match the user account',
   'auth/email-not-confirmed':
@@ -24,18 +23,29 @@ export const FRIENDLY_MESSAGES = {
   'auth/resend-failed': "We couldn't send a new link right now. Please try again in a moment.",
   'generic-error':
     "We couldn't complete your registration. If you already have an account, try logging in or resetting your password.",
-  'supporter/already-subscribed': 'This account already has an active subscription.',
+  'supporter/already-subscribed': 'You already have a membership. Thanks for your support.',
   'supporter/region-blocked': "Supporter memberships aren't available in your region.",
+  'supporter/no-membership':
+    "We couldn't find a membership on your account. If that seems wrong, let us know.",
+  'supporter/not-pausable':
+    "You can't pause your membership right now. It's already paused, or due to pause or end.",
+  'supporter/not-paused': "Your membership isn't paused, so there's nothing to resume.",
+  'supporter/resume-payment-incomplete':
+    "We couldn't take your payment yet. Finish paying on the payment page to resume your membership.",
+  'supporter/resume-no-payment-method':
+    "You don't have a payment method saved. Add one in Manage subscription, then try again.",
+  'supporter/membership-change-failed':
+    "We couldn't update your membership. Try again in a minute. If it keeps failing, let us know.",
   required: 'Required field',
   'reset email sent': 'Reset email sent, check your inbox/spam',
   'profile saved': 'Profile Saved',
-  'sign-up/email-required': 'Need an email address',
+  'sign-up/email-required': 'Enter your email address.',
   'sign-up/password-short': 'Password must be at least 6 characters',
-  'sign-up/password-required': 'A password is required unfortunately',
-  'sign-up/password-mismatch': 'Your new password does not match',
+  'sign-up/password-required': 'Enter a password.',
+  'sign-up/password-mismatch': "The passwords don't match. Try typing them again.",
   'sign-up/password-weak': "Your password isn't strong enough, try something else?",
   'sign-up/captcha-required': 'Please complete the verification challenge',
-  'sign-up/terms': 'Consent is required. Gotta tick that box',
+  'sign-up/terms': 'Tick the box to agree to the terms.',
   'sign-up/username-short': 'Username must be at least 2 characters',
   'sign-up/username-taken': 'Oh wow, that username is already taken!',
   'sign-up/username-required': 'Username required, like, who are you?',

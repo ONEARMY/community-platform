@@ -723,11 +723,10 @@ export class StripeAdminService {
   }
 
   async assignBadgeForActiveSubscription(
-    stripeCustomerId: string,
+    subscription: Stripe.Subscription | null,
     authId: string,
     tenantId: string,
   ): Promise<void> {
-    const subscription = await StripeServiceServer.getSubscription(stripeCustomerId);
     if (subscription?.status !== 'active') {
       return;
     }

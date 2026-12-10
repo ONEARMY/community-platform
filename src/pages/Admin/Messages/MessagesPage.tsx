@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { AdminPagination } from 'src/pages/Admin/AdminPagination';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
   TableBody,
@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { usePageHref } from '@/hooks/use-page-href';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium',
@@ -59,6 +60,7 @@ function ProfileName({ profile }: { profile: MessageProfile | null }) {
 }
 
 export function MessagesPage({ messages, page, totalPages, totalCount }: MessagesPageProps) {
+  const getPageHref = usePageHref();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const selected = messages.find((message) => message.id === selectedId) ?? messages[0];
 
@@ -119,7 +121,7 @@ export function MessagesPage({ messages, page, totalPages, totalCount }: Message
             </TableBody>
           </Table>
 
-          <AdminPagination page={page} totalPages={totalPages} />
+          <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
         </div>
 
         {selected && (

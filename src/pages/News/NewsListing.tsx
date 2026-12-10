@@ -1,11 +1,12 @@
-import { Pagination } from 'oa-components';
 import type { News } from 'oa-shared';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { logger } from 'src/logger';
 import { newsContentService } from 'src/pages/News/newsContent.service';
 import { Flex, Heading } from 'theme-ui';
+import { Pagination } from '@/components/ui/pagination';
 import { Spinner } from '@/components/ui/spinner';
+import { usePageHref } from '@/hooks/use-page-href';
 import useDrafts from '../common/Drafts/useDraftsSupabase';
 import { ITEMS_PER_PAGE } from './constants';
 import { listing } from './labels';
@@ -23,6 +24,7 @@ export const NewsListing = () => {
   const [total, setTotal] = useState<number>(0);
 
   const [searchParams, setSearchParams] = useSearchParams();
+  const getPageHref = usePageHref();
   const q = searchParams.get('q') || '';
   const sort = searchParams.get('sort') as NewsSortOption;
   const pageNumber = Math.max(1, parseInt(searchParams.get('page') || '1') || 1);
@@ -58,12 +60,6 @@ export const NewsListing = () => {
     }
 
     setIsFetching(false);
-  };
-
-  const updatePageNumber = (value: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('page', value.toString());
-    setSearchParams(params, { replace: true });
   };
 
   const showLoadMore = !isFetching && news && news.length > 0;
@@ -114,7 +110,7 @@ export const NewsListing = () => {
           <Flex sx={{ justifyContent: 'center' }}>
             <Pagination
               totalPages={Math.ceil(total / ITEMS_PER_PAGE)}
-              onPageChange={updatePageNumber}
+              getPageHref={getPageHref}
               page={pageNumber}
             />
           </Flex>

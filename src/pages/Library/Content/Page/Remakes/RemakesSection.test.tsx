@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
-import { act, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { theme } from 'oa-themes';
 import { useState } from 'react';
@@ -301,7 +301,13 @@ describe('RemakesSection', () => {
     await waitFor(() => {
       expect(wrapper.container.querySelectorAll('[data-cy=remake-card]')).toHaveLength(12);
       expect(wrapper.container.querySelector('[data-cy=pagination]')).toBeInTheDocument();
-      expect(wrapper.getByText('of 2')).toBeInTheDocument();
+      expect(wrapper.getByLabelText('Go to page 2')).toBeInTheDocument();
+    });
+
+    fireEvent.click(wrapper.getByLabelText('Go to next page'));
+
+    await waitFor(() => {
+      expect(wrapper.container.querySelectorAll('[data-cy=remake-card]')).toHaveLength(1);
     });
   });
 

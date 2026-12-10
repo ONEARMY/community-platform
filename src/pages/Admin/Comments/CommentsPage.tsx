@@ -3,11 +3,11 @@ import type { AdminComment, DiscussionContentType } from 'oa-shared';
 import { useState } from 'react';
 import { Link, useRevalidator } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
-import { AdminPagination } from 'src/pages/Admin/AdminPagination';
 import { EditCommentDialog } from 'src/pages/common/Comments/EditCommentDialog';
 import { commentService } from 'src/services/commentService';
 import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
   TableBody,
@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { usePageHref } from '@/hooks/use-page-href';
 
 const CREATED_AT_FORMAT = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium',
@@ -36,6 +37,7 @@ interface IProps {
 }
 
 export function CommentsPage({ comments, page, totalPages }: IProps) {
+  const getPageHref = usePageHref();
   const [editing, setEditing] = useState<AdminComment | null>(null);
   const [deleting, setDeleting] = useState<AdminComment | null>(null);
   const revalidator = useRevalidator();
@@ -149,7 +151,7 @@ export function CommentsPage({ comments, page, totalPages }: IProps) {
         </TableBody>
       </Table>
 
-      <AdminPagination page={page} totalPages={totalPages} />
+      <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
 
       <EditCommentDialog
         isOpen={!!editing}

@@ -44,11 +44,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     await stripeAdmin.linkCustomerToAuthUser(stripeCustomerId, signInData.user.id, tenantId);
 
-    await stripeAdmin.assignBadgeForActiveSubscription(
-      stripeCustomerId,
-      signInData.user.id,
-      tenantId,
-    );
+    const subscription = await StripeServiceServer.getSubscription(stripeCustomerId);
+    await stripeAdmin.assignBadgeForActiveSubscription(subscription, signInData.user.id, tenantId);
 
     const headers = await signInSupporter(request, email);
 

@@ -9,6 +9,12 @@ export const buttons = {
   change: 'Change',
   saveFocus: 'Save focus',
   manageSubscription: 'Manage subscription',
+  pauseMembership: 'Pause membership',
+  resumeMembership: 'Resume membership',
+  keepMembership: 'Keep my membership',
+  completePayment: 'Complete payment',
+  pausing: 'Pausing…',
+  resuming: 'Resuming…',
   redirecting: 'Redirecting…',
   editPin: 'Save map pin',
   removePin: 'Remove map pin',
@@ -165,4 +171,60 @@ export const settingsToasts = {
 
 export const accountLabels = {
   password: 'Password',
+};
+
+export const membership = {
+  heading: 'Your supporter membership',
+  active: {
+    status: 'Active',
+    text: 'Update your payment method, see invoices or cancel under Manage subscription. Need a break? You can pause instead.',
+  },
+  pausePlanned: {
+    status: (date: string) => `Pauses on ${date}`,
+    line: (tier: string | undefined, date: string) =>
+      tier ? `${tier} · active until ${date}` : `Active until ${date}`,
+    text: "You keep your badge until then, and we won't charge you again. Changed your mind? Keep your membership and nothing changes.",
+    cancelInstead:
+      'Want to cancel instead? Keep your membership first, then cancel under Manage subscription.',
+    success: 'Pause planned. Thanks for your support so far.',
+    kept: 'Pause cancelled. Your membership stays active.',
+  },
+  paused: {
+    status: 'Paused',
+    line: (date: string) => `Paused since ${date}`,
+    text: "We aren't charging you, and your supporter badge is off your profile. Resume any time to get your badge back.",
+  },
+  setToEnd: {
+    status: (date: string) => `Ends ${date}`,
+    line: (tier: string | undefined, date: string) =>
+      tier
+        ? `${tier} · your support continues until ${date}`
+        : `Your support continues until ${date}`,
+    text: 'Changed your mind? You can renew under Manage subscription. Want a break instead? Renew first, then pause it here.',
+  },
+  confirmPause: {
+    title: 'Pause your membership?',
+    intro: "Everyone needs a break sometimes. Here's what happens:",
+    points: [
+      'Nothing changes until your next renewal date. You keep your membership and badge until then.',
+      "On that date your membership pauses. We won't charge you while it's paused.",
+      "We'll remove your supporter badge from your profile while it's paused.",
+      'Change your mind before then? Keep your membership and nothing changes.',
+      "Resume any time after that. We'll take a payment, and your renewal date moves to that day.",
+    ],
+    cancel: 'Keep it active',
+    confirm: 'Pause membership',
+  },
+  confirmResume: {
+    title: 'Resume your membership?',
+    points: [
+      "We'll take your next payment today.",
+      'Your renewal date moves to today.',
+      "We'll add your supporter badge back when the payment is complete.",
+      'If the payment fails, your membership stays paused.',
+    ],
+    cancel: 'Not yet',
+    confirm: 'Resume and pay',
+  },
+  paymentPending: 'Your membership stays paused until the payment is complete.',
 };

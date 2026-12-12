@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 export interface ConfirmModalProps {
   message: string;
   confirmButtonText: string;
+  cancelButtonText?: string;
   isOpen: boolean;
   handleCancel: () => void;
   handleConfirm: () => void;
@@ -22,6 +23,7 @@ export interface ConfirmModalProps {
 export function ConfirmModal({
   message,
   confirmButtonText,
+  cancelButtonText = 'Cancel',
   isOpen,
   handleCancel,
   handleConfirm,
@@ -101,7 +103,7 @@ export function ConfirmModal({
                 data-testid="Confirm.modal: Cancel"
                 onClick={onCancel}
               >
-                Cancel
+                {cancelButtonText}
               </AlertDialogPrimitive.Close>
               <AlertDialogPrimitive.Close
                 render={

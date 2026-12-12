@@ -28,6 +28,7 @@ function Harness({
       <ConfirmModal
         message={props.message ?? 'Are you sure?'}
         confirmButtonText={props.confirmButtonText ?? 'Confirm'}
+        cancelButtonText={props.cancelButtonText}
         isOpen={isOpen}
         handleCancel={() => {
           setIsOpen(false);
@@ -71,10 +72,17 @@ describe('ConfirmModal', () => {
       expect(dialog).toHaveAccessibleName('Delete this project?');
     });
 
-    it('always renders a Cancel button with the fixed label', () => {
+    it('renders a Cancel button by default', () => {
       render(<Harness />);
 
       expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    });
+
+    it('renders the custom cancel button text', () => {
+      render(<Harness cancelButtonText="Keep it active" />);
+
+      expect(screen.getByRole('button', { name: 'Keep it active' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
     });
 
     it('renders the custom confirm button text', () => {

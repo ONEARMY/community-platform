@@ -75,7 +75,6 @@ describe('notifyMembershipEvent', () => {
       email: 'michael@example.com',
       name: 'Michael',
     });
-    vi.spyOn(StripeServiceServer, 'getPriceInterval').mockResolvedValue('month');
 
     vi.mocked(stripeService.getTierNameForProduct).mockResolvedValue('Boost');
     vi.mocked(stripeService.getProfileIdentityByStripeCustomerId).mockResolvedValue(null);
@@ -106,6 +105,12 @@ describe('notifyMembershipEvent', () => {
 
     it('stays quiet for a mid-cycle invoice from a tier change', async () => {
       await notify(invoiceEvent('invoice.payment_succeeded', 'subscription_update'));
+
+      expect(discordServiceServer.postWebhookRequest).not.toHaveBeenCalled();
+    });
+
+    it('stays quiet for a successful renewal', async () => {
+      await notify(invoiceEvent('invoice.payment_succeeded', 'subscription_cycle'));
 
       expect(discordServiceServer.postWebhookRequest).not.toHaveBeenCalled();
     });
@@ -175,28 +180,6 @@ describe('notifyMembershipEvent', () => {
       await notify(invoiceEvent('invoice.payment_succeeded', 'subscription_create'));
 
       expect(lastMessage()).toContain('🆕 Michael is now a new Supporter (€10)');
-    });
-  });
-
-  describe('a renewal', () => {
-    it('reports the billing interval from the price', async () => {
-      await notify(invoiceEvent('invoice.payment_succeeded', 'subscription_cycle'));
-
-      expect(lastMessage()).toBe('🔄 Michael paid their monthly Boost membership (€10)');
-    });
-
-    it('drops the interval when the price is not a plain recurring one', async () => {
-      vi.spyOn(StripeServiceServer, 'getPriceInterval').mockResolvedValue(null);
-
-      await notify(invoiceEvent('invoice.payment_succeeded', 'subscription_cycle'));
-
-      expect(lastMessage()).toBe('🔄 Michael paid their Boost membership (€10)');
-    });
-
-    it('does not link anywhere', async () => {
-      await notify(invoiceEvent('invoice.payment_succeeded', 'subscription_cycle'));
-
-      expect(lastMessage()).not.toContain('<');
     });
   });
 

@@ -9,7 +9,6 @@ import {
   pauseEnded,
   pauseScheduled,
   pauseStarted,
-  priceIdOf,
   type SubscriptionChanges,
   scheduledPauseCancelled,
   stripeCustomerUrl,
@@ -144,12 +143,10 @@ export async function notifyMembershipEvent(
 
         const customerId = invoice.customer as string;
         const line = invoice.lines.data[0];
-        const priceId = priceIdOf(line);
 
-        const [supporter, tierName, interval] = await Promise.all([
+        const [supporter, tierName] = await Promise.all([
           supporterFor(customerId),
           tierNameOf(line?.pricing?.price_details?.product),
-          priceId ? StripeServiceServer.getPriceInterval(priceId) : null,
         ]);
 
         const amount = formatCurrency(invoice.amount_paid, invoice.currency, MESSAGE_LOCALE);
@@ -165,7 +162,8 @@ export async function notifyMembershipEvent(
               stripeCustomerUrl(customerId, event.livemode),
           );
         } else {
-          membership.recurringPayment(supporter.name, tierName, interval, amount);
+          // do not notify recurring payments - it's a bit of spam
+          // membership.recurringPayment(supporter.name, tierName, interval, amount);
         }
         break;
       }

@@ -83,9 +83,7 @@ describe('[Questions.Discussions]', () => {
 
     cy.step('Notification for the deleted reply is removed');
     cy.logout();
-    cy.intercept('GET', '/api/notifications').as('getNotifications');
     cy.signIn(replier.email, replier.password);
-    cy.wait('@getNotifications');
     cy.expectNoNotificationContaining(secondReply);
   });
 

@@ -179,5 +179,6 @@ Cypress.Commands.add('expectNoNotificationContaining', (content: string) => {
 
   openNotifications();
   cy.get('[data-testid=NotificationListSupabase-ShowAll]', { log: false }).click({ log: false });
+  cy.get('[data-cy=NotificationListSupabase] [data-slot=skeleton]', { log: false }).should('not.exist');
   cy.get('[data-cy=NotificationListSupabase]', { log: false }).should('not.contain', content);
 });

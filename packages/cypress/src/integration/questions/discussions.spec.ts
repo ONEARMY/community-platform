@@ -81,14 +81,12 @@ describe('[Questions.Discussions]', () => {
     cy.step('Can delete their reply');
     cy.deleteDiscussionItem('ReplyItem', secondReply);
 
-    cy.step('Notification generated for replier from commenter reply');
+    cy.step('Notification for the deleted reply is removed');
     cy.logout();
+    cy.intercept('GET', '/api/notifications').as('getNotifications');
     cy.signIn(replier.email, replier.password);
-    cy.expectNewNotification({
-      content: secondReply,
-      path: questionPath,
-      username: commenter.username,
-    });
+    cy.wait('@getNotifications');
+    cy.expectNoNotificationContaining(secondReply);
   });
 
   it('allows the question author or admins to mark an answer as accepted', () => {

@@ -14,6 +14,7 @@ declare global {
       clearNotifications(): Chainable<void>;
       expectNewNotification(notification: ExpectedNewNotification): Chainable<void>;
       expectNoNewNotification(): Chainable<void>;
+      expectNoNotificationContaining(content: string): Chainable<void>;
       expectListedItemCount(table: 'projects' | 'questions' | 'research'): Chainable<void>;
       expectToast(text: string): Chainable<void>;
       interceptAddressSearchFetch(addressResponse): Chainable<void>;
@@ -171,4 +172,12 @@ Cypress.Commands.add('waitForUnreadNotification', () => {
 
 Cypress.Commands.add('expectNoNewNotification', () => {
   cy.get('[data-cy=notifications-no-new-messages]').first();
+});
+
+Cypress.Commands.add('expectNoNotificationContaining', (content: string) => {
+  Cypress.log({ displayName: 'NOTIFICATION', message: `None mention "${content}"` });
+
+  openNotifications();
+  cy.get('[data-testid=NotificationListSupabase-ShowAll]', { log: false }).click({ log: false });
+  cy.get('[data-cy=NotificationListSupabase]', { log: false }).should('not.contain', content);
 });

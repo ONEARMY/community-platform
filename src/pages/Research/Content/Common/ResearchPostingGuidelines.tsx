@@ -1,16 +1,12 @@
 import { Guidelines } from 'oa-components';
+import { postingGuidelinesLabels } from 'src/pages/common/labels';
 
 export const ResearchPostingGuidelines = () => {
   return (
     <Guidelines
-      title="How does it work?"
+      title={postingGuidelinesLabels.title}
       steps={[
-        <>
-          Choose a topic you want to research{' '}
-          <span role="img" aria-label="raised-hand">
-            🙌
-          </span>
-        </>,
+        <>Choose a topic you want to research</>,
         <>
           Read{' '}
           <a
@@ -19,31 +15,13 @@ export const ResearchPostingGuidelines = () => {
             className="text-info hover:underline"
             href="/academy/guides/research"
           >
-            our guidelines{' '}
-            <span role="img" aria-label="nerd-face">
-              🤓
-            </span>
+            our guidelines
           </a>
         </>,
-        <>
-          Write your introduction{' '}
-          <span role="img" aria-label="archive-box">
-            🗄️
-          </span>
-        </>,
-        <>
-          Come back when you made progress{' '}
-          <span role="img" aria-label="writing-hand">
-            ✍️
-          </span>
-        </>,
+        <>Write your introduction</>,
+        <>Come back when you've made progress</>,
         <>Keep doing this</>,
-        <>
-          Be proud{' '}
-          <span role="img" aria-label="simple-smile">
-            🙂
-          </span>
-        </>,
+        <>Be proud</>,
       ]}
     />
   );

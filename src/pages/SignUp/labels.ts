@@ -1,11 +1,13 @@
 export const emailPreferences = {
-  heading: 'Get our news right in your email',
-  subtitle: 'Let us know how often you want to receive our updates.',
+  invalidLinkHelp:
+    'Click a link in a notification email again. If that does not work, report the problem.',
+  heading: 'Get our news by email',
+  subtitle: 'How often do you want to hear from us?',
   submit: 'Save and continue',
   options: {
     all: {
       title: 'Keep me close',
-      description: 'Notify me on all posts as they happen.',
+      description: 'Email me about every post as it happens.',
     },
     important: {
       title: 'Big updates',
@@ -24,5 +26,15 @@ export const emailPreferences = {
 };
 
 export const logInErrors = {
-  invalidCredentials: 'Invalid email or password.',
+  invalidCredentials: "That email and password don't match. Try again.",
+};
+
+export const signUpFormLabels = {
+  password: 'Password',
+  confirmPasswordTitle: 'Confirm password',
+  confirmPassword: 'Confirm your password',
+  agreeTo: 'I agree to the',
+  terms: 'Terms of Service',
+  and: 'and',
+  privacy: 'Privacy Policy',
 };

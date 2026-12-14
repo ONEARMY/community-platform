@@ -6,8 +6,12 @@ import {
   cancellationJustScheduled,
   cancellationReversed,
   deletionIsWorthAnnouncing,
+  pauseEnded,
+  pauseScheduled,
+  pauseStarted,
   priceIdOf,
   type SubscriptionChanges,
+  scheduledPauseCancelled,
   stripeCustomerUrl,
   tierChange,
 } from './stripeEvents.server';
@@ -55,6 +59,41 @@ export async function notifyMembershipEvent(
       case 'customer.subscription.updated': {
         const subscription = event.data.object;
         const changes = event.data.previous_attributes as SubscriptionChanges | undefined;
+
+        if (pauseStarted(subscription, changes)) {
+          membership.subscriptionPaused(await nameFor(subscription.customer as string));
+          break;
+        }
+
+        if (pauseEnded(subscription, changes)) {
+          membership.subscriptionPauseEnded(await nameFor(subscription.customer as string));
+          break;
+        }
+
+        if (pauseScheduled(subscription, changes)) {
+          const pauseAt = await StripeServiceServer.getScheduledPauseAt(
+            subscription.schedule as string,
+          );
+          if (pauseAt) {
+            membership.pauseScheduled(
+              await nameFor(subscription.customer as string),
+              new Date(pauseAt * 1000).toLocaleDateString(MESSAGE_LOCALE, {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                timeZone: 'UTC',
+              }),
+            );
+          }
+          break;
+        }
+
+        if (scheduledPauseCancelled(subscription, changes)) {
+          if (await StripeServiceServer.getScheduledPauseAt(changes?.schedule as string)) {
+            membership.scheduledPauseCancelled(await nameFor(subscription.customer as string));
+          }
+          break;
+        }
 
         if (cancellationJustScheduled(subscription, changes)) {
           membership.subscriptionCancelled(await nameFor(subscription.customer as string));

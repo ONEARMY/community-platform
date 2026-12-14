@@ -9,6 +9,7 @@ import { DonationRequestModalContainer } from 'src/common/DonationRequestModalCo
 import PageHeader from 'src/common/PageHeader';
 import { Breadcrumbs } from 'src/pages/common/Breadcrumbs/Breadcrumbs';
 import { CommentSection } from 'src/pages/common/Comments/CommentSection';
+import { contentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
 import { hasAdminRights } from 'src/utils/helpers';
@@ -66,7 +67,7 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
           isEditable && (
             <Link to={'/library/' + item.slug + '/edit'} data-cy="edit">
               <Button type="button" variant="primary">
-                Edit
+                {contentLabels.edit}
               </Button>
             </Link>
           )
@@ -149,7 +150,7 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
                       setIsDonationModalOpen(true);
                     }}
                   >
-                    Support the author
+                    {contentLabels.supportAuthor}
                   </Button>
                 </>
               )}

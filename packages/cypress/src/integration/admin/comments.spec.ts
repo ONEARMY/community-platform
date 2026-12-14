@@ -37,7 +37,7 @@ describe('[Admin - Comments]', () => {
 
     cy.step('Admin edits a comment');
     cy.adminRowAction('Edit', questionComment);
-    cy.typeInDialog('Edit Comment', fixedQuestionComment);
+    cy.typeInDialog('Edit comment', fixedQuestionComment);
     cy.saveDialog();
     cy.contains('tr', fixedQuestionComment);
     cy.contains('tr', questionComment).should('not.exist');
@@ -71,7 +71,7 @@ describe('[Admin - Comments]', () => {
     cy.step('The news post marks the comment as deleted and keeps the reply');
     cy.logout();
     cy.visit(`/news/${news.slug}`);
-    cy.get('[data-cy=deletedComment]').should('contain', '[The original comment got deleted]');
+    cy.get('[data-cy=deletedComment]').should('contain', '[The original comment was deleted]');
     cy.contains(newsComment).should('not.exist');
     cy.get('[data-cy=show-replies]').first().click();
     cy.contains('[data-cy=ReplyItem]', newsReply);

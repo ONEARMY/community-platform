@@ -17,8 +17,8 @@ export const AlertOrganisationModeration = observer(() => {
     <div data-cy="organisation-moderation-banner" className="flex">
       <Banner>
         <span>
-          Your organisation application is being reviewed. Until approved, your profile is not
-          visible to others.{' '}
+          Your organisation application is being reviewed. Until it's approved, only you can see
+          your profile.{' '}
           <Link
             data-cy="organisation-moderation-see-details"
             to="/settings/profile"

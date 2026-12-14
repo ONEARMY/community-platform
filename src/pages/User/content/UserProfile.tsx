@@ -70,7 +70,7 @@ export const UserProfile = ({ docs, isViewingOwnProfile, user }: IProps) => {
             {showEmptyProfileAlert && (
               <Alert variant="info" data-cy="emptyProfileMessage">
                 <AlertDescription>
-                  Oh hey! Your profile is looking SO empty. Fancy filling it in...?
+                  Your profile looks a bit empty. Add some details so people can get to know you.
                 </AlertDescription>
               </Alert>
             )}

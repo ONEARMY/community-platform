@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 import { useLocation } from 'react-router';
 import { getSupportedModules } from 'src/modules';
+import { navLabels } from 'src/pages/common/labels';
 import { getNavigation } from 'src/pages/PageList';
 import { Flex } from 'theme-ui';
 
@@ -21,7 +22,7 @@ export const MenuDesktop = () => {
   return (
     <Flex
       as="nav"
-      aria-label="Main"
+      aria-label={navLabels.main}
       sx={{ alignItems: 'center', gap: '16px', display: ['none', 'none', 'flex'] }}
     >
       {navigation.map((entry) =>

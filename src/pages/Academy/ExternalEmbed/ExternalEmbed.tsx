@@ -75,7 +75,7 @@ const ExternalEmbed = ({ src }: IProps) => {
           height: '100%',
           width: '100%',
         }}
-        title="precious plastic academy"
+        title="Precious Plastic Academy"
       />
     </div>
   );

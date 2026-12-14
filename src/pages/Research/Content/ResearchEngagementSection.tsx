@@ -4,6 +4,8 @@ import type { ResearchItem } from 'oa-shared';
 import { useState } from 'react';
 import { trackEvent } from 'src/common/Analytics';
 import { DonationRequestModalContainer } from 'src/common/DonationRequestModalContainer';
+import { contentLabels } from 'src/pages/common/labels';
+import { researchPageLabels } from 'src/pages/Research/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useSubscription } from 'src/stores/Subscription/useSubscription';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
@@ -44,8 +46,8 @@ const ResearchEngagementSection = observer(({ research }: ResearchEngagementSect
               isLoggedIn={!!profile}
               onFollowClick={() => toggleSubscription()}
               isFollowing={isSubscribed}
-              tooltipFollow="Follow to be notified about new updates"
-              tooltipUnfollow="Unfollow to stop being notified about new updates"
+              tooltipFollow={researchPageLabels.followUpdates}
+              tooltipUnfollow={researchPageLabels.unfollowUpdates}
               surface="solid"
             />
             {research.author?.profileType?.isSpace && research.author?.donationsEnabled && (
@@ -69,7 +71,7 @@ const ResearchEngagementSection = observer(({ research }: ResearchEngagementSect
                     setIsDonationModalOpen(true);
                   }}
                 >
-                  Support the author
+                  {contentLabels.supportAuthor}
                 </Button>
               </>
             )}

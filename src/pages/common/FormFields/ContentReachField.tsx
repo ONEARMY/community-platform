@@ -15,7 +15,7 @@ export const ContentReachField = (props: IProps) => {
   const name = 'contentReach';
 
   const description = shouldDisableContentReach
-    ? 'This field is disabled as the news has already been published'
+    ? "You can't change this after the news is published."
     : undefined;
 
   const contentReachOptions: SelectValue[] = contentReachSettings.map((option) => ({

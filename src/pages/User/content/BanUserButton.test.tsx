@@ -54,10 +54,10 @@ describe('BanUserButton', () => {
     expect(button).toHaveAttribute('aria-disabled', 'true');
 
     await user.tab();
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Cannot ban your own profile');
+    expect(await screen.findByRole('tooltip')).toHaveTextContent("You can't ban your own profile");
 
     await user.click(button);
-    expect(screen.queryByText('Ban User - This action will:')).not.toBeInTheDocument();
+    expect(screen.queryByText('Ban this user? This will:')).not.toBeInTheDocument();
   });
 
   it('should not render when user lacks permission', () => {
@@ -153,7 +153,7 @@ describe('BanUserButton', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('Confirm.modal: Modal')).toBeInTheDocument();
-      expect(screen.getByText(/Ban User - This action will:/)).toBeInTheDocument();
+      expect(screen.getByText('Ban this user? This will:')).toBeInTheDocument();
     });
   });
 

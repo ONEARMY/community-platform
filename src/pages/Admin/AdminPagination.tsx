@@ -2,6 +2,10 @@ import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 
+const PREVIOUS = 'Previous';
+
+const NEXT = 'Next';
+
 interface IProps {
   page: number;
   totalPages: number;
@@ -37,12 +41,12 @@ export function AdminPagination({ page, totalPages }: IProps) {
             render={<Link to={pageLink(page - 1)} />}
           >
             <ChevronLeftIcon className="size-4 mr-1" />
-            Previous
+            {PREVIOUS}
           </Button>
         ) : (
           <Button variant="outline" size="sm" disabled>
             <ChevronLeftIcon className="size-4 mr-1" />
-            Previous
+            {PREVIOUS}
           </Button>
         )}
         {hasNext ? (
@@ -52,12 +56,12 @@ export function AdminPagination({ page, totalPages }: IProps) {
             nativeButton={false}
             render={<Link to={pageLink(page + 1)} />}
           >
-            Next
+            {NEXT}
             <ChevronRightIcon className="size-4 ml-1" />
           </Button>
         ) : (
           <Button variant="outline" size="sm" disabled>
-            Next
+            {NEXT}
             <ChevronRightIcon className="size-4 ml-1" />
           </Button>
         )}

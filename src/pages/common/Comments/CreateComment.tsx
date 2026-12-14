@@ -13,6 +13,10 @@ import { Avatar, AvatarImage } from '@/components/ui/avatar';
 
 import './CreateComment.css';
 
+const LEAVE_COMMENT = 'Leave a comment';
+
+const GREETING = 'Hi there!';
+
 interface IProps {
   onSubmit: (value: string) => void;
   sourceType: DiscussionContentType;
@@ -27,8 +31,8 @@ interface IProps {
 
 export const CreateComment = observer((props: IProps) => {
   const { onSubmit, isLoading, isReply, sx } = props;
-  const placeholder = (!isReply && props.placeholder) || 'Leave your questions or feedback...';
-  const buttonLabel = isReply ? 'Leave a reply' : props.buttonLabel || 'Leave a comment';
+  const placeholder = (!isReply && props.placeholder) || 'Leave your questions or feedback';
+  const buttonLabel = isReply ? 'Leave a reply' : props.buttonLabel || LEAVE_COMMENT;
   const logInPrompt = (!isReply && props.logInPrompt) || 'Log in to leave a comment';
   const incompleteProfilePrompt =
     (!isReply && props.incompleteProfilePrompt) || 'Complete your profile to leave a comment';
@@ -113,7 +117,7 @@ export const CreateComment = observer((props: IProps) => {
                       value={comment}
                       maxLength={MAX_COMMENT_LENGTH}
                       onChange={(event) => onChange(event)}
-                      aria-label="Comment"
+                      aria-label={LEAVE_COMMENT}
                       data-cy={isReply ? 'reply-form' : 'comments-form'}
                       placeholder={placeholder}
                       rows={1}
@@ -178,7 +182,7 @@ const LoginPrompt = ({ isReply, label }: { isReply?: boolean; label: string }) =
   return (
     <Box sx={{ padding: [3, 4] }}>
       <Text data-cy="comments-login-prompt">
-        {isReply ? 'You could reply here.' : 'Hi there!'}{' '}
+        {isReply ? 'Want to reply?' : GREETING}{' '}
         <ReturnPathLink
           to="/sign-in"
           style={{
@@ -186,7 +190,7 @@ const LoginPrompt = ({ isReply, label }: { isReply?: boolean; label: string }) =
             color: 'inherit',
           }}
         >
-          {isReply ? 'But first you need to login' : label}
+          {isReply ? 'Log in first' : label}
         </ReturnPathLink>
       </Text>
     </Box>
@@ -197,7 +201,7 @@ const IncompleteProfilePrompt = ({ isReply, label }: { isReply?: boolean; label:
   return (
     <Box sx={{ padding: [3, 4] }}>
       <Text data-cy="comments-incomplete-profile-prompt">
-        {isReply ? 'Before replying' : 'Hi there!'}{' '}
+        {isReply ? 'Before replying,' : GREETING}{' '}
         <Link
           to="/settings/profile"
           style={{

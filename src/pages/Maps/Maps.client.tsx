@@ -37,7 +37,7 @@ const MapsPage = () => {
     lng: 19.0,
   });
   const [selectedPin, selectPin] = useState<MapPin | null | undefined>(undefined);
-  const [loadingMessage, setLoadingMessage] = useState<string>('Loading...');
+  const [loadingMessage, setLoadingMessage] = useState<string>('Loading…');
   const [isMobile, setIsMobile] = useState(false);
   const [zoom, setZoom] = useState<number>(2);
   const [mapRef, setMapRef] = useState<LeafletMap | null>(null);

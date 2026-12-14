@@ -34,7 +34,7 @@ describe('sign-in route', () => {
       </ThemeProvider>,
     );
 
-    const link = await screen.findByText('Forgotten password?');
+    const link = await screen.findByText('Forgotten your password?');
     expect(link).toHaveAttribute('data-cy', 'lost-password');
     expect(link).toHaveAttribute('href', '/reset-password');
 

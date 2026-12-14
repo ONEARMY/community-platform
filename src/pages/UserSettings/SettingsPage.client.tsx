@@ -3,6 +3,7 @@ import type { availableGlyphs } from 'oa-components';
 import { useContext, useMemo } from 'react';
 import { useLocation } from 'react-router';
 import { isModuleSupported, MODULE } from 'src/modules';
+import { completeProfileLabels } from 'src/pages/UserSettings/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Box, Flex, Text } from 'theme-ui';
 import { Tabs } from '@/components/ui/tabs';
@@ -37,11 +38,8 @@ export const SettingsPage = observer(() => {
         ...SETTINGS_TABS.find((t) => t.route === '/settings/profile')!,
         header: isComplete === false && (
           <Flex sx={{ gap: 2, flexDirection: 'column' }} data-cy="CompleteProfileHeader">
-            <Text as="h3">✏️ Complete your profile</Text>
-            <Text>
-              In order to post comments or create content, we'd like you to share something about
-              yourself.
-            </Text>
+            <Text as="h3">{completeProfileLabels.heading}</Text>
+            <Text>To comment or post, share a little about yourself first.</Text>
             {missingFields && missingFields.length > 0 && (
               <Text>
                 Missing required fields:

@@ -66,10 +66,15 @@ Read [docs/design-guidance.md](./docs/design-guidance.md) before designing or ch
 
 Read [docs/tone-of-voice.md](./docs/tone-of-voice.md) before writing or changing any text people see: labels, buttons, headings, placeholders, toasts, errors, empty pages, emails.
 
-- **Never write interface text inline in a component.** Put it in the feature's `labels.ts` and import it. See [Where text lives](./docs/tone-of-voice.md#where-text-lives).
+- **Put text where it reads most easily.** See [Where text lives](./docs/tone-of-voice.md#where-text-lives).
+  - Used in more than one file with the same meaning: put it in a `labels.ts` and import it.
+  - Used once: write it inline where it's used.
+  - Used more than once in one file: put it in a constant at the top of that file.
+  - Longer than a sentence: keep it inline where it's used, so it reads as prose.
 - Follow [Words we use](./docs/tone-of-voice.md#words-we-use) exactly: "log in" not "sign in", "map pin" not "location", "organisation" not "organization", "project" not "guide".
 - Sentence case, UK spelling, no emoji, no slang. Sentences under 15 words.
 - Match the energy to the moment with [Tone by situation](./docs/tone-of-voice.md#tone-by-situation). Errors say what happened and how to fix it. Deletes ask a question and say what it means.
+- **Tests check text differently by type.** Unit tests import the label when the text is in a `labels.ts`, like `getByText(listing.noQuestions)`, and use the literal text otherwise. E2E tests check the exact text people see, like `cy.contains('No questions yet. Ask the first one!')`.
 - If you change copy that a unit or e2e test looks for, update the test in the same PR.
 
 ## Code style

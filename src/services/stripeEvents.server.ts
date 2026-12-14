@@ -3,6 +3,7 @@ import type Stripe from 'stripe';
 export type SubscriptionChanges = {
   cancel_at?: number | null;
   status?: Stripe.Subscription.Status;
+  schedule?: string | null;
   items?: { data?: Array<{ price?: { product?: string } }> };
 };
 
@@ -18,6 +19,35 @@ export const cancellationReversed = (
   subscription: CancellableSubscription,
   changes: SubscriptionChanges | undefined,
 ) => subscription.cancel_at === null && !!changes?.cancel_at;
+
+type StatusedSubscription = Pick<Stripe.Subscription, 'status'>;
+
+export const pauseStarted = (
+  subscription: StatusedSubscription,
+  changes: SubscriptionChanges | undefined,
+) => subscription.status === 'paused' && !!changes?.status && changes.status !== 'paused';
+
+export const pauseEnded = (
+  subscription: StatusedSubscription,
+  changes: SubscriptionChanges | undefined,
+) => changes?.status === 'paused' && subscription.status !== 'paused';
+
+type ScheduledSubscription = Pick<Stripe.Subscription, 'status' | 'schedule'>;
+
+export const pauseScheduled = (
+  subscription: ScheduledSubscription,
+  changes: SubscriptionChanges | undefined,
+) =>
+  subscription.status === 'active' &&
+  !!subscription.schedule &&
+  !!changes &&
+  'schedule' in changes &&
+  !changes.schedule;
+
+export const scheduledPauseCancelled = (
+  subscription: ScheduledSubscription,
+  changes: SubscriptionChanges | undefined,
+) => subscription.status === 'active' && !subscription.schedule && !!changes?.schedule;
 
 const NEVER_PAID_STATUSES: Stripe.Subscription.Status[] = ['incomplete', 'incomplete_expired'];
 

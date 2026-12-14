@@ -57,7 +57,9 @@ export const OrganisationApplicationForm = ({ profileTypes }: IProps) => {
       profileStore.update(profile);
       navigate(`/u/${profile.username}`);
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Failed to submit application');
+      setSubmitError(
+        error instanceof Error ? error.message : "We couldn't send your application. Try again.",
+      );
     }
   };
 
@@ -85,7 +87,11 @@ export const OrganisationApplicationForm = ({ profileTypes }: IProps) => {
             form.change('coverImages', uploadedImages);
           } catch (error) {
             console.error('Error uploading picture:', error);
-            setCoverError(error instanceof Error ? error.message : 'Error uploading picture');
+            setCoverError(
+              error instanceof Error
+                ? error.message
+                : "We couldn't upload that picture. Try again.",
+            );
           } finally {
             setIsUploading(false);
           }
@@ -113,7 +119,7 @@ export const OrganisationApplicationForm = ({ profileTypes }: IProps) => {
                       />
                     ))}
                   </div>
-                  <h1 className="text-2xl font-semibold">One last step!</h1>
+                  <h1 className="text-2xl font-semibold">One last step</h1>
                   <p className="text-muted-foreground">
                     <span className="inline-block">
                       This info will help us verify {activityClause}.
@@ -131,7 +137,7 @@ export const OrganisationApplicationForm = ({ profileTypes }: IProps) => {
                       <div className="flex flex-col gap-1">
                         <h2 className="text-2xl font-semibold">Application form</h2>
                         <p className="text-sm text-muted-foreground">
-                          This info will be then shown in your public profile.
+                          We'll show this info on your public profile.
                         </p>
                       </div>
                     </div>
@@ -198,7 +204,7 @@ export const OrganisationApplicationForm = ({ profileTypes }: IProps) => {
                         data-cy="username"
                         name="username"
                         component={TextInputField}
-                        placeholder="your username"
+                        placeholder="Your username"
                         validate={composeValidators(required, noSpecialCharacters)}
                         validateFields={[]}
                       />
@@ -206,17 +212,17 @@ export const OrganisationApplicationForm = ({ profileTypes }: IProps) => {
 
                     <div className="flex flex-col gap-1.5">
                       <Label htmlFor="displayName" size="base">
-                        Display Name <span className="text-destructive">*</span>
+                        Display name <span className="text-destructive">*</span>
                       </Label>
                       <p className="text-sm text-muted-foreground">
-                        Shown on your profile page. You can use spaces and everything!
+                        Shown on your profile. You can use spaces.
                       </p>
                       <Field
                         id="displayName"
                         data-cy="displayName"
                         name="displayName"
                         component={TextInputField}
-                        placeholder="Pick a name to display on your profile"
+                        placeholder="Pick a name to show on your profile"
                         validate={required}
                         validateFields={[]}
                       />
@@ -237,7 +243,7 @@ export const OrganisationApplicationForm = ({ profileTypes }: IProps) => {
                         component={TextareaField}
                         showCharacterCount
                         maxLength={ORGANISATION_DESCRIPTION_MAX_LENGTH}
-                        placeholder="Write description..."
+                        placeholder="What does your organisation do?"
                         validate={required}
                         validateFields={[]}
                       />
@@ -248,7 +254,7 @@ export const OrganisationApplicationForm = ({ profileTypes }: IProps) => {
                         Website or social media
                       </Label>
                       <p className="text-sm text-muted-foreground">
-                        In case you have some online presence, link it here.
+                        If you have a website or social media, link it here.
                       </p>
                       <Field
                         id="website"
@@ -267,7 +273,7 @@ export const OrganisationApplicationForm = ({ profileTypes }: IProps) => {
                         <span className="text-destructive">*</span>
                       </Label>
                       <p className="text-sm text-muted-foreground">
-                        They help us to evaluate {activityClause}.
+                        They help us check {activityClause}.
                       </p>
                       {coverError && (
                         <p data-cy="cover-error" className="text-sm text-destructive">
@@ -280,7 +286,7 @@ export const OrganisationApplicationForm = ({ profileTypes }: IProps) => {
                             <MultipleImageInput
                               images={coverImages}
                               maxImages={MAX_ORGANISATION_COVER_IMAGES}
-                              buttonLabel={`Upload 1-${MAX_ORGANISATION_COVER_IMAGES} pictures`}
+                              buttonLabel={`Upload 1–${MAX_ORGANISATION_COVER_IMAGES} pictures`}
                               isUploading={isUploading}
                               onFilesSelect={handleFilesSelect}
                               onDelete={handleImageDelete}

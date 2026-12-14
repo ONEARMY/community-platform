@@ -103,7 +103,7 @@ export const MapFilterList = ({ onClose }: MapFilterListProps) => {
           </MapFilterListWrapper>
         )}
         {mapState.allTags && mapState.allTags.length > 0 && (
-          <MapFilterListWrapper title="Spaces activities">
+          <MapFilterListWrapper title="Space activities">
             {visibleTags && visibleTags.length > 0 ? (
               visibleTags.map((tag) => (
                 <MapFilterListItem
@@ -148,7 +148,7 @@ export const MapFilterList = ({ onClose }: MapFilterListProps) => {
         )}
 
         {(mapState?.allProfileSettings?.length || 0) > 0 && (
-          <MapFilterListWrapper title="Profile Specifications">
+          <MapFilterListWrapper title="Profile specifications">
             {mapState?.allProfileSettings?.map((setting) => {
               return (
                 <Label key={setting} sx={{ alignItems: 'center', gap: 0 }}>
@@ -157,7 +157,7 @@ export const MapFilterList = ({ onClose }: MapFilterListProps) => {
                     defaultChecked={mapState.activeBadgeFilters?.includes(setting)}
                   />
                   {/* There is only 1 for now, so it's hardcoded. */}
-                  Open to Visitors
+                  Open to visitors
                 </Label>
               );
             })}

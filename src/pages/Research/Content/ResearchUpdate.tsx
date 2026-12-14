@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { ClientOnly } from 'remix-utils/client-only';
 import { DownloadWrapper } from 'src/common/DownloadWrapper';
 import CollapsableCommentSection from 'src/pages/common/Comments/CollapsableCommentSection';
+import { contentLabels } from 'src/pages/common/labels';
 import { formatImagesForGallery } from 'src/utils/formatImageListForGallery';
 import { Box, Card, Flex, Heading, Text } from 'theme-ui';
 import { DisplayDate } from '@/components/ui/display-date';
@@ -64,9 +65,9 @@ const ResearchUpdate = (props: IProps) => {
             }
             data-cy="DraftUpdateLabel"
           >
-            Draft Update
+            Draft update
           </TooltipTrigger>
-          <TooltipContent>Only visible to you (and other collaborators)</TooltipContent>
+          <TooltipContent>Only you and other collaborators can see this</TooltipContent>
         </Tooltip>
       )}
 
@@ -116,7 +117,7 @@ const ResearchUpdate = (props: IProps) => {
                 {isEditable && (
                   <Link to={'/research/' + slug + '/edit-update/' + update.id}>
                     <Button type="button" variant="primary" data-cy="edit-update">
-                      Edit
+                      {contentLabels.edit}
                     </Button>
                   </Link>
                 )}

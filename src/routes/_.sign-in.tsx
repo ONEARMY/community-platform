@@ -184,7 +184,7 @@ export default function Index() {
                         data-cy="no-account"
                         className="underline underline-offset-3 hover:no-underline"
                       >
-                        Sign-up here
+                        Sign up
                       </Link>
                     </p>
                   </CardHeader>
@@ -250,7 +250,7 @@ export default function Index() {
                         data-cy="lost-password"
                         className="underline underline-offset-3 hover:no-underline"
                       >
-                        Forgotten password?
+                        Forgotten your password?
                       </Link>
                     </p>
 

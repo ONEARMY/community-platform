@@ -1,7 +1,7 @@
 import { observer } from 'mobx-react';
 import { Button, Icon } from 'oa-components';
 import { useEffect, useState } from 'react';
-import { headings } from 'src/pages/UserSettings/labels';
+import { buttons } from 'src/pages/UserSettings/labels';
 import { stripeService } from 'src/services/stripeService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Flex, Heading, Image, Text } from 'theme-ui';
@@ -56,8 +56,8 @@ export const SettingsPageAccount = observer(() => {
       }}
     >
       <Flex sx={{ flexDirection: 'column', gap: 1 }}>
-        <Heading as="h2">{headings.accountSettings}</Heading>
-        <Text variant="quiet">Here you can manage the core settings of your account.</Text>
+        <Heading as="h2">Account settings</Heading>
+        <Text variant="quiet">Manage the core settings of your account.</Text>
       </Flex>
 
       {hasSubscription && (
@@ -91,7 +91,7 @@ export const SettingsPageAccount = observer(() => {
                 Manage your subscription
               </Heading>
               <Text variant="quiet">
-                Update your payment method, view invoices, or cancel your subscription.
+                Update your payment method, view invoices or cancel your subscription.
               </Text>
             </Flex>
           </Flex>
@@ -102,7 +102,7 @@ export const SettingsPageAccount = observer(() => {
             disabled={isRedirecting}
             onClick={handleManageSubscription}
           >
-            {isRedirecting ? 'Redirecting...' : 'Manage subscription'}
+            {isRedirecting ? buttons.redirecting : buttons.manageSubscription}
           </Button>
         </Flex>
       )}

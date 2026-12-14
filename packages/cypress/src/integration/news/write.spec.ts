@@ -30,8 +30,8 @@ describe('[News.Write]', () => {
 
     cy.step('Can add draft news');
     cy.get('[data-cy=draft]').click();
-    cy.expectToast('Draft news saved');
-    cy.visitToastLink('View draft news');
+    cy.expectToast('Draft saved.');
+    cy.visitToastLink('View draft');
     cy.url().should('include', initialExpectedSlug);
 
     cy.step('Can get to drafts');
@@ -84,7 +84,7 @@ describe('[News.Write]', () => {
 
     cy.step('All ready for a discussion');
     cy.get('[data-cy=DiscussionTitle]').contains('Start the discussion');
-    cy.get('[data-cy=follow-button]').contains('Following Comments');
+    cy.get('[data-cy=follow-button]').contains('Following comments');
 
     cy.step('Notification generated for update');
     cy.waitForUnreadNotification();
@@ -129,7 +129,7 @@ describe('[News.Write]', () => {
     cy.contains(initialNewsBodyOne);
     cy.contains(initialNewsBodyTwo);
     cy.contains(initialNewsBodyThree);
-    cy.get('[data-cy=follow-button]').first().should('contain', 'Following Comments');
+    cy.get('[data-cy=follow-button]').first().should('contain', 'Following comments');
 
     cy.step('Can access the news with the previous slug');
     cy.visit(initialExpectedSlug);

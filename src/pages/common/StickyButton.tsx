@@ -30,7 +30,7 @@ export const StickyButton = () => {
     >
       <a target="_blank" rel="noopener noreferrer" href={href} data-cy="feedback">
         <Button type="button" sx={{ display: ['none', 'inherit'] }} variant="primary" icon="update">
-          <Text>Report a Problem</Text>
+          <Text>Report a problem</Text>
         </Button>
 
         <Button

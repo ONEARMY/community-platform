@@ -89,7 +89,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
   if (!token) {
     return data<EmailConfirmationActionData>(
-      { error: 'Your reset link is invalid' },
+      { error: "This link doesn't work. Ask for a new one below." },
       { status: 400, headers },
     );
   }
@@ -101,7 +101,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
   if (!tokenVerification.data.user) {
     return data<EmailConfirmationActionData>(
-      { error: 'Your link has expired or is invalid', canResend: true },
+      { error: 'This link has expired. Ask for a new one below.', canResend: true },
       { status: 400, headers },
     );
   }
@@ -246,7 +246,7 @@ export default function Index() {
                               >
                                 {loaderData.isOrganisation
                                   ? 'Continue with the application form'
-                                  : 'Confirm Email'}
+                                  : 'Confirm email'}
                               </Button>
                             </Flex>
                           )}

@@ -3,6 +3,8 @@ import { Box, Flex, Image } from 'theme-ui';
 import { Username } from '@/components/ui/username';
 import { REMAKE_IMAGE_ASPECT_RATIO } from './constants';
 
+const REMAKE_BY = (name: string) => `Remake by ${name}`;
+
 interface IProps {
   remake: Remake;
   onClick: () => void;
@@ -26,7 +28,7 @@ export const RemakeCard = ({ remake, onClick }: IProps) => {
         <Image
           loading="lazy"
           src={remake.images[0]?.publicUrl}
-          alt={`Remake by ${remake.author?.username || 'a community member'}`}
+          alt={REMAKE_BY(remake.author?.username || 'a community member')}
           sx={{
             width: '100%',
             aspectRatio: REMAKE_IMAGE_ASPECT_RATIO,

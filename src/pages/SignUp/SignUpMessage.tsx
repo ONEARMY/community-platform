@@ -23,9 +23,9 @@ const SignUpMessagePage = ({ email, isOrganisation = false }) => {
         <Card variant="outline" className="-translate-y-5">
           <CardContent gap="sm" className="mt-2 flex flex-col">
             {isOrganisation && <Stepper steps={ORGANISATION_SIGNUP_STEPS} activeStep={1} />}
-            <h1 className="text-center text-2xl font-semibold">Yay! Welcome to One Army!</h1>
+            <h1 className="text-center text-2xl font-semibold">Welcome to One Army!</h1>
             <p className="text-center text-muted-foreground">
-              Before you dive in, please confirm you email through the link we've sent to{' '}
+              Before you dive in, confirm your email with the link we've sent to{' '}
               <span className="highlight-marker px-1">{email}</span>
             </p>
           </CardContent>

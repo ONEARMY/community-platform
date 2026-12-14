@@ -3,6 +3,7 @@ import { ContentStatistics } from 'oa-components';
 import { PremiumTier, type ResearchItem } from 'oa-shared';
 import { ClientOnly } from 'remix-utils/client-only';
 import { userHasPremiumTier } from 'src/common/PremiumTierWrapper';
+import { researchPageLabels } from 'src/pages/Research/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useSubscription } from 'src/stores/Subscription/useSubscription';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
@@ -48,8 +49,8 @@ const ResearchFooter = observer(({ research }: ResearchFooterProps) => {
                 isFollowing={isSubscribed}
                 isLoggedIn={!!profile}
                 onFollowClick={toggleSubscription}
-                tooltipFollow="Follow to be notified about new updates"
-                tooltipUnfollow="Unfollow to stop being notified about new updates"
+                tooltipFollow={researchPageLabels.followUpdates}
+                tooltipUnfollow={researchPageLabels.unfollowUpdates}
               />
             </>
           )}

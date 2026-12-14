@@ -2,13 +2,15 @@ import type { MediaWithPublicUrl } from 'oa-shared';
 import { type ChangeEvent, useRef, useState } from 'react';
 import { useField } from 'react-final-form';
 import { logger } from 'src/logger';
-import { avatarField, fields } from 'src/pages/UserSettings/labels';
+import { fields } from 'src/pages/UserSettings/labels';
 import { storageService } from 'src/services/storageService';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import EditIcon from '@/components/ui/icons/edit.svg?react';
 import { Spinner } from '@/components/ui/spinner';
 import { SettingsField } from '../elements';
+
+const CHANGE = 'Change avatar';
 
 const ACCEPTED_FORMATS = '.jpeg,.jpg,.png,.gif,.svg,.webp';
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -34,11 +36,11 @@ export const ProfileAvatarField = ({ profileId, displayName }: IProps) => {
       return;
     }
     if (!file.type.startsWith('image/')) {
-      setError(avatarField.invalid);
+      setError("That file isn't an image we can use. Try a JPG, PNG, GIF, SVG or WebP file.");
       return;
     }
     if (file.size > MAX_FILE_SIZE) {
-      setError(avatarField.tooLarge);
+      setError('That image is too big. Choose one under 10MB.');
       return;
     }
 
@@ -48,7 +50,7 @@ export const ProfileAvatarField = ({ profileId, displayName }: IProps) => {
       input.onChange(await storageService.imageUpload(profileId, 'profiles', file));
     } catch (uploadError) {
       logger.error('Error uploading photo:', uploadError);
-      setError(avatarField.uploadFailed);
+      setError("We couldn't upload the image. Try again.");
     } finally {
       setIsUploading(false);
     }
@@ -83,7 +85,7 @@ export const ProfileAvatarField = ({ profileId, displayName }: IProps) => {
           )}
           <button
             type="button"
-            aria-label={avatarField.change}
+            aria-label={CHANGE}
             onClick={openPicker}
             disabled={isUploading}
             className="absolute right-0 bottom-0 hidden size-7 cursor-pointer items-center justify-center rounded-full bg-softblue hover:bg-highlight-hover sm:flex"
@@ -98,7 +100,7 @@ export const ProfileAvatarField = ({ profileId, displayName }: IProps) => {
           disabled={isUploading}
           className="sm:hidden"
         >
-          {avatarField.change}
+          {CHANGE}
         </Button>
       </div>
     </SettingsField>

@@ -1,7 +1,6 @@
 import { faker } from '@faker-js/faker';
 
 import { MESSAGE_MAX_CHARACTERS } from '../../../../src/pages/User/constants';
-import { contact } from '../../../../src/pages/User/labels';
 import { MOCK_DATA } from '../data';
 import { UserMenuItem } from '../support/commandsUi';
 import { generateNewUserDetails, getTenantUser } from '../utils/TestUtils';
@@ -79,7 +78,7 @@ describe('[Profile]', () => {
 
       cy.get('[data-cy=message]').type(message, { delay: 0 });
       cy.get('[data-cy=contact-submit]').click();
-      cy.contains(contact.successMessage);
+      cy.contains("Message sent. We've emailed it to them.");
 
       cy.step('Can opt-out of being contacted');
       cy.logout();

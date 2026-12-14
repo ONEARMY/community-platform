@@ -22,7 +22,7 @@ export const CommentDisplay = ({ comment, menuActions, footerActions }: IProps) 
   if (comment.deleted) {
     return (
       <div className={cn('mb-2 text-muted-foreground', highlight)} data-cy="deletedComment">
-        [The original comment got deleted]
+        [The original comment was deleted]
       </div>
     );
   }

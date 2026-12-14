@@ -3,6 +3,7 @@ import { MemberBadge } from 'oa-components';
 import type { Profile } from 'oa-shared';
 import { UserRole } from 'oa-shared';
 import DefaultMemberImage from 'src/assets/images/default_member.svg';
+import { profileLabels } from 'src/pages/User/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { shortFormatNumber } from 'src/utils/helpers';
 import { Avatar, AvatarImage } from '@/components/ui/avatar';
@@ -76,7 +77,7 @@ export const ProfileHeader = ({ user, location, onContact, children }: IProps) =
             {showViews && (
               <li data-testid="profile-views-stat" className={stat}>
                 <EyeIcon aria-hidden="true" className="size-4 shrink-0" />
-                {shortFormatNumber(user.totalViews)} Views
+                {shortFormatNumber(user.totalViews)} {profileLabels.views}
               </li>
             )}
           </ul>
@@ -116,8 +117,9 @@ export const ProfileHeader = ({ user, location, onContact, children }: IProps) =
           <p className="m-0 text-sm whitespace-pre-wrap text-muted-foreground">{about}</p>
         ) : (
           <p className="m-0 text-sm text-muted-foreground italic">
-            Looks like {type?.isSpace ? 'this space' : 'this user'} hasn't gotten around to filling
-            this in yet...
+            {type?.isSpace
+              ? "Looks like this space hasn't filled this in yet."
+              : "Looks like this user hasn't filled this in yet."}
           </p>
         )}
 

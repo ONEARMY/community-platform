@@ -7,7 +7,6 @@ import { Card, Flex, Heading } from 'theme-ui';
 import { Spinner } from '@/components/ui/spinner';
 import useDrafts from '../common/Drafts/useDraftsSupabase';
 import { ITEMS_PER_PAGE } from './constants';
-import { listing } from './labels';
 import { QuestionListHeader } from './QuestionListHeader';
 import { QuestionListItem } from './QuestionListItem';
 import type { QuestionSortOption } from './QuestionSortOptions';
@@ -88,7 +87,7 @@ export const QuestionListing = () => {
 
       {questions?.length === 0 && !isFetching && (
         <Heading as="h1" sx={{ marginTop: 4 }}>
-          {listing.noQuestions}
+          No questions yet. Ask the first one!
         </Heading>
       )}
 

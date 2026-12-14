@@ -33,10 +33,10 @@ describe('[Questions.Discussions]', () => {
     cy.step('Can add comment');
     cy.visit(questionPath);
     cy.contains('Start the discussion');
-    cy.get('[data-cy=follow-button]').should('contain', 'Follow Comments');
+    cy.get('[data-cy=follow-button]').should('contain', 'Follow comments');
     cy.addComment(newComment);
     cy.reload();
-    cy.get('[data-cy=follow-button]').should('contain', 'Following Comments');
+    cy.get('[data-cy=follow-button]').should('contain', 'Following comments');
 
     cy.step('Can edit their comment');
     cy.editDiscussionItem('CommentItem', newComment, updatedNewComment);

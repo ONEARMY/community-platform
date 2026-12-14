@@ -6,6 +6,7 @@ import { isBlockedRegion } from 'src/services/geoBlock.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import { getSecret } from 'src/services/secretsService.server';
 import { methodNotAllowedError } from 'src/utils/httpException';
+import type Stripe from 'stripe';
 import { StripeServiceServer } from '../services/stripeService.server';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -26,6 +27,13 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
   try {
     const subscription = await StripeServiceServer.getSubscription(customerId);
+    const pauseScheduledAt =
+      typeof subscription?.schedule === 'string'
+        ? await StripeServiceServer.getScheduledPauseAt(subscription.schedule).catch((error) => {
+            logger.error('Error fetching scheduled pause:', error);
+            return null;
+          })
+        : null;
     return Response.json(
       {
         hasSubscription: !!subscription,
@@ -34,6 +42,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
               status: subscription.status,
               cancelAtPeriodEnd: subscription.cancel_at_period_end,
               cancelAt: subscription.cancel_at,
+              pausedAt: subscription.status_details?.paused?.transitioned_at ?? null,
+              pauseScheduledAt,
             }
           : null,
       },
@@ -42,6 +52,81 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   } catch (error) {
     logger.error('Error fetching subscription:', error);
     return Response.json({ hasSubscription: false }, { headers, status: 200 });
+  }
+};
+
+const pauseMembership = async (subscription: Stripe.Subscription, headers: Headers) => {
+  if (subscription.status !== 'active' || subscription.cancel_at || subscription.schedule) {
+    return Response.json(
+      { error: FRIENDLY_MESSAGES['supporter/not-pausable'] },
+      { headers, status: 409 },
+    );
+  }
+
+  await StripeServiceServer.pauseAtPeriodEnd(subscription);
+  return Response.json({}, { headers, status: 200 });
+};
+
+const resumeMembership = async (subscription: Stripe.Subscription, headers: Headers) => {
+  const scheduleId = typeof subscription.schedule === 'string' ? subscription.schedule : null;
+
+  if (
+    subscription.status === 'active' &&
+    scheduleId &&
+    (await StripeServiceServer.getScheduledPauseAt(scheduleId))
+  ) {
+    await StripeServiceServer.cancelScheduledPause(scheduleId);
+    return Response.json({}, { headers, status: 200 });
+  }
+
+  if (subscription.status !== 'paused') {
+    return Response.json(
+      { error: FRIENDLY_MESSAGES['supporter/not-paused'] },
+      { headers, status: 409 },
+    );
+  }
+
+  const result = await StripeServiceServer.resumeSubscription(subscription);
+  if (!result.resumed) {
+    const reason = result.paymentUrl
+      ? 'supporter/resume-payment-incomplete'
+      : 'supporter/resume-no-payment-method';
+
+    return Response.json(
+      { error: FRIENDLY_MESSAGES[reason], paymentUrl: result.paymentUrl },
+      { headers, status: 402 },
+    );
+  }
+
+  return Response.json({}, { headers, status: 200 });
+};
+
+const changeMembership = async (
+  actionType: 'pause' | 'resume',
+  authId: string,
+  stripeService: StripeServiceServer,
+  headers: Headers,
+) => {
+  try {
+    const customerId = await stripeService.getCustomerByAuthId(authId);
+    const subscription = customerId ? await StripeServiceServer.getSubscription(customerId) : null;
+
+    if (!subscription) {
+      return Response.json(
+        { error: FRIENDLY_MESSAGES['supporter/no-membership'] },
+        { headers, status: 404 },
+      );
+    }
+
+    return actionType === 'pause'
+      ? await pauseMembership(subscription, headers)
+      : await resumeMembership(subscription, headers);
+  } catch (error) {
+    logger.error(error);
+    return Response.json(
+      { error: FRIENDLY_MESSAGES['supporter/membership-change-failed'] },
+      { headers, status: 500 },
+    );
   }
 };
 
@@ -68,6 +153,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   }
 
   const stripeService = new StripeServiceServer(client);
+
+  if (actionType === 'pause' || actionType === 'resume') {
+    return changeMembership(actionType, claims.data!.claims!.sub, stripeService, headers);
+  }
 
   try {
     if (actionType === 'elements_subscription') {

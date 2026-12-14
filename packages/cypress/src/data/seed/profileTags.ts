@@ -1,4 +1,4 @@
-import type { DBProfileTag } from '../../models/profileTag';
+import type { DBProfileTag } from 'oa-shared';
 
 export const profileTags: Partial<DBProfileTag>[] = [
   {

@@ -5,12 +5,14 @@ import type {
   DBAuthorVotes,
   DBMedia,
   DBProfile,
+  Json,
   Moderation,
   ProfileDTO,
 } from 'oa-shared';
 import { AdminOrganisation } from 'oa-shared';
 import { ProfileFactory } from 'src/factories/profileFactory.server';
 import { logger } from 'src/logger';
+import { IDENTITY_FIELDS, IdentityServiceServer } from 'src/services/identityService.server';
 import { escapeFilterValue } from 'src/utils/helpers';
 
 type CreateOrganisationProfileArgs = {
@@ -31,6 +33,7 @@ export class ProfileServiceServer {
       .from('profiles')
       .select(
         `*,
+        ${IDENTITY_FIELDS},
         badges:profile_badges_relations(
           profile_badges(
             id,
@@ -67,6 +70,7 @@ export class ProfileServiceServer {
       .from('profiles')
       .select(
         `*,
+        ${IDENTITY_FIELDS},
         badges:profile_badges_relations(
           profile_badges(
             id,
@@ -113,11 +117,8 @@ export class ProfileServiceServer {
       .from('profiles')
       .select(
         `id,
-        username,
-        display_name,
-        photo,
         cover_images,
-        country,
+        ...identities!inner(username,display_name,photo,country),
         tags:profile_tags_relations(
           profile_tags(
             id,
@@ -145,7 +146,7 @@ export class ProfileServiceServer {
           is_space
         )`,
       )
-      .in('username', usernames);
+      .in('identities.username', usernames);
 
     if (!data) {
       return null;
@@ -159,6 +160,7 @@ export class ProfileServiceServer {
       .from('profiles')
       .select(
         `*,
+        ${IDENTITY_FIELDS},
         badges:profile_badges_relations(
           profile_badges(
             id,
@@ -186,7 +188,7 @@ export class ProfileServiceServer {
           is_space
         )`,
       )
-      .eq('username', username)
+      .eq('identities.username', username)
       .single();
 
     if (!data) {
@@ -217,12 +219,13 @@ export class ProfileServiceServer {
   }
 
   async updateUsername(id: number, username: string) {
+    await new IdentityServiceServer(this.client).updateByProfileId(id, { username });
+
     const { data, error } = await this.client
       .from('profiles')
-      .update({ username })
-      .eq('id', id)
       .select(
         `*,
+        ${IDENTITY_FIELDS},
         tags:profile_tags_relations(
           profile_tags(
             id,
@@ -256,6 +259,7 @@ export class ProfileServiceServer {
       .eq('id', id)
       .select(
         `*,
+        ${IDENTITY_FIELDS},
         tags:profile_tags_relations(
           profile_tags(
             id,
@@ -306,7 +310,7 @@ export class ProfileServiceServer {
     let query = this.client
       .from('profiles')
       .select(
-        'id,username,display_name,about,moderation,moderation_feedback,created_at,type:profile_types(display_name)',
+        'id,...identities!inner(username,display_name,about),moderation,moderation_feedback,created_at,type:profile_types(display_name)',
         { count: 'exact' },
       )
       .not('moderation', 'is', null);
@@ -317,7 +321,9 @@ export class ProfileServiceServer {
 
     if (search) {
       const term = escapeFilterValue(search);
-      query = query.or(`username.ilike."%${term}%",display_name.ilike."%${term}%"`);
+      query = query.or(`username.ilike."%${term}%",display_name.ilike."%${term}%"`, {
+        referencedTable: 'identities',
+      });
     }
 
     const from = (page - 1) * pageSize;
@@ -355,22 +361,27 @@ export class ProfileServiceServer {
   }
 
   async createOrganisationProfile(values: CreateOrganisationProfileArgs) {
+    const created = await this.client.rpc('create_profile', {
+      p_auth_id: values.authId,
+      p_profile_type: values.profileTypeId,
+      p_username: values.username,
+      p_display_name: values.displayName,
+      p_about: values.about,
+      p_website: values.website ?? undefined,
+      p_cover_images: (values.coverImages as unknown as Json[]) ?? undefined,
+      p_photo: (values.coverImages?.[0] as unknown as Json) ?? undefined,
+      p_moderation: 'awaiting-moderation',
+    });
+
+    if (created.error) {
+      return { data: null, error: created.error };
+    }
+
     return await this.client
       .from('profiles')
-      .insert({
-        auth_id: values.authId,
-        tenant_id: process.env.TENANT_ID!,
-        username: values.username,
-        display_name: values.displayName,
-        about: values.about,
-        website: values.website,
-        cover_images: values.coverImages,
-        photo: values.coverImages?.[0] ?? null,
-        profile_type: values.profileTypeId,
-        moderation: 'awaiting-moderation',
-      })
       .select(
         `*,
+        ${IDENTITY_FIELDS},
         type:profile_types(
           id,
           name,
@@ -382,21 +393,24 @@ export class ProfileServiceServer {
           is_space
         )`,
       )
+      .eq('id', created.data)
       .single();
   }
 
   async updateProfile(id: number, values: ProfileDTO, resendApplication = false) {
     await this.updateTags(id, values.tagIds || []);
+    await new IdentityServiceServer(this.client).updateByProfileId(id, {
+      about: values.about,
+      country: values.country,
+      display_name: values.displayName,
+      website: values.website,
+      photo: values.photo as unknown as Json,
+    });
 
     const { data, error } = await this.client
       .from('profiles')
       .update({
-        about: values.about,
-        country: values.country,
-        display_name: values.displayName,
-        website: values.website,
         is_contactable: values.isContactable,
-        photo: values.photo,
         cover_images: values.coverImages,
         visitor_policy: values.visitorPreferencePolicy
           ? JSON.stringify({
@@ -409,6 +423,7 @@ export class ProfileServiceServer {
       .eq('id', id)
       .select(
         `*,
+        ${IDENTITY_FIELDS},
         tags:profile_tags_relations(
           profile_tags(
             id,
@@ -495,18 +510,21 @@ export class ProfileServiceServer {
       return;
     }
 
-    // Doesn't exist - create it (without username; user sets it in settings)
     const profileType = await this.client
       .from('profile_types')
       .select('id')
       .eq('is_space', false)
-      .limit(1);
-    const { error } = await this.client.from('profiles').insert({
-      auth_id: user.id,
-      display_name: '',
-      is_contactable: true,
-      profile_type: profileType.data?.at(0)?.id || null,
-      tenant_id: process.env.TENANT_ID!,
+      .limit(1)
+      .single();
+
+    if (!profileType.data) {
+      logger.error('No member profile type found');
+      return;
+    }
+
+    const { error } = await this.client.rpc('create_profile', {
+      p_auth_id: user.id,
+      p_profile_type: profileType.data.id,
     });
 
     if (error) {

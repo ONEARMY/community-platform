@@ -42,7 +42,7 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 
     const researchResult = await client
       .from('research')
-      .select('id,title,slug,collaborators,author:profiles(id, username)')
+      .select('id,title,slug,collaborators,author:profiles(id, ...identities!inner(username))')
       .eq('id', researchId)
       .single();
     const research = researchResult.data as unknown as DBResearchItem;

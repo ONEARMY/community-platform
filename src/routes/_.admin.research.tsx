@@ -31,7 +31,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       total_useful,
       collaborators,
       category:categories(name),
-      author:profiles!research_created_by_fkey(username, display_name)
+      author:profiles!research_created_by_fkey(...identities!inner(username,display_name))
     `,
       { count: 'exact' },
     )

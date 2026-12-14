@@ -16,7 +16,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const { data, error } = await client
     .from('useful_votes')
     .select(
-      `profiles(id, username, display_name, photo, country, type:profile_types(
+      `profiles(id, ...identities!inner(username,display_name,photo,country), type:profile_types(
             id,
             name,
             display_name,

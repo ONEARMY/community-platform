@@ -1,4 +1,4 @@
-import type { DBResearchItem } from '../../models/research';
+import type { DBResearchItem } from 'oa-shared';
 
 type ResearchSeed = Partial<DBResearchItem> & {
   created_by_username: string;

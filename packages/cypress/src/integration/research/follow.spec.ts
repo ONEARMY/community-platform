@@ -1,4 +1,4 @@
-import { users } from "oa-shared/mocks/data";
+import { users } from '../../data';
 import { getTenantUser } from "../../utils/TestUtils";
 
 describe('[Research]', () => {

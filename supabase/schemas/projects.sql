@@ -116,9 +116,9 @@ BEGIN
         p.total_views,
         (SELECT json_build_object(
           'id', prof.id,
-          'display_name', prof.display_name,
-          'username', prof.username,
-          'country', prof.country,
+          'display_name', ai.display_name,
+          'username', ai.username,
+          'country', ai.country,
           'badges', COALESCE(
             (SELECT json_agg(
               json_build_object(
@@ -134,7 +134,7 @@ BEGIN
               WHERE pbr.profile_id = prof.id),
               '[]'::json
           )
-        ) FROM profiles prof WHERE prof.id = p.created_by) AS author,
+        ) FROM profiles prof JOIN identities ai ON ai.id = prof.identity_id WHERE prof.id = p.created_by) AS author,
         p.comment_count,
         (SELECT COALESCE(COUNT(uv.id), 0)::integer
          FROM useful_votes uv
@@ -142,16 +142,17 @@ BEGIN
            AND uv.content_type = 'projects'
            AND uv.created_at >= NOW() - INTERVAL '1 day' * days_back) AS useful_votes_last_week
     FROM projects p
-    JOIN profiles prof ON prof.id = p.created_by  -- Add explicit JOIN
+    JOIN profiles prof ON prof.id = p.created_by
+    JOIN identities pi ON pi.id = prof.identity_id
     WHERE
         (search_query IS NULL OR
          p.fts @@ ts_query OR
-         prof.username ILIKE '%' || search_query || '%'
+         pi.username ILIKE '%' || search_query || '%'
         ) AND
         (category_id IS NULL OR p.category = category_id) AND
         (p.is_draft IS NULL OR p.is_draft = FALSE) AND
         (p.deleted IS NULL OR p.deleted = FALSE) AND
-        (p.moderation = 'accepted' OR prof.username = current_username)
+        (p.moderation = 'accepted' OR pi.username = current_username)
     ORDER BY
         -- Add relevance ranking when search query is provided
         CASE WHEN search_query IS NOT NULL THEN ts_rank_cd(p.fts, ts_query) END DESC NULLS LAST,
@@ -207,44 +208,46 @@ BEGIN
     SELECT COUNT(*)
     FROM projects p
     INNER JOIN profiles prof ON prof.id = p.created_by
+    INNER JOIN identities pi ON pi.id = prof.identity_id
     WHERE
       (search_query IS NULL OR
        p.fts @@ ts_query OR
-       prof.username ILIKE '%' || search_query || '%'
+       pi.username ILIKE '%' || search_query || '%'
       ) AND
       (category_id IS NULL OR p.category = category_id) AND
       (p.is_draft IS NULL OR p.is_draft = FALSE) AND
       (p.deleted IS NULL OR p.deleted = FALSE) AND
-      (p.moderation = 'accepted' OR prof.username = current_username)
+      (p.moderation = 'accepted' OR pi.username = current_username)
   );
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.get_user_projects(username_param text)
- RETURNS TABLE(id bigint, comment_count integer, cover_image json, title text, slug text, total_useful bigint)
- LANGUAGE plpgsql
- SET search_path TO 'public', 'pg_temp'
-AS $function$
+CREATE OR REPLACE FUNCTION "public"."get_user_projects"("username_param" "text") RETURNS TABLE("id" bigint, "comment_count" integer, "cover_image" "json", "title" "text", "slug" "text", "total_useful" bigint, "total_views" bigint, "total_downloads" bigint)
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
 BEGIN
   RETURN QUERY
-  SELECT 
+  SELECT
     pr.id,
     pr.comment_count,
     pr.cover_image,
     pr.title,
     pr.slug,
-    COALESCE(COUNT(uv.id), 0)::BIGINT AS total_useful
+    COALESCE(COUNT(uv.id), 0)::BIGINT AS total_useful,
+    COALESCE(pr.total_views, 0)::BIGINT AS total_views,
+    COALESCE(pr.file_download_count, 0)::BIGINT AS total_downloads
   FROM projects pr
   INNER JOIN profiles p ON p.id = pr.created_by
+  INNER JOIN identities i ON i.id = p.identity_id
   LEFT JOIN useful_votes uv ON uv.content_id = pr.id AND uv.content_type = 'projects'
-  WHERE p.username = username_param
+  WHERE i.username = username_param
   AND (pr.deleted IS NULL OR pr.deleted = FALSE)
   AND (pr.is_draft IS NULL OR pr.is_draft = FALSE)
   AND (pr.moderation = 'accepted')
   GROUP BY pr.id, pr.title, pr.slug;
 END;
-$function$
-;
+$$;
 
 CREATE OR REPLACE FUNCTION "public"."update_project_tsvector"() RETURNS "trigger"
     LANGUAGE "plpgsql"

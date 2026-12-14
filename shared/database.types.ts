@@ -148,6 +148,48 @@ export type Database = {
           },
         ];
       };
+      identities: {
+        Row: {
+          about: string | null;
+          auth_id: string | null;
+          country: string | null;
+          created_at: string;
+          display_name: string;
+          id: number;
+          is_space: boolean;
+          photo: Json | null;
+          username: string | null;
+          username_needs_change: boolean;
+          website: string | null;
+        };
+        Insert: {
+          about?: string | null;
+          auth_id?: string | null;
+          country?: string | null;
+          created_at?: string;
+          display_name: string;
+          id?: number;
+          is_space?: boolean;
+          photo?: Json | null;
+          username?: string | null;
+          username_needs_change?: boolean;
+          website?: string | null;
+        };
+        Update: {
+          about?: string | null;
+          auth_id?: string | null;
+          country?: string | null;
+          created_at?: string;
+          display_name?: string;
+          id?: number;
+          is_space?: boolean;
+          photo?: Json | null;
+          username?: string | null;
+          username_needs_change?: boolean;
+          website?: string | null;
+        };
+        Relationships: [];
+      };
       map_pins: {
         Row: {
           administrative: string | null;
@@ -832,15 +874,13 @@ export type Database = {
       };
       profiles: {
         Row: {
-          about: string | null;
           auth_id: string | null;
-          country: string | null;
           cover_images: Json[] | null;
           created_at: string;
-          display_name: string;
           donations_enabled: boolean;
           firebase_auth_id: string | null;
           id: number;
+          identity_id: number;
           impact: Json | null;
           is_blocked_from_messaging: boolean | null;
           is_contactable: boolean | null;
@@ -850,27 +890,22 @@ export type Database = {
           moderation: string | null;
           moderation_feedback: string | null;
           patreon: Json | null;
-          photo: Json | null;
           profile_type: number | null;
           roles: string[] | null;
           signup_source: string;
           tenant_id: string;
           total_views: number | null;
           type: string | null;
-          username: string | null;
           visitor_policy: Json | null;
-          website: string | null;
         };
         Insert: {
-          about?: string | null;
           auth_id?: string | null;
-          country?: string | null;
           cover_images?: Json[] | null;
           created_at?: string;
-          display_name: string;
           donations_enabled?: boolean;
           firebase_auth_id?: string | null;
           id?: number;
+          identity_id: number;
           impact?: Json | null;
           is_blocked_from_messaging?: boolean | null;
           is_contactable?: boolean | null;
@@ -880,27 +915,22 @@ export type Database = {
           moderation?: string | null;
           moderation_feedback?: string | null;
           patreon?: Json | null;
-          photo?: Json | null;
           profile_type?: number | null;
           roles?: string[] | null;
           signup_source?: string;
           tenant_id: string;
           total_views?: number | null;
           type?: string | null;
-          username?: string | null;
           visitor_policy?: Json | null;
-          website?: string | null;
         };
         Update: {
-          about?: string | null;
           auth_id?: string | null;
-          country?: string | null;
           cover_images?: Json[] | null;
           created_at?: string;
-          display_name?: string;
           donations_enabled?: boolean;
           firebase_auth_id?: string | null;
           id?: number;
+          identity_id?: number;
           impact?: Json | null;
           is_blocked_from_messaging?: boolean | null;
           is_contactable?: boolean | null;
@@ -910,18 +940,22 @@ export type Database = {
           moderation?: string | null;
           moderation_feedback?: string | null;
           patreon?: Json | null;
-          photo?: Json | null;
           profile_type?: number | null;
           roles?: string[] | null;
           signup_source?: string;
           tenant_id?: string;
           total_views?: number | null;
           type?: string | null;
-          username?: string | null;
           visitor_policy?: Json | null;
-          website?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'profiles_identity_id_fkey';
+            columns: ['identity_id'];
+            isOneToOne: false;
+            referencedRelation: 'identities';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'profiles_profile_type_fkey';
             columns: ['profile_type'];
@@ -1716,6 +1750,21 @@ export type Database = {
         Args: { source_id_input: number };
         Returns: string[];
       };
+      create_profile: {
+        Args: {
+          p_about?: string;
+          p_auth_id: string;
+          p_cover_images?: Json[];
+          p_display_name?: string;
+          p_moderation?: string;
+          p_photo?: Json;
+          p_profile_type: number;
+          p_signup_source?: string;
+          p_username?: string;
+          p_website?: string;
+        };
+        Returns: number;
+      };
       get_admin_comments: {
         Args: { p_limit: number; p_offset: number };
         Returns: {
@@ -2103,6 +2152,7 @@ export type Database = {
         }[];
       };
       is_poll_admin: { Args: never; Returns: boolean };
+      is_space_from_another_site: { Args: never; Returns: boolean };
       is_username_available: {
         Args: { exclude_profile_id?: number; username: string };
         Returns: boolean;

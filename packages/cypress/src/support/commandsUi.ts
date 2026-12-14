@@ -1,4 +1,3 @@
-import { form } from '../../../../src/pages/UserSettings/labels';
 import { generateNewUserDetails, IUserSignUpDetails } from '../utils/TestUtils';
 
 // import { visitorDisplayData } from 'oa-components'

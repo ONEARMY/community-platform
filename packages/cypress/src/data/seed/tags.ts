@@ -1,4 +1,4 @@
-import type { DBTag } from '../../models/tag';
+import type { DBTag } from 'oa-shared';
 
 export const tags: Partial<DBTag>[] = [
   {

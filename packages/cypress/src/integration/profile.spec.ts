@@ -22,7 +22,7 @@ describe('[Profile]', () => {
       cy.visit(`/u/${eventReader.username}`);
       cy.title().should('eq', `${eventReader.displayName} - Profile - Test Site`);
 
-      cy.get('[data-cy=userDisplayName]').contains(eventReader.username);
+      cy.get('[data-cy=userDisplayName]').contains(eventReader.displayName!);
       cy.get('[data-testid=library-contributions]').find('[data-testid=library-link]').should('have.length', 1);
       cy.get('[data-testid=research-contributions]').should('exist');
 

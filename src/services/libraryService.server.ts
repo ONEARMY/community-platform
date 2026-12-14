@@ -48,7 +48,7 @@ export class LibraryServiceServer {
         comment_count,
         moderation,
         moderation_feedback,
-        author:profiles(id, display_name, username, photo, country, donations_enabled,
+        author:profiles(id, ...identities!inner(display_name,username,photo,country), donations_enabled,
           profile_type(id, display_name, name, is_space, image_url, small_image_url),
           badges:profile_badges_relations(
             profile_badges(
@@ -120,7 +120,7 @@ export class LibraryServiceServer {
         comment_count,
         total_views,
         deleted,
-        profile:profiles(username, display_name),
+        profile:profiles(...identities!inner(username,display_name)),
         category:categories(name),
         steps:project_steps(count),
         remakes(count)
@@ -187,7 +187,7 @@ export class LibraryServiceServer {
   ) {
     const projectResult = await this.client
       .from('projects')
-      .select('id,created_by,author:profiles(id,username)')
+      .select('id,created_by,author:profiles(id, ...identities!inner(username))')
       .eq('id', id)
       .single();
 

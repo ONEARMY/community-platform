@@ -132,9 +132,9 @@ BEGIN
     r.total_views,
     (SELECT json_build_object(
       'id', p.id,
-      'display_name', p.display_name,
-      'username', p.username,
-      'country', p.country,
+      'display_name', ai.display_name,
+      'username', ai.username,
+      'country', ai.country,
       'badges', COALESCE(
         (SELECT json_agg(
           json_build_object(
@@ -150,7 +150,7 @@ BEGIN
         WHERE pbr.profile_id = p.id),
         '[]'::json
       )
-    ) FROM profiles p WHERE p.id = r.created_by) AS author,
+    ) FROM profiles p JOIN identities ai ON ai.id = p.identity_id WHERE p.id = r.created_by) AS author,
     (SELECT COUNT(*) FROM research_updates ru WHERE ru.research_id = r.id AND (ru.is_draft IS NULL OR ru.is_draft = FALSE)
           AND (ru.deleted IS NULL OR ru.deleted = FALSE)) AS update_count,
     (SELECT COALESCE(SUM(ru.comment_count), 0) FROM research_updates ru WHERE ru.research_id = r.id AND (ru.is_draft IS NULL OR ru.is_draft = FALSE)
@@ -162,10 +162,11 @@ BEGIN
        AND uv.created_at >= NOW() - INTERVAL '1 day' * days_back) AS useful_votes_last_week
   FROM research r
   JOIN profiles prof ON prof.id = r.created_by
+  JOIN identities pi ON pi.id = prof.identity_id
   WHERE
     (search_query IS NULL OR
      r.fts @@ ts_query OR
-     prof.username ILIKE '%' || search_query || '%'
+     pi.username ILIKE '%' || search_query || '%'
     ) AND
     (category_id IS NULL OR r.category = category_id) AND
     (research_status IS NULL OR r.status = research_status) AND
@@ -240,10 +241,11 @@ BEGIN
     SELECT COUNT(*)
     FROM research r
     INNER JOIN profiles prof ON prof.id = r.created_by
+    INNER JOIN identities pi ON pi.id = prof.identity_id
     WHERE
       (search_query IS NULL OR
        r.fts @@ ts_query OR
-       prof.username ILIKE '%' || search_query || '%'
+       pi.username ILIKE '%' || search_query || '%'
       ) AND
       (category_id IS NULL OR r.category = category_id) AND
       (research_status IS NULL OR r.status = research_status) AND
@@ -253,23 +255,31 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION "public"."get_user_research"(username_param text) 
- RETURNS TABLE("id" bigint, image json, title text, slug text, total_useful bigint)
- LANGUAGE "plpgsql"
- SET search_path = public, pg_temp
-AS $$
+CREATE OR REPLACE FUNCTION "public"."get_user_research"("username_param" "text") RETURNS TABLE("id" bigint, "image" "json", "title" "text", "slug" "text", "total_useful" bigint, "total_views" bigint, "total_downloads" bigint)
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
 BEGIN
   RETURN QUERY
-  SELECT 
+  SELECT
     r.id,
     r.image,
     r.title,
     r.slug,
-    COALESCE(COUNT(uv.id), 0)::BIGINT AS total_useful
+    COALESCE(COUNT(uv.id), 0)::BIGINT AS total_useful,
+    COALESCE(r.total_views, 0)::BIGINT AS total_views,
+    (
+      SELECT COALESCE(SUM(ru.file_download_count), 0)
+      FROM research_updates ru
+      WHERE ru.research_id = r.id
+      AND (ru.deleted IS NULL OR ru.deleted = FALSE)
+      AND (ru.is_draft IS NULL OR ru.is_draft = FALSE)
+    )::BIGINT AS total_downloads
   FROM research r
   INNER JOIN profiles p ON p.id = r.created_by
+  INNER JOIN identities i ON i.id = p.identity_id
   LEFT JOIN useful_votes uv ON uv.content_id = r.id AND uv.content_type = 'research'
-  WHERE p.username = username_param
+  WHERE i.username = username_param
   AND (r.deleted IS NULL OR r.deleted = FALSE)
   AND (r.is_draft IS NULL OR r.is_draft = FALSE)
   GROUP BY r.id, r.title, r.slug;

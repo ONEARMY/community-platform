@@ -4,6 +4,7 @@ import { type ActionFunctionArgs, data } from 'react-router';
 import { ProfileFactory } from 'src/factories/profileFactory.server';
 import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { IDENTITY_FIELDS } from 'src/services/identityService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import { validationError } from 'src/utils/httpException';
 
@@ -25,6 +26,7 @@ export const loader = async ({ request }) => {
       .eq('auth_id', claims.data.claims.sub)
       .select(
         `*,
+        ${IDENTITY_FIELDS},
         tags:profile_tags_relations(
           profile_tags(
             id,

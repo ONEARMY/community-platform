@@ -52,7 +52,9 @@ describe('profile search', () => {
 
     await loader(args('http://localhost/api/profiles?q=shop'));
 
-    expect(or).toHaveBeenCalledWith('username.ilike."%shop%",display_name.ilike."%shop%"');
+    expect(or).toHaveBeenCalledWith('username.ilike."%shop%",display_name.ilike."%shop%"', {
+      referencedTable: 'identities',
+    });
   });
 
   it('quotes the query so it cannot add filters', async () => {
@@ -64,6 +66,7 @@ describe('profile search', () => {
     const term = 'zz,roles.cs.{admin},username.ilike.(zz)\\"\\\\';
     expect(or).toHaveBeenCalledWith(
       `username.ilike."%${term}%",display_name.ilike."%${term}%"`,
+      { referencedTable: 'identities' },
     );
   });
 

@@ -551,7 +551,7 @@ export class StripeServiceServer {
 
     const { data } = await this.client
       .from('profiles')
-      .select('id, display_name')
+      .select('id, ...identities!inner(display_name)')
       .eq('auth_id', authId)
       .eq('tenant_id', tenantId)
       .single();

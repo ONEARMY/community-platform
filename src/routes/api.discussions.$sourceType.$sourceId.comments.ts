@@ -5,6 +5,7 @@ import { data, type LoaderFunctionArgs, type Params } from 'react-router';
 import { CommentFactory } from 'src/factories/commentFactory.server';
 import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { IDENTITY_FIELDS } from 'src/services/identityService.server';
 import { ImageServiceServer } from 'src/services/imageService.server';
 import { NotificationsSupabaseServiceServer } from 'src/services/notificationsSupabaseService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
@@ -75,7 +76,7 @@ export async function action({ params, request }: LoaderFunctionArgs) {
 
   const currentUser = await client
     .from('profiles')
-    .select()
+    .select(`*,${IDENTITY_FIELDS}`)
     .eq('auth_id', claims.data.claims.sub)
     .limit(1);
 
@@ -119,7 +120,7 @@ export async function action({ params, request }: LoaderFunctionArgs) {
       parent_id,
       source_type,
       created_by,
-      profiles(id, display_name, username, photo, country, badges:profile_badges_relations(
+      profiles(id, ...identities!inner(display_name,username,photo,country), badges:profile_badges_relations(
         profile_badges(
           id,
           name,

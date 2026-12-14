@@ -22,3 +22,7 @@ export const emailPreferences = {
     error: "We couldn't save your preferences. Try again.",
   },
 };
+
+export const logInErrors = {
+  invalidCredentials: 'Invalid email or password.',
+};

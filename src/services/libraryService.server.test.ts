@@ -62,7 +62,7 @@ describe('LibraryServiceServer.getAdminPage', () => {
     expect(requests[0].searchParams.get('offset')).toBe('20');
     expect(requests[0].searchParams.get('limit')).toBe('20');
     expect(requests[0].searchParams.get('select')).toMatch(
-      /profile:profiles\(username,display_name\)[\s\S]*category:categories\(name\)[\s\S]*steps:project_steps\(count\)[\s\S]*remakes\(count\)/,
+      /profile:profiles\(\.\.\.identities!inner\(username,display_name\)\)[\s\S]*category:categories\(name\)[\s\S]*steps:project_steps\(count\)[\s\S]*remakes\(count\)/,
     );
   });
 

@@ -25,7 +25,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         total_views,
         poll,
         deleted,
-        profiles(display_name, username)`,
+        profiles(...identities!inner(display_name,username))`,
       )
       .order('published_at', { ascending: false }),
     client.from('tags').select('id, name'),

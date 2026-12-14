@@ -26,12 +26,8 @@ export const loader = async ({ request, params }) => {
         moderation_feedback,
         profile:profiles(
           id,
-          country,
-          display_name,
-          photo,
+          ...identities!inner(country,display_name,photo,about,username),
           type,
-          about,
-          username,
           badges:profile_badges_relations(
             profile_badges(
               id,

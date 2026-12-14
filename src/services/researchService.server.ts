@@ -43,7 +43,7 @@ export class ResearchServiceServer {
        status,
        is_draft,
        collaborators,
-       author:profiles(id, display_name, username, photo, country, donations_enabled,
+       author:profiles(id, ...identities!inner(display_name,username,photo,country), donations_enabled,
           profile_type(id, display_name, name, is_space, image_url, small_image_url),
           badges:profile_badges_relations(
           profile_badges(
@@ -70,7 +70,7 @@ export class ResearchServiceServer {
         comment_count,
         deleted,
         order,
-        update_author:profiles(id, display_name, username, photo, country, badges:profile_badges_relations(
+        update_author:profiles(id, ...identities!inner(display_name,username,photo,country), badges:profile_badges_relations(
           profile_badges(
             id,
             name,
@@ -221,7 +221,7 @@ export class ResearchServiceServer {
   async isAllowedToEditResearchById(id: number, profile: EditorProfile) {
     const researchResult = await this.client
       .from('research')
-      .select('id,created_by,collaborators,author:profiles(id,username)')
+      .select('id,created_by,collaborators,author:profiles(id, ...identities!inner(username))')
       .eq('id', id)
       .single();
 

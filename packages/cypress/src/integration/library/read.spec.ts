@@ -1,5 +1,5 @@
 import { DifficultyLevelRecord } from 'oa-shared';
-import { users } from 'oa-shared/mocks/data';
+import { users } from '../../data';
 import { MOCK_DATA } from '../../data';
 
 const library = MOCK_DATA.projects;

@@ -29,7 +29,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         content_type,
         is_read,
         created_at,
-        recipient:profiles!notifications_owned_by_id_fkey(username, display_name)
+        recipient:profiles!notifications_owned_by_id_fkey(...identities!inner(username,display_name))
       `,
         { count: 'exact' },
       )

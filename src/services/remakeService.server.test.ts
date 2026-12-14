@@ -202,7 +202,7 @@ describe('RemakeServiceServer', () => {
       const result = await service.getAll();
 
       expect(requests[0].searchParams.get('select')).toMatch(
-        /project:projects\(slug,title,deleted\)[\s\S]*profile:profiles\(username,display_name\)/,
+        /project:projects\(slug,title,deleted\)[\s\S]*profile:profiles\(\.\.\.identities!inner\(username,display_name\)\)/,
       );
       expect(requests).toHaveLength(2);
       expect(result).toHaveLength(1);

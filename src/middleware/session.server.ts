@@ -37,7 +37,7 @@ export const sessionMiddleware: MiddlewareFunction<Response> = async (
     } else {
       const { data } = await client
         .from('profiles')
-        .select('id,username,roles')
+        .select('id,roles,...identities!inner(username)')
         .eq('auth_id', authId)
         .limit(1);
 

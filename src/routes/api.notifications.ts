@@ -1,4 +1,8 @@
-import { type NotificationContentType, NotificationContentTypes } from 'oa-shared';
+import {
+  type DBNotification,
+  type NotificationContentType,
+  NotificationContentTypes,
+} from 'oa-shared';
 import type { LoaderFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
@@ -35,7 +39,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       .select(
         `
       *,
-      triggered_by:profiles!notifications_triggered_by_id_fkey(id,username,photo)
+      triggered_by:profiles!notifications_triggered_by_id_fkey(id, ...identities!inner(username,photo))
     `,
       )
       .eq('owned_by_id', profileResponse.data.id)
@@ -49,7 +53,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
     const notifications = data?.length
       ? await new NotificationMapperServiceServer(client).transformNotifications(
-          data.filter(hasSupportedContentType),
+          (data as unknown as DBNotification[]).filter(hasSupportedContentType),
         )
       : [];
 

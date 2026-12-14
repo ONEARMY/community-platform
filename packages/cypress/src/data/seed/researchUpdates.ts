@@ -1,4 +1,4 @@
-import type { DBResearchUpdate } from '../../models';
+import type { DBResearchUpdate } from 'oa-shared';
 
 export const researchUpdates: Partial<DBResearchUpdate>[] = [
   {

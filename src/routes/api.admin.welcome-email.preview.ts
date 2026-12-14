@@ -44,7 +44,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     const { data: profile } = await client
       .from('profiles')
-      .select('display_name')
+      .select('...identities!inner(display_name)')
       .eq('auth_id', claims.data!.claims.sub)
       .single();
 

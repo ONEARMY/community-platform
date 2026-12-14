@@ -24,8 +24,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
       id,
       message,
       created_at,
-      sender:profiles!messages_sender_fkey(username, display_name),
-      receiver:profiles!messages_receiver_fkey(username, display_name)
+      sender:profiles!messages_sender_fkey(...identities!inner(username,display_name)),
+      receiver:profiles!messages_receiver_fkey(...identities!inner(username,display_name))
     `,
       { count: 'exact' },
     )

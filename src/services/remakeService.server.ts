@@ -19,7 +19,7 @@ const REMAKE_SELECT = `
   created_by,
   description,
   images,
-  profile:profiles(id, display_name, username, photo, country)
+  profile:profiles(id, ...identities!inner(display_name,username,photo,country))
 `;
 
 export class RemakeServiceServer {
@@ -56,7 +56,7 @@ export class RemakeServiceServer {
           description,
           images,
           project:projects(slug, title, deleted),
-          profile:profiles(username, display_name)
+          profile:profiles(...identities!inner(username,display_name))
         `)
         .order('created_at', { ascending: false })
         .order('id', { ascending: false })

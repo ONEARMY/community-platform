@@ -16,7 +16,7 @@ type ResendConfirmationArgs = {
 
 // A just-created auth.users row can occasionally not be visible yet to the
 // connection PostgREST picks for the following insert (pooler read lag),
-// which trips profiles_auth_id_fkey. One short retry clears it.
+// which trips the auth_id foreign keys. One short retry clears it.
 const FOREIGN_KEY_VIOLATION = '23503';
 
 export class AuthServiceServer {
@@ -36,19 +36,18 @@ export class AuthServiceServer {
     }
 
     const profile = {
-      auth_id: args.user.id,
-      display_name: args.displayName || '',
-      tenant_id: process.env.TENANT_ID!,
-      profile_type: data[0].id,
-      signup_source: args.signupSource,
+      p_auth_id: args.user.id,
+      p_display_name: args.displayName || '',
+      p_profile_type: data[0].id,
+      p_signup_source: args.signupSource,
     };
 
-    const result = await this.client.from('profiles').insert(profile);
+    const result = await this.client.rpc('create_profile', profile);
 
     if (result.error?.code === FOREIGN_KEY_VIOLATION) {
       logger.error(result.error);
       await new Promise((resolve) => setTimeout(resolve, 1000));
-      return await this.client.from('profiles').insert(profile);
+      return await this.client.rpc('create_profile', profile);
     }
 
     return result;

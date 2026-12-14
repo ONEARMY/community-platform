@@ -26,10 +26,11 @@ CREATE OR REPLACE FUNCTION "public"."comment_authors_by_source_id"("source_id_in
     LANGUAGE "sql"
     SET search_path = public, pg_temp
     AS $$
-  SELECT DISTINCT (p.username)
+  SELECT DISTINCT (i.username)
   FROM comments c
   INNER JOIN profiles p
   ON c.created_by = p.id
+  INNER JOIN identities i ON i.id = p.identity_id
   WHERE c.source_id = source_id_input
 $$;
 
@@ -54,10 +55,10 @@ BEGIN
       WHEN p.id IS NOT NULL THEN 
         json_build_object(
           'id', p.id,
-          'display_name', p.display_name,
-          'username', p.username,
-          'photo', p.photo,
-          'country', p.country,
+          'display_name', i.display_name,
+          'username', i.username,
+          'photo', i.photo,
+          'country', i.country,
           'badges', COALESCE(badges_agg.badges_array, '[]'::json)
         )
       ELSE NULL 
@@ -72,6 +73,7 @@ BEGIN
     END as has_voted
   FROM comments c
   LEFT JOIN profiles p ON c.created_by = p.id
+  LEFT JOIN identities i ON i.id = p.identity_id
   -- Aggregate badges for each profile
   LEFT JOIN (
     SELECT 
@@ -141,8 +143,8 @@ BEGIN
     c.parent_id,
     c.created_at,
     c.deleted,
-    p.username,
-    p.display_name,
+    i.username,
+    i.display_name,
     (
       SELECT COUNT(*)
       FROM notifications n
@@ -158,6 +160,7 @@ BEGIN
     LIMIT p_limit OFFSET p_offset
   ) c
   LEFT JOIN profiles p ON p.id = c.created_by
+  LEFT JOIN identities i ON i.id = p.identity_id
   LEFT JOIN projects pr ON c.source_type = 'projects' AND pr.id = c.source_id AND pr.deleted IS NOT TRUE
   LEFT JOIN questions q ON c.source_type = 'questions' AND q.id = c.source_id AND q.deleted IS NOT TRUE
   LEFT JOIN news nw ON c.source_type = 'news' AND nw.id = c.source_id AND nw.deleted IS NOT TRUE

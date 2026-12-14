@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 import { MOCK_DATA } from '../data';
+import { tenantUsername } from './tenantUsername';
 
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import type {
@@ -152,8 +153,8 @@ export class SupabaseTestsService {
   async getUserProfileByUsername(username: string) {
     const { data, error } = await this.client
       .from('profiles')
-      .select()
-      .eq('username', username)
+      .select('*,...identities!inner(username,display_name,photo,country,about,website)')
+      .eq('identities.username', username)
       .maybeSingle();
 
     if (error || !data) {
@@ -171,7 +172,10 @@ export class SupabaseTestsService {
     for (let i = 0; i < MOCK_DATA.research.length; i++) {
       const item = MOCK_DATA.research[i];
       const createdBy: number =
-        profiles.find((profile) => profile.username === item.created_by_username)?.id ||
+        profiles.find(
+          (profile) =>
+            profile.username === tenantUsername(item.created_by_username, this.tenantId),
+        )?.id ||
         profiles[0].id;
 
       researchData.push({
@@ -199,7 +203,10 @@ export class SupabaseTestsService {
     for (let i = 0; i < MOCK_DATA.research.length; i++) {
       const researchItem = MOCK_DATA.research[i];
       const createdBy =
-        profiles.find((profile) => profile.username === researchItem.created_by_username)?.id ||
+        profiles.find(
+          (profile) =>
+            profile.username === tenantUsername(researchItem.created_by_username, this.tenantId),
+        )?.id ||
         profiles[0].id;
 
       if (researchItem.updates) {
@@ -497,7 +504,7 @@ export class SupabaseTestsService {
           account,
           profileBadges[0].id,
           [profileTags[0].id, profileTags[1].id],
-          profileType.id,
+          profileType,
           profileImages,
         );
       }),
@@ -506,7 +513,7 @@ export class SupabaseTestsService {
     return { profiles };
   }
 
-  async createAuthAndProfile(user, profileBadgeId, profilTagIds, profileTypeId, profileImages) {
+  async createAuthAndProfile(user, profileBadgeId, profilTagIds, profileType, profileImages) {
     const authUser = await this.adminClient.auth.admin.createUser({
       email: user.email,
       password: user.password,
@@ -548,7 +555,7 @@ export class SupabaseTestsService {
       authId,
       profileBadgeId,
       profilTagIds,
-      profileTypeId,
+      profileType,
       profileImages,
     );
   }
@@ -558,12 +565,12 @@ export class SupabaseTestsService {
     authId: string,
     profileBadgeId: number,
     profilTagIds: number[],
-    profileTypeId: number,
+    profileType: { id: number; is_space: boolean },
     profileImages: { id: string; path: string; fullPath: string }[],
   ) {
     const { data } = await this.adminClient
       .from('profiles')
-      .select('*')
+      .select('*,...identities!inner(username,display_name,photo,country,about,website)')
       .eq('auth_id', authId)
       .eq('tenant_id', this.tenantId)
       .maybeSingle();
@@ -578,23 +585,39 @@ export class SupabaseTestsService {
       user.roles,
     );
 
-    const profileDB: Partial<DBProfile> & { tenant_id: string } = {
+    const identityResult = await this.adminClient
+      .from('identities')
+      .insert({
+        auth_id: authId,
+        is_space: profileType.is_space,
+        username: tenantUsername(user.username!, this.tenantId),
+        display_name: user.displayName,
+        about: user.about || '',
+        photo: user.photo ? profileImages[0] : null,
+        country: user.country,
+        website: user.website || null,
+      })
+      .select('*')
+      .single();
+
+    if (identityResult.error) {
+      throw new Error(
+        `Failed to create identity for ${user.username}: ${identityResult.error.message}`,
+      );
+    }
+
+    const profileDB = {
       created_at: user.createdAt,
       auth_id: authId,
-      display_name: user.displayName,
-      username: user.username,
+      identity_id: identityResult.data.id,
       roles: user.roles,
       tenant_id: this.tenantId,
-      profile_type: profileTypeId,
-      about: user.about || '',
-      photo: user.photo ? profileImages[0] : null,
-      country: user.country,
+      profile_type: profileType.id,
       cover_images: user.coverImages || ([] as any),
       impact: JSON.stringify(user.impact) || null,
       is_blocked_from_messaging: user.isBlockedFromMessaging || false,
       is_contactable: user.isContactable || true,
       last_active: user.lastActive || null,
-      website: user.website || null,
       moderation: user.moderation || null,
       moderation_feedback: user.moderationFeedback || null,
     };
@@ -611,7 +634,7 @@ export class SupabaseTestsService {
       throw new Error(`Profile creation returned no data for ${user.username}`);
     }
 
-    if (profileResult.data[0].username === 'demo_user') {
+    if (user.username === 'demo_user') {
       await this.seedDatabase({
         profile_badges_relations: [
           {
@@ -637,6 +660,8 @@ export class SupabaseTestsService {
       }),
     );
 
-    return profileResult.data[0];
+    const { id: _identityId, created_at: _identityCreatedAt, ...identity } = identityResult.data;
+
+    return { ...profileResult.data[0], ...identity, auth_id: authId } as DBProfile;
   }
 }

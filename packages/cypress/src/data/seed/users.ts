@@ -1,5 +1,5 @@
-import type { Profile } from '../../models';
-import { UserRole } from '../../models';
+import type { Profile } from 'oa-shared';
+import { UserRole } from 'oa-shared';
 
 type Users = {
   [id: string]: Partial<Profile> & {

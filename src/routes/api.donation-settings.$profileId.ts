@@ -21,7 +21,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       try {
         const profileResult = await client
           .from('profiles')
-          .select('display_name,cover_images,donations_enabled')
+          .select('cover_images,donations_enabled,...identities!inner(display_name)')
           .eq('id', Number(params.profileId))
           .single();
 

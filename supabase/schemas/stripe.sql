@@ -99,14 +99,15 @@ BEGIN
   RETURN QUERY
   SELECT DISTINCT
     p.id AS profile_id,
-    p.username,
-    p.display_name,
+    i.username,
+    i.display_name,
     au.email::text,
     pb.display_name AS tier_name
   FROM stripe_tier_config stc
   INNER JOIN profile_badges pb ON pb.id = stc.badge_id
   INNER JOIN profile_badges_relations pbr ON pbr.profile_badge_id = pb.id
   INNER JOIN profiles p ON p.id = pbr.profile_id
+  INNER JOIN identities i ON i.id = p.identity_id
   LEFT JOIN auth.users au ON au.id = p.auth_id
   WHERE stc.tenant_id = p_tenant_id
     AND pbr.tenant_id = p_tenant_id

@@ -1,4 +1,4 @@
-import type { DBCategory } from '../../models';
+import type { DBCategory } from 'oa-shared';
 
 export const categories: Partial<DBCategory>[] = [
   {

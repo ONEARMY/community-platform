@@ -125,7 +125,7 @@ export const action = async ({ request }: LoaderFunctionArgs) => {
 
     const profileRequest = await client
       .from('profiles')
-      .select('id,username')
+      .select('id,...identities!inner(username)')
       .eq('auth_id', claims.data.claims.sub)
       .limit(1);
 

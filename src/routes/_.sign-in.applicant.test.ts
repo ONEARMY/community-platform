@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { action, loader } from './_.sign-in';
 
 vi.mock('src/repository/supabase.server');
+vi.mock('src/services/identityService.server');
 vi.mock('src/services/organisationApplicationsService.server');
 vi.mock('src/services/profileService.server');
 vi.mock('src/services/tenantSettingsService.server');

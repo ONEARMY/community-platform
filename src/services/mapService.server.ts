@@ -49,11 +49,8 @@ export class MapServiceServer {
           moderation,
           profile:profiles(
             id,
-            country,
-            display_name,
-            photo,
+            ...identities!inner(country,display_name,photo,username),
             type,
-            username,
             badges:profile_badges_relations(
               profile_badges(
                 id,
@@ -114,9 +111,7 @@ export class MapServiceServer {
           profile:profiles(
             id,
             type,
-            display_name,
-            username,
-            photo,
+            ...identities!inner(display_name,username,photo),
             badges:profile_badges_relations(
               profile_badges(
                 id,

@@ -1,4 +1,4 @@
-import type { DBMapPin } from '../../models/profile';
+import type { DBMapPin } from 'oa-shared';
 
 export const mapPins: Partial<DBMapPin>[] = [
   {

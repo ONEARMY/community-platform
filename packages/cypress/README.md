@@ -27,7 +27,7 @@
 
 ### Test data SEED
 
-The seed data is maintained in the `/shared/mocks/data directory`.
+The seed data is maintained in the `packages/cypress/src/data/seed` directory.
 
 ### How Tests Run
 

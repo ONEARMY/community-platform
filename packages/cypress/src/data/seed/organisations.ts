@@ -1,4 +1,4 @@
-import type { Profile } from '../../models';
+import type { Profile } from 'oa-shared';
 
 type Organisations = {
   [id: string]: Partial<Profile> & {

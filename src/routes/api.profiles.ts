@@ -27,11 +27,8 @@ export const loader = async ({ request }) => {
     .select(
       `
       id,
-      username,
-      display_name,
-      photo,
-      country,
       created_at,
+      ...identities!inner(username,display_name,photo,country),
       badges:profile_badges_relations(
         profile_badges(
           id,
@@ -42,7 +39,9 @@ export const loader = async ({ request }) => {
         )
       )`,
     )
-    .or(`username.ilike."%${term}%",display_name.ilike."%${term}%"`)
+    .or(`username.ilike."%${term}%",display_name.ilike."%${term}%"`, {
+      referencedTable: 'identities',
+    })
     .or('moderation.is.null,moderation.eq.accepted')
     .limit(10);
   const profileFactory = new ProfileFactory(client);

@@ -9,13 +9,6 @@
       "require": "./lib/index.js",
       "default": "./lib/index.js"
     },
-    "./mocks/data": {
-      "bun": "./mocks/data/index.ts",
-      "types": "./lib/mocks/data/index.d.ts",
-      "import": "./lib/mocks/data/index.js",
-      "require": "./lib/mocks/data/index.js",
-      "default": "./lib/mocks/data/index.js"
-    },
     "./*": {
       "bun": "./*.ts",
       "types": "./lib/*.d.ts",

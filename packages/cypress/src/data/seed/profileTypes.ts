@@ -1,4 +1,4 @@
-import type { DBProfileType } from '../../models/profileType';
+import type { DBProfileType } from 'oa-shared';
 
 export const profileTypes: Partial<DBProfileType>[] = [
   {

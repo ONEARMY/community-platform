@@ -3,6 +3,7 @@ import type { Database, DBComment, DBProfile } from 'oa-shared';
 import { data, type LoaderFunctionArgs, type Params } from 'react-router';
 import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { IDENTITY_FIELDS } from 'src/services/identityService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import { isUserAdmin } from 'src/utils/isAdmin';
 
@@ -119,7 +120,7 @@ async function getProfileByAuthId(request: Request, authId: string) {
 
   const { data: profileData, error } = await client
     .from('profiles')
-    .select()
+    .select(`*,${IDENTITY_FIELDS}`)
     .eq('auth_id', authId)
     .limit(1);
 

@@ -42,12 +42,8 @@ export class MapPinsServiceServer {
         moderation,
         profile:profiles(
           id,
-          country,
-          display_name,
-          photo,
+          ...identities!inner(country,display_name,photo,about,username),
           cover_images,
-          about,
-          username,
           last_active,
           badges:profile_badges_relations(
             profile_badges(

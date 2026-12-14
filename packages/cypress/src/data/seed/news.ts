@@ -1,4 +1,4 @@
-import type { DBNews } from '../../models/news';
+import type { DBNews } from 'oa-shared';
 
 export const news: Partial<DBNews>[] = [
   {

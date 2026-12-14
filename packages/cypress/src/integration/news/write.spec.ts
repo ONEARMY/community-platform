@@ -1,4 +1,4 @@
-import { users } from 'oa-shared/mocks/data';
+import { users } from '../../data';
 
 import { MOCK_DATA } from '../../data';
 import { generateAlphaNumeric, getTenantUser, generateNewUserDetails } from '../../utils/TestUtils';

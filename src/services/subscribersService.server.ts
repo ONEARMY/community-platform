@@ -20,8 +20,8 @@ export class SubscribersServiceServer {
     for (const username of usernames) {
       const { data } = await this.client
         .from('profiles')
-        .select('id')
-        .eq('username', username)
+        .select('id,...identities!inner(username)')
+        .eq('identities.username', username)
         .single();
       if (data && Number(data.id)) {
         profilesToSubscribe.push(Number(data.id));

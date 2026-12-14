@@ -46,7 +46,7 @@ export class NewsServiceServer {
        hero_image,
        content_reach,
        poll,
-       author:profiles(id, display_name, username, country, badges:profile_badges_relations(
+       author:profiles(id, ...identities!inner(display_name,username,country), badges:profile_badges_relations(
           profile_badges(
             id,
             name,

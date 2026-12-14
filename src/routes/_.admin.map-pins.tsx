@@ -29,8 +29,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       profile_id,
       profile:profiles(
         id,
-        username,
-        display_name,
+        ...identities!inner(username,display_name),
         type:profile_types(
           id,
           name,

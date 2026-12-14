@@ -1,4 +1,4 @@
-import type { DBProfileBadge } from '../../models/profileBadge';
+import type { DBProfileBadge } from 'oa-shared';
 
 export const badges: Partial<DBProfileBadge>[] = [
   {

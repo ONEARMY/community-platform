@@ -1,3 +1,4 @@
+import type { User } from '@supabase/supabase-js';
 import type { DBAdminOrganisation, DBMedia } from 'oa-shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -44,8 +45,14 @@ describe('ProfileServiceServer', () => {
   });
 
   describe('createOrganisationProfile', () => {
+    const rpcClient = () => {
+      const mock = createMockSupabaseClient();
+      mock.mocks.rpc.mockResolvedValue({ data: 1, error: null });
+      return mock;
+    };
+
     it('seeds the profile photo from the first workspace picture', async () => {
-      const { client, mocks } = createMockSupabaseClient();
+      const { client, mocks } = rpcClient();
       const first = coverImage('img-1');
       const second = coverImage('img-2');
 
@@ -53,39 +60,55 @@ describe('ProfileServiceServer', () => {
         applicationValues([first, second]),
       );
 
-      expect(mocks.from).toHaveBeenCalledWith('profiles');
-      expect(mocks.insert).toHaveBeenCalledWith(
+      expect(mocks.rpc).toHaveBeenCalledWith(
+        'create_profile',
         expect.objectContaining({
-          photo: first,
-          cover_images: [first, second],
+          p_photo: first,
+          p_cover_images: [first, second],
         }),
       );
     });
 
-    it('leaves the photo null when no pictures were uploaded', async () => {
-      const { client, mocks } = createMockSupabaseClient();
+    it('leaves the photo empty when no pictures were uploaded', async () => {
+      const { client, mocks } = rpcClient();
 
       await new ProfileServiceServer(client).createOrganisationProfile(applicationValues(null));
 
-      expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({ photo: null }));
+      expect(mocks.rpc).toHaveBeenCalledWith(
+        'create_profile',
+        expect.objectContaining({ p_photo: undefined }),
+      );
     });
 
-    it('creates the profile awaiting moderation for the current tenant', async () => {
-      const { client, mocks } = createMockSupabaseClient();
+    it('creates the profile awaiting moderation', async () => {
+      const { client, mocks } = rpcClient();
 
       await new ProfileServiceServer(client).createOrganisationProfile(
         applicationValues([coverImage('img-1')]),
       );
 
-      expect(mocks.insert).toHaveBeenCalledWith(
+      expect(mocks.rpc).toHaveBeenCalledWith(
+        'create_profile',
         expect.objectContaining({
-          auth_id: 'auth-1',
-          tenant_id: 'test-tenant',
-          username: 'the_machine_shop',
-          profile_type: 5,
-          moderation: 'awaiting-moderation',
+          p_auth_id: 'auth-1',
+          p_username: 'the_machine_shop',
+          p_profile_type: 5,
+          p_moderation: 'awaiting-moderation',
         }),
       );
+    });
+
+    it('returns the error when the username is taken', async () => {
+      const { client, mocks } = createMockSupabaseClient();
+      const taken = { code: '23505', message: 'duplicate key' };
+      mocks.rpc.mockResolvedValue({ data: null, error: taken });
+
+      const result = await new ProfileServiceServer(client).createOrganisationProfile(
+        applicationValues(null),
+      );
+
+      expect(result.error).toBe(taken);
+      expect(mocks.from).not.toHaveBeenCalled();
     });
   });
 
@@ -105,7 +128,9 @@ describe('ProfileServiceServer', () => {
       expect(client.from).toHaveBeenCalledWith('profiles');
       expect(query.not).toHaveBeenCalledWith('moderation', 'is', null);
       expect(query.eq).toHaveBeenCalledWith('moderation', 'improvements-needed');
-      expect(query.or).toHaveBeenCalledWith('username.ilike."%acme%",display_name.ilike."%acme%"');
+      expect(query.or).toHaveBeenCalledWith('username.ilike."%acme%",display_name.ilike."%acme%"', {
+        referencedTable: 'identities',
+      });
       expect(query.range).toHaveBeenCalledWith(40, 59);
       expect(totalCount).toBe(41);
       expect(organisations[0]).toMatchObject({
@@ -145,7 +170,49 @@ describe('ProfileServiceServer', () => {
 
       expect(query.or).toHaveBeenCalledWith(
         'username.ilike."%zz,roles.cs.{admin}\\"%",display_name.ilike."%zz,roles.cs.{admin}\\"%"',
+        { referencedTable: 'identities' },
       );
+    });
+  });
+
+  describe('ensureProfile', () => {
+    const user = { id: 'auth-1' } as User;
+
+    const ensureClient = (opts: { hasProfile: boolean }) => {
+      const rpc = vi.fn().mockResolvedValue({ data: 9, error: null });
+      const profiles = {
+        select: () => profiles,
+        eq: () => profiles,
+        limit: () => Promise.resolve({ data: opts.hasProfile ? [{ id: 7 }] : [] }),
+      };
+      const profileTypes = {
+        select: () => profileTypes,
+        eq: () => profileTypes,
+        limit: () => profileTypes,
+        single: () => Promise.resolve({ data: { id: 3 } }),
+      };
+      const from = (table: string) => (table === 'profiles' ? profiles : profileTypes);
+
+      return { client: { from, rpc } as any, rpc };
+    };
+
+    it('keeps the profile a login already has here', async () => {
+      const { client, rpc } = ensureClient({ hasProfile: true });
+
+      await new ProfileServiceServer(client).ensureProfile(user);
+
+      expect(rpc).not.toHaveBeenCalled();
+    });
+
+    it('creates a member profile when there is none here', async () => {
+      const { client, rpc } = ensureClient({ hasProfile: false });
+
+      await new ProfileServiceServer(client).ensureProfile(user);
+
+      expect(rpc).toHaveBeenCalledWith('create_profile', {
+        p_auth_id: 'auth-1',
+        p_profile_type: 3,
+      });
     });
   });
 });

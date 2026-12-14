@@ -37,7 +37,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     const userProfile = await client
       .from('profiles')
-      .select('id,username,display_name,is_blocked_from_messaging')
+      .select('id,is_blocked_from_messaging,...identities!inner(username,display_name)')
       .eq('auth_id', claims.data.claims.sub);
 
     const messenger = userProfile.data?.at(0);
@@ -52,8 +52,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     const recipientProfile = await client
       .from('profiles')
-      .select('id,auth_id,is_contactable')
-      .eq('username', data.to);
+      .select('id,auth_id,is_contactable,...identities!inner(username)')
+      .eq('identities.username', data.to);
 
     const recipient = recipientProfile.data?.at(0);
 

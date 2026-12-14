@@ -7,8 +7,10 @@ import { data, Link, redirect, useActionData, useLoaderData, useNavigation } fro
 import { TextInputField } from 'src/common/Form/TextInput.field';
 import { logger } from 'src/logger';
 import Main from 'src/pages/common/Layout/Main';
+import { logInErrors } from 'src/pages/SignUp/labels';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { AuthServiceServer } from 'src/services/authService.server';
+import { IdentityServiceServer } from 'src/services/identityService.server';
 import { OrganisationApplicationsServiceServer } from 'src/services/organisationApplicationsService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import { getSecret } from 'src/services/secretsService.server';
@@ -96,7 +98,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     logger.error(signInResult.error);
     return data<SignInActionData>(
       {
-        error: 'Invalid email or password.',
+        error: logInErrors.invalidCredentials,
         email,
       },
       { headers, status: 400 },
@@ -113,6 +115,15 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
   if (hasApplication) {
     return redirect('/organisation-application', { headers });
+  }
+
+  if (await new IdentityServiceServer(client).isSpaceFromAnotherSite()) {
+    logger.warn('Blocked log-in of a space from another site:', signInResult.data.user.id);
+    await client.auth.signOut();
+    return data<SignInActionData>(
+      { error: logInErrors.invalidCredentials, email },
+      { headers, status: 400 },
+    );
   }
 
   try {

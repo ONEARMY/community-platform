@@ -6,7 +6,6 @@ import type {
   profile_badges_relationsScalars,
   profile_badgesScalars,
   profile_typesScalars,
-  profilesInputs,
   profilesScalars,
   project_stepsChildInputs,
   projectsScalars,
@@ -296,8 +295,8 @@ const seedCategories = (): categoriesChildInputs => [
   { ..._CATEGORIES_BASE, name: 'Important Updates', type: 'news' },
 ];
 
-const seedQuestions = (profile: profilesInputs): questionsChildInputs =>
-  questionsJson[profile.username!.toString()]?.map((q) => ({
+const seedQuestions = (username: string | null): questionsChildInputs =>
+  questionsJson[username ?? '']?.map((q) => ({
     ..._QUESTIONS_BASE,
     slug: convertToSlug(q.title),
     title: q.title,
@@ -662,21 +661,46 @@ const main = async () => {
   // await seed.profile_tags(seedProfileTags())
   const { profile_types } = await seed.profile_types(seedProfileTypes());
 
+  const seedProfiles = profilesSeed(tenant_id).map((seedProfile, index) => {
+    const { username, display_name, about, photo, country, website, ...profile } = seedProfile;
+    const profileType =
+      profile_types.find(
+        (t) =>
+          t.name ===
+          (['member', 'workspace', 'machine-builder', 'community-point', 'collection-point'][
+            index
+          ] ?? 'member'),
+      ) ?? profile_types[0];
+
+    return {
+      identity: {
+        auth_id: users[index].id,
+        is_space: profileType.is_space,
+        username: username ?? null,
+        display_name: display_name ?? '',
+        about: about ?? null,
+        photo: photo ?? null,
+        country: country ?? null,
+        website: website ?? null,
+      },
+      profile: {
+        ...profile,
+        moderation: null,
+        moderation_feedback: null,
+        auth_id: users[index].id,
+        profile_type: profileType.id,
+      },
+    };
+  });
+
+  const { public_identities } = await seed.public_identities(
+    seedProfiles.map(({ identity }) => identity),
+  );
+
   const { profiles } = await seed.profiles(
-    (profilesSeed(tenant_id) as any[]).map((profile: profilesInputs, index) => ({
+    seedProfiles.map(({ profile }, index) => ({
       ...profile,
-      moderation: null,
-      moderation_feedback: null,
-      auth_id: users[index].id,
-      profile_type: (
-        profile_types.find(
-          (t) =>
-            t.name ===
-            (['member', 'workspace', 'machine-builder', 'community-point', 'collection-point'][
-              index
-            ] ?? 'member'),
-        ) ?? profile_types[0]
-      ).id,
+      identity_id: public_identities[index].id,
     })),
   );
 
@@ -693,8 +717,8 @@ const main = async () => {
 
   const questionsAcc: questionsScalars[] = [];
 
-  for (const profile of profiles) {
-    const { questions } = await seed.questions(seedQuestions(profile), {
+  for (const [index, profile] of profiles.entries()) {
+    const { questions } = await seed.questions(seedQuestions(public_identities[index].username), {
       connect: { profiles: [profile] },
     });
     questionsAcc.push(...questions);

@@ -1,6 +1,8 @@
-import type { profilesChildInputs, profilesScalars } from '@snaplet/seed';
+import type { profilesScalars, public_identitiesScalars } from '@snaplet/seed';
 
-const _PROFILES_BASE: (tenant_id: string) => Partial<profilesScalars> = (tenant_id: string) => ({
+export type SeedProfile = Partial<profilesScalars> & Partial<public_identitiesScalars>;
+
+const _PROFILES_BASE = (tenant_id: string): SeedProfile => ({
   tenant_id,
   type: 'member',
   roles: [],
@@ -11,7 +13,7 @@ const _PROFILES_BASE: (tenant_id: string) => Partial<profilesScalars> = (tenant_
   total_views: 0,
 });
 
-export const profilesSeed = (tenant_id: string): profilesChildInputs => [
+export const profilesSeed = (tenant_id: string): SeedProfile[] => [
   {
     ..._PROFILES_BASE(tenant_id),
     username: 'jereerickson92',

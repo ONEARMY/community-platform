@@ -226,10 +226,11 @@ const updateImpact = async (year: number, fields: IImpactDataField[]): Promise<I
   return JSON.parse(impact) as IUserImpact;
 };
 
-const ban = async (profileId: number) => {
+const ban = async (profileId: number, toDelete: string[]) => {
   const response = await fetch(`/api/profile/${profileId}/ban`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ toDelete }),
   });
 
   if (!response.ok) {

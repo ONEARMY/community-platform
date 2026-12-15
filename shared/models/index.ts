@@ -1,4 +1,5 @@
 export * from './adminMetrics';
+export * from './audience';
 export * from './author';
 export * from './banner';
 export * from './category';

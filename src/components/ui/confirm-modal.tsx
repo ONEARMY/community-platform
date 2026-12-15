@@ -75,7 +75,10 @@ export function ConfirmModal({
           >
             <div
               data-slot="confirm-modal-body"
-              className="flex min-h-0 flex-col gap-4 overflow-y-auto"
+              className={cn(
+                'flex min-h-0 flex-col gap-4 overflow-y-auto',
+                (children || checkboxLabel) && 'pb-2',
+              )}
             >
               <AlertDialogPrimitive.Title className="self-stretch font-heading text-base leading-snug font-medium font-bold">
                 {message}
@@ -96,7 +99,7 @@ export function ConfirmModal({
               ) : null}
             </div>
 
-            <div className={cn('flex flex-wrap gap-2', (children || checkboxLabel) && 'mt-2')}>
+            <div className="flex flex-wrap gap-2">
               <AlertDialogPrimitive.Close
                 render={<Button type="button" variant={cancelVariant} />}
                 data-cy="Confirm.modal: Cancel"

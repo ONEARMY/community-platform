@@ -393,8 +393,8 @@ export class SupabaseTestsService {
 
   async seedMap(profiles) {
     const response = await this.seedDatabase({
-      map_pins: MOCK_DATA.mapPins.map((pin, index) => ({
-        profile_id: profiles[index].id,
+      map_pins: MOCK_DATA.mapPins.map(({ username, ...pin }) => ({
+        profile_id: profiles.find((profile) => profile.username === username).id,
         tenant_id: this.tenantId,
         ...pin,
       })),

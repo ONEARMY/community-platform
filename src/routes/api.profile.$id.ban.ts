@@ -14,6 +14,14 @@ import {
   unauthorizedError,
 } from 'src/utils/httpException';
 
+const CONTENT_TABLES = {
+  projects: ['projects'],
+  questions: ['questions'],
+  research: ['research', 'research_updates'],
+  news: ['news'],
+  comments: ['comments'],
+} as const;
+
 export const middleware: MiddlewareFunction<Response>[] = [
   sessionMiddleware,
   requireAnyRoleApi([UserRole.ADMIN, UserRole.MODERATOR]),
@@ -82,34 +90,25 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
       throw new Error('Failed to ban user');
     }
 
+    const body = await request.json().catch(() => ({}));
+    const toDelete: string[] = Array.isArray(body.toDelete) ? body.toDelete : [];
     const now = new Date().toISOString();
 
-    // Mark all content created by the user as deleted
-    await Promise.all([
-      client
-        .from('questions')
-        .update({ deleted: true, modified_at: now })
-        .eq('created_by', profileId),
-      client
-        .from('projects')
-        .update({ deleted: true, modified_at: now })
-        .eq('created_by', profileId),
-      client
-        .from('research')
-        .update({ deleted: true, modified_at: now })
-        .eq('created_by', profileId),
-      client
-        .from('research_updates')
-        .update({ deleted: true, modified_at: now })
-        .eq('created_by', profileId),
-      client.from('news').update({ deleted: true, modified_at: now }).eq('created_by', profileId),
-      client
-        .from('comments')
-        .update({ deleted: true, modified_at: now })
-        .eq('created_by', profileId),
-    ]);
+    await Promise.all(
+      Object.entries(CONTENT_TABLES)
+        .filter(([option]) => toDelete.includes(option))
+        .flatMap(([, tables]) => tables)
+        .map((table) =>
+          client
+            .from(table)
+            .update({ deleted: true, modified_at: now })
+            .eq('created_by', profileId),
+        ),
+    );
 
-    await client.from('profiles').delete().eq('id', profileId);
+    if (toDelete.includes('profile')) {
+      await client.from('profiles').delete().eq('id', profileId);
+    }
 
     return Response.json({ success: true }, { headers, status: 200 });
   } catch (error) {

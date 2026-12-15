@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS "public"."profiles" (
     "legacy_id" "text",
     "cover_images" "json"[],
     "last_active" timestamp with time zone,
+    "last_visited" timestamp with time zone,
     "visitor_policy" "json",
     "profile_type" bigint,
     "donations_enabled" boolean DEFAULT false NOT NULL,

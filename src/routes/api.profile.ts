@@ -22,7 +22,7 @@ export const loader = async ({ request }) => {
 
     const { data: profileData, error } = await client
       .from('profiles')
-      .update({ last_active: nowUtc })
+      .update({ last_visited: nowUtc })
       .eq('auth_id', claims.data.claims.sub)
       .select(
         `*,

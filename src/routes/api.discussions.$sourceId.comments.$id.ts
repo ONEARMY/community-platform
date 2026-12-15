@@ -110,6 +110,16 @@ async function deleteComment({ client, headers }: Supabase, id: number, user: DB
     return data({}, { headers, status: 500, statusText: 'Error deleting comment' });
   }
 
+  const notifications = await client
+    .from('notifications')
+    .delete()
+    .eq('content_type', 'comments')
+    .eq('content_id', id);
+
+  if (notifications.error) {
+    logger.error(notifications.error);
+  }
+
   new ProfileServiceServer(client).updateUserActivity(user.auth_id!);
 
   return new Response(null, { headers, status: 204 });

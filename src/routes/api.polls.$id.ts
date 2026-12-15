@@ -13,7 +13,8 @@ export const action = async ({ request, params }: LoaderFunctionArgs) => {
     return Response.json({}, { status: 401, headers });
   }
 
-  const profile = await new ProfileServiceServer(client).getByAuthId(claims.data.claims.sub);
+  const profileService = new ProfileServiceServer(client);
+  const profile = await profileService.getByAuthId(claims.data.claims.sub);
 
   if (!profile) {
     return Response.json({}, { status: 401, headers });
@@ -22,6 +23,7 @@ export const action = async ({ request, params }: LoaderFunctionArgs) => {
   const body = await request.json();
 
   await new PollServiceServer(client).vote(Number(params.id), body.optionIds, profile.id);
+  profileService.updateUserActivity(claims.data.claims.sub);
 
   return Response.json({}, { status: 200, headers });
 };

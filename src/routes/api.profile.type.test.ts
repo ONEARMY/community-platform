@@ -30,6 +30,7 @@ const setup = (opts: {
   });
 
   const updateProfileType = vi.fn().mockResolvedValue({ id: 7, type: { name: 'machine-builder' } });
+  const updateUserActivity = vi.fn();
 
   (ProfileServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
     return {
@@ -39,6 +40,7 @@ const setup = (opts: {
           opts.profile === undefined ? { id: 7, type: { is_space: true } } : opts.profile,
         ),
       updateProfileType,
+      updateUserActivity,
     };
   });
 
@@ -46,7 +48,7 @@ const setup = (opts: {
     return { get: vi.fn().mockResolvedValue(SPACE_TYPES) };
   });
 
-  return { updateProfileType };
+  return { updateProfileType, updateUserActivity };
 };
 
 const req = (body: unknown) =>
@@ -63,12 +65,13 @@ describe('change organisation focus', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('changes the focus to another space type', async () => {
-    const { updateProfileType } = setup({});
+    const { updateProfileType, updateUserActivity } = setup({});
 
     const res = (await action(args(req({ type: 3 })))) as Response;
 
     expect(res.status).toBe(200);
     expect(updateProfileType).toHaveBeenCalledWith(7, 3);
+    expect(updateUserActivity).toHaveBeenCalledWith('a1');
   });
 
   it('rejects anonymous callers', async () => {
@@ -90,12 +93,13 @@ describe('change organisation focus', () => {
   });
 
   it('refuses a switch to a non-space type', async () => {
-    const { updateProfileType } = setup({});
+    const { updateProfileType, updateUserActivity } = setup({});
 
     const res = (await action(args(req({ type: 1 })))) as Response;
 
     expect(res.status).toBe(400);
     expect(updateProfileType).not.toHaveBeenCalled();
+    expect(updateUserActivity).not.toHaveBeenCalled();
   });
 
   it('refuses a type that does not exist', async () => {

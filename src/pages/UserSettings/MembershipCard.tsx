@@ -1,6 +1,6 @@
 import { Icon } from 'oa-components';
 import { useEffect, useState } from 'react';
-import { stripeService } from 'src/services/stripeService';
+import { type ChangeMembershipResponse, stripeService } from 'src/services/stripeService';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
@@ -13,12 +13,7 @@ interface IProps {
   onChange: () => Promise<void>;
 }
 
-interface IFailure {
-  message: string;
-  paymentUrl?: string | null;
-}
-
-type Action = 'pause' | 'resume' | 'keep';
+type Notice = { ok: true; message?: string } | Extract<ChangeMembershipResponse, { ok: false }>;
 
 const ManageSubscriptionButton = ({
   variant,
@@ -64,36 +59,42 @@ const ManageSubscriptionButton = ({
 
 export const MembershipCard = ({ subscription, tier, onChange }: IProps) => {
   const [dialog, setDialog] = useState<'pause' | 'resume' | null>(null);
-  const [pending, setPending] = useState<Action | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const [failure, setFailure] = useState<IFailure | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
 
   const details = getMembershipDetails(subscription, tier?.displayName);
-  const isBusy = pending !== null;
+  const failure = notice?.ok === false ? notice : null;
 
-  const run = async (action: Action) => {
+  const pause = async () => {
     setDialog(null);
-    setPending(action);
-    setMessage(null);
-    setFailure(null);
-
-    const result =
-      action === 'pause'
-        ? await stripeService.pauseMembership()
-        : await stripeService.resumeMembership();
-
+    setIsBusy(true);
+    const result = await stripeService.pauseMembership();
     if (result.ok) {
       await onChange();
-      if (action === 'pause') {
-        setMessage(membershipLabels.pausePlanned.success);
-      } else if (action === 'keep') {
-        setMessage(membershipLabels.pausePlanned.kept);
-      }
-    } else {
-      setFailure({ message: result.error, paymentUrl: result.paymentUrl });
     }
+    setNotice(result.ok ? { ok: true, message: membershipLabels.pausePlanned.success } : result);
+    setIsBusy(false);
+  };
 
-    setPending(null);
+  const keep = async () => {
+    setIsBusy(true);
+    const result = await stripeService.resumeMembership();
+    if (result.ok) {
+      await onChange();
+    }
+    setNotice(result.ok ? { ok: true, message: membershipLabels.pausePlanned.kept } : result);
+    setIsBusy(false);
+  };
+
+  const resume = async () => {
+    setDialog(null);
+    setIsBusy(true);
+    const result = await stripeService.resumeMembership();
+    if (result.ok) {
+      await onChange();
+    }
+    setNotice(result);
+    setIsBusy(false);
   };
 
   return (
@@ -118,16 +119,16 @@ export const MembershipCard = ({ subscription, tier, onChange }: IProps) => {
         </div>
       </div>
 
-      {message && (
+      {notice?.ok && notice.message && (
         <Alert variant="success">
-          <AlertDescription>{message}</AlertDescription>
+          <AlertDescription>{notice.message}</AlertDescription>
         </Alert>
       )}
 
       {failure && (
         <Alert variant="destructive" className="text-left">
           <AlertDescription>
-            <p>{failure.message}</p>
+            <p>{failure.error}</p>
             {failure.paymentUrl && <p>{membershipLabels.paymentPending}</p>}
           </AlertDescription>
         </Alert>
@@ -154,23 +155,14 @@ export const MembershipCard = ({ subscription, tier, onChange }: IProps) => {
               disabled={isBusy}
               onClick={() => setDialog('pause')}
             >
-              {pending === 'pause'
-                ? membershipLabels.buttons.pausing
-                : membershipLabels.buttons.pause}
+              {isBusy ? membershipLabels.buttons.pausing : membershipLabels.buttons.pause}
             </Button>
           </>
         )}
         {details.state === 'pausePlanned' && (
           <>
-            <Button
-              data-cy="keep-membership"
-              type="button"
-              disabled={isBusy}
-              onClick={() => run('keep')}
-            >
-              {pending === 'keep'
-                ? membershipLabels.buttons.resuming
-                : membershipLabels.buttons.keep}
+            <Button data-cy="keep-membership" type="button" disabled={isBusy} onClick={keep}>
+              {isBusy ? membershipLabels.buttons.resuming : membershipLabels.buttons.keep}
             </Button>
             <ManageSubscriptionButton variant="outline" disabled={isBusy} />
           </>
@@ -184,9 +176,7 @@ export const MembershipCard = ({ subscription, tier, onChange }: IProps) => {
                 disabled={isBusy}
                 onClick={() => setDialog('resume')}
               >
-                {pending === 'resume'
-                  ? membershipLabels.buttons.resuming
-                  : membershipLabels.buttons.resume}
+                {isBusy ? membershipLabels.buttons.resuming : membershipLabels.buttons.resume}
               </Button>
             )}
             <ManageSubscriptionButton variant="outline" disabled={isBusy} />
@@ -201,7 +191,7 @@ export const MembershipCard = ({ subscription, tier, onChange }: IProps) => {
         cancelButtonText={membershipLabels.confirmPause.cancel}
         confirmButtonText={membershipLabels.confirmPause.confirm}
         handleCancel={() => setDialog(null)}
-        handleConfirm={() => run('pause')}
+        handleConfirm={pause}
         width={420}
       >
         <p>{membershipLabels.confirmPause.intro}</p>
@@ -218,7 +208,7 @@ export const MembershipCard = ({ subscription, tier, onChange }: IProps) => {
         cancelButtonText={membershipLabels.confirmResume.cancel}
         confirmButtonText={membershipLabels.confirmResume.confirm}
         handleCancel={() => setDialog(null)}
-        handleConfirm={() => run('resume')}
+        handleConfirm={resume}
         width={420}
       >
         <ul className="list-disc space-y-2 pl-5">

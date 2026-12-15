@@ -29,7 +29,8 @@ export const UserInfosSection = observer(() => {
   }
 
   const isMemberProfile = !profile.type?.isSpace;
-  const isUsernameLocked = !!profile.username && !isUserAuthorized(UserRole.ADMIN);
+  const isUsernameLocked =
+    !!profile.username && !profile.usernameNeedsChange && !isUserAuthorized(UserRole.ADMIN);
   const { about, country, displayName, userName } = fields;
 
   return (

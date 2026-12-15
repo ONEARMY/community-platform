@@ -112,6 +112,23 @@ describe('ProfileServiceServer', () => {
     });
   });
 
+  describe('updateUsername', () => {
+    it('saves the username and reads back only that profile', async () => {
+      const query: Record<string, any> = {};
+      for (const method of ['select', 'update', 'eq']) {
+        query[method] = vi.fn(() => query);
+      }
+      query.single = vi.fn().mockResolvedValue({ data: { id: 42, identity_id: 9 }, error: null });
+      query.then = (resolve: (value: unknown) => void) => resolve({ error: null });
+      const client = { from: vi.fn(() => query) } as any;
+
+      await new ProfileServiceServer(client).updateUsername(42, 'jo');
+
+      expect(query.update).toHaveBeenCalledWith({ username: 'jo', username_needs_change: false });
+      expect(query.eq).toHaveBeenLastCalledWith('id', 42);
+    });
+  });
+
   describe('getOrganisationsForModeration', () => {
     it('requests the page and status, and maps rows with the total count', async () => {
       const { client, query } = organisationsClient({ data: [dbOrganisation], count: 41 });

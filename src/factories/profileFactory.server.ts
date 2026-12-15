@@ -84,6 +84,7 @@ export class ProfileFactory {
       donationsEnabled: !!dbProfile.donations_enabled,
       moderation: dbProfile.moderation ?? null,
       moderationFeedback: dbProfile.moderation_feedback ?? null,
+      usernameNeedsChange: !!dbProfile.username_needs_change,
       tags: dbProfile.tags ? dbProfile.tags?.map((x) => ProfileTag.fromDBJoin(x)) : [],
       badges: dbProfile.badges ? dbProfile.badges?.map((x) => ProfileBadge.fromDBJoin(x)) : [],
     });

@@ -117,9 +117,9 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     return redirect('/organisation-application', { headers });
   }
 
-  if (await new IdentityServiceServer(client).isSpaceFromAnotherSite()) {
-    logger.warn('Blocked log-in of a space from another site:', signInResult.data.user.id);
-    await client.auth.signOut();
+  if (
+    await new IdentityServiceServer(client).signOutIfSpaceFromAnotherSite(signInResult.data.user.id)
+  ) {
     return data<SignInActionData>(
       { error: logInErrors.invalidCredentials, email },
       { headers, status: 400 },

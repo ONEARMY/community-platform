@@ -17,20 +17,19 @@ vi.mock('src/services/secretsService.server', () => ({
 }));
 
 const setup = () => {
-  const signOut = vi.fn().mockResolvedValue({ error: null });
   const signInWithPassword = vi
     .fn()
     .mockResolvedValue({ data: { user: { id: 'auth-1' } }, error: null });
 
   (createSupabaseServerClient as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
-    client: { auth: { signInWithPassword, signOut } },
+    client: { auth: { signInWithPassword } },
     headers: new Headers(),
   });
 
   const ensureProfile = vi.fn();
 
   (IdentityServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
-    return { isSpaceFromAnotherSite: vi.fn().mockResolvedValue(true) };
+    return { signOutIfSpaceFromAnotherSite: vi.fn().mockResolvedValue(true) };
   });
 
   (ProfileServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
@@ -43,7 +42,7 @@ const setup = () => {
     },
   );
 
-  return { signOut, ensureProfile };
+  return { ensureProfile };
 };
 
 const req = () =>
@@ -68,12 +67,11 @@ describe('logging in with an organisation account from another site', () => {
     expect(res.data.error).toBe(logInErrors.invalidCredentials);
   });
 
-  it('logs them out again without creating a profile', async () => {
-    const { signOut, ensureProfile } = setup();
+  it('does not create a profile', async () => {
+    const { ensureProfile } = setup();
 
     await action(args(req()));
 
-    expect(signOut).toHaveBeenCalled();
     expect(ensureProfile).not.toHaveBeenCalled();
   });
 });

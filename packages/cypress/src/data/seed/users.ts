@@ -296,4 +296,21 @@ export const users: Users = {
     },
     profileType: 'member',
   },
+  username_clashed: {
+    createdAt: new Date('2022-01-30T18:51:57.719Z'),
+    displayName: 'username_clashed',
+    username: 'username_clashed',
+    usernameNeedsChange: true,
+    email: 'username_clashed@test.com',
+    password: 'test1234',
+    roles: [],
+    about: 'My username was taken on another site.',
+    photo: {
+      id: 'string',
+      path: 'string',
+      fullPath: 'string',
+      publicUrl: 'string',
+    },
+    profileType: 'member',
+  },
 };

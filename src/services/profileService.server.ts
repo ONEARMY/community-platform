@@ -219,7 +219,10 @@ export class ProfileServiceServer {
   }
 
   async updateUsername(id: number, username: string) {
-    await new IdentityServiceServer(this.client).updateByProfileId(id, { username });
+    await new IdentityServiceServer(this.client).updateByProfileId(id, {
+      username,
+      username_needs_change: false,
+    });
 
     const { data, error } = await this.client
       .from('profiles')
@@ -243,6 +246,7 @@ export class ProfileServiceServer {
           )
         )`,
       )
+      .eq('id', id)
       .single();
 
     if (error) {

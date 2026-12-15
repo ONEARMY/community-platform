@@ -50,6 +50,7 @@ export class DBProfile {
   donations_enabled: boolean;
   moderation: Moderation | null;
   moderation_feedback: string | null;
+  username_needs_change?: boolean;
 
   constructor(obj: DBProfile) {
     Object.assign(this, obj);
@@ -80,6 +81,7 @@ export class Profile {
   donationsEnabled: boolean;
   moderation: Moderation | null;
   moderationFeedback: string | null;
+  usernameNeedsChange?: boolean;
 
   constructor(obj: Profile) {
     Object.assign(this, obj);

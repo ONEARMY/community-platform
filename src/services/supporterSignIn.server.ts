@@ -1,6 +1,7 @@
 import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
+import { IdentityServiceServer } from 'src/services/identityService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 
 export const signInSupporter = async (request: Request, email: string): Promise<Headers> => {
@@ -24,6 +25,10 @@ export const signInSupporter = async (request: Request, email: string): Promise<
 
   if (verifyError || !verifyData.user) {
     logger.error('Supporter sign-in: verifyOtp failed', verifyError);
+    return headers;
+  }
+
+  if (await new IdentityServiceServer(client).signOutIfSpaceFromAnotherSite(verifyData.user.id)) {
     return headers;
   }
 

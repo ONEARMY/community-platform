@@ -1,8 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from 'oa-shared';
+import { logger } from 'src/logger';
 
 export const IDENTITY_FIELDS =
-  '...identities!inner(username,display_name,photo,country,about,website)';
+  '...identities!inner(username,display_name,photo,country,about,website,username_needs_change)';
 
 type IdentityUpdate = Database['public']['Tables']['identities']['Update'];
 
@@ -30,8 +31,19 @@ export class IdentityServiceServer {
     }
   }
 
-  async isSpaceFromAnotherSite() {
-    const { data } = await this.client.rpc('is_space_from_another_site');
-    return data === true;
+  async signOutIfSpaceFromAnotherSite(authId: string) {
+    const { data, error } = await this.client.rpc('is_space_from_another_site');
+
+    if (error) {
+      throw error;
+    }
+
+    if (data !== true) {
+      return false;
+    }
+
+    logger.warn('Blocked log-in of a space from another site:', authId);
+    await this.client.auth.signOut();
+    return true;
   }
 }

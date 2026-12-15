@@ -91,6 +91,7 @@ export default defineConfig({
           );
 
           await Promise.all([
+            supabaseService.seedOrganisationFromAnotherSite(profile_types.data),
             supabaseService.seedMap(profiles),
             supabaseService.seedQuestions(profiles),
             supabaseService.seedNews(profiles, tags),

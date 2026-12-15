@@ -22,6 +22,10 @@ export class SupabaseTestsService {
   private adminClient: SupabaseClient<any, 'public', 'public', any, any>;
   private tenantId: string;
 
+  private get otherSiteTenantId() {
+    return `${this.tenantId}-other-site`;
+  }
+
   constructor(apiUrl: string, secretKey: string, tenantId: string) {
     this.tenantId = tenantId.toLowerCase();
     this.client = createClient(apiUrl, secretKey, {
@@ -48,7 +52,10 @@ export class SupabaseTestsService {
   async deleteAccounts() {
     const [profiles, applications] = await Promise.all(
       ['profiles', 'organisation_applications'].map((table) =>
-        this.adminClient.from(table).select('auth_id').eq('tenant_id', this.tenantId),
+        this.adminClient
+          .from(table)
+          .select('auth_id')
+          .in('tenant_id', [this.tenantId, this.otherSiteTenantId]),
       ),
     );
 
@@ -520,6 +527,50 @@ export class SupabaseTestsService {
     return { profiles };
   }
 
+  async seedOrganisationFromAnotherSite(profileTypes: { id: number; is_space: boolean }[]) {
+    const account = MOCK_DATA.organisationFromAnotherSite;
+    const { data: auth, error: authError } = await this.adminClient.auth.admin.createUser({
+      email: account.email.replace('@', `+${this.tenantId}@`),
+      password: account.password,
+      email_confirm: true,
+    });
+
+    if (authError?.code === 'email_exists') {
+      return;
+    }
+
+    if (authError) {
+      throw new Error(`Failed to create ${account.username}: ${authError.message}`);
+    }
+
+    const identity = await this.adminClient
+      .from('identities')
+      .insert({
+        auth_id: auth.user.id,
+        is_space: true,
+        username: tenantUsername(account.username, this.tenantId),
+        display_name: account.displayName,
+      })
+      .select('id')
+      .single();
+
+    if (identity.error) {
+      throw new Error(`Failed to create identity for ${account.username}: ${identity.error.message}`);
+    }
+
+    const { error } = await this.adminClient.from('profiles').insert({
+      auth_id: auth.user.id,
+      identity_id: identity.data.id,
+      tenant_id: this.otherSiteTenantId,
+      profile_type: profileTypes.find((type) => type.is_space)!.id,
+      moderation: 'accepted',
+    });
+
+    if (error) {
+      throw new Error(`Failed to create profile for ${account.username}: ${error.message}`);
+    }
+  }
+
   async createAuthAndProfile(user, profileBadgeId, profilTagIds, profileType, profileImages) {
     const authUser = await this.adminClient.auth.admin.createUser({
       email: user.email,
@@ -603,6 +654,7 @@ export class SupabaseTestsService {
         photo: user.photo ? profileImages[0] : null,
         country: user.country,
         website: user.website || null,
+        username_needs_change: !!user.usernameNeedsChange,
       })
       .select('*')
       .single();

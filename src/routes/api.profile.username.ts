@@ -27,7 +27,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     }
 
     const isAdmin = (profileData.roles || []).includes(UserRole.ADMIN);
-    if (profileData.username && !isAdmin) {
+    if (profileData.username && !isAdmin && !profileData.username_needs_change) {
       throw forbiddenError('Username cannot be changed once set');
     }
 

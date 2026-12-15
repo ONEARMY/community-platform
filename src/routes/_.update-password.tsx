@@ -6,6 +6,7 @@ import { data, Link, redirect, useActionData, useLoaderData, useNavigate } from 
 import { PasswordField } from 'src/common/Form/PasswordField';
 import Main from 'src/pages/common/Layout/Main';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { IdentityServiceServer } from 'src/services/identityService.server';
 import { required } from 'src/utils/validators';
 import { Card, Flex, Heading, Label, Text } from 'theme-ui';
 
@@ -53,7 +54,12 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     type: 'recovery',
   });
 
-  if (!tokenVerification.data.user) {
+  if (
+    !tokenVerification.data.user ||
+    (await new IdentityServiceServer(client).signOutIfSpaceFromAnotherSite(
+      tokenVerification.data.user.id,
+    ))
+  ) {
     return data(
       { success: false, error: 'This reset link has expired. Ask for a new one.' },
       { status: 400, headers },

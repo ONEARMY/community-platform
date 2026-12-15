@@ -35,6 +35,11 @@ const organisation = (username: string, displayName: string) => ({
   profileType: 'workspace',
 });
 
+export const organisationFromAnotherSite = organisation(
+  'org_from_another_site',
+  'Org From Another Site',
+);
+
 export const organisations: Organisations = {
   toBeAccepted: {
     ...organisation('org_to_be_accepted', 'Org To Be Accepted'),

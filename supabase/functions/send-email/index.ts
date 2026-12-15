@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
       ...email_data,
     } as any;
 
-    const username = await getUsername(req, user.id);
+    const username = await getUsername(user.id);
 
     switch (email_data.email_action_type) {
       case 'moderation_notification': {
@@ -151,25 +151,17 @@ Deno.serve(async (req) => {
   });
 });
 
-async function getUsername(req: Request, authId: string): Promise<string> {
+async function getUsername(authId: string): Promise<string> {
   try {
-    const client = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('PUBLISHABLE_KEY') ?? '',
-      {
-        global: {
-          headers: {
-            Authorization: req.headers.get('Authorization')!,
-          },
-        },
-      },
-    );
+    const client = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
 
     const { data } = await client
-      .from('profiles')
+      .from('identities')
       .select('username')
       .eq('auth_id', authId)
-      .single();
+      .order('is_space')
+      .limit(1)
+      .maybeSingle();
 
     return data?.username || 'there';
   } catch {

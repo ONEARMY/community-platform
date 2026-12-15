@@ -35,7 +35,7 @@ export const ProfileHeader = ({ user, location, onContact, children }: IProps) =
     <div className="flex flex-col gap-6 sm:flex-row sm:gap-10">
       <div className="flex shrink-0 flex-col gap-4 sm:w-40">
         <div className="relative -mt-14 self-start sm:-mt-18">
-          <Avatar bordered className="size-28 sm:size-40">
+          <Avatar className="size-28 sm:size-40">
             <AvatarImage
               data-cy={type?.isSpace ? 'userImage' : 'profile-avatar'}
               src={user.photo?.publicUrl ?? DefaultMemberImage}

@@ -22,6 +22,7 @@ export const action = async ({ request, params }: LoaderFunctionArgs) => {
   const body = await request.json();
 
   await new PollServiceServer(client).vote(Number(params.id), body.optionIds, profile.id);
+  await new ProfileServiceServer(client).updateUserActivity(claims.data.claims.sub);
 
   return Response.json({}, { status: 200, headers });
 };

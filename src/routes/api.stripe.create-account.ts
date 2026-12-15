@@ -4,6 +4,7 @@ import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
 import { AuthServiceServer } from 'src/services/authService.server';
+import { ProfileServiceServer } from 'src/services/profileService.server';
 import { StripeAdminService, StripeServiceServer } from 'src/services/stripeService.server';
 import { signInSupporter } from 'src/services/supporterSignIn.server';
 import { methodNotAllowedError } from 'src/utils/httpException';
@@ -71,6 +72,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     await stripeAdmin.linkCustomerToAuthUser(stripeCustomerId, newUser.user.id, tenantId);
 
     await stripeAdmin.assignBadgeForActiveSubscription(subscription, newUser.user.id, tenantId);
+    await new ProfileServiceServer(client).updateUserActivity(newUser.user.id);
 
     const headers = await signInSupporter(request, email);
 

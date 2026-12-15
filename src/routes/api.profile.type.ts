@@ -41,6 +41,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     }
 
     const profile = await profileService.updateProfileType(profileData.id, profileTypeId);
+    await profileService.updateUserActivity(claims.data.claims.sub);
 
     return Response.json(profile, { headers, status: 200 });
   } catch (error) {

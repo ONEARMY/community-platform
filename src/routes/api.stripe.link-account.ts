@@ -1,6 +1,8 @@
 import type { ActionFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
+import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
+import { ProfileServiceServer } from 'src/services/profileService.server';
 import { StripeAdminService, StripeServiceServer } from 'src/services/stripeService.server';
 import { signInSupporter } from 'src/services/supporterSignIn.server';
 import { methodNotAllowedError } from 'src/utils/httpException';
@@ -46,6 +48,9 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     const subscription = await StripeServiceServer.getSubscription(stripeCustomerId);
     await stripeAdmin.assignBadgeForActiveSubscription(subscription, signInData.user.id, tenantId);
+
+    const { client } = createSupabaseServerClient(request);
+    await new ProfileServiceServer(client).updateUserActivity(signInData.user.id);
 
     const headers = await signInSupporter(request, email);
 

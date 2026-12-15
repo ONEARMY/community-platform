@@ -3,6 +3,7 @@ import type { ActionFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
 import { MESSAGE_MAX_CHARACTERS, MESSAGE_MIN_CHARACTERS } from 'src/pages/User/constants';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { ProfileServiceServer } from 'src/services/profileService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { isContactable } from 'src/utils/helpers';
 import {
@@ -138,6 +139,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     if (sendResult.error) {
       throw sendResult.error;
     }
+
+    await new ProfileServiceServer(client).updateUserActivity(claims.data.claims.sub);
 
     return Response.json(null, { headers, status: 201 });
   } catch (error) {

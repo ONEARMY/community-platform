@@ -50,6 +50,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     }
 
     const profile = await profileService.updateUsername(profileData.id, username);
+    await profileService.updateUserActivity(claims.data.claims.sub);
 
     return Response.json(profile, { headers, status: 200 });
   } catch (error) {

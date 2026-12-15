@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { getMembershipState } from './membership';
+import { getMembershipDetails, type Subscription } from './membership';
 
-const subscription = (overrides: Partial<Parameters<typeof getMembershipState>[0]> = {}) => ({
+const subscription = (overrides: Partial<Subscription> = {}): Subscription => ({
   status: 'active',
   cancelAtPeriodEnd: false,
   cancelAt: null,
@@ -10,28 +10,35 @@ const subscription = (overrides: Partial<Parameters<typeof getMembershipState>[0
   ...overrides,
 });
 
-describe('getMembershipState', () => {
+describe('getMembershipDetails', () => {
   it('is active without a cancel or pause date', () => {
-    expect(getMembershipState(subscription())).toBe('active');
+    expect(getMembershipDetails(subscription()).state).toBe('active');
   });
 
   it('is pause planned when active with a scheduled pause', () => {
-    expect(getMembershipState(subscription({ pauseScheduledAt: 1790000000 }))).toBe('pausePlanned');
-  });
-
-  it('is paused when the status is paused', () => {
-    expect(getMembershipState(subscription({ status: 'paused', pausedAt: 1790000000 }))).toBe(
-      'paused',
+    expect(getMembershipDetails(subscription({ pauseScheduledAt: 1790000000 })).state).toBe(
+      'pausePlanned',
     );
   });
 
+  it('is paused when the status is paused', () => {
+    expect(
+      getMembershipDetails(subscription({ status: 'paused', pausedAt: 1790000000 })).state,
+    ).toBe('paused');
+  });
+
   it('is set to end when cancelAt is set', () => {
-    expect(getMembershipState(subscription({ cancelAt: 1790000000 }))).toBe('setToEnd');
+    expect(getMembershipDetails(subscription({ cancelAt: 1790000000 })).state).toBe('setToEnd');
   });
 
   it('shows set to end before a scheduled pause', () => {
     expect(
-      getMembershipState(subscription({ cancelAt: 1790000000, pauseScheduledAt: 1780000000 })),
+      getMembershipDetails(subscription({ cancelAt: 1790000000, pauseScheduledAt: 1780000000 }))
+        .state,
     ).toBe('setToEnd');
+  });
+
+  it('has no paused since line without a paused date', () => {
+    expect(getMembershipDetails(subscription({ status: 'paused' })).line).toBeUndefined();
   });
 });

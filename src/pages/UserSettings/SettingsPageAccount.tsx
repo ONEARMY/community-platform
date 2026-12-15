@@ -17,6 +17,9 @@ export const SettingsPageAccount = observer(() => {
 
   const loadSubscription = async () => {
     const status = await stripeService.getSubscriptionStatus();
+    if (!status) {
+      return;
+    }
     setSubscription(status?.hasSubscription ? status.subscription : null);
   };
 

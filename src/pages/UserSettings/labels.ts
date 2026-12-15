@@ -8,14 +8,6 @@ export const buttons = {
   guidelines: 'Check out our guidelines',
   change: 'Change',
   saveFocus: 'Save focus',
-  manageSubscription: 'Manage subscription',
-  pauseMembership: 'Pause membership',
-  resumeMembership: 'Resume membership',
-  keepMembership: 'Keep my membership',
-  completePayment: 'Complete payment',
-  pausing: 'Pausing…',
-  resuming: 'Resuming…',
-  redirecting: 'Redirecting…',
   editPin: 'Save map pin',
   removePin: 'Remove map pin',
   save: 'Save profile',
@@ -173,8 +165,18 @@ export const accountLabels = {
   password: 'Password',
 };
 
-export const membership = {
+export const membershipLabels = {
   heading: 'Your supporter membership',
+  buttons: {
+    manage: 'Manage subscription',
+    pause: 'Pause membership',
+    resume: 'Resume membership',
+    keep: 'Keep my membership',
+    completePayment: 'Complete payment',
+    pausing: 'Pausing…',
+    resuming: 'Resuming…',
+    redirecting: 'Redirecting…',
+  },
   active: {
     status: 'Active',
     text: 'Update your payment method, see invoices or cancel under Manage subscription. Need a break? You can pause instead.',

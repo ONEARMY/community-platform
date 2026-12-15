@@ -51,7 +51,7 @@ type SetPasswordParams = {
   password: string;
 };
 
-type ChangeMembershipResponse =
+export type ChangeMembershipResponse =
   | { ok: true }
   | { ok: false; error: string; paymentUrl?: string | null };
 

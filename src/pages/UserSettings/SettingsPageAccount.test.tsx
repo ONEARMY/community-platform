@@ -11,7 +11,16 @@ const mockUseProfileStore = vi.hoisted(() => vi.fn());
 vi.mock('src/stores/Profile/profile.store', () => ({ useProfileStore: mockUseProfileStore }));
 vi.mock('src/services/stripeService', () => ({
   stripeService: {
-    getSubscriptionStatus: vi.fn().mockResolvedValue({ hasSubscription: true, subscription: null }),
+    getSubscriptionStatus: vi.fn().mockResolvedValue({
+      hasSubscription: true,
+      subscription: {
+        status: 'active',
+        cancelAtPeriodEnd: false,
+        cancelAt: null,
+        pausedAt: null,
+        pauseScheduledAt: null,
+      },
+    }),
   },
 }));
 vi.mock('./content/sections/ChangeEmail.form', () => ({ ChangeEmailForm: () => null }));
@@ -27,7 +36,10 @@ const tier = (premiumTier: number, displayName: string) => ({
 });
 
 const renderPage = (badges: ReturnType<typeof tier>[]) => {
-  mockUseProfileStore.mockReturnValue({ profile: FactoryUser({ badges }) });
+  mockUseProfileStore.mockReturnValue({
+    profile: FactoryUser({ badges }),
+    refresh: vi.fn(),
+  });
 
   render(
     <ThemeProvider theme={theme}>
@@ -40,7 +52,7 @@ describe('SettingsPageAccount', () => {
   it("shows the subscriber's highest tier badge", async () => {
     renderPage([tier(1, 'Start'), tier(3, 'Boost')]);
 
-    await screen.findByText('Manage your subscription');
+    await screen.findByText('Your supporter membership');
     expect(screen.getByAltText('Boost')).toHaveAttribute('src', 'https://example.com/Boost.svg');
     expect(screen.queryByAltText('Start')).not.toBeInTheDocument();
   });
@@ -48,7 +60,7 @@ describe('SettingsPageAccount', () => {
   it('falls back to the supporter icon without a tier badge', async () => {
     renderPage([]);
 
-    await screen.findByText('Manage your subscription');
+    await screen.findByText('Your supporter membership');
     expect(document.querySelector('img')).not.toBeInTheDocument();
   });
 });

@@ -12,7 +12,6 @@ export interface AudienceSegmentRow {
 export interface AudienceSegmentCount {
   segment: AudienceSegment;
   count: number;
-  order: number;
 }
 
 export interface AudienceSummary {

@@ -5,15 +5,15 @@ import type {
   CasualDetails,
   CoreDetails,
   MembersDetails,
-} from '../../models/audience';
+} from 'oa-shared';
 
 export const summaryEverythingOn: AudienceSummary = {
   total: 14490,
   segments: [
-    { segment: 'core', count: 24, order: 1 },
-    { segment: 'members', count: 1948, order: 2 },
-    { segment: 'active', count: 4106, order: 3 },
-    { segment: 'casual', count: 8412, order: 4 },
+    { segment: 'core', count: 24 },
+    { segment: 'members', count: 1948 },
+    { segment: 'active', count: 4106 },
+    { segment: 'casual', count: 8412 },
   ],
   has_members: true,
   has_profile_types: true,
@@ -23,10 +23,10 @@ export const summaryEverythingOn: AudienceSummary = {
 export const summarySingleProfileType: AudienceSummary = {
   total: 13324,
   segments: [
-    { segment: 'core', count: 24, order: 1 },
-    { segment: 'members', count: 1948, order: 2 },
-    { segment: 'active', count: 2940, order: 3 },
-    { segment: 'casual', count: 8412, order: 4 },
+    { segment: 'core', count: 24 },
+    { segment: 'members', count: 1948 },
+    { segment: 'active', count: 2940 },
+    { segment: 'casual', count: 8412 },
   ],
   has_members: true,
   has_profile_types: false,
@@ -36,9 +36,9 @@ export const summarySingleProfileType: AudienceSummary = {
 export const summaryNoMembers: AudienceSummary = {
   total: 12542,
   segments: [
-    { segment: 'core', count: 24, order: 1 },
-    { segment: 'active', count: 4106, order: 2 },
-    { segment: 'casual', count: 8412, order: 3 },
+    { segment: 'core', count: 24 },
+    { segment: 'active', count: 4106 },
+    { segment: 'casual', count: 8412 },
   ],
   has_members: false,
   has_profile_types: true,
@@ -221,10 +221,10 @@ export const audienceReport: AudienceReport = {
     ...summaryEverythingOn,
     total: 14150,
     segments: [
-      { segment: 'core', count: 23, order: 1 },
-      { segment: 'members', count: 1907, order: 2 },
-      { segment: 'active', count: 4019, order: 3 },
-      { segment: 'casual', count: 8201, order: 4 },
+      { segment: 'core', count: 23 },
+      { segment: 'members', count: 1907 },
+      { segment: 'active', count: 4019 },
+      { segment: 'casual', count: 8201 },
     ],
   },
   highlights: { members_no_username: 162, casual_visited_recently: 2310, quiet_spaces: 556 },

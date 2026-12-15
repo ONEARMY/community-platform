@@ -75,6 +75,7 @@ CREATE TABLE IF NOT EXISTS "public"."profiles" (
     "legacy_id" "text",
     "cover_images" "json"[],
     "last_active" timestamp with time zone,
+    "last_visited" timestamp with time zone,
     "photo" "json",
     "visitor_policy" "json",
     "website" "text",

@@ -7,10 +7,22 @@ import { useNavigate } from 'react-router';
 import { useToast } from 'src/common/Toast';
 import { profileService } from 'src/services/profileService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
+import { Checkbox } from '@/components/ui/checkbox';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const BUTTON = 'Ban user';
+
+const DELETE_OPTIONS = [
+  { value: 'projects', label: 'Projects' },
+  { value: 'questions', label: 'Questions' },
+  { value: 'research', label: 'Research' },
+  { value: 'news', label: 'News' },
+  { value: 'profile', label: 'Profile' },
+  { value: 'comments', label: 'Comments' },
+];
+
+const DEFAULT_DELETE = DELETE_OPTIONS.map(({ value }) => value);
 
 interface BanUserButtonProps {
   profile: Profile;
@@ -22,6 +34,7 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
   const navigate = useNavigate();
 
   const [showBanModal, setShowBanModal] = useState(false);
+  const [toDelete, setToDelete] = useState(DEFAULT_DELETE);
 
   const isViewingOwnProfile = !!activeUser && activeUser.id === profile.id;
   const hasPermission = isUserAuthorized([UserRole.ADMIN, UserRole.MODERATOR]);
@@ -46,6 +59,11 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
       ? "You can't ban people with protected roles (Admin, Editor, Moderator, Research Creator)"
       : '';
 
+  const toggleDelete = (value: string, checked: boolean) =>
+    setToDelete((current) =>
+      checked ? [...current, value] : current.filter((item) => item !== value),
+    );
+
   const handleBanUser = async () => {
     if (!profile?.id) {
       return;
@@ -53,13 +71,17 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
 
     setShowBanModal(false);
 
-    toast.promise(profileService.ban(profile.id), {
+    toast.promise(profileService.ban(profile.id, toDelete), {
       loading: 'Banning user…',
       success: () => {
-        navigate('/');
+        if (toDelete.includes('profile')) {
+          navigate('/');
+        }
         return {
           message: 'User banned successfully',
-          description: 'Their profile and all their content have been deleted.',
+          description: toDelete.length
+            ? "They can't log in, and the content you picked is deleted."
+            : "They can't log in. Their profile and content stay.",
         };
       },
       error: (error) => {
@@ -70,6 +92,7 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
 
   const handleClick = () => {
     if (!isDisabled) {
+      setToDelete(DEFAULT_DELETE);
       setShowBanModal(true);
     }
   };
@@ -91,7 +114,7 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
 
       <ConfirmModal
         isOpen={showBanModal}
-        message="Ban this user? This will:"
+        message="Ban this user?"
         confirmButtonText={BUTTON}
         handleCancel={() => setShowBanModal(false)}
         handleConfirm={handleBanUser}
@@ -99,11 +122,20 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
         checkboxLabel="I understand this can't be undone"
         width={500}
       >
-        <ul>
-          <li>Stop them logging in again</li>
-          <li>Permanently delete their profile</li>
-          <li>Soft delete all their content (comments, questions, research and so on)</li>
-        </ul>
+        <p>They won't be able to log in again.</p>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 font-bold">Also delete their:</legend>
+          {DELETE_OPTIONS.map(({ value, label }) => (
+            <label key={value} className="flex cursor-pointer items-center gap-2">
+              <Checkbox
+                checked={toDelete.includes(value)}
+                onCheckedChange={(checked) => toggleDelete(value, checked)}
+              />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+        <p>If you delete their profile, other kept content will show no author.</p>
       </ConfirmModal>
     </>
   );

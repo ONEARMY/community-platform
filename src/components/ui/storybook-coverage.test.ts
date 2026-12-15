@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const uiDir = __dirname;
@@ -18,22 +18,31 @@ const storyGroups = [
 
 const notComponents: string[] = [];
 
-const files = readdirSync(uiDir, { recursive: true, encoding: 'utf8' }).map((file) =>
-  relative(uiDir, join(uiDir, file)),
+const withoutDotSlash = (path: string) => path.replace(/^\.\//, '');
+
+const storySources = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>('./**/*.stories.tsx', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }),
+  ).map(([path, source]) => [withoutDotSlash(path), source]),
 );
 
-const storyFiles = files.filter((file) => file.endsWith('.stories.tsx'));
+const files = Object.keys(import.meta.glob('./**/*.tsx')).map(withoutDotSlash);
+
+const storyFiles = Object.keys(storySources);
 
 const patternStoryFiles = storyFiles.filter((file) => file.startsWith('patterns/'));
 
 const layoutStoryFiles = storyFiles.filter((file) => file.startsWith('layouts/'));
 
 const storyTitle = (file: string) =>
-  readFileSync(join(uiDir, file), 'utf8').match(/title:\s*['"]([^'"]+)['"]/)?.[1];
+  storySources[file].match(/title:\s*['"]([^'"]+)['"]/)?.[1];
 
 const componentFiles = files.filter(
   (file) =>
-    file.endsWith('.tsx') &&
     !file.endsWith('.stories.tsx') &&
     !file.endsWith('.test.tsx') &&
     !notComponents.includes(file),

@@ -26,9 +26,23 @@ const tier = (premiumTier: number, displayName: string) => ({
   premiumTier,
 });
 
+const activeSubscription = {
+  status: 'active',
+  cancelAtPeriodEnd: false,
+  cancelAt: null,
+  pausedAt: null,
+  pauseScheduledAt: null,
+};
+
 const renderPage = (badges: ReturnType<typeof tier>[], hasSubscription = true) => {
-  mockUseProfileStore.mockReturnValue({ profile: FactoryUser({ badges }) });
-  mockGetSubscriptionStatus.mockResolvedValue({ hasSubscription, subscription: null });
+  mockUseProfileStore.mockReturnValue({
+    profile: FactoryUser({ badges }),
+    refresh: vi.fn(),
+  });
+  mockGetSubscriptionStatus.mockResolvedValue({
+    hasSubscription,
+    subscription: hasSubscription ? activeSubscription : null,
+  });
 
   render(
     <ThemeProvider theme={theme}>
@@ -43,7 +57,7 @@ describe('SettingsPageAccount', () => {
   it("shows the subscriber's highest tier badge", async () => {
     renderPage([tier(1, 'Start'), tier(3, 'Boost')]);
 
-    await screen.findByText('Manage your subscription');
+    await screen.findByText('Your supporter membership');
     expect(screen.getByAltText('Boost')).toHaveAttribute('src', 'https://example.com/Boost.svg');
     expect(screen.queryByAltText('Start')).not.toBeInTheDocument();
     expect(screen.queryByText('Become a supporter')).not.toBeInTheDocument();
@@ -52,7 +66,7 @@ describe('SettingsPageAccount', () => {
   it('falls back to the supporter icon without a tier badge', async () => {
     renderPage([]);
 
-    await screen.findByText('Manage your subscription');
+    await screen.findByText('Your supporter membership');
     expect(document.querySelector('img')).not.toBeInTheDocument();
   });
 
@@ -61,6 +75,6 @@ describe('SettingsPageAccount', () => {
 
     await screen.findByText('Become a supporter');
     expect(screen.getByText('Support us').closest('a')).toHaveAttribute('href', '/support');
-    expect(screen.queryByText('Manage your subscription')).not.toBeInTheDocument();
+    expect(screen.queryByText('Your supporter membership')).not.toBeInTheDocument();
   });
 });

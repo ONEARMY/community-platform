@@ -27,6 +27,7 @@ function ConfirmModalHarness(props: Partial<ConfirmModalProps>) {
       <ConfirmModal
         message={props.message ?? 'Are you sure you want to delete this?'}
         confirmButtonText={props.confirmButtonText ?? 'Delete'}
+        cancelButtonText={props.cancelButtonText}
         confirmVariant={props.confirmVariant}
         cancelVariant={props.cancelVariant}
         checkboxLabel={props.checkboxLabel}

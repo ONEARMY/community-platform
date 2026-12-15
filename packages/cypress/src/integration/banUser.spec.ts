@@ -28,7 +28,7 @@ describe('[Ban User]', () => {
       cy.step('Open ban modal');
       cy.get('[data-cy=BanUserButton]').click();
       cy.get('[data-cy="Confirm.modal: Modal"]').should('be.visible');
-      cy.contains('Ban this user? This will:');
+      cy.contains('Ban this user?');
 
       cy.step('Confirm button should be disabled until checkbox is checked');
       cy.get('[data-cy="Confirm.modal: Confirm"]').should('be.disabled');

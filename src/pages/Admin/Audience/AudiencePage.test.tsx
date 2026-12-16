@@ -10,40 +10,80 @@ import {
 import { AudiencePage } from './AudiencePage';
 import { audienceLabels } from './labels';
 
+const { segmentRules } = audienceLabels;
+
 describe('AudiencePage', () => {
-  it('shows one tab per segment with its count and share', () => {
+  it('shows the segments biggest first, each with its count and share', () => {
     render(<AudiencePage summary={summaryEverythingOn} />);
 
     const tabs = screen.getAllByRole('tab');
     expect(tabs).toHaveLength(4);
-    expect(tabs[0]).toHaveTextContent(audienceLabels.segmentNames.core);
-    expect(tabs[0]).toHaveTextContent('24');
-    expect(tabs[0]).toHaveTextContent(audienceLabels.shareUnderOnePercent);
-    expect(tabs[1]).toHaveTextContent('1,948');
-    expect(tabs[1]).toHaveTextContent(audienceLabels.share(13));
-    expect(tabs[3]).toHaveTextContent('8,412');
+    expect(tabs[0]).toHaveTextContent(audienceLabels.segmentNames.casual);
+    expect(tabs[0]).toHaveTextContent('8,412');
+    expect(tabs[0]).toHaveTextContent(audienceLabels.share('58.1%'));
+    expect(tabs[1]).toHaveTextContent(audienceLabels.segmentNames.active);
+    expect(tabs[2]).toHaveTextContent('1,948');
+    expect(tabs[2]).toHaveTextContent(audienceLabels.share('13.4%'));
+    expect(tabs[3]).toHaveTextContent(audienceLabels.segmentNames.core);
+    expect(tabs[3]).toHaveTextContent(audienceLabels.share('0.2%'));
   });
 
-  it('shows the total number of accounts', () => {
+  it('shows less than 0.1% for a tiny non-zero share', () => {
+    render(
+      <AudiencePage
+        summary={{
+          ...summaryEverythingOn,
+          total: 1000000,
+          segments: [{ segment: 'core', count: 24 }],
+        }}
+      />,
+    );
+
+    expect(screen.getByRole('tab')).toHaveTextContent(audienceLabels.shareUnderTenthPercent);
+  });
+
+  it('shows the heading, intro and total number of accounts', () => {
     render(<AudiencePage summary={summaryEverythingOn} />);
 
-    expect(screen.getByText(audienceLabels.allAccounts)).toBeInTheDocument();
-    expect(screen.getByText('14,490')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: audienceLabels.title })).toBeInTheDocument();
+    expect(screen.getByText(audienceLabels.intro)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: audienceLabels.allAccounts('14,490') }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(audienceLabels.coreNote)).toBeInTheDocument();
+    expect(screen.getByText(audienceLabels.chooseSegment)).toBeInTheDocument();
   });
 
-  it('opens the rule of the selected segment', async () => {
+  it('opens Active community first, with its rule', () => {
+    render(<AudiencePage summary={summaryEverythingOn} />);
+
+    expect(screen.getByRole('tab', { name: /Active community/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByText(audienceLabels.rule(3, 4))).toBeInTheDocument();
+    expect(
+      screen.getByText(audienceLabels.notPaying + segmentRules.active.withProfileTypes, {
+        exact: false,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(audienceLabels.ruleSuffix)).toBeInTheDocument();
+  });
+
+  it('numbers the rules in checking order, not tile order', async () => {
     const user = userEvent.setup();
     render(<AudiencePage summary={summaryEverythingOn} />);
 
+    await user.click(screen.getByRole('tab', { name: /Casual community/ }));
+    expect(screen.getByText(audienceLabels.rule(4, 4))).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Core team/ }));
     expect(screen.getByText(audienceLabels.rule(1, 4))).toBeInTheDocument();
-    expect(screen.getByText(audienceLabels.segmentRules.core)).toBeInTheDocument();
+    expect(screen.getByText(segmentRules.core)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('tab', { name: /Active community/ }));
-
-    expect(screen.getByText(audienceLabels.rule(3, 4))).toBeInTheDocument();
-    expect(
-      screen.getByText(audienceLabels.segmentRules.active.withProfileTypes),
-    ).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Members/ }));
+    expect(screen.getByText(audienceLabels.rule(2, 4))).toBeInTheDocument();
+    expect(screen.getByText(segmentRules.members)).toBeInTheDocument();
   });
 
   it('moves between tabs with the arrow keys', async () => {
@@ -53,46 +93,55 @@ describe('AudiencePage', () => {
     screen.getAllByRole('tab')[0].focus();
     await user.keyboard('{ArrowRight}');
 
-    expect(screen.getByRole('tab', { name: /Members/ })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: /Active community/ })).toHaveFocus();
   });
 
-  it('hides Members and renumbers the rules when there are no tiers', async () => {
+  it('hides Members, renumbers the rules and drops "Not paying" with no tiers', async () => {
     const user = userEvent.setup();
     render(<AudiencePage summary={summaryNoMembers} />);
 
     expect(screen.getAllByRole('tab')).toHaveLength(3);
     expect(screen.queryByRole('tab', { name: /Members/ })).not.toBeInTheDocument();
+    expect(screen.getByText(audienceLabels.rule(2, 3))).toBeInTheDocument();
+    expect(screen.getByText(segmentRules.active.withProfileTypes)).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: /Casual community/ }));
 
     expect(screen.getByText(audienceLabels.rule(3, 3))).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: /Active community/ }));
-    expect(
-      screen.getByText(audienceLabels.segmentRules.active.withoutMembers),
-    ).toBeInTheDocument();
+    expect(screen.getByText(segmentRules.casual.withProfileTypes)).toBeInTheDocument();
   });
 
-  it('uses the shorter active rule when only the Member profile type exists', async () => {
+  it('uses the shorter rules when only the Member profile type exists', async () => {
     const user = userEvent.setup();
     render(<AudiencePage summary={summarySingleProfileType} />);
 
-    await user.click(screen.getByRole('tab', { name: /Active community/ }));
+    expect(
+      screen.getByText(audienceLabels.notPaying + segmentRules.active.memberOnly, {
+        exact: false,
+      }),
+    ).toBeInTheDocument();
 
-    expect(screen.getByText(audienceLabels.segmentRules.active.memberOnly)).toBeInTheDocument();
-  });
-
-  it('uses the shortest active rule with no members and one profile type', async () => {
-    const user = userEvent.setup();
-    render(<AudiencePage summary={{ ...summaryNoMembers, has_profile_types: false }} />);
-
-    await user.click(screen.getByRole('tab', { name: /Active community/ }));
+    await user.click(screen.getByRole('tab', { name: /Casual community/ }));
 
     expect(
-      screen.getByText(audienceLabels.segmentRules.active.withoutMembersMemberOnly),
+      screen.getByText(audienceLabels.notPaying + segmentRules.casual.memberOnly, {
+        exact: false,
+      }),
     ).toBeInTheDocument();
   });
 
-  it('numbers the rules in segment order even if the segments arrive unsorted', async () => {
+  it('uses the shortest rules with no members and one profile type', async () => {
+    const user = userEvent.setup();
+    render(<AudiencePage summary={{ ...summaryNoMembers, has_profile_types: false }} />);
+
+    expect(screen.getByText(segmentRules.active.memberOnly)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Casual community/ }));
+
+    expect(screen.getByText(segmentRules.casual.memberOnly)).toBeInTheDocument();
+  });
+
+  it('shows the same order and rule numbers if the segments arrive unsorted', async () => {
     const user = userEvent.setup();
     render(
       <AudiencePage
@@ -100,8 +149,7 @@ describe('AudiencePage', () => {
       />,
     );
 
-    const tabs = screen.getAllByRole('tab');
-    expect(tabs[0]).toHaveTextContent(audienceLabels.segmentNames.core);
+    expect(screen.getAllByRole('tab')[0]).toHaveTextContent(audienceLabels.segmentNames.casual);
 
     await user.click(screen.getByRole('tab', { name: /Members/ }));
 
@@ -119,7 +167,10 @@ describe('AudiencePage', () => {
   it('explains what counts as active', () => {
     render(<AudiencePage summary={summaryEverythingOn} />);
 
-    expect(screen.getByText(audienceLabels.activeHeading)).toBeInTheDocument();
-    expect(screen.getByText(audienceLabels.activeBody)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: audienceLabels.activeHeading })).toBeInTheDocument();
+    for (const { title, items } of audienceLabels.activeGroups) {
+      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+      expect(screen.getByText(items[0])).toBeInTheDocument();
+    }
   });
 });

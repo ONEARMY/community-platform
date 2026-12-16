@@ -28,5 +28,4 @@ export { ReturnPathLink } from './ReturnPathLink/ReturnPathLink';
 export { SearchField } from './SearchField/SearchField';
 export { Select } from './Select/Select';
 export { Tooltip } from './Tooltip/Tooltip';
-export { UserEngagementWrapper } from './UserEngagementWrapper/UserEngagementWrapper';
 export { UserBadge } from './Username/UserBadge';

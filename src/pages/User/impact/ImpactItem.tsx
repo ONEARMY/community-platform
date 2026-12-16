@@ -1,45 +1,33 @@
-import type { IImpactDataField, IImpactYear, Profile } from 'oa-shared';
+import type { IImpactDataField, ImpactMetric } from 'oa-shared';
 import { sortImpactYearDisplayFields } from 'src/pages/UserSettings/utils';
-import { Box, Flex, Heading } from 'theme-ui';
-import { IMPACT_REPORT_LINKS } from './constants';
 import { ImpactField } from './ImpactField';
 
 interface Props {
-  year: IImpactYear;
+  year: number;
   fields: IImpactDataField[] | undefined;
-  user: Profile | undefined;
+  metrics: ImpactMetric[];
 }
 
-export const ImpactItem = ({ fields, user, year }: Props) => {
-  const innerBox = {
-    backgroundColor: 'white',
-    borderRadius: 1,
-    height: '100%',
-    padding: 2,
-  };
+export const ImpactItem = ({ fields, metrics, year }: Props) => {
+  const metricMap = new Map(metrics.map((metric) => [metric.id, metric]));
+  const visibleFields = sortImpactYearDisplayFields(fields, metrics).filter(
+    (field) => field.isVisible,
+  );
 
-  const sortedFields = sortImpactYearDisplayFields(fields);
-  const visibleFields = sortedFields?.filter((field) => field.isVisible);
-  const isReportYear = IMPACT_REPORT_LINKS[year];
-  const hasData = fields && fields.length > 0;
-  const hasImpact = visibleFields && visibleFields.length > 0;
-
-  if ((!isReportYear && !hasData) || !hasImpact) {
+  if (!visibleFields.length) {
     return null;
   }
 
   return (
-    <Box sx={{ flexBasis: ['100%', '100%', '50%'] }} cy-data={`ImpactItem-${year}`}>
-      <Box sx={innerBox}>
-        <Heading as="h3" variant="small">
-          {year}
-        </Heading>
-        <Flex sx={{ flexDirection: 'column', gap: 2 }}>
-          {visibleFields.map((field, index) => {
-            return <ImpactField field={field} key={index} />;
-          })}
-        </Flex>
-      </Box>
-    </Box>
+    <div className="basis-full md:basis-1/2" cy-data={`ImpactItem-${year}`}>
+      <div className="h-full rounded-sm bg-white p-2">
+        <h3 className="mb-1 font-heading text-lg">{year}</h3>
+        <div className="flex flex-col gap-2">
+          {visibleFields.map((field) => (
+            <ImpactField field={field} metric={metricMap.get(field.id)!} key={field.id} />
+          ))}
+        </div>
+      </div>
+    </div>
   );
 };

@@ -30,7 +30,7 @@ export const ImpactQuestionField = ({ metric, formId }: Props) => {
                 type="number"
                 id={inputId}
                 data-cy={`${formId}-field-${metric.id}-value`}
-                className="w-40 bg-white"
+                className="w-40"
                 onKeyDown={(event) => {
                   if (BLOCKED_KEYS.includes(event.key)) {
                     event.preventDefault();

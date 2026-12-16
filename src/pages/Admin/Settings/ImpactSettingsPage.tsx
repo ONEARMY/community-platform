@@ -136,10 +136,7 @@ export function ImpactSettingsPage(props: IProps) {
             </TableHeader>
             <TableBody>
               {metrics.map((metric, index) => (
-                <TableRow
-                  key={metric.id}
-                  className={metric.archived ? 'text-muted-foreground' : ''}
-                >
+                <TableRow key={metric.id} variant={metric.archived ? 'muted' : 'default'}>
                   <TableCell>
                     {metric.iconUrl ? (
                       <img src={metric.iconUrl} alt="" className="size-8 object-contain" />

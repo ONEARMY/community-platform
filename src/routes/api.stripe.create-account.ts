@@ -71,7 +71,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     await stripeAdmin.linkCustomerToAuthUser(stripeCustomerId, newUser.user.id, tenantId);
 
-    await stripeAdmin.assignBadgeForActiveSubscription(subscription, newUser.user.id, tenantId);
+    await stripeAdmin.syncSubscription(stripeCustomerId, newUser.user.id, tenantId);
 
     const headers = await signInSupporter(request, email);
     new ProfileServiceServer(client).updateUserActivity(newUser.user.id);

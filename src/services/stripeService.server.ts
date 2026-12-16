@@ -105,6 +105,9 @@ const hasPaymentMethod = async (stripe: Stripe, subscription: Stripe.Subscriptio
   );
 };
 
+const toIsoDate = (seconds: number | null | undefined) =>
+  seconds ? new Date(seconds * 1000).toISOString() : null;
+
 let stripeInstance: Stripe | null = null;
 let stripeUnavailable = false;
 
@@ -183,6 +186,34 @@ export class StripeServiceServer {
       subscriptions.data.find((subscription) => subscription.status === 'paused') ??
       null
     );
+  }
+
+  static async getAllSubscriptions(customerId: string): Promise<Stripe.Subscription[]> {
+    const stripe = await getStripe();
+    if (!stripe) {
+      return [];
+    }
+
+    const subscriptions = await stripe.subscriptions.list({
+      customer: customerId,
+      status: 'all',
+      limit: 100,
+    });
+
+    return subscriptions.data;
+  }
+
+  static async getFirstPaidAt(subscriptionId: string): Promise<number | null> {
+    const stripe = await getStripe();
+    if (!stripe) {
+      return null;
+    }
+
+    const newestFirst = await stripe.invoices
+      .list({ subscription: subscriptionId, status: 'paid', limit: 100 })
+      .autoPagingToArray({ limit: 1000 });
+
+    return newestFirst.at(-1)?.status_transitions.paid_at ?? null;
   }
 
   static async pauseAtPeriodEnd(subscription: Stripe.Subscription): Promise<void> {
@@ -706,6 +737,61 @@ export class StripeAdminService {
         tenant_id: tenantId,
       },
       { onConflict: 'auth_id,tenant_id' },
+    );
+    if (error) {
+      throw error;
+    }
+  }
+
+  async syncSubscription(customerId: string, authId: string, tenantId: string): Promise<void> {
+    const subscriptions = await StripeServiceServer.getAllSubscriptions(customerId);
+    const active = subscriptions.find((subscription) => subscription.status === 'active');
+
+    if (active) {
+      await this.assignBadgeForActiveSubscription(active, authId, tenantId);
+    } else {
+      await this.removeTierBadges(authId, tenantId);
+    }
+
+    for (const subscription of subscriptions) {
+      await this.saveSubscription(subscription, authId, tenantId);
+    }
+  }
+
+  async saveSubscription(
+    subscription: Stripe.Subscription,
+    authId: string,
+    tenantId: string,
+  ): Promise<void> {
+    const { data: saved } = await this.client
+      .from('stripe_subscriptions')
+      .select('first_paid_at')
+      .eq('stripe_subscription_id', subscription.id)
+      .eq('tenant_id', tenantId)
+      .maybeSingle();
+
+    const pauseScheduledAt = subscription.schedule
+      ? await StripeServiceServer.getScheduledPauseAt(subscription.schedule as string)
+      : null;
+
+    const { error } = await this.client.from('stripe_subscriptions').upsert(
+      {
+        auth_id: authId,
+        stripe_customer_id: subscription.customer as string,
+        stripe_subscription_id: subscription.id,
+        status: subscription.status,
+        pause_scheduled_at: toIsoDate(pauseScheduledAt),
+        cancel_at: toIsoDate(subscription.cancel_at),
+        tier_badge_id: await this.getBadgeIdForProduct(
+          subscription.items.data[0]?.price?.product as string,
+        ),
+        first_paid_at:
+          saved?.first_paid_at ??
+          toIsoDate(await StripeServiceServer.getFirstPaidAt(subscription.id)),
+        updated_at: new Date().toISOString(),
+        tenant_id: tenantId,
+      },
+      { onConflict: 'stripe_subscription_id,tenant_id' },
     );
     if (error) {
       throw error;

@@ -413,11 +413,11 @@ export class SupabaseTestsService {
     });
   }
 
-  async seedNews(profiles, tagsData) {
+  async seedNews(profiles, tagsData, profileBadges) {
     const { categories } = await this.seedCategories('news');
 
     const { news } = await this.seedDatabase({
-      news: MOCK_DATA.news.map((news) => ({
+      news: MOCK_DATA.news.map(({ profile_badges, ...news }) => ({
         ...news,
         created_by: profiles[0].id,
         tags: [tagsData.data[0].id, tagsData.data[1].id],
@@ -425,6 +425,16 @@ export class SupabaseTestsService {
         tenant_id: this.tenantId,
         published_at: news.created_at,
       })),
+    });
+
+    await this.seedDatabase({
+      news_badges_relations: MOCK_DATA.news.flatMap((item, i) =>
+        (item.profile_badges || []).map(({ profile_badges }) => ({
+          news_id: news.data[i].id,
+          profile_badge_id: profileBadges.find((badge) => badge.name === profile_badges.name).id,
+          tenant_id: this.tenantId,
+        })),
+      ),
     });
 
     const { comments } = await this.seedComment(profiles, news, 'news');

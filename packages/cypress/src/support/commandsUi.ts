@@ -68,6 +68,8 @@ declare global {
       sendMessage(message: string): Chainable<void>;
       openFocusChoices(): Chainable<void>;
       expectFocusChoice(displayName: string): Chainable<void>;
+      expectThemeColour(variable: string, colour: string): Chainable<void>;
+      expectNewsMemberCta(text: string): Chainable<void>;
       setSettingVisitorPolicy(policyText: string, details?: string): Chainable<void>;
       clearSettingVisitorPolicy(): Chainable<void>;
       setSettingBasicUserInfo(info: IInfo): Chainable<void>;
@@ -297,6 +299,22 @@ Cypress.Commands.add('expectFocusChoice', (displayName: string) => {
   Cypress.log({ displayName: 'expectFocusChoice', message: `Expect focus choice: ${displayName}` });
 
   cy.contains('[data-cy=FocusSection] label', displayName, { log: false }).should('be.visible');
+});
+
+Cypress.Commands.add('expectThemeColour', (variable: string, colour: string) => {
+  Cypress.log({ displayName: 'expectThemeColour', message: `Expect ${variable}: ${colour}` });
+
+  cy.document({ log: false }).should((doc) => {
+    const value = getComputedStyle(doc.documentElement).getPropertyValue(variable).trim();
+
+    expect(value, variable).to.equal(colour);
+  });
+});
+
+Cypress.Commands.add('expectNewsMemberCta', (text: string) => {
+  Cypress.log({ displayName: 'expectNewsMemberCta', message: `Expect the members-only call to action: ${text}` });
+
+  cy.get('[data-cy=news-member-cta]', { log: false }).should('contain', text);
 });
 
 Cypress.Commands.add('editDiscussionItem', (element, oldComment, updatedNewComment) => {

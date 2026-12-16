@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { JSONContent } from '@tiptap/core';
 import Keyv from 'keyv';
-import type { Database, Json } from 'oa-shared';
+import type { Database, ImpactMetric, Json } from 'oa-shared';
 import { TenantSettings, UserRole } from 'oa-shared';
 import { isProductionEnvironment } from 'src/config/config';
 import { logger } from 'src/logger';
@@ -17,6 +17,8 @@ export interface TenantSettingsInput {
   colorAccent?: string;
   colorAccentHover?: string;
   colorSecondary?: string | null;
+  showImpact?: boolean;
+  impactMetrics?: ImpactMetric[];
   newsCtaTitle?: string | null;
   newsCtaBody?: string | null;
   newsCtaImageUrl?: string | null;
@@ -74,6 +76,7 @@ export class TenantSettingsService {
       colorAccentHover: data?.color_accent_hover ?? undefined,
       colorSecondary: data?.color_secondary ?? undefined,
       showImpact: data?.show_impact ?? undefined,
+      impactMetrics: (data?.impact_metrics as unknown as ImpactMetric[] | null) ?? [],
       hasMembershipTiers,
       createResearchRoles: this.validateRoles(data?.create_research_roles),
       gaTrackingId: data?.ga_tracking_id ?? undefined,
@@ -101,6 +104,8 @@ export class TenantSettingsService {
         color_accent: input.colorAccent,
         color_accent_hover: input.colorAccentHover,
         color_secondary: input.colorSecondary,
+        show_impact: input.showImpact,
+        impact_metrics: input.impactMetrics as unknown as Json | undefined,
         news_cta_title: input.newsCtaTitle,
         news_cta_body: input.newsCtaBody,
         news_cta_image: input.newsCtaImageUrl,
@@ -156,6 +161,7 @@ export class TenantSettingsService {
         color_accent_hover,
         color_secondary,
         show_impact,
+        impact_metrics,
         create_research_roles,
         ga_tracking_id,
         pwa_icons,

@@ -14014,6 +14014,20 @@
           "maxLength": null
         },
         {
+          "id": "public.tenant_settings.impact_metrics",
+          "name": "impact_metrics",
+          "columnName": "impact_metrics",
+          "type": "jsonb",
+          "isRequired": false,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
           "id": "public.tenant_settings.create_research_roles",
           "name": "create_research_roles",
           "columnName": "create_research_roles",

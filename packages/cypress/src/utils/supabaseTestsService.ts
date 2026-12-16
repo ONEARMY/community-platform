@@ -297,6 +297,43 @@ export class SupabaseTestsService {
           color_accent: '#fee77b',
           color_accent_hover: '#ffde45',
           show_impact: true,
+          impact_metrics: [
+            {
+              id: 'plastic',
+              label: 'Plastic recycled',
+              question: 'How many kg of plastic did you recycle?',
+              unit: 'kg',
+              total: 'sum',
+            },
+            {
+              id: 'machines',
+              label: 'Machines built',
+              question: 'How many machines did you build?',
+              unit: 'machines',
+              total: 'latest',
+            },
+            {
+              id: 'employees',
+              label: 'Employees',
+              question: 'How many people did you employ, including you?',
+              unit: 'people',
+              total: 'latest',
+            },
+            {
+              id: 'volunteers',
+              label: 'Volunteers',
+              question: 'How many volunteers did you work with?',
+              unit: 'people',
+              total: 'latest',
+            },
+            {
+              id: 'revenue',
+              label: 'Revenue',
+              question: 'What was your annual revenue in USD?',
+              unit: 'USD',
+              total: 'latest',
+            },
+          ],
           create_research_roles: undefined,
           ga_tracking_id: 'G-TEST123456',
           organisation_signup_description:

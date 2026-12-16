@@ -1,65 +1,22 @@
-import type { IImpactDataField } from 'oa-shared';
-import type { IImpactQuestion } from './content/impactQuestions';
-import { impactQuestions } from './content/impactQuestions';
+import type { IImpactDataField, ImpactMetric } from 'oa-shared';
 
 export interface ImpactDataFieldInputs {
-  [key: string]: IImpactQuestion;
+  [id: string]: Pick<IImpactDataField, 'value' | 'isVisible'>;
 }
 
-interface IInputs {
-  [key: string]: IImpactDataField;
-}
+export const transformImpactData = (fields: IImpactDataField[]): ImpactDataFieldInputs =>
+  Object.fromEntries(fields.map(({ id, value, isVisible }) => [id, { value, isVisible }]));
 
-export const transformImpactData = (fields: IImpactDataField[]): ImpactDataFieldInputs => {
-  const questionMap = new Map(impactQuestions.map((q) => [q.id, q]));
-  const transformed = {} as ImpactDataFieldInputs;
-
-  for (const field of fields) {
-    const questionField = questionMap.get(field.id);
-    if (questionField) {
-      transformed[field.id] = {
-        ...questionField,
-        ...field,
-      } as IImpactQuestion;
-    }
-  }
-
-  return transformed;
-};
-
-export const transformImpactInputs = (inputs: IInputs): IImpactDataField[] => {
-  const questionMap = new Map(impactQuestions.map((q) => [q.id, q]));
-  const fields: IImpactDataField[] = [];
-
-  for (const [key, field] of Object.entries(inputs)) {
-    if (field?.value && questionMap.has(key)) {
-      fields.push({
-        id: key,
-        value: field.value,
-        isVisible: field.isVisible ?? true,
-      });
-    }
-  }
-
-  return fields;
-};
+export const transformImpactInputs = (inputs: ImpactDataFieldInputs): IImpactDataField[] =>
+  Object.entries(inputs)
+    .filter(([, field]) => field?.value)
+    .map(([id, field]) => ({ id, value: field.value, isVisible: field.isVisible ?? true }));
 
 export const sortImpactYearDisplayFields = (
   fields: IImpactDataField[] | undefined,
+  metrics: ImpactMetric[],
 ): IImpactDataField[] => {
-  if (!fields) {
-    return [];
-  }
+  const fieldMap = new Map((fields ?? []).map((field) => [field.id, field]));
 
-  const fieldMap = new Map(fields.map((field) => [field.id, field]));
-  const sortedFields: IImpactDataField[] = [];
-
-  for (const question of impactQuestions) {
-    const field = fieldMap.get(question.id);
-    if (field) {
-      sortedFields.push(field);
-    }
-  }
-
-  return sortedFields;
+  return metrics.flatMap((metric) => fieldMap.get(metric.id) ?? []);
 };

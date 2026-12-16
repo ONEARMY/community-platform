@@ -1,4 +1,5 @@
 import type { JSONContent } from '@tiptap/core';
+import type { ImpactMetric } from 'oa-shared';
 
 export interface AdminSettingsFormData {
   colorPrimary?: string;
@@ -6,6 +7,8 @@ export interface AdminSettingsFormData {
   colorAccent?: string;
   colorAccentHover?: string;
   colorSecondary?: string;
+  showImpact?: boolean;
+  impactMetrics?: ImpactMetric[];
   newsCtaTitle?: string;
   newsCtaBody?: string;
   newsCtaImageUrl?: string;

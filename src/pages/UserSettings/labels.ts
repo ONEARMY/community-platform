@@ -58,8 +58,7 @@ export const fields = {
     title: 'Email notifications',
   },
   impact: {
-    description:
-      'Add data about your recycling work. Together, we show what small-scale recycling can do.',
+    description: 'Add yearly figures about your work. Together, we show what our community can do.',
     title: 'Positive impact',
   },
   website: {

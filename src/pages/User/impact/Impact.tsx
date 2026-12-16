@@ -1,40 +1,29 @@
-import type { IUserImpact, Profile } from 'oa-shared';
-import { Flex } from 'theme-ui';
-import { IMPACT_YEARS } from './constants';
+import type { ImpactMetric, IUserImpact } from 'oa-shared';
+import { getImpactYears } from './constants';
 import { ImpactItem } from './ImpactItem';
+import { useImpactMetrics } from './useImpactMetrics';
 
 interface Props {
   impact: IUserImpact | null;
-  user: Profile | undefined;
 }
 
-export const hasVisibleImpact = (impact: IUserImpact | null) =>
-  !!impact && IMPACT_YEARS.some((year) => impact[year]?.some((field) => field.isVisible));
+export const hasVisibleImpact = (impact: IUserImpact | null, metrics: ImpactMetric[]) =>
+  !!impact &&
+  Object.values(impact).some((fields) =>
+    fields?.some((field) => field.isVisible && metrics.some((metric) => metric.id === field.id)),
+  );
 
-export const Impact = (props: Props) => {
-  const impact = props.impact || [];
-
-  const renderByYear = IMPACT_YEARS.map((year, index) => {
-    const foundYear = impact ? Object.keys(impact).find((key) => Number(key) === year) : undefined;
-
-    return (
-      <ImpactItem
-        fields={foundYear && impact && impact[foundYear]}
-        year={year}
-        key={index}
-        user={props.user}
-      />
-    );
-  });
+export const Impact = ({ impact }: Props) => {
+  const metrics = useImpactMetrics();
 
   return (
     <>
       <h2 className="m-0 font-heading text-xl font-normal">Impact</h2>
-      <Flex sx={{ flexFlow: 'row wrap' }} data-cy="ImpactPanel">
-        {renderByYear.map((year) => {
-          return year;
-        })}
-      </Flex>
+      <div className="flex flex-row flex-wrap" data-cy="ImpactPanel">
+        {getImpactYears(impact).map((year) => (
+          <ImpactItem fields={impact?.[year]} metrics={metrics} year={year} key={year} />
+        ))}
+      </div>
     </>
   );
 };

@@ -32,26 +32,24 @@ function EngagementFooter({ isLoggedIn, withContributors, acceptsDonations }: En
   const [hasVoted, setHasVoted] = useState(false);
 
   return (
-    <ArticleCallToAction
-      author={author}
-      contributors={withContributors ? contributors : undefined}
-      className="speech-bubble w-full pt-6 pb-8 max-desktop-nav:pt-5 max-desktop-nav:pb-1 max-sm:pt-4"
-    >
-      <Button type="button" size="lg">
-        Leave a comment
-      </Button>
-      <UsefulButton
-        isLoggedIn={isLoggedIn}
-        hasUserVotedUseful={hasVoted}
-        onUsefulClick={async () => setHasVoted((value) => !value)}
-      />
-      {acceptsDonations && (
-        <Button type="button" variant="outline" size="lg">
-          <Donate className="text-primary" />
-          Support the author
+    <div className="speech-bubble flex flex-col pt-6 pb-8 max-desktop-nav:pt-5 max-desktop-nav:pb-1 max-sm:pt-4">
+      <ArticleCallToAction author={author} contributors={withContributors ? contributors : undefined}>
+        <Button type="button" size="lg">
+          Leave a comment
         </Button>
-      )}
-    </ArticleCallToAction>
+        <UsefulButton
+          isLoggedIn={isLoggedIn}
+          hasUserVotedUseful={hasVoted}
+          onUsefulClick={async () => setHasVoted((value) => !value)}
+        />
+        {acceptsDonations && (
+          <Button type="button" variant="outline" size="lg">
+            <Donate className="text-primary" />
+            Support the author
+          </Button>
+        )}
+      </ArticleCallToAction>
+    </div>
   );
 }
 

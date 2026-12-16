@@ -93,7 +93,7 @@ export default defineConfig({
           await Promise.all([
             supabaseService.seedMap(profiles),
             supabaseService.seedQuestions(profiles),
-            supabaseService.seedNews(profiles, tags),
+            supabaseService.seedNews(profiles, tags, profile_badges.data),
             supabaseService.seedResearch(profiles, tags),
             supabaseService.seedLibrary(profiles, tags),
             supabaseService.seedTenantSettings(),

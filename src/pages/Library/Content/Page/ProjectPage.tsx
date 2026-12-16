@@ -102,15 +102,7 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
       </Flex>
       <ClientOnly fallback={<></>}>
         {() => (
-          <Flex
-            className="speech-bubble"
-            sx={{
-              flexDirection: 'column',
-              marginTop: [1, 2, 4],
-              paddingTop: [4, 5, 6],
-              paddingBottom: [1, 1, 8],
-            }}
-          >
+          <div className="speech-bubble flex flex-col mt-4 pt-6 pb-8 max-desktop-nav:mt-2 max-desktop-nav:pt-5 max-desktop-nav:pb-1 max-sm:mt-1 max-sm:pt-4">
             <ArticleCallToAction author={item.author!}>
               <Button
                 type="button"
@@ -174,7 +166,7 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
             <Card id="remakes" ref={remakesCardRef} sx={engagementCardSx}>
               <RemakesSection key={item.id} project={item} onRemakeCountChange={setRemakeCount} />
             </Card>
-          </Flex>
+          </div>
         )}
       </ClientOnly>
     </>

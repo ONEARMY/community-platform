@@ -66,6 +66,8 @@ declare global {
       selectCard(label: string, selector?: string): Chainable<void>;
       selectByValue(value: string, selector: string): Chainable<void>;
       sendMessage(message: string): Chainable<void>;
+      openFocusChoices(): Chainable<void>;
+      expectFocusChoice(displayName: string): Chainable<void>;
       setSettingVisitorPolicy(policyText: string, details?: string): Chainable<void>;
       clearSettingVisitorPolicy(): Chainable<void>;
       setSettingBasicUserInfo(info: IInfo): Chainable<void>;
@@ -283,6 +285,18 @@ Cypress.Commands.add('sendMessage', (message: string) => {
   cy.get('[data-cy=SendMessageButton]', { log: false }).click({ log: false });
   cy.get('[data-cy=message]', { log: false }).type(message, { delay: 0, log: false });
   cy.get('[data-cy=contact-submit]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('openFocusChoices', () => {
+  Cypress.log({ displayName: 'openFocusChoices', message: 'Open the focus choices' });
+
+  cy.get('[data-cy=focus-change]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('expectFocusChoice', (displayName: string) => {
+  Cypress.log({ displayName: 'expectFocusChoice', message: `Expect focus choice: ${displayName}` });
+
+  cy.contains('[data-cy=FocusSection] label', displayName, { log: false }).should('be.visible');
 });
 
 Cypress.Commands.add('editDiscussionItem', (element, oldComment, updatedNewComment) => {

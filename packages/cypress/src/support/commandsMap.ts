@@ -13,6 +13,7 @@ declare global {
       toggleMapMemberType(displayName: string): Chainable<void>;
       openMapFilters(): Chainable<void>;
       toggleMapFilterProfile(displayName: string): Chainable<void>;
+      expectMapFilterProfile(displayName: string): Chainable<void>;
       showMapFilterResults(): Chainable<void>;
       showMobileMapList(): Chainable<void>;
       showMobileMap(): Chainable<void>;
@@ -131,6 +132,14 @@ Cypress.Commands.add('toggleMapFilterProfile', (displayName: string) => {
     .first(quiet)
     .contains(FILTER_PROFILE, displayName, quiet)
     .click(quiet);
+});
+
+Cypress.Commands.add('expectMapFilterProfile', (displayName: string) => {
+  logStep('expectMapFilterProfile', displayName);
+  cy.get(FILTER_WINDOW, quiet)
+    .first(quiet)
+    .contains(FILTER_PROFILE, displayName, quiet)
+    .should('be.visible');
 });
 
 Cypress.Commands.add('showMapFilterResults', () => {

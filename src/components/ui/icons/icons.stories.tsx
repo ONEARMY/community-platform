@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import Account from './account.svg?react';
+import AddToHomeScreen from './add-to-home-screen.svg?react';
 import ArrowFullDown from './arrow-full-down.svg?react';
 import Check from './check.svg?react';
 import ChevronDown from './chevron-down.svg?react';
@@ -21,6 +22,8 @@ import Notifications from './notifications.svg?react';
 import NotificationsActive from './notifications-active.svg?react';
 import Search from './search.svg?react';
 import Send from './send.svg?react';
+import Share from './share.svg?react';
+import Smartphone from './smartphone.svg?react';
 import StarActive from './star-active.svg?react';
 import Thunderbolt from './thunderbolt.svg?react';
 import Update from './update.svg?react';
@@ -54,6 +57,9 @@ const icons = {
   Send,
   Donate,
   Download,
+  Smartphone,
+  Share,
+  AddToHomeScreen,
   Edit,
   VisitorsOpen,
   VisitorsAppointment,

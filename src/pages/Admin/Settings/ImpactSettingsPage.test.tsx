@@ -32,7 +32,7 @@ describe('ImpactSettingsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'New metric' }));
     await userEvent.type(screen.getByLabelText('Label'), 'Trees planted');
     await userEvent.type(screen.getByLabelText('Question'), 'How many trees did you plant?');
-    await userEvent.type(screen.getByLabelText('Unit'), 'trees');
+    await userEvent.type(screen.getByLabelText('Unit (optional)'), 'trees');
     await userEvent.click(screen.getByRole('button', { name: 'Save metric' }));
 
     expect(mockSave).toHaveBeenCalledWith({

@@ -12,6 +12,7 @@ import Donate from './donate.svg?react';
 import Download from './download.svg?react';
 import Edit from './edit.svg?react';
 import Eye from './eye.svg?react';
+import Impact from './impact.svg?react';
 import Information from './information.svg?react';
 import MapGlobe from './map.svg?react';
 import Notifications from './notifications.svg?react';
@@ -53,6 +54,7 @@ const icons = {
   VisitorsOpen,
   VisitorsAppointment,
   VisitorsClosed,
+  Impact,
 };
 
 const meta: Meta = {

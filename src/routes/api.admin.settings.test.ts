@@ -188,7 +188,7 @@ describe('admin settings', () => {
           iconUrl: 'https://example.com/plastic.svg',
           highlight: true,
         },
-        { id: 'volunteers', label: 'Volunteers', question: 'How many?', unit: 'people', total: 'latest', highlight: true, archived: true },
+        { id: 'volunteers', label: 'Volunteers', question: 'How many?', unit: ' ', total: 'latest', highlight: true, archived: true },
       ],
     });
 
@@ -206,7 +206,7 @@ describe('admin settings', () => {
             iconUrl: 'https://example.com/plastic.svg',
             highlight: true,
           },
-          { id: 'volunteers', label: 'Volunteers', question: 'How many?', unit: 'people', total: 'latest', archived: true },
+          { id: 'volunteers', label: 'Volunteers', question: 'How many?', total: 'latest', archived: true },
         ],
       }),
     );
@@ -219,7 +219,6 @@ describe('admin settings', () => {
     ]],
     ['an invalid id', [{ id: 'Plastic Recycled', label: 'A', question: 'A?', unit: 'kg', total: 'sum' }]],
     ['a missing question', [{ id: 'plastic', label: 'A', question: ' ', unit: 'kg', total: 'sum' }]],
-    ['a missing unit', [{ id: 'plastic', label: 'A', question: 'A?', unit: '', total: 'sum' }]],
     ['an unknown total', [{ id: 'plastic', label: 'A', question: 'A?', unit: 'kg', total: 'average' }]],
     ['an icon that is not a url', [{ id: 'plastic', label: 'A', question: 'A?', unit: 'kg', total: 'sum', iconUrl: 'icon.svg' }]],
   ])('rejects impact metrics with %s', async (_, impactMetrics) => {

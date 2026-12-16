@@ -45,7 +45,7 @@ export interface ImpactMetric {
   id: string;
   label: string;
   question: string;
-  unit: string;
+  unit?: string;
   total: ImpactMetricTotal;
   iconUrl?: string;
   highlight?: boolean;

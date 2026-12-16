@@ -1,53 +1,50 @@
+import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { observer } from 'mobx-react';
-import { Button, Icon } from 'oa-components';
-import type { IImpactDataField } from 'oa-shared';
+import type { IImpactDataField, ImpactMetric } from 'oa-shared';
 import { ImpactField } from 'src/pages/User/impact/ImpactField';
 import { buttons } from 'src/pages/UserSettings/labels';
-import { Box, Flex, Text } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 
 interface Props {
   fields: IImpactDataField[] | undefined;
   formId: string;
+  metrics: ImpactMetric[];
   setIsEditMode: (boolean) => void;
 }
 
 export const ImpactYearDisplayField = observer((props: Props) => {
-  const { fields, formId, setIsEditMode } = props;
+  const { fields, formId, metrics, setIsEditMode } = props;
   const { create, edit } = buttons.impact;
 
   const buttonLabel = fields ? edit : create;
 
   return (
-    <Flex sx={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+    <div className="flex flex-col items-start">
       {fields && fields.length > 0 ? (
-        fields.map((field, index) => {
-          const glyph = field.isVisible ? 'show' : 'hide';
+        fields.map((field) => {
+          const metric = metrics.find((metric) => metric.id === field.id)!;
           return (
-            <Box key={index} sx={{ width: '100%' }}>
-              <Flex
-                sx={{
-                  alignItems: 'center',
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <ImpactField field={{ ...field, isVisible: true }} />
-                <Icon glyph={glyph} size={24} />
-              </Flex>
-            </Box>
+            <div key={field.id} className="flex w-full items-center justify-between">
+              <ImpactField field={{ ...field, isVisible: true }} metric={metric} />
+              {field.isVisible ? (
+                <EyeIcon className="size-5" role="img" aria-label="Shown on profile" />
+              ) : (
+                <EyeOffIcon className="size-5" role="img" aria-label="Hidden from profile" />
+              )}
+            </div>
           );
         })
       ) : (
-        <Text>Do you have impact data for this year?</Text>
+        <p>Do you have impact data for this year?</p>
       )}
       <Button
         type="button"
         data-cy={`${formId}-button-edit`}
         onClick={() => setIsEditMode(true)}
-        sx={{ marginTop: 3 }}
+        className="mt-4"
       >
         {buttonLabel}
       </Button>
-    </Flex>
+    </div>
   );
 });

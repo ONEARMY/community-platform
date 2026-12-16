@@ -43,7 +43,8 @@ The full list is in `supabase/schemas/tenant_settings.sql`. The main ones:
 | `library_heading`, `academy_resource`, `profile_guidelines`, `questions_guidelines` | Copy and links shown on those pages. |
 | `organisation_signup_description`, `organisation_activity` | Copy for the organisation sign-up flow. |
 | `create_research_roles` | Which roles may start research, e.g. `{admin,research_creator}`. |
-| `show_impact` | Shows the impact section on profiles. |
+| `show_impact` | Shows the impact section on profiles. Admins turn it on or off at `/admin/settings/impact`. |
+| `impact_metrics` | The impact figures spaces can report, in display order. Edited at `/admin/settings/impact`. |
 | `pwa_icons` | Install icons. Either null or all five sizes. See [PWA Setup](./pwa-setup.md). |
 | `ga_tracking_id` | Google Analytics, if the tenant uses it. |
 | `donation_settings` | Default copy and image for donations. |

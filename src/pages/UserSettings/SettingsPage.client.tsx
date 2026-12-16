@@ -9,6 +9,7 @@ import { Box, Flex, Text } from 'theme-ui';
 import { Tabs } from '@/components/ui/tabs';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { TenantContext } from '../common/TenantContext';
+import { useImpactMetrics } from '../User/impact/useImpactMetrics';
 import { OrganisationModerationSection } from './content/sections/OrganisationModeration.section';
 import { SettingsFormTab } from './SettingsFormTab';
 import { SettingsFormTabList } from './SettingsFormTabList';
@@ -27,9 +28,10 @@ export const SettingsPage = observer(() => {
   const { isComplete, missingFields, profile } = useProfileStore();
   const { pathname } = useLocation();
   const isMobile = useIsMobile();
+  const impactMetrics = useImpactMetrics();
 
   const isMember = !profile?.type?.isSpace;
-  const showImpactTab = !isMember && tenantContext?.showImpact;
+  const showImpactTab = !isMember && tenantContext?.showImpact && impactMetrics.length > 0;
   const showMapTab = isModuleSupported(tenantContext?.supportedModules || '', MODULE.MAP);
 
   const tabs: ISettingsTab[] = useMemo(

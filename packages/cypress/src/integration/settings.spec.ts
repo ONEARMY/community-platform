@@ -279,10 +279,10 @@ describe('[Precious Plastic]', () => {
     cy.visit(`u/${user.username}`);
 
     // From visibleImpactFields above
-    cy.contains('5 Kg of plastic recycled');
-    cy.contains('USD 10,003 revenue');
-    cy.contains('7 full time employees');
-    cy.contains('28 volunteers');
+    cy.contains('Plastic recycled: 5 kg');
+    cy.contains('Revenue: 10,003 USD');
+    cy.contains('Employees: 7 people');
+    cy.contains('Volunteers: 28 people');
 
     cy.step('Can remove visitor policy');
     cy.visit('/settings');

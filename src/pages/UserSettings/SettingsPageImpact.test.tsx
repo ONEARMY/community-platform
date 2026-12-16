@@ -2,8 +2,9 @@ import { buttons } from 'src/pages/UserSettings/labels';
 import '@testing-library/jest-dom/vitest';
 
 import { act, waitFor } from '@testing-library/react';
+import { WithImpactMetrics } from 'src/test/factories/impactMetrics';
 import { FactoryUser } from 'src/test/factories/User';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FormProvider } from './__mocks__/FormProvider';
 import { SettingsPageImpact } from './SettingsPageImpact';
@@ -39,16 +40,23 @@ vi.mock('src/stores/Profile/profile.store', () => ({
 }));
 
 describe('SettingsPageImpact', () => {
+  beforeEach(() => vi.useFakeTimers({ now: new Date('2026-12-16'), toFake: ['Date'] }));
+  afterEach(() => vi.useRealTimers());
+
   it('renders existing and missing impact', async () => {
     // Act
     let wrapper;
     act(() => {
-      wrapper = FormProvider(<SettingsPageImpact />);
+      wrapper = FormProvider(
+        <WithImpactMetrics>
+          <SettingsPageImpact />
+        </WithImpactMetrics>,
+      );
     });
 
     await waitFor(() => {
-      expect(wrapper.getAllByText('43,000 Kg of plastic', { exact: false })).toHaveLength(1);
-      expect(wrapper.getAllByText('45 volunteers', { exact: false })).toHaveLength(1);
+      expect(wrapper.getAllByText('Plastic recycled: 43,000 kg')).toHaveLength(1);
+      expect(wrapper.getAllByText('Volunteers: 45 people')).toHaveLength(1);
 
       expect(wrapper.getAllByText(buttons.impact.edit, { exact: false })).toHaveLength(7);
       expect(wrapper.getAllByText('Do you have impact data for this year?')).toHaveLength(6);

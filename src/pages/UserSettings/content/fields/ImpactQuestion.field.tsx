@@ -1,87 +1,66 @@
-import { FieldInput, Icon } from 'oa-components';
+import { EyeIcon } from 'lucide-react';
+import type { ImpactMetric } from 'oa-shared';
 import { Field } from 'react-final-form';
-import { Box, Flex, Label, Text } from 'theme-ui';
+import { Input } from '@/components/ui/input';
 
-import type { IImpactQuestion } from '../impactQuestions';
+const BLOCKED_KEYS = ['e', 'E', '+', '-'];
 
 interface Props {
   formId: string;
-  field: IImpactQuestion;
+  metric: ImpactMetric;
 }
 
-export const ImpactQuestionField = ({ field, formId }: Props) => {
+export const ImpactQuestionField = ({ metric, formId }: Props) => {
+  const inputId = `${formId}-${metric.id}-value`;
+
   return (
-    <Box sx={{ marginBottom: 3 }}>
-      <Label htmlFor={`${field.id}.value`} sx={{ marginBottom: 1 }}>
-        {field.description}
-      </Label>
-      <Flex
-        sx={{
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-        }}
-      >
-        <Flex
-          sx={{
-            alignItems: 'center',
-            alignSelf: 'flex-start',
-            flexDirection: 'row',
-            gap: 2,
-          }}
-        >
-          {field.prefix && (
-            <Box>
-              <Text>{field.prefix}</Text>
-            </Box>
-          )}
+    <div className="mb-4 flex flex-col gap-1">
+      <label htmlFor={inputId} className="flex items-center gap-1">
+        {metric.iconUrl && <img src={metric.iconUrl} alt="" className="size-6" />}
+        {metric.question}
+      </label>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Field
+            name={`${metric.id}.value`}
+            type="number"
+            render={({ input }) => (
+              <Input
+                {...input}
+                type="number"
+                id={inputId}
+                data-cy={`${formId}-field-${metric.id}-value`}
+                className="w-40 bg-white"
+                onKeyDown={(event) => {
+                  if (BLOCKED_KEYS.includes(event.key)) {
+                    event.preventDefault();
+                  }
+                }}
+                onInput={(event) => {
+                  const target = event.currentTarget;
+                  target.value = BLOCKED_KEYS.reduce(
+                    (value, key) => value.replaceAll(key, ''),
+                    target.value,
+                  );
+                }}
+              />
+            )}
+          />
+          <span>{metric.unit}</span>
+        </div>
 
-          <Box>
-            <Field
-              component={FieldInput}
-              data-cy={`${formId}-field-${field.id}-value`}
-              name={`${field.id}.value`}
-              sx={{ background: 'white' }}
-              type="number"
-              onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
-                if (e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '-') {
-                  e.preventDefault();
-                }
-              }}
-              onInput={(e: React.FormEvent<HTMLInputElement>) => {
-                const target = e.target as HTMLInputElement;
-
-                target.value = target.value
-                  .replaceAll('e', '')
-                  .replaceAll('E', '')
-                  .replaceAll('+', '')
-                  .replaceAll('-', '');
-              }}
-            />
-          </Box>
-
-          {field.suffix && (
-            <Box>
-              <Text>{field.suffix}</Text>
-            </Box>
-          )}
-
-          <Box>
-            <Text>{field.label}</Text>
-          </Box>
-        </Flex>
-
-        <Flex sx={{ alignSelf: 'flex-end', flexDirection: 'row' }}>
-          <Icon glyph="show" size={24} />
+        <label className="flex items-center gap-1 text-sm">
+          <EyeIcon className="size-5" aria-hidden />
+          Show on profile
           <Field
             component="input"
-            data-cy={`${formId}-field-${field.id}-isVisible`}
+            data-cy={`${formId}-field-${metric.id}-isVisible`}
             initialValue={true}
-            name={`${field.id}.isVisible`}
+            name={`${metric.id}.isVisible`}
             type="checkbox"
           />
-        </Flex>
-      </Flex>
-    </Box>
+        </label>
+      </div>
+    </div>
   );
 };

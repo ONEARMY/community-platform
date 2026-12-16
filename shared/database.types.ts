@@ -1624,6 +1624,7 @@ export type Database = {
           ga_tracking_id: string | null;
           hidden_modules: string | null;
           id: number;
+          impact_metrics: Json | null;
           library_heading: string | null;
           membership_terms: string | null;
           message_sign_off: string | null;
@@ -1665,6 +1666,7 @@ export type Database = {
           ga_tracking_id?: string | null;
           hidden_modules?: string | null;
           id?: number;
+          impact_metrics?: Json | null;
           library_heading?: string | null;
           membership_terms?: string | null;
           message_sign_off?: string | null;
@@ -1706,6 +1708,7 @@ export type Database = {
           ga_tracking_id?: string | null;
           hidden_modules?: string | null;
           id?: number;
+          impact_metrics?: Json | null;
           library_heading?: string | null;
           membership_terms?: string | null;
           message_sign_off?: string | null;
@@ -2195,6 +2198,7 @@ export type Database = {
         }[];
       };
       is_poll_admin: { Args: never; Returns: boolean };
+      is_valid_impact_metrics: { Args: { metrics: Json }; Returns: boolean };
       is_username_available: {
         Args: { exclude_profile_id?: number; username: string };
         Returns: boolean;

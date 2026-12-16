@@ -1,5 +1,5 @@
 import type { IImpactDataField, ImpactMetric } from 'oa-shared';
-import { numberWithCommas } from 'src/utils/helpers';
+import { formatImpactValue, toImpactNumber } from './series';
 
 interface Props {
   field: IImpactDataField;
@@ -14,7 +14,7 @@ export const ImpactField = ({ field, metric }: Props) => {
   return (
     <div className="flex items-center gap-1 rounded-sm bg-muted p-1">
       {metric.iconUrl && <img src={metric.iconUrl} alt="" className="size-4" />}
-      <span>{`${metric.label}: ${numberWithCommas(field.value)} ${metric.unit}`}</span>
+      <span>{`${metric.label}: ${formatImpactValue(toImpactNumber(field.value), metric.unit)}`}</span>
     </div>
   );
 };

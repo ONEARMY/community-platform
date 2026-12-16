@@ -11,7 +11,7 @@ CREATE OR REPLACE FUNCTION "public"."is_valid_impact_metrics"("metrics" "jsonb")
           OR m->>'id' !~ '^[a-z0-9]+(-[a-z0-9]+)*$'
           OR jsonb_typeof(m->'label') IS DISTINCT FROM 'string' OR btrim(m->>'label') = ''
           OR jsonb_typeof(m->'question') IS DISTINCT FROM 'string' OR btrim(m->>'question') = ''
-          OR jsonb_typeof(m->'unit') IS DISTINCT FROM 'string' OR btrim(m->>'unit') = ''
+          OR (m ? 'unit' AND jsonb_typeof(m->'unit') <> 'string')
           OR (m->>'total' IS DISTINCT FROM 'sum' AND m->>'total' IS DISTINCT FROM 'latest')
           OR (m ? 'iconUrl' AND jsonb_typeof(m->'iconUrl') <> 'string')
           OR (m ? 'highlight' AND jsonb_typeof(m->'highlight') <> 'boolean')

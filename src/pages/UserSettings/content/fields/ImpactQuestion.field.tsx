@@ -46,7 +46,7 @@ export const ImpactQuestionField = ({ metric, formId }: Props) => {
               />
             )}
           />
-          <span>{metric.unit}</span>
+          {metric.unit && <span>{metric.unit}</span>}
         </div>
 
         <label className="flex items-center gap-1 text-sm">

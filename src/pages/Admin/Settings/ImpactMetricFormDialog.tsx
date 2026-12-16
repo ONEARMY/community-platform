@@ -62,7 +62,7 @@ export function ImpactMetricFormDialog({
           ? {
               label: metric.label,
               question: metric.question,
-              unit: metric.unit,
+              unit: metric.unit ?? '',
               total: metric.total,
               iconUrl: metric.iconUrl ?? '',
               highlight: !!metric.highlight,
@@ -78,7 +78,7 @@ export function ImpactMetricFormDialog({
     onSubmit({
       label: form.label.trim(),
       question: form.question.trim(),
-      unit: form.unit.trim(),
+      unit: form.unit.trim() || undefined,
       total: form.total,
       iconUrl: form.iconUrl || undefined,
       highlight: form.highlight || undefined,
@@ -117,13 +117,12 @@ export function ImpactMetricFormDialog({
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="impact-metric-unit">Unit</Label>
+              <Label htmlFor="impact-metric-unit">Unit (optional)</Label>
               <Input
                 id="impact-metric-unit"
                 value={form.unit}
                 placeholder="kg"
                 onChange={(event) => setForm((f) => ({ ...f, unit: event.target.value }))}
-                required
               />
             </div>
 

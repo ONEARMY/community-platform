@@ -46,11 +46,15 @@ export const UserProfile = ({ docs, isViewingOwnProfile, user }: IProps) => {
     !tenantContext?.noMessaging && (isViewingOwnProfile || isUserContactable(user));
 
   const showSupport = !isMember && !!user.donationsEnabled;
-  const showImpact = hasVisibleImpact(impact, impactMetrics) && !!tenantContext?.showImpact;
+  const canAddImpact =
+    isViewingOwnProfile && !isMember && !!tenantContext?.showImpact && impactMetrics.length > 0;
+  const showImpact =
+    canAddImpact || (hasVisibleImpact(impact, impactMetrics) && !!tenantContext?.showImpact);
   const hasContributions = !!(docs.projects.length || docs.research.length || docs.answers.length);
   const showEmptyProfileAlert = isViewingOwnProfile && isComplete === false;
   const location = pin && [pin.administrative, pin.country].filter(Boolean).join(', ');
 
+  console.log({ showImpact, impact, impactMetrics });
   return (
     <div
       data-cy={isMember ? 'MemberProfile' : 'SpaceProfile'}
@@ -105,15 +109,18 @@ export const UserProfile = ({ docs, isViewingOwnProfile, user }: IProps) => {
         </div>
       </Card>
 
-      {(hasContributions || showImpact) && (
+      {showImpact && (
+        <Card variant="outline">
+          <div className="px-4 sm:px-10">
+            <Impact impact={impact} canAddImpact={canAddImpact} />
+          </div>
+        </Card>
+      )}
+
+      {hasContributions && (
         <Card variant="outline">
           <div className="flex flex-col gap-10 px-4 sm:px-10">
             <ProfileContributions docs={docs} />
-            {showImpact && (
-              <section className="flex flex-col gap-4">
-                <Impact impact={impact} />
-              </section>
-            )}
           </div>
         </Card>
       )}

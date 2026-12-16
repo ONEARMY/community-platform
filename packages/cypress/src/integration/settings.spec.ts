@@ -263,7 +263,7 @@ describe('[Precious Plastic]', () => {
     cy.contains(displayName);
     cy.contains(description);
     cy.contains(tag);
-    cy.get('[data-cy="ImpactPanel"]').should('not.exist');
+    cy.get('[data-cy="ImpactPanel"]').contains('a', 'Add impact data');
     cy.get(`[data-cy="MemberBadge-${profileType}"]`);
     cy.get('[data-cy="userImage"]').should('have.attr', 'src').and('include', userImage);
     cy.get('[data-cy="profile-cover-image"]').should('have.attr', 'src').and('include', coverImage);
@@ -278,11 +278,14 @@ describe('[Precious Plastic]', () => {
     cy.setSettingImpactData(2022, impactFields);
     cy.visit(`u/${user.username}`);
 
-    // From visibleImpactFields above
-    cy.contains('Plastic recycled: 5 kg');
-    cy.contains('Revenue: 10,003 USD');
-    cy.contains('Employees: 7 people');
-    cy.contains('Volunteers: 28 people');
+    cy.get('[data-cy=ImpactPanel]').within(() => {
+      cy.get('[data-cy=ImpactTile-plastic]').contains('5 kg');
+      cy.get('[data-cy=ImpactTile-employees]').contains('7 people');
+      cy.get('[data-cy=ImpactTile-machines]').should('not.exist');
+      cy.contains('button', 'Per year').click();
+      cy.contains('td', '10,003 USD');
+      cy.contains('td', '28 people');
+    });
 
     cy.step('Can remove visitor policy');
     cy.visit('/settings');

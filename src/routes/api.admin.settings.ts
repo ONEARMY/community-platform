@@ -105,8 +105,8 @@ const toImpactMetrics = (value: unknown): ImpactMetric[] | undefined => {
     if (!METRIC_ID.test(id) || ids.has(id)) {
       throw validationError('Each metric needs a unique ID', 'impactMetrics');
     }
-    if (!label || !question || !unit) {
-      throw validationError('Each metric needs a label, a question and a unit', 'impactMetrics');
+    if (!label || !question) {
+      throw validationError('Each metric needs a label and a question', 'impactMetrics');
     }
     if (!METRIC_TOTALS.includes(metric.total)) {
       throw validationError('Choose how to add up the years', 'impactMetrics');
@@ -120,7 +120,7 @@ const toImpactMetrics = (value: unknown): ImpactMetric[] | undefined => {
       id,
       label,
       question,
-      unit,
+      unit: unit || undefined,
       total: metric.total,
       iconUrl: toUrl(metric.iconUrl, 'impactMetrics') || undefined,
       highlight: (metric.highlight === true && !archived) || undefined,

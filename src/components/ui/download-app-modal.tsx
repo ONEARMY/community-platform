@@ -1,12 +1,21 @@
 import type { ComponentType, SVGProps } from 'react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import AddToHomeScreen from '@/components/ui/icons/add-to-home-screen.svg?react';
+import Android from '@/components/ui/icons/android.svg?react';
 import Check from '@/components/ui/icons/check.svg?react';
 import Download from '@/components/ui/icons/download.svg?react';
+import Ios from '@/components/ui/icons/ios.svg?react';
 import Share from '@/components/ui/icons/share.svg?react';
 import Smartphone from '@/components/ui/icons/smartphone.svg?react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { fireConfetti } from '@/utils/fireConfetti';
 
 export type AppPlatform = 'ios' | 'android';
 
@@ -69,6 +78,8 @@ const StepList = ({ steps }: { steps: InstallStep[] }) => (
 export interface DownloadAppModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  siteName: string;
+  iconUrl?: string;
   defaultPlatform?: AppPlatform;
   onInstall?: () => void;
   onDone: () => void;
@@ -77,22 +88,45 @@ export interface DownloadAppModalProps {
 export function DownloadAppModal({
   open,
   onOpenChange,
+  siteName,
+  iconUrl,
   defaultPlatform = 'ios',
   onInstall,
   onDone,
 }: DownloadAppModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent variant="strong" className="sm:max-w-md" data-cy="download-app-modal">
+      <DialogContent
+        variant="strong"
+        className="max-h-11/12 overflow-y-auto sm:max-w-md"
+        data-cy="download-app-modal"
+      >
         <DialogHeader variant="strong">
           <DialogTitle>How to download the app</DialogTitle>
         </DialogHeader>
 
         <div className="flex flex-col gap-6 p-4">
+          {iconUrl && (
+            <figure className="flex flex-col items-center gap-2">
+              <img
+                src={iconUrl}
+                alt=""
+                className="size-24 rounded-3xl shadow-md ring-1 ring-border"
+              />
+              <figcaption className="max-w-48 truncate text-sm">{siteName}</figcaption>
+            </figure>
+          )}
+
           <Tabs defaultValue={defaultPlatform}>
             <TabsList variant="outline">
-              <TabsTrigger value="ios">iOS</TabsTrigger>
-              <TabsTrigger value="android">Android</TabsTrigger>
+              <TabsTrigger value="ios">
+                <Ios />
+                iOS
+              </TabsTrigger>
+              <TabsTrigger value="android">
+                <Android />
+                Android
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="ios">
@@ -112,9 +146,16 @@ export function DownloadAppModal({
             </TabsContent>
           </Tabs>
 
-          <Button variant="soft" size="lg" onClick={onDone} data-cy="download-app-done">
+          <DialogClose
+            render={<Button variant="soft" size="lg" />}
+            onClick={() => {
+              fireConfetti();
+              onDone();
+            }}
+            data-cy="download-app-done"
+          >
             <Check />I downloaded it
-          </Button>
+          </DialogClose>
         </div>
       </DialogContent>
     </Dialog>

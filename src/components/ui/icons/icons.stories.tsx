@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import Account from './account.svg?react';
 import AddToHomeScreen from './add-to-home-screen.svg?react';
+import Android from './android.svg?react';
 import ArrowFullDown from './arrow-full-down.svg?react';
 import Check from './check.svg?react';
 import ChevronDown from './chevron-down.svg?react';
@@ -16,6 +17,7 @@ import Edit from './edit.svg?react';
 import Eye from './eye.svg?react';
 import Impact from './impact.svg?react';
 import Information from './information.svg?react';
+import Ios from './ios.svg?react';
 import MapGlobe from './map.svg?react';
 import Notifications from './notifications.svg?react';
 import NotificationsActive from './notifications-active.svg?react';
@@ -58,6 +60,8 @@ const icons = {
   Smartphone,
   Share,
   AddToHomeScreen,
+  Ios,
+  Android,
   Edit,
   VisitorsOpen,
   VisitorsAppointment,

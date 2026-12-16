@@ -186,8 +186,9 @@ describe('admin settings', () => {
           unit: 'kg',
           total: 'sum',
           iconUrl: 'https://example.com/plastic.svg',
+          highlight: true,
         },
-        { id: 'volunteers', label: 'Volunteers', question: 'How many?', unit: 'people', total: 'latest', archived: true },
+        { id: 'volunteers', label: 'Volunteers', question: 'How many?', unit: 'people', total: 'latest', highlight: true, archived: true },
       ],
     });
 
@@ -203,6 +204,7 @@ describe('admin settings', () => {
             unit: 'kg',
             total: 'sum',
             iconUrl: 'https://example.com/plastic.svg',
+            highlight: true,
           },
           { id: 'volunteers', label: 'Volunteers', question: 'How many?', unit: 'people', total: 'latest', archived: true },
         ],

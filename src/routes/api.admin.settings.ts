@@ -114,6 +114,8 @@ const toImpactMetrics = (value: unknown): ImpactMetric[] | undefined => {
 
     ids.add(id);
 
+    const archived = metric.archived === true || undefined;
+
     return {
       id,
       label,
@@ -121,7 +123,8 @@ const toImpactMetrics = (value: unknown): ImpactMetric[] | undefined => {
       unit,
       total: metric.total,
       iconUrl: toUrl(metric.iconUrl, 'impactMetrics') || undefined,
-      archived: metric.archived === true || undefined,
+      highlight: (metric.highlight === true && !archived) || undefined,
+      archived,
     };
   });
 };

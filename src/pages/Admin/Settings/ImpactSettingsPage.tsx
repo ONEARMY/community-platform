@@ -21,11 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  IMPACT_TOTAL_OPTIONS,
-  ImpactMetricFormDialog,
-  type ImpactMetricFormValues,
-} from './ImpactMetricFormDialog';
+import { ImpactMetricFormDialog, type ImpactMetricFormValues } from './ImpactMetricFormDialog';
 import { useSaveSettings } from './useSaveSettings';
 
 interface IProps {
@@ -84,7 +80,9 @@ export function ImpactSettingsPage(props: IProps) {
   const toggleArchived = (id: string) =>
     saveMetrics(
       metrics.map((metric) =>
-        metric.id === id ? { ...metric, archived: !metric.archived || undefined } : metric,
+        metric.id === id
+          ? { ...metric, archived: !metric.archived || undefined, highlight: undefined }
+          : metric,
       ),
     );
 
@@ -117,7 +115,8 @@ export function ImpactSettingsPage(props: IProps) {
         </div>
 
         <p className="text-sm text-muted-foreground">
-          Profiles show metrics in this order. Archiving hides a metric and keeps its data.
+          Profiles show metrics in this order, highlighted ones at the top. Archiving hides a metric
+          and keeps its data.
         </p>
 
         {metrics.length === 0 ? (
@@ -130,7 +129,6 @@ export function ImpactSettingsPage(props: IProps) {
                 <TableHead>Label</TableHead>
                 <TableHead>Question</TableHead>
                 <TableHead>Unit</TableHead>
-                <TableHead>Total</TableHead>
                 <TableHead className="w-0">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -149,14 +147,12 @@ export function ImpactSettingsPage(props: IProps) {
                   <TableCell>
                     <div className="flex items-center gap-2">
                       {metric.label}
+                      {metric.highlight && <Badge>Highlighted</Badge>}
                       {metric.archived && <Badge variant="muted">Archived</Badge>}
                     </div>
                   </TableCell>
                   <TableCell className="max-w-xs whitespace-normal">{metric.question}</TableCell>
                   <TableCell>{metric.unit}</TableCell>
-                  <TableCell>
-                    {IMPACT_TOTAL_OPTIONS.find((option) => option.value === metric.total)?.label}
-                  </TableCell>
                   <TableCell>
                     <div className="flex gap-1">
                       <Button
@@ -207,6 +203,7 @@ export function ImpactSettingsPage(props: IProps) {
       <ImpactMetricFormDialog
         open={editingMetric !== undefined}
         metric={editingMetric ?? null}
+        canHighlight={!editingMetric?.archived}
         onOpenChange={(open) => {
           if (!open) {
             setEditingMetric(undefined);

@@ -48,6 +48,7 @@ export interface ImpactMetric {
   unit: string;
   total: ImpactMetricTotal;
   iconUrl?: string;
+  highlight?: boolean;
   archived?: boolean;
 }
 

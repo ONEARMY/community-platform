@@ -69,6 +69,35 @@ describe('ImpactSettingsPage', () => {
 
     expect(mockSave).toHaveBeenCalledWith({ impactMetrics: [revenue, plastic] });
   });
+
+  it('highlights a metric and shows how its tile number is worked out', async () => {
+    const [plastic, revenue] = FactoryImpactMetrics();
+    render(<ImpactSettingsPage showImpact impactMetrics={[plastic, revenue]} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Revenue' }));
+    expect(screen.queryByLabelText('Number on the tile')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Highlight on profiles' }));
+    expect(screen.getByLabelText('Number on the tile')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save metric' }));
+
+    expect(mockSave).toHaveBeenCalledWith({
+      impactMetrics: [plastic, { ...revenue, highlight: true }],
+    });
+  });
+
+  it('does not highlight archived metrics', async () => {
+    const [plastic] = FactoryImpactMetrics();
+    render(<ImpactSettingsPage showImpact impactMetrics={[{ ...plastic, archived: true }]} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit Plastic recycled' }));
+
+    expect(screen.getByRole('checkbox', { name: 'Highlight on profiles' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
 });
 
 describe('toMetricId', () => {

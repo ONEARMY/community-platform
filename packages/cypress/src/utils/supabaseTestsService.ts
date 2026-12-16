@@ -304,13 +304,15 @@ export class SupabaseTestsService {
               question: 'How many kg of plastic did you recycle?',
               unit: 'kg',
               total: 'sum',
+              highlight: true,
             },
             {
               id: 'machines',
               label: 'Machines built',
               question: 'How many machines did you build?',
               unit: 'machines',
-              total: 'latest',
+              total: 'sum',
+              highlight: true,
             },
             {
               id: 'employees',
@@ -318,6 +320,7 @@ export class SupabaseTestsService {
               question: 'How many people did you employ, including you?',
               unit: 'people',
               total: 'latest',
+              highlight: true,
             },
             {
               id: 'volunteers',

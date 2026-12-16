@@ -3,6 +3,7 @@ import type { ImpactMetric, ImpactMetricTotal } from 'oa-shared';
 import { type FormEvent, useEffect, useState } from 'react';
 import { ImagePickerDialog } from 'src/pages/common/ImagePicker/ImagePickerDialog';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -22,7 +23,7 @@ import {
 
 export type ImpactMetricFormValues = Omit<ImpactMetric, 'id' | 'archived'>;
 
-export const IMPACT_TOTAL_OPTIONS: { value: ImpactMetricTotal; label: string }[] = [
+const IMPACT_TOTAL_OPTIONS: { value: ImpactMetricTotal; label: string }[] = [
   { value: 'sum', label: 'Add up all years' },
   { value: 'latest', label: 'Show the latest year' },
 ];
@@ -33,16 +34,24 @@ const emptyForm = {
   unit: '',
   total: 'sum' as ImpactMetricTotal,
   iconUrl: '',
+  highlight: false,
 };
 
 interface IProps {
   open: boolean;
   metric: ImpactMetric | null;
+  canHighlight: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (values: ImpactMetricFormValues) => void;
 }
 
-export function ImpactMetricFormDialog({ open, metric, onOpenChange, onSubmit }: IProps) {
+export function ImpactMetricFormDialog({
+  open,
+  metric,
+  canHighlight,
+  onOpenChange,
+  onSubmit,
+}: IProps) {
   const [form, setForm] = useState(emptyForm);
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -56,6 +65,7 @@ export function ImpactMetricFormDialog({ open, metric, onOpenChange, onSubmit }:
               unit: metric.unit,
               total: metric.total,
               iconUrl: metric.iconUrl ?? '',
+              highlight: !!metric.highlight,
             }
           : emptyForm,
       );
@@ -71,6 +81,7 @@ export function ImpactMetricFormDialog({ open, metric, onOpenChange, onSubmit }:
       unit: form.unit.trim(),
       total: form.total,
       iconUrl: form.iconUrl || undefined,
+      highlight: form.highlight || undefined,
     });
   };
 
@@ -116,27 +127,55 @@ export function ImpactMetricFormDialog({ open, metric, onOpenChange, onSubmit }:
               />
             </div>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="impact-metric-total">Total</Label>
-              <Select
-                items={IMPACT_TOTAL_OPTIONS}
-                value={form.total}
-                onValueChange={(value) =>
-                  setForm((f) => ({ ...f, total: value as ImpactMetricTotal }))
-                }
-              >
-                <SelectTrigger id="impact-metric-total" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {IMPACT_TOTAL_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="impact-metric-highlight" weight="normal">
+                <Checkbox
+                  id="impact-metric-highlight"
+                  checked={form.highlight}
+                  disabled={!canHighlight && !form.highlight}
+                  aria-describedby="impact-metric-highlight-hint"
+                  onCheckedChange={(checked) => setForm((f) => ({ ...f, highlight: checked }))}
+                />
+                <span className="text-sm">Highlight on profiles</span>
+              </Label>
+              <p id="impact-metric-highlight-hint" className="text-sm text-muted-foreground">
+                {canHighlight || form.highlight
+                  ? 'Shows this metric as a tile at the top of the impact section.'
+                  : 'Restore this metric to highlight it.'}
+              </p>
             </div>
+
+            {form.highlight && (
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="impact-metric-total">Number on the tile</Label>
+                <Select
+                  items={IMPACT_TOTAL_OPTIONS}
+                  value={form.total}
+                  onValueChange={(value) =>
+                    setForm((f) => ({ ...f, total: value as ImpactMetricTotal }))
+                  }
+                >
+                  <SelectTrigger
+                    id="impact-metric-total"
+                    className="w-full"
+                    aria-describedby="impact-metric-total-hint"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {IMPACT_TOTAL_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p id="impact-metric-total-hint" className="text-sm text-muted-foreground">
+                  Add up things that build over time, like plastic recycled. Use the latest year for
+                  things that change, like employees.
+                </p>
+              </div>
+            )}
 
             <div className="flex flex-col gap-2">
               <Label htmlFor="impact-metric-icon">Icon (optional)</Label>

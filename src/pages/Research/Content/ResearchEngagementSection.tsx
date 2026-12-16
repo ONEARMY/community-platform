@@ -9,11 +9,10 @@ import { researchPageLabels } from 'src/pages/Research/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useSubscription } from 'src/stores/Subscription/useSubscription';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
-import { Box } from 'theme-ui';
+import { Box, Flex } from 'theme-ui';
 import { ArticleCallToAction } from '@/components/ui/article-call-to-action';
 import { FollowButton } from '@/components/ui/follow-button';
 import { UsefulButton } from '@/components/ui/useful-button';
-import { UserEngagementWrapper } from '@/components/ui/user-engagement-wrapper';
 
 type ResearchEngagementSectionProps = {
   research: ResearchItem;
@@ -30,12 +29,16 @@ const ResearchEngagementSection = observer(({ research }: ResearchEngagementSect
   );
 
   return (
-    <UserEngagementWrapper>
-      <Box
-        sx={{
-          marginBottom: [6, 6, 12],
-        }}
-      >
+    <Flex
+      className="speech-bubble"
+      sx={{
+        flexDirection: 'column',
+        marginTop: [1, 2, 4],
+        paddingTop: [4, 5, 6],
+        paddingBottom: [1, 1, 8],
+      }}
+    >
+      <Box sx={{ marginBottom: [6, 6, 12] }}>
         {research.author && (
           <ArticleCallToAction author={research.author} contributors={research.collaborators}>
             <UsefulButton
@@ -79,7 +82,7 @@ const ResearchEngagementSection = observer(({ research }: ResearchEngagementSect
           </ArticleCallToAction>
         )}
       </Box>
-    </UserEngagementWrapper>
+    </Flex>
   );
 });
 export default ResearchEngagementSection;

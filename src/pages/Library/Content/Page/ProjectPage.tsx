@@ -16,7 +16,6 @@ import { hasAdminRights } from 'src/utils/helpers';
 import { Card, Flex } from 'theme-ui';
 import { ArticleCallToAction } from '@/components/ui/article-call-to-action';
 import { UsefulButton } from '@/components/ui/useful-button';
-import { UserEngagementWrapper } from '@/components/ui/user-engagement-wrapper';
 import { LibraryDescription } from './LibraryDescription';
 import Step from './LibraryStep';
 import { RemakesSection } from './Remakes/RemakesSection';
@@ -103,7 +102,15 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
       </Flex>
       <ClientOnly fallback={<></>}>
         {() => (
-          <UserEngagementWrapper>
+          <Flex
+            className="speech-bubble"
+            sx={{
+              flexDirection: 'column',
+              marginTop: [1, 2, 4],
+              paddingTop: [4, 5, 6],
+              paddingBottom: [1, 1, 8],
+            }}
+          >
             <ArticleCallToAction author={item.author!}>
               <Button
                 type="button"
@@ -167,7 +174,7 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
             <Card id="remakes" ref={remakesCardRef} sx={engagementCardSx}>
               <RemakesSection key={item.id} project={item} onRemakeCountChange={setRemakeCount} />
             </Card>
-          </UserEngagementWrapper>
+          </Flex>
         )}
       </ClientOnly>
     </>

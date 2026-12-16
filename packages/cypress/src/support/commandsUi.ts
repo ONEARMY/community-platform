@@ -5,6 +5,7 @@ import { generateNewUserDetails, IUserSignUpDetails } from '../utils/TestUtils';
 
 export enum UserMenuItem {
   Profile = 'Profile',
+  EditProfile = 'EditProfile',
   Settings = 'Settings',
   LogOut = 'Logout',
 }

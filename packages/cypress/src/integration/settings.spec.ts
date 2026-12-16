@@ -28,8 +28,8 @@ describe('[Settings]', () => {
   it('[Cancel edit profile and get confirmation]', () => {
     cy.signIn(settings_member_new.email, settings_member_new.password);
 
-    cy.step('Go to User Settings');
-    cy.clickMenuItem(UserMenuItem.Settings);
+    cy.step('Go to Edit profile');
+    cy.clickMenuItem(UserMenuItem.EditProfile);
     cy.url().should('include', '/settings');
     cy.get('[data-cy=displayName').clear().type('Wrong user');
 

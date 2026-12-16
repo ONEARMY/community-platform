@@ -10,6 +10,9 @@ declare global {
       expectRowActionsDisabled(rowText: string): Chainable<void>;
       expectModerationStatus(rowText: string, status: string): Chainable<void>;
       expectTableRows(count: number): Chainable<void>;
+      expectStat(label: string, value: number): Chainable<void>;
+      selectMessage(message: string): Chainable<void>;
+      expectSelectedMessage(message: string): Chainable<void>;
       expectDeleteBlocked(name: string, reason: string): Chainable<void>;
       confirmDialog(): Chainable<void>;
       closeDialog(): Chainable<void>;
@@ -35,6 +38,8 @@ const SELECT_OPTIONS = '[data-slot=select-item]';
 const TOAST_MESSAGE = '[data-cy=toast-message]';
 const MODERATION_BADGE = '[data-slot=badge]';
 const TABLE_ROWS = '[data-slot=table-body] [data-slot=table-row]';
+const STAT_LABELS = '[data-slot=card-content] span';
+const SELECTED_MESSAGE = '[aria-label="Selected message"]';
 
 const logStep = (displayName: string, message: string) => {
   Cypress.log({ displayName, message });
@@ -106,6 +111,28 @@ Cypress.Commands.add('expectTableRows', (count: number) => {
   logStep('expectTableRows', `Expect ${count} rows in the table`);
 
   cy.get(TABLE_ROWS, quiet).should('have.length', count);
+});
+
+Cypress.Commands.add('expectStat', (label: string, value: number) => {
+  logStep('expectStat', `Expect ${label}: ${value}`);
+
+  cy.get(STAT_LABELS, quiet)
+    .filter(hasText(label), quiet)
+    .should('have.length', 1)
+    .prev(quiet)
+    .should('have.text', String(value));
+});
+
+Cypress.Commands.add('selectMessage', (message: string) => {
+  logStep('selectMessage', `Select the message: ${message}`);
+
+  cy.contains(`${TABLE_ROWS} button`, message, quiet).click(quiet);
+});
+
+Cypress.Commands.add('expectSelectedMessage', (message: string) => {
+  logStep('expectSelectedMessage', `Expect the selected message to read: ${message}`);
+
+  cy.get(SELECTED_MESSAGE, quiet).should('contain.text', message);
 });
 
 Cypress.Commands.add('expectDeleteBlocked', (name: string, reason: string) => {

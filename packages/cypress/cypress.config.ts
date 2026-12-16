@@ -97,6 +97,7 @@ export default defineConfig({
             supabaseService.seedResearch(profiles, tags),
             supabaseService.seedLibrary(profiles, tags),
             supabaseService.seedTenantSettings(),
+            supabaseService.seedTierConfig(profile_badges.data),
           ]);
 
           return null;
@@ -112,6 +113,7 @@ export default defineConfig({
 
           await supabaseService.clearDatabase(
             [
+              'messages',
               'comments',
               'questions',
               'news',
@@ -119,6 +121,7 @@ export default defineConfig({
               'projects',
               'categories',
               'tags',
+              'stripe_tier_config',
               'profile_badges',
               'profile_tags',
               'profile_types',

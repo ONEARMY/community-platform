@@ -65,6 +65,7 @@ declare global {
       selectTag(tagName: string, selector?: string): Chainable<void>;
       selectCard(label: string, selector?: string): Chainable<void>;
       selectByValue(value: string, selector: string): Chainable<void>;
+      sendMessage(message: string): Chainable<void>;
       setSettingVisitorPolicy(policyText: string, details?: string): Chainable<void>;
       clearSettingVisitorPolicy(): Chainable<void>;
       setSettingBasicUserInfo(info: IInfo): Chainable<void>;
@@ -274,6 +275,14 @@ Cypress.Commands.add('addComment', (newComment: string) => {
 
   cy.contains(newComment);
   cy.get('[data-cy=OwnCommentItem]').contains('less than a minute ago');
+});
+
+Cypress.Commands.add('sendMessage', (message: string) => {
+  Cypress.log({ displayName: 'sendMessage', message: `Send a message: ${message}` });
+
+  cy.get('[data-cy=SendMessageButton]', { log: false }).click({ log: false });
+  cy.get('[data-cy=message]', { log: false }).type(message, { delay: 0, log: false });
+  cy.get('[data-cy=contact-submit]', { log: false }).click({ log: false });
 });
 
 Cypress.Commands.add('editDiscussionItem', (element, oldComment, updatedNewComment) => {

@@ -518,6 +518,21 @@ export class SupabaseTestsService {
     return response;
   }
 
+  async seedTierConfig(profileBadges) {
+    const proBadge = profileBadges.find((badge) => badge.name === 'pro');
+
+    return await this.seedDatabase({
+      stripe_tier_config: [
+        {
+          badge_id: proBadge.id,
+          description: 'You help us develop new features.',
+          color: '#BFDEBA',
+          tenant_id: this.tenantId,
+        },
+      ],
+    });
+  }
+
   async seedProfileImages(): Promise<{ id: string; path: string; fullPath: string }[]> {
     const { data: image1Data } = await this.client.storage
       .from(this.tenantId)

@@ -71,20 +71,18 @@ describe('NewMemberChecklist', () => {
       'href',
       '/settings',
     );
-    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
+    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
     expect(queryByText(checklist.done)).not.toBeInTheDocument();
   });
 
   it('shows the done button once the profile is complete', () => {
     mocks.isComplete = true;
-    const { getByRole, getByText, queryByRole } = renderChecklist();
+    const { getByRole, getByText, queryByRole, queryByText } = renderChecklist();
 
-    expect(
-      getByText(`${checklist.nextStep}: ${checklist.actions.shareWithFriend}`),
-    ).toBeInTheDocument();
+    expect(queryByText(new RegExp(checklist.nextStep))).not.toBeInTheDocument();
     expect(queryByRole('link', { name: checklist.actions.completeProfile })).not.toBeInTheDocument();
     expect(getByText(checklist.actions.completeProfile)).toHaveClass('line-through');
-    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
+    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
     expect(getByText(checklist.done)).toBeInTheDocument();
   });
 

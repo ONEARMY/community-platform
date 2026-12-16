@@ -1,7 +1,6 @@
 import { observer } from 'mobx-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -11,26 +10,20 @@ import ChevronRight from '@/components/ui/icons/chevron-right.svg?react';
 import ChevronUp from '@/components/ui/icons/chevron-up.svg?react';
 import { cn } from '@/lib/utils';
 import { checklist } from './labels';
-
-type ChecklistAction = {
-  label: string;
-  href?: string;
-  isComplete: boolean;
-  isPrimary: boolean;
-};
+import { type ChecklistStep, useNewMemberChecklist } from './useNewMemberChecklist';
 
 const rowClassName = 'flex items-center gap-3 py-2';
 const markerClassName =
   'flex size-6 shrink-0 items-center justify-center rounded-full bg-softblue text-xs';
 
-const ChecklistItem = ({ action, number }: { action: ChecklistAction; number: number }) => {
-  if (action.isComplete) {
+const ChecklistItem = ({ step, number }: { step: ChecklistStep; number: number }) => {
+  if (step.isComplete) {
     return (
       <li className={rowClassName} data-cy="checklist-item-complete">
         <span className={markerClassName} aria-hidden="true">
           <Check className="size-4 text-green" />
         </span>
-        <span className="text-muted-foreground line-through">{action.label}</span>
+        <span className="text-muted-foreground line-through">{step.label}</span>
       </li>
     );
   }
@@ -40,15 +33,15 @@ const ChecklistItem = ({ action, number }: { action: ChecklistAction; number: nu
       <span className={markerClassName} aria-hidden="true">
         {number}
       </span>
-      <span className="flex-1">{action.label}</span>
+      <span className="flex-1">{step.label}</span>
       <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
     </>
   );
 
   return (
     <li data-cy="checklist-item-todo">
-      {action.href ? (
-        <Link to={action.href} className={cn(rowClassName, 'hover:underline')}>
+      {step.href ? (
+        <Link to={step.href} className={cn(rowClassName, 'hover:underline')}>
           {content}
         </Link>
       ) : (
@@ -59,42 +52,12 @@ const ChecklistItem = ({ action, number }: { action: ChecklistAction; number: nu
 };
 
 export const NewMemberChecklist = observer(({ className }: { className?: string }) => {
-  const { profile, isComplete } = useProfileStore();
   const [isOpen, setIsOpen] = useState(true);
-  const [isDismissed, setIsDismissed] = useState(true);
-  const storageKey = `newMemberChecklistDismissed_${profile?.id}`;
+  const { isAvailable, isDismissed, steps, nextStep, progress, dismiss } = useNewMemberChecklist();
 
-  useEffect(() => {
-    if (profile) {
-      setIsDismissed(localStorage.getItem(storageKey) === 'true');
-    }
-  }, [profile?.id]);
-
-  if (!profile || profile.type?.isSpace || isDismissed) {
+  if (!isAvailable || isDismissed) {
     return null;
   }
-
-  const actions: ChecklistAction[] = [
-    { label: checklist.actions.createAccount, isComplete: true, isPrimary: true },
-    {
-      label: checklist.actions.completeProfile,
-      href: '/settings',
-      isComplete: !!isComplete,
-      isPrimary: true,
-    },
-    { label: checklist.actions.shareWithFriend, isComplete: false, isPrimary: false },
-    { label: checklist.actions.downloadApp, isComplete: false, isPrimary: false },
-  ];
-
-  const nextAction = actions.find((action) => !action.isComplete);
-  const completedCount = actions.filter((action) => action.isComplete).length;
-  const progress = Math.round((completedCount / actions.length) * 100);
-  const isPrimaryComplete = actions.every((action) => !action.isPrimary || action.isComplete);
-
-  const dismiss = () => {
-    localStorage.setItem(storageKey, 'true');
-    setIsDismissed(true);
-  };
 
   return (
     <Card
@@ -106,9 +69,9 @@ export const NewMemberChecklist = observer(({ className }: { className?: string 
         <CardHeader className="flex-row items-start justify-between">
           <div className="flex flex-col">
             <h2 className="text-base leading-tight">{checklist.title}</h2>
-            {nextAction && (
+            {nextStep && (
               <p className="text-xs text-muted-foreground" data-cy="checklist-next-step">
-                {`${checklist.nextStep}: ${nextAction.label}`}
+                {`${checklist.nextStep}: ${nextStep.label}`}
               </p>
             )}
           </div>
@@ -129,12 +92,12 @@ export const NewMemberChecklist = observer(({ className }: { className?: string 
         <CollapsibleContent>
           <CardContent>
             <ol className="flex flex-col pt-2 text-sm">
-              {actions.map((action, index) => (
-                <ChecklistItem key={action.label} action={action} number={index + 1} />
+              {steps.map((step, index) => (
+                <ChecklistItem key={step.label} step={step} number={index + 1} />
               ))}
             </ol>
 
-            {isPrimaryComplete && (
+            {!nextStep && (
               <Button
                 variant="secondary"
                 className="mt-2 w-full"

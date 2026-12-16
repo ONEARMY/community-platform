@@ -5,6 +5,7 @@ import * as DestructiveConfirmationStories from './destructive-confirmation.stor
 import * as EngagementFooterStories from './engagement-footer.stories';
 import * as FormDialogStories from './form-dialog.stories';
 import * as FormFieldStories from './form-field.stories';
+import * as NewMemberChecklistStories from './new-member-checklist.stories';
 import * as PageAlertStories from './page-alert.stories';
 import * as SettingsToggleSectionStories from './settings-toggle-section.stories';
 import * as SiteHeaderStories from './site-header.stories';
@@ -26,6 +27,7 @@ Patterns use only components from this library. Where a page still uses a piece 
 - [Settings toggle section](?path=/docs/patterns-settingstogglesection--docs) mirrors the contact and visitor sections in profile settings. Built from Label, Switch, Select and Textarea.
 - [Page alert](?path=/docs/patterns-pagealert--docs) mirrors the banners under the header. Built from Banner and Button.
 - [Site header](?path=/docs/patterns-siteheader--docs) mirrors the header on every page, and the tab bar on mobile. Built from DropdownMenu, Button and Avatar.
+- [New member checklist](?path=/docs/patterns-newmemberchecklist--docs) mirrors the checklist beside the news list and the Get started entry in the user menu. Built from Card, Collapsible and Button.
 
 Whole pages built from these live in [Layouts](?path=/docs/layouts-introduction--docs).
 
@@ -64,6 +66,10 @@ Whole pages built from these live in [Layouts](?path=/docs/layouts-introduction-
 ## Site header
 
 <Canvas of={SiteHeaderStories.Default} />
+
+## New member checklist
+
+<Canvas of={NewMemberChecklistStories.Default} />
 
 ## Adding a pattern
 

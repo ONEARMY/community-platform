@@ -9,6 +9,7 @@ import { theme } from 'oa-themes';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { AuthWrapper } from 'src/common/AuthWrapper';
+import { NewMemberChecklistMenuItem } from 'src/pages/News/NewMemberChecklistMenuItem';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Avatar, Box, Divider, Flex, Text } from 'theme-ui';
 import { FlagIcon } from '@/components/ui/flag-icon';
@@ -82,7 +83,7 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
         top: '-17px',
         right: ['-9px', null, '-17px'],
         zIndex: theme.zIndex.modalProfile,
-        minWidth: '237px',
+        minWidth: '280px',
         maxWidth: 'calc(100vw - 16px)',
         bg: 'white',
         borderRadius: '8px',
@@ -153,6 +154,8 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
           )}
         </Box>
       </Flex>
+
+      <NewMemberChecklistMenuItem onClose={onClose} />
 
       <Flex sx={{ flexDirection: 'column', gap: '16px' }}>
         <RowLink to={profilePath} data-cy="menu-Profile">

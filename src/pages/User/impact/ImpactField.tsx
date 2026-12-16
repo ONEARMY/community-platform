@@ -13,8 +13,8 @@ export const ImpactField = ({ field, metric }: Props) => {
 
   return (
     <div className="flex items-center gap-1 rounded-sm bg-muted p-1">
-      {metric.iconUrl && <img src={metric.iconUrl} alt="" className="size-6" />}
-      <span className="text-sm">{`${metric.label}: ${numberWithCommas(field.value)} ${metric.unit}`}</span>
+      {metric.iconUrl && <img src={metric.iconUrl} alt="" className="size-4" />}
+      <span>{`${metric.label}: ${numberWithCommas(field.value)} ${metric.unit}`}</span>
     </div>
   );
 };

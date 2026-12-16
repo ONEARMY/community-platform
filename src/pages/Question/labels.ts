@@ -1,23 +1,10 @@
-import type { ILabels } from 'src/common/Form/types';
-
-export const buttons = {
-  create: 'Publish',
-  deletion: {
-    text: 'Delete this question',
-    confirm: 'Delete',
-    message: 'Are you sure you want to delete this question?',
-  },
-  draft: { create: 'Save as draft', update: 'Save to draft' },
-  edit: 'Update',
-};
-
 export const headings = {
   create: 'Ask your question to the community',
   edit: 'Edit your question to the community',
   list: 'Ask your questions and help others out',
 };
 
-export const fields: ILabels = {
+export const fields = {
   category: {
     placeholder: 'Start typing to find the perfect category...',
     title: 'Which category fits your question?',
@@ -30,7 +17,7 @@ export const fields: ILabels = {
     title: 'Select tags',
   },
   title: {
-    title: 'The Question',
+    title: 'Your question',
     placeholder: 'So what do you need to know?',
   },
   images: {
@@ -39,14 +26,5 @@ export const fields: ILabels = {
 };
 
 export const listing = {
-  create: 'Ask a question',
-  filterCategory: 'Filter by category',
   incompleteProfile: 'Complete your profile to ask your question',
-  loadMore: 'Load More',
-  loggedOut: 'Gotta log in please for that sweet sweet question asking...',
-  noQuestions: 'No questions have been asked yet',
-  search: 'Search for questions',
-  sort: 'Sort by',
-  totalComments: 'Total comments',
-  usefulness: 'How useful it is',
 };

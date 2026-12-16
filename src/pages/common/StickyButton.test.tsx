@@ -28,7 +28,7 @@ describe('StickyButton', () => {
 
     const link = container.querySelector('[data-cy=feedback]');
     expect(link).toHaveAttribute('href', expect.stringContaining('/library?sort=MostUsefulLastWeek'));
-    expect(link).toHaveTextContent('Report a Problem');
+    expect(link).toHaveTextContent('Report a problem');
   });
 
   it('renders the short mobile label', () => {

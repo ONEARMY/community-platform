@@ -5,6 +5,7 @@ import { generateNewUserDetails, IUserSignUpDetails } from '../utils/TestUtils';
 
 export enum UserMenuItem {
   Profile = 'Profile',
+  EditProfile = 'EditProfile',
   Settings = 'Settings',
   LogOut = 'Logout',
 }
@@ -101,7 +102,7 @@ Cypress.Commands.add('saveSettingsForm', () => {
   cy.get('[data-cy=save]').click({ force: true });
 
   cy.wait('@profileUpdate');
-  cy.contains('[data-cy=toast-message]', 'Profile updated!').should('be.visible');
+  cy.expectToast('Profile updated.');
 });
 
 Cypress.Commands.add('setSettingVisitorPolicy', (policyText: string, details?: string) => {
@@ -146,7 +147,7 @@ Cypress.Commands.add('setSettingImpactData', (year: number, fields: { name: stri
     field.visible === false && cy.get(`[data-cy="impactForm-${year}-field-${field.name}-isVisible"]`).click();
   });
   cy.get(`[data-cy="impactForm-${year}-button-save"]`).click();
-  cy.contains('Impact updated!').should('be.visible');
+  cy.contains('Impact updated.').should('be.visible');
 });
 
 Cypress.Commands.add('fillSettingMapPin', (mapPin: IMapPin) => {
@@ -182,14 +183,27 @@ Cypress.Commands.add('fillSignInForm', (email: string, password: string) => {
   cy.get('[data-cy=submit]').should('be.enabled').click();
 });
 
+const signInLandingPaths = new Map<string, string>();
+
 Cypress.Commands.add('signIn', (email: string, password: string) => {
-  cy.fillSignInForm(email, password);
-  cy.location('pathname').should('not.include', '/sign-in');
+  cy.session(
+    email,
+    () => {
+      cy.fillSignInForm(email, password);
+      cy.location('pathname')
+        .should('not.include', '/sign-in')
+        .then((pathname) => {
+          signInLandingPaths.set(email, pathname);
+        });
+    },
+    { validate: () => cy.request('/api/profile') },
+  );
+  cy.then(() => cy.visit(signInLandingPaths.get(email) || '/'));
   cy.get('[data-cy=user-menu]').should('exist');
 });
 
 Cypress.Commands.add('logout', () => {
-  cy.request('/logout');
+  cy.clearAllCookies();
 });
 
 Cypress.Commands.add('fillIntroTitle', (intro: string) => {
@@ -348,7 +362,7 @@ Cypress.Commands.add('setProfileUsername', (username: string) => {
   cy.get('[data-cy=info-about').clear().type(`${username} profile`);
   cy.get('[data-cy=save]').click({ force: true });
   cy.get('[data-cy=errors-container]').should('not.exist');
-  cy.contains('[data-cy=toast-message]', 'Username updated!').should('be.visible');
+  cy.expectToast('Username updated.');
 });
 
 Cypress.Commands.add('signUpCompletedUser', (user?) => {

@@ -1,0 +1,115 @@
+# Admin and moderation
+
+This page is for two readers: people running a community, who need to know what each admin screen does, and developers, who need to know how roles and moderation work underneath.
+
+## Roles
+
+Roles are stored per tenant in `profiles.roles`, so someone can be an admin on one community and a normal member on another.
+
+| Role | What it lets you do |
+| --- | --- |
+| `admin` | Everything below, plus the whole admin area at `/admin`. Content an admin publishes is accepted straight away, without moderation. |
+| `editor` | Create and edit news (including its polls), edit or delete anyone's remakes, edit anyone's questions. |
+| `moderator` | Ban members, edit anyone's questions, see profiles that are still awaiting moderation. |
+| `research_creator` | Start new research (if the tenant lists it in `create_research_roles`, which it does by default). |
+| `beta-tester` | See features that are still behind `AuthWrapper roleRequired={UserRole.BETA_TESTER}`. |
+| `subscriber` | Defined, but nothing checks it at the moment. |
+
+Admins, editors and moderators count as **staff**: they get news emails even for posts limited to certain badges, and they can't be banned.
+
+### Giving someone a role
+
+There's no screen for this yet. Users can't change their own roles (the `protect_profile_roles` trigger blocks it), so an admin sets them in the database as the service role:
+
+```sql
+update profiles set roles = array_append(roles, 'moderator')
+where tenant_id = 'precious-plastic' and username = 'their-username';
+```
+
+Roles are cached in a signed cookie for up to 10 minutes, so the change can take that long to apply. Signing out and in again applies it straight away.
+
+### Checking a role in code
+
+Server-side, use the middleware in `src/middleware/requireRole.server.ts`: `requireRole` / `requireAnyRole` for pages, `requireRoleApi` / `requireAnyRoleApi` for `api.*` routes. The whole `/admin` area is gated once, in `_.admin.tsx`, with `requireRole(UserRole.ADMIN, ...)`. Admin API routes (`api.admin.*`) each gate themselves with `requireRoleApi(UserRole.ADMIN)`.
+
+Showing or hiding buttons in the UI is separate and reads `profile.roles` from the profile store. **Hiding a button isn't a permission check**; always gate the route too. See [Role Checks](./technical-decisions.md#role-checks).
+
+## Moderation
+
+Several kinds of content carry a moderation status (`shared/models/moderation.ts`):
+
+| Status | Meaning |
+| --- | --- |
+| `awaiting-moderation` | Submitted, not reviewed yet |
+| `improvements-needed` | Sent back with feedback. Feedback is required. |
+| `rejected` | Turned down. Feedback is required. |
+| `accepted` | Live |
+
+What goes through moderation:
+
+| Content | Moderated? | How |
+| --- | --- | --- |
+| **Organisations** (profiles whose type is a "space") | Yes | Admins review them at `/admin/organisations`. See below. |
+| **Map pins** | Only for organisations | A member's pin is accepted straight away. An organisation's pin follows its profile: it appears on the map once the organisation is accepted. |
+| **Library projects** | Yes | Published projects from non-admins start as `awaiting-moderation` and **don't appear in the library list until accepted** (their author can still see them). See the gap below. |
+| **Research, questions, news** | No | Questions and news are accepted when published. |
+
+### Moderating an organisation
+
+1. An organisation signs up through `/sign-up/organisation`. Its profile and map pin start as `awaiting-moderation`, and it gets a "your application is in" email.
+2. An admin opens `/admin/organisations`, picks it and chooses a status. "Improvements needed" and "Rejected" need feedback, which the organisation sees.
+3. Saving updates the profile and the map pin together, and emails the organisation (unless the status is back to awaiting moderation, or nothing changed).
+4. An organisation sent back with "improvements needed" can edit its profile and resubmit, which puts it back in the queue.
+
+### Gap: Accepting library projects
+
+There's no admin control for library project moderation yet (see the `TODO: needs admin page created` on `canModerate` in `src/utils/helpers.ts`). `/admin/projects` shows each project's status but can't change it. Until there's a screen, an admin changes `projects.moderation` in the database, and the author isn't notified.
+
+## The admin area
+
+Everything here is at `/admin` and needs the `admin` role. Most screens are tables for finding things, with links through to the live page.
+
+### Users
+
+| Screen | What it's for |
+| --- | --- |
+| **Overview** (`/admin/users`) | How many members there are of each profile type, and how many hold each supporter badge. |
+| **Supporters** (`/admin/supporters`) | Paying members, with their email and tier. |
+| **Organisations** (`/admin/organisations`) | The organisation moderation queue (above). Searchable by name or username. |
+| **Welcome email** (`/admin/settings/welcome-email`) | The email new paying members get. Use `{name}` for their name. "Send preview" sends it to you. See [Email](./email.md). |
+
+### Content
+
+| Screen | What it's for |
+| --- | --- |
+| **News → Posts** (`/admin/news`) | Every post with its author, status, views, comments and poll. |
+| **News → CTA** (`/admin/settings/news-cta`) | The box shown to non-members on members-only news: title, body, image and a "How does it work?" link. |
+| **Library → Projects** (`/admin/projects`) | Every project with its moderation status, views, remakes and comments. |
+| **Library → Remakes** (`/admin/remakes`) | Every remake and the project it's of. |
+| **Research** (`/admin/research`) | Every research, including drafts and deleted ones, with updates, collaborators and useful votes. |
+| **Questions** (`/admin/questions`) | Every question with its status and views. |
+| **Map** (`/admin/map-pins`) | Every pin with its location, profile type and moderation status. |
+| **Comments** (`/admin/comments`) | Every comment. You can delete a comment here. Deleted comments stay in the list, greyed out. |
+| **Messages** (`/admin/messages`) | Every member-to-member message, with sender and receiver. **These are private messages**: only open this to deal with a report of abuse or spam. |
+| **Notifications** (`/admin/notifications`) | How many notifications went out each week by type, and how many were read. |
+
+### Settings
+
+| Screen | What it's for |
+| --- | --- |
+| **Profile types** (`/admin/profile-types`) | The kinds of profile members can choose (e.g. workspace, member). A type marked as a space goes through organisation moderation. |
+| **Categories** (`/admin/categories`) | Categories for each content type. |
+| **Tags** (`/admin/tags`) | Tags members can add. |
+| **Banner** (`/admin/banners`) | A message across the top of every page, with an optional link. |
+| **Badges** (`/admin/badges`) | Profile badges and who they're for. See [Badges](./badges.md) before changing these. |
+| **Colour theme** (`/admin/settings/theme`) | The site's primary, accent and secondary colours. |
+
+Settings are cached for up to an hour per server in production. Saving from these screens clears the cache on the server you're using, so another server may show the old value for a while.
+
+## Adding an admin screen
+
+1. Add a route `src/routes/_.admin.<name>.tsx`. It sits under `_.admin.tsx`, so it's already admin-only.
+2. Put the page in `src/pages/Admin/<Name>/` and use `AdminPagination` for long tables.
+3. Add it to `AdminSidebar.tsx`.
+4. Any API route it writes to must gate itself with `requireRoleApi(UserRole.ADMIN)`. The page being admin-only doesn't protect the API.
+5. Add a Cypress test that signs in as an admin and checks the page loads.

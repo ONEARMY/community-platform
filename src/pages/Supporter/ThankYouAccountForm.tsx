@@ -66,9 +66,9 @@ export const ThankYouAccountForm = () => {
         }}
       >
         <Flex sx={{ flexDirection: 'column', gap: '20px' }}>
-          <Heading as="h1">Setup your account</Heading>
+          <Heading as="h1">Set up your account</Heading>
           <Text sx={{ fontSize: '14px', color: 'grey' }}>
-            Set up an account to access exclusive updates and connect with the community.
+            Set up an account to get exclusive updates and connect with the community.
           </Text>
           <Box as="form" onSubmit={handleSubmit}>
             <Flex sx={{ flexDirection: 'column', gap: 3 }}>
@@ -134,8 +134,8 @@ export const ThankYouAccountForm = () => {
               >
                 {isSubmitting
                   ? accountCreated
-                    ? 'Setting password...'
-                    : 'Creating account...'
+                    ? 'Setting password…'
+                    : 'Creating account…'
                   : accountCreated
                     ? 'Set password'
                     : 'Create account'}

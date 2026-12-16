@@ -1,6 +1,7 @@
 import type { LoaderFunctionArgs } from 'react-router';
 import { data, redirect, useLoaderData } from 'react-router';
 import Main from 'src/pages/common/Layout/Main';
+import { emailPreferences } from 'src/pages/SignUp/labels';
 import { SupabaseNotificationsViaEmail } from 'src/pages/UserSettings/SupabaseNotificationsViaEmail';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { Card, Flex } from 'theme-ui';
@@ -36,9 +37,7 @@ export default function Index() {
           <Alert variant="destructive">
             <AlertDescription>
               <p>{data.error}</p>
-              <p>
-                Click a link in a notification email again, otherwise please report the problem.
-              </p>
+              <p>{emailPreferences.invalidLinkHelp}</p>
             </AlertDescription>
           </Alert>
         )}

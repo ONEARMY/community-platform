@@ -96,7 +96,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     logger.error(signInResult.error);
     return data<SignInActionData>(
       {
-        error: 'Invalid email or password.',
+        error: "That email and password don't match. Try again.",
         email,
       },
       { headers, status: 400 },
@@ -173,7 +173,7 @@ export default function Index() {
                         data-cy="no-account"
                         className="underline underline-offset-3 hover:no-underline"
                       >
-                        Sign-up here
+                        Sign up
                       </Link>
                     </p>
                   </CardHeader>
@@ -239,7 +239,7 @@ export default function Index() {
                         data-cy="lost-password"
                         className="underline underline-offset-3 hover:no-underline"
                       >
-                        Forgotten password?
+                        Forgotten your password?
                       </Link>
                     </p>
 

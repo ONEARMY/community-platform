@@ -3,6 +3,33 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      audience_snapshots: {
+        Row: {
+          created_at: string;
+          highlights: Json;
+          id: number;
+          snapshot_date: string;
+          summary: Json;
+          tenant_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          highlights: Json;
+          id?: number;
+          snapshot_date: string;
+          summary: Json;
+          tenant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          highlights?: Json;
+          id?: number;
+          snapshot_date?: string;
+          summary?: Json;
+          tenant_id?: string;
+        };
+        Relationships: [];
+      };
       banners: {
         Row: {
           created_at: string;
@@ -646,6 +673,7 @@ export type Database = {
           id: number;
           image_url: string;
           is_audience: boolean;
+          is_disabled: boolean;
           name: string;
           premium_tier: number | null;
           tenant_id: string;
@@ -659,6 +687,7 @@ export type Database = {
           id?: number;
           image_url: string;
           is_audience?: boolean;
+          is_disabled?: boolean;
           name: string;
           premium_tier?: number | null;
           tenant_id: string;
@@ -672,6 +701,7 @@ export type Database = {
           id?: number;
           image_url?: string;
           is_audience?: boolean;
+          is_disabled?: boolean;
           name?: string;
           premium_tier?: number | null;
           tenant_id?: string;
@@ -843,6 +873,7 @@ export type Database = {
           is_contactable: boolean | null;
           is_supporter: boolean | null;
           last_active: string | null;
+          last_visited: string | null;
           legacy_id: string | null;
           moderation: string | null;
           moderation_feedback: string | null;
@@ -873,6 +904,7 @@ export type Database = {
           is_contactable?: boolean | null;
           is_supporter?: boolean | null;
           last_active?: string | null;
+          last_visited?: string | null;
           legacy_id?: string | null;
           moderation?: string | null;
           moderation_feedback?: string | null;
@@ -903,6 +935,7 @@ export type Database = {
           is_contactable?: boolean | null;
           is_supporter?: boolean | null;
           last_active?: string | null;
+          last_visited?: string | null;
           legacy_id?: string | null;
           moderation?: string | null;
           moderation_feedback?: string | null;
@@ -1432,6 +1465,56 @@ export type Database = {
         };
         Relationships: [];
       };
+      stripe_subscriptions: {
+        Row: {
+          auth_id: string;
+          cancel_at: string | null;
+          first_paid_at: string | null;
+          id: number;
+          pause_scheduled_at: string | null;
+          status: string;
+          stripe_customer_id: string;
+          stripe_subscription_id: string;
+          tenant_id: string;
+          tier_badge_id: number | null;
+          updated_at: string;
+        };
+        Insert: {
+          auth_id: string;
+          cancel_at?: string | null;
+          first_paid_at?: string | null;
+          id?: number;
+          pause_scheduled_at?: string | null;
+          status: string;
+          stripe_customer_id: string;
+          stripe_subscription_id: string;
+          tenant_id: string;
+          tier_badge_id?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          auth_id?: string;
+          cancel_at?: string | null;
+          first_paid_at?: string | null;
+          id?: number;
+          pause_scheduled_at?: string | null;
+          status?: string;
+          stripe_customer_id?: string;
+          stripe_subscription_id?: string;
+          tenant_id?: string;
+          tier_badge_id?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'stripe_subscriptions_tier_badge_id_fkey';
+            columns: ['tier_badge_id'];
+            isOneToOne: false;
+            referencedRelation: 'profile_badges';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       stripe_tier_config: {
         Row: {
           badge_id: number;
@@ -1730,6 +1813,22 @@ export type Database = {
           username: string;
         }[];
       };
+      get_admin_notification_stats: {
+        Args: { p_tenant_id: string; p_weeks?: number };
+        Returns: Json;
+      };
+      get_audience_details: {
+        Args: { p_segment: string; p_tenant_id: string };
+        Returns: Json;
+      };
+      get_audience_segments: {
+        Args: { p_tenant_id: string };
+        Returns: {
+          profile_id: number;
+          segment: string;
+        }[];
+      };
+      get_audience_summary: { Args: { p_tenant_id: string }; Returns: Json };
       get_author_vote_counts: {
         Args: { author_id: number };
         Returns: {
@@ -2022,6 +2121,19 @@ export type Database = {
           count: number;
         }[];
       };
+      get_user_accepted_answers: {
+        Args: { username_param: string };
+        Returns: {
+          accepted_answer_id: number;
+          comment_count: number;
+          id: number;
+          images: Json[];
+          slug: string;
+          title: string;
+          total_useful: number;
+          total_views: number;
+        }[];
+      };
       get_user_email_by_id: {
         Args: { id: string };
         Returns: {
@@ -2055,6 +2167,8 @@ export type Database = {
           slug: string;
           title: string;
           total_useful: number;
+          total_downloads: number;
+          total_views: number;
         }[];
       };
       get_user_questions: {
@@ -2076,6 +2190,8 @@ export type Database = {
           slug: string;
           title: string;
           total_useful: number;
+          total_downloads: number;
+          total_views: number;
         }[];
       };
       is_poll_admin: { Args: never; Returns: boolean };

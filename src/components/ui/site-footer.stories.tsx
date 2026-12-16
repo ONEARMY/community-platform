@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SiteFooter } from './site-footer';
 
 const meta: Meta<typeof SiteFooter> = {
-  title: 'ui/SiteFooter',
+  title: 'Platform/SiteFooter',
   component: SiteFooter,
 };
 export default meta;
@@ -15,4 +15,9 @@ export const Default: Story = {
 
 export const LongSiteName: Story = {
   args: { siteName: 'Project Kamp Community Platform' },
+};
+
+export const Mobile: Story = {
+  ...Default,
+  globals: { viewport: { value: 'mobile' } },
 };

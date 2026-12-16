@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CharacterCount } from '@/components/ui/character-count';
 
 const meta: Meta<typeof CharacterCount> = {
-  title: 'ui/CharacterCount',
+  title: 'Forms/CharacterCount',
   component: CharacterCount,
 };
 export default meta;

@@ -1,0 +1,68 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as BrandArtStories from './brand-art.stories';
+
+<Meta of={BrandArtStories} />
+
+# Brand art
+
+Beyond small icons, the platform has a family of hand-drawn art: logos, profile badges, map pins, illustrations and navigation icons. It all shares one style, and it's a big part of how the platform feels.
+
+## The style
+
+- A thick black line, drawn by hand, a little uneven.
+- Flat pastel fills: blue, pink, green, lilac, coral and yellow. No gradients, shadows or textures.
+- Simple, friendly subjects: hands, flags, houses, tools and recycling arrows.
+- New art follows this style. Don't use stock illustrations, generic icon sets or AI-generated art.
+
+## Much of it comes from the database
+
+Logos, profile badges, profile types, categories and map pins are uploaded for each platform by its admins. The files in this repo are reference copies.
+
+- Design with the art each platform has, not a copy from the repo.
+- A platform can change its art at any time, so don't build a design that depends on one image.
+- Leave room for art you haven't seen, such as a badge with a long name around its edge.
+
+## Logos
+
+Each platform uploads its own logo, and the header shows it. Never redraw, recolour or stretch a logo. Give it space around it. Switch platform with the paintbrush in the toolbar to see its logo.
+
+<Canvas of={BrandArtStories.Logos} />
+
+## Profile badges
+
+A profile badge is a round badge:
+
+- A coloured ring. The colour shows the profile type.
+- A drawing in the middle that shows what the profile does.
+- The platform and the type written around the edge, in capitals.
+
+Badges are used as avatars and on profiles. Show them whole: don't crop them to a smaller circle or put a border around them. When someone has no profile photo, show the plain face.
+
+<Canvas of={BrandArtStories.ProfileBadges} />
+
+## Map pins
+
+Map pins use the same drawings and colours as the badges, in a thick ring with no text. That way a pin on the map matches the badge on the profile.
+
+- A small tick marks a verified pin.
+- A yellow "NEW" starburst marks a pin awaiting moderation.
+- A plain ring with a number groups pins that are close together.
+
+<Canvas of={BrandArtStories.MapPins} />
+
+## Illustrations
+
+Illustrations mark a moment: something worked, a page is empty, or something went wrong.
+
+- Use one on empty pages, after a success, and on error pages.
+- One illustration per view. Pair it with words that say what to do next.
+- Never use one as decoration, or to fill space.
+- Illustrations are decorative to screen readers. The words next to them carry the meaning.
+
+<Canvas of={BrandArtStories.Illustrations} />
+
+## Navigation icons
+
+The main sections of the platform each have a larger, hand-drawn line icon. They set the style for every new icon. See [Icons](?path=/docs/foundations-icons--docs) for how to use icons.
+
+<Canvas of={BrandArtStories.NavigationIcons} />

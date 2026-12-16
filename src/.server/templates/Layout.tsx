@@ -77,7 +77,7 @@ export const Layout = (props: LayoutArgs) => {
             {children}
           </Section>
           <Footer>
-            {!isNotificationEmail && <>This is a service email.</>}
+            {!isNotificationEmail && 'This is a service email.'}
             {isNotificationEmail && (
               <>
                 <Link href={preferencesUpdatePath} style={link}>
@@ -86,7 +86,7 @@ export const Layout = (props: LayoutArgs) => {
               </>
             )}
             <br />
-            Something is not right? Send us{' '}
+            Something's not right? Send us{' '}
             <Link href={`${settings.siteUrl}/feedback/#page=email`} style={link}>
               feedback
             </Link>

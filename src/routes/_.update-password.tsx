@@ -55,7 +55,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
   if (!tokenVerification.data.user) {
     return data(
-      { success: false, error: 'Your reset link has expired or is invalid' },
+      { success: false, error: 'This reset link has expired. Ask for a new one.' },
       { status: 400, headers },
     );
   }
@@ -113,10 +113,10 @@ export default function Index() {
                       }}
                     >
                       <Flex sx={{ gap: 2, flexDirection: 'column' }}>
-                        <Heading>Update Password</Heading>
+                        <Heading>Update password</Heading>
                         <Text sx={{ fontSize: 1 }} color="grey">
                           <Link to="/sign-in" data-cy="no-account">
-                            Go back to Login
+                            Back to log in
                           </Link>
                         </Text>
                       </Flex>

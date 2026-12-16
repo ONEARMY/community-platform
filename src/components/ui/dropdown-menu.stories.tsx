@@ -10,7 +10,7 @@ import {
 } from './dropdown-menu';
 
 const meta: Meta<typeof DropdownMenu> = {
-  title: 'ui/DropdownMenu',
+  title: 'Overlays/DropdownMenu',
   component: DropdownMenu,
   render: (args) => (
     <DropdownMenu {...args}>
@@ -81,6 +81,27 @@ export const DisabledAction: Story = {
       <DropdownMenuContent>
         <DropdownMenuItem>Unmark as accepted answer</DropdownMenuItem>
         <DropdownMenuItem disabled>Mark as accepted answer</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ),
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <DropdownMenu defaultOpen>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" />}>
+        <EllipsisVerticalIcon aria-hidden="true" className="size-3" />
+        <span className="sr-only">Show Actions</span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem size="sm">Small item</DropdownMenuItem>
+        <DropdownMenuItem size="default">Default item</DropdownMenuItem>
+        <DropdownMenuItem size="sm" disabled>
+          Small disabled item
+        </DropdownMenuItem>
+        <DropdownMenuItem size="default" disabled>
+          Default disabled item
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   ),

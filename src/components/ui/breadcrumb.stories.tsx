@@ -9,7 +9,7 @@ import {
 } from './breadcrumb';
 
 const meta: Meta<typeof Breadcrumb> = {
-  title: 'ui/Breadcrumb',
+  title: 'Navigation/Breadcrumb',
   component: Breadcrumb,
 };
 export default meta;

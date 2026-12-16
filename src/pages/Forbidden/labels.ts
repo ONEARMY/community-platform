@@ -14,15 +14,14 @@ export type ForbiddenPage = (typeof ForbiddenPage)[keyof typeof ForbiddenPage];
 
 type ForbiddenMessage = { heading?: string; body: string; actionLabel?: string };
 
-const DEFAULT_HEADING = 'Restricted area';
-const DEFAULT_ACTION_LABEL = 'Report the problem';
-const DEFAULT_BODY =
-  "You don't have the right permissions to go here right now. If this is wrong, please let us know.";
+const DEFAULT_HEADING = "You can't open this page";
+const DEFAULT_ACTION_LABEL = 'Let us know';
+const DEFAULT_BODY = "You don't have access to this page yet. If that seems wrong, let us know.";
 
 // Only pages needing copy that differs from the default go here - most gates need nothing added.
 const OVERRIDES: Partial<Record<ForbiddenPage, ForbiddenMessage>> = {
   [ForbiddenPage.RESEARCH_CREATE]: {
-    heading: "Oh no you can't post, yet",
+    heading: "You can't post here yet",
     body: "This is a new feature and we are currently rolling it out to a small group of people. Let us know if you have a project to share and want to be an early tester. We'd love to set you up.",
     actionLabel: 'I want to use it',
   },

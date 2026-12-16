@@ -30,8 +30,8 @@ describe('[News.Write]', () => {
 
     cy.step('Can add draft news');
     cy.get('[data-cy=draft]').click();
-    cy.contains('[data-cy=toast]', 'Draft news saved');
-    cy.visitToastLink('View draft news');
+    cy.expectToast('Draft saved.');
+    cy.visitToastLink('View draft');
     cy.url().should('include', initialExpectedSlug);
 
     cy.step('Can get to drafts');
@@ -64,7 +64,7 @@ describe('[News.Write]', () => {
     cy.get('[data-cy=errors-container]').should('not.exist');
     cy.get('[data-cy=existingHeroImage]').should('exist');
     cy.get('[data-cy=submit]').click();
-    cy.contains('[data-cy=toast]', 'News published');
+    cy.expectToast('News published');
     cy.openToastLink('View news');
     cy.url().should('include', initialExpectedSlug);
 
@@ -84,7 +84,7 @@ describe('[News.Write]', () => {
 
     cy.step('All ready for a discussion');
     cy.get('[data-cy=DiscussionTitle]').contains('Start the discussion');
-    cy.get('[data-cy=follow-button]').contains('Following Comments');
+    cy.get('[data-cy=follow-button]').contains('Following comments');
 
     cy.step('Notification generated for update');
     cy.waitForUnreadNotification();
@@ -119,7 +119,7 @@ describe('[News.Write]', () => {
     cy.step('Updated news details shown');
     cy.get('[data-cy=existingHeroImage]').should('exist');
     cy.get('[data-cy=submit]').click();
-    cy.contains('[data-cy=toast]', 'News published');
+    cy.expectToast('News published');
     cy.openToastLink('View news');
     cy.url().should('include', updatedExpectedSlug);
     cy.contains(updatedNewsBody);
@@ -129,7 +129,7 @@ describe('[News.Write]', () => {
     cy.contains(initialNewsBodyOne);
     cy.contains(initialNewsBodyTwo);
     cy.contains(initialNewsBodyThree);
-    cy.get('[data-cy=follow-button]').first().should('contain', 'Following Comments');
+    cy.get('[data-cy=follow-button]').first().should('contain', 'Following comments');
 
     cy.step('Can access the news with the previous slug');
     cy.visit(initialExpectedSlug);
@@ -168,7 +168,7 @@ describe('[News.Write]', () => {
     cy.get('[data-cy=errors-container]').should('not.exist');
     cy.get('[data-cy=existingHeroImage]').should('exist');
     cy.get('[data-cy=submit]').click();
-    cy.contains('[data-cy=toast]', 'News published');
+    cy.expectToast('News published');
     cy.openToastLink('View news');
     cy.url().should('include', path);
 
@@ -242,7 +242,7 @@ describe('[News.Write]', () => {
     cy.get('[data-cy=submit]').click();
 
     cy.step('Admin edit is saved and visible');
-    cy.contains('[data-cy=toast]', 'News published');
+    cy.expectToast('News published');
     cy.openToastLink('View news');
     cy.url().should('include', `/news/${newsItem.slug}`);
     cy.contains(adminEdit);
@@ -266,7 +266,7 @@ describe('[Delete a news item]', () => {
     cy.addToRichTextField('This news will be deleted.');
     cy.get('[data-cy=existingHeroImage]').should('exist');
     cy.get('[data-cy=submit]').click();
-    cy.contains('[data-cy=toast]', 'News published');
+    cy.expectToast('News published');
     cy.openToastLink('View news');
     cy.url().should('include', '/news/');
 

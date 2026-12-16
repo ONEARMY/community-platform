@@ -1,22 +1,19 @@
 import { observer } from 'mobx-react';
-import {
-  Category,
-  ContentStatistics,
-  ProfileBadgeContentLabel,
-  TagList,
-  useImageLightbox,
-} from 'oa-components';
+import { Category, ContentStatistics, useImageLightbox } from 'oa-components';
 import { type News, UserRole } from 'oa-shared';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ClientOnly } from 'remix-utils/client-only';
 import PageHeader from 'src/common/PageHeader';
 import { Breadcrumbs } from 'src/pages/common/Breadcrumbs/Breadcrumbs';
+import { contentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { buildStatisticsLabel } from 'src/utils/helpers';
 import { AspectRatio, Box, Button, Card, Divider, Flex, Heading, Image, Text } from 'theme-ui';
 import { DisplayDate } from '@/components/ui/display-date';
-import { CommentSectionSupabase } from '../common/CommentsSupabase/CommentSectionSupabase';
+import { ProfileBadgeContentLabel } from '@/components/ui/profile-badge-label';
+import { TagList } from '@/components/ui/tag-list';
+import { CommentSection } from '../common/Comments/CommentSection';
 import { DraftTag } from '../common/Drafts/DraftTag';
 import { PollDisplay } from '../common/Polls/PollDisplay';
 import { NewsLockedImage } from './NewsLockedImage';
@@ -138,7 +135,7 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
                 {() => (
                   <Link to={'/news/' + news.slug + '/edit'}>
                     <Button type="button" variant="primary" data-cy="edit">
-                      Edit
+                      {contentLabels.edit}
                     </Button>
                   </Link>
                 )}
@@ -262,9 +259,7 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
               justifyContent: 'stretch',
             }}
           >
-            {news.tags && news.tags.length > 0 && (
-              <TagList data-cy="news-tags" tags={news.tags.map((t) => ({ label: t.name }))} />
-            )}
+            {news.tags && news.tags.length > 0 && <TagList tags={news.tags.map((t) => t.name)} />}
 
             <ContentStatistics
               statistics={[
@@ -315,7 +310,7 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
                 padding: [3, 4],
               }}
             >
-              <CommentSectionSupabase
+              <CommentSection
                 authors={news.author?.id ? [news.author?.id] : []}
                 sourceId={news.id}
                 sourceType="news"

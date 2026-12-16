@@ -48,7 +48,7 @@ export const PollDisplay = ({ pollData, profile }: IProps) => {
         setPoll(updatedPoll);
       }
     } catch (error) {
-      toast.error('Oops! Your vote didn’t go through');
+      toast.error("Your vote didn't go through. Try again.");
       logger.error({ error });
     }
   };
@@ -97,7 +97,7 @@ export const PollDisplay = ({ pollData, profile }: IProps) => {
 
                 {!poll.singleChoice && (
                   <Text variant="quiet" sx={{ fontSize: 2 }}>
-                    You can vote on more than one option
+                    You can vote for more than one option
                   </Text>
                 )}
                 <Flex sx={{ flexDirection: 'column', gap: 1 }}>

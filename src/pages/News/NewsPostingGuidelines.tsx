@@ -1,33 +1,14 @@
 import { Guidelines } from 'oa-components';
+import { postingGuidelinesLabels } from 'src/pages/common/labels';
 
 export const NewsPostingGuidelines = () => {
   const steps = [
-    <>
-      Write your news (in English){' '}
-      <span role="img" aria-label="writing-hand">
-        ✍️
-      </span>
-    </>,
-    <>
-      Add images and links{' '}
-      <span role="img" aria-label="picture">
-        🖼️
-      </span>
-    </>,
-    <>Provide enough info for people to help</>,
-    <>
-      Select category and visibility so the right people get notified{' '}
-      <span role="img" aria-label="bell">
-        🔔
-      </span>
-    </>,
-    <>
-      Come back to reply to comments{' '}
-      <span role="img" aria-label="comments">
-        💬
-      </span>
-    </>,
+    <>Write your news in English</>,
+    <>Add images and links</>,
+    <>Give enough detail for people to help</>,
+    <>Pick a category and who can see it, so the right people hear about it</>,
+    <>Come back to reply to comments</>,
   ];
 
-  return <Guidelines title="How does it work?" steps={steps} />;
+  return <Guidelines title={postingGuidelinesLabels.title} steps={steps} />;
 };

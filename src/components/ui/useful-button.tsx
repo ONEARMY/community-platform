@@ -44,7 +44,7 @@ export function UsefulButton({ hasUserVotedUseful, isLoggedIn, onUsefulClick }: 
       pressed={hasUserVotedUseful}
       onPressedChange={handlePressedChange}
       disabled={isPending}
-      className="relative inline-flex h-useful-control shrink-0 cursor-pointer items-center justify-center rounded-s border-2 border-outline bg-background pr-3 pl-9 font-heading text-sm font-normal whitespace-nowrap text-foreground transition-colors duration-200 outline-none hover:bg-softblue focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+      className="relative inline-flex h-useful-control shrink-0 cursor-pointer items-center justify-center rounded-unit border-2 border-outline bg-background pr-3 pl-9 font-heading text-sm font-normal whitespace-nowrap text-foreground transition-colors duration-200 outline-none hover:bg-softblue focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <span
         className="pointer-events-none absolute inset-y-0 left-3 flex -translate-y-px items-center"

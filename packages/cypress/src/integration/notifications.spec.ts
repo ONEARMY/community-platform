@@ -14,7 +14,7 @@ describe('[Notifications]', () => {
 
     cy.get('[data-cy=save-notifications-preferences]').click();
 
-    cy.contains('Preferences updated');
+    cy.contains('Preferences saved');
     cy.get('[data-cy=SupabaseNotifications-field-comments]').invoke('prop', 'indeterminate', false);
     cy.get('[data-cy=SupabaseNotifications-field-replies]').invoke('prop', 'indeterminate', false);
     cy.get('[data-cy=SupabaseNotifications-field-research_updates]').invoke('prop', 'indeterminate', false);

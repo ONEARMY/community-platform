@@ -2,7 +2,7 @@ import { observer } from 'mobx-react';
 import { Button, Icon } from 'oa-components';
 import type { IImpactDataField } from 'oa-shared';
 import { ImpactField } from 'src/pages/User/impact/ImpactField';
-import { buttons, missingData } from 'src/pages/UserSettings/labels';
+import { buttons } from 'src/pages/UserSettings/labels';
 import { Box, Flex, Text } from 'theme-ui';
 
 interface Props {
@@ -38,7 +38,7 @@ export const ImpactYearDisplayField = observer((props: Props) => {
           );
         })
       ) : (
-        <Text>{missingData}</Text>
+        <Text>Do you have impact data for this year?</Text>
       )}
       <Button
         type="button"

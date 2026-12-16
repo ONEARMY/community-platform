@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Spinner } from './spinner';
 
 const meta: Meta<typeof Spinner> = {
-  title: 'ui/Spinner',
+  title: 'Feedback/Spinner',
   component: Spinner,
 };
 export default meta;

@@ -1,7 +1,8 @@
 import type { DBMapPin } from '../../models/profile';
 
-export const mapPins: Partial<DBMapPin>[] = [
+export const mapPins: (Partial<DBMapPin> & { username: string })[] = [
   {
+    username: 'demo_user',
     lat: 38.7223,
     lng: -9.1393,
     administrative: 'Lisbon',
@@ -12,6 +13,7 @@ export const mapPins: Partial<DBMapPin>[] = [
     post_code: '1700',
   },
   {
+    username: 'demo_beta_tester',
     lat: 40.7128,
     lng: -74.006,
     administrative: 'New York',
@@ -22,6 +24,7 @@ export const mapPins: Partial<DBMapPin>[] = [
     post_code: '10001',
   },
   {
+    username: 'demo_admin',
     lat: 51.5074,
     lng: -0.1278,
     administrative: 'London',
@@ -33,6 +36,7 @@ export const mapPins: Partial<DBMapPin>[] = [
     post_code: 'SW1A',
   },
   {
+    username: 'event_reader',
     lat: 48.8566,
     lng: 2.3522,
     administrative: 'Paris',
@@ -44,6 +48,7 @@ export const mapPins: Partial<DBMapPin>[] = [
     post_code: '75001',
   },
   {
+    username: 'howto_creator',
     lat: 35.6762,
     lng: 139.6503,
     administrative: 'Tokyo',
@@ -54,6 +59,7 @@ export const mapPins: Partial<DBMapPin>[] = [
     post_code: '100-0001',
   },
   {
+    username: 'research_creator',
     lat: -33.8688,
     lng: 151.2093,
     administrative: 'Sydney',
@@ -64,6 +70,7 @@ export const mapPins: Partial<DBMapPin>[] = [
     post_code: '2000',
   },
   {
+    username: 'settings_machine_new',
     lat: 52.52,
     lng: 13.405,
     administrative: 'Berlin',
@@ -74,6 +81,7 @@ export const mapPins: Partial<DBMapPin>[] = [
     post_code: '10115',
   },
   {
+    username: 'settings_member_new',
     lat: 19.4326,
     lng: -99.1332,
     administrative: 'Mexico City',
@@ -84,6 +92,7 @@ export const mapPins: Partial<DBMapPin>[] = [
     post_code: '06000',
   },
   {
+    username: 'settings_workplace_empty',
     lat: 19.4325,
     lng: -99.1332,
     administrative: 'Mexico City',
@@ -94,6 +103,7 @@ export const mapPins: Partial<DBMapPin>[] = [
     post_code: '06000',
   },
   {
+    username: 'settings_workplace_new',
     lat: 19.4327,
     lng: -99.1332,
     administrative: 'Mexico City',
@@ -104,12 +114,14 @@ export const mapPins: Partial<DBMapPin>[] = [
     post_code: '06000',
   },
   {
+    username: 'mapview_testing_rejected',
     lat: -22.9068,
     lng: -43.1729,
     administrative: 'Rio de Janeiro',
     country: 'Brazil',
     country_code: 'br',
-    moderation: 'accepted',
+    moderation: 'rejected',
+    moderation_feedback: 'location could not be verified',
     name: 'Rio de Janeiro',
     post_code: '20040',
   },

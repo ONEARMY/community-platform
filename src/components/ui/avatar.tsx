@@ -2,22 +2,25 @@ import { Avatar as AvatarPrimitive } from '@base-ui/react/avatar';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
-const avatarVariants = cva('relative flex size-8 shrink-0 overflow-hidden select-none', {
-  variants: {
-    shape: {
-      circle: 'rounded-full',
-      rounded: 'rounded-md',
+const avatarVariants = cva(
+  'relative flex size-8 shrink-0 overflow-hidden bg-background select-none',
+  {
+    variants: {
+      shape: {
+        circle: 'rounded-full',
+        rounded: 'rounded-md',
+      },
+      ring: {
+        true: 'ring-2 ring-background',
+        false: '',
+      },
     },
-    ring: {
-      true: 'ring-2 ring-background',
-      false: '',
+    defaultVariants: {
+      shape: 'circle',
+      ring: false,
     },
   },
-  defaultVariants: {
-    shape: 'circle',
-    ring: false,
-  },
-});
+);
 
 function Avatar({
   className,

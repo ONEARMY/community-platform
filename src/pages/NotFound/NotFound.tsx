@@ -24,7 +24,7 @@ export const NotFoundPage: FC = () => (
         }}
       />
       <Text data-test="NotFound: Heading">
-        Nada, page not found 💩
+        We couldn't find that page.
         <br />
         Go to the <Link to="/">home page</Link>
       </Text>

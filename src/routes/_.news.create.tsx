@@ -4,7 +4,6 @@ import { UserAction } from 'src/common/UserAction';
 import { requireAnyRole } from 'src/middleware/requireRole.server';
 import { sessionMiddleware } from 'src/middleware/session.server';
 import { ForbiddenPage } from 'src/pages/Forbidden/labels';
-import { listing } from 'src/pages/News/labels';
 import { NewsForm } from 'src/pages/News/NewsForm';
 import { Box } from 'theme-ui';
 
@@ -24,7 +23,7 @@ export default function Index() {
             paddingTop: 5,
           }}
         >
-          {listing.incompleteProfile}
+          Complete your profile to add news
         </Box>
       }
       loggedIn={

@@ -1,6 +1,7 @@
-import { Button, ButtonIcon, MapFilterListItem, MemberBadge, UserBadge } from 'oa-components';
+import { Button, ButtonIcon, MemberBadge, UserBadge } from 'oa-components';
 import { useContext, useMemo } from 'react';
 import { Checkbox, Flex, Heading, Label, Text } from 'theme-ui';
+import { MapFilterListItem } from '@/components/ui/map-filter-list-item';
 
 import { MapContext } from './MapContext';
 
@@ -102,14 +103,14 @@ export const MapFilterList = ({ onClose }: MapFilterListProps) => {
           </MapFilterListWrapper>
         )}
         {mapState.allTags && mapState.allTags.length > 0 && (
-          <MapFilterListWrapper title="Spaces activities">
+          <MapFilterListWrapper title="Space activities">
             {visibleTags && visibleTags.length > 0 ? (
               visibleTags.map((tag) => (
                 <MapFilterListItem
                   active={mapState.activeTagFilters?.includes(tag.id) || false}
                   key={tag.id}
                   onClick={() => mapState.toggleActiveTagFilter?.(tag.id)}
-                  sx={{ maxWidth: 'auto', width: 'auto' }}
+                  className="w-auto max-w-none sm:max-w-none"
                   filterType="tag"
                 >
                   <Text variant="quiet" sx={{ fontSize: 1 }}>
@@ -147,7 +148,7 @@ export const MapFilterList = ({ onClose }: MapFilterListProps) => {
         )}
 
         {(mapState?.allProfileSettings?.length || 0) > 0 && (
-          <MapFilterListWrapper title="Profile Specifications">
+          <MapFilterListWrapper title="Profile specifications">
             {mapState?.allProfileSettings?.map((setting) => {
               return (
                 <Label key={setting} sx={{ alignItems: 'center', gap: 0 }}>
@@ -156,7 +157,7 @@ export const MapFilterList = ({ onClose }: MapFilterListProps) => {
                     defaultChecked={mapState.activeBadgeFilters?.includes(setting)}
                   />
                   {/* There is only 1 for now, so it's hardcoded. */}
-                  Open to Visitors
+                  Open to visitors
                 </Label>
               );
             })}

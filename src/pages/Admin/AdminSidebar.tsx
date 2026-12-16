@@ -1,4 +1,5 @@
 import {
+  BellIcon,
   ChevronRightIcon,
   FlaskConicalIcon,
   LibraryIcon,
@@ -25,6 +26,8 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
+
+const COMING_SOON = 'Coming soon';
 
 const ADMIN_NAV_ITEMS = [
   {
@@ -58,6 +61,7 @@ const ADMIN_NAV_ITEMS = [
   { label: 'Map', href: '/admin/map-pins', icon: MapPinIcon },
   { label: 'Comments', href: '/admin/comments', icon: MessageSquareIcon },
   { label: 'Messages', href: '/admin/messages', icon: MailIcon },
+  { label: 'Notifications', href: '/admin/notifications', icon: BellIcon },
   {
     label: 'Settings',
     icon: SettingsIcon,
@@ -118,7 +122,7 @@ export function AdminSidebar() {
                               ) : (
                                 <SidebarMenuSubButton aria-disabled render={<span />}>
                                   <span>{subItem.label}</span>
-                                  <span className="ml-auto text-xs">Coming soon</span>
+                                  <span className="ml-auto text-xs">{COMING_SOON}</span>
                                 </SidebarMenuSubButton>
                               )}
                             </SidebarMenuSubItem>
@@ -143,7 +147,7 @@ export function AdminSidebar() {
                     <SidebarMenuButton disabled>
                       <item.icon />
                       <span>{item.label}</span>
-                      <span className="ml-auto text-xs">Coming soon</span>
+                      <span className="ml-auto text-xs">{COMING_SOON}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ),

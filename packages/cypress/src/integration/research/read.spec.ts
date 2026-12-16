@@ -3,7 +3,6 @@ import { MOCK_DATA } from '../../data';
 import { getTenantUser } from '../../utils/TestUtils';
 
 const article = Object.values(MOCK_DATA.research)[0];
-const label = MOCK_DATA.research.length === 1 ? 'item' : 'items';
 
 describe('[Research]', () => {
   const { description, slug, title } = article;
@@ -25,7 +24,7 @@ describe('[Research]', () => {
         cy.title().should('include', `Research`);
 
         cy.step('Displays Item count');
-        cy.contains(`${MOCK_DATA.research.filter((r) => !r.deleted && !r.is_draft).length} ${label}`);
+        cy.expectListedItemCount('research');
 
         cy.step('Can search for items');
         cy.get('[data-cy=research-search-box]').click().type('qwerty');
@@ -113,6 +112,12 @@ describe('[Research]', () => {
         cy.get('[data-cy=breadcrumbsItem]').first().children().should('have.attr', 'href').and('equal', `/research`);
 
         cy.get('[data-cy=breadcrumbsItem]').eq(2).should('contain', article.title);
+
+        cy.step('Existing comments and replies are shown');
+        cy.get('[data-cy="HideDiscussionContainer:button"]').first().click();
+        cy.get('[data-cy=comment-text]').contains('First comment');
+        cy.get('[data-cy=show-replies]').first().click();
+        cy.get('[data-cy="ReplyItem"]').contains('First Reply');
 
         cy.step('Can get and paste update anchor');
         cy.get('[data-cy=ResearchLinkToUpdate]').last().click();

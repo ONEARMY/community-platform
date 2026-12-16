@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react';
-import { Category, ContentStatistics, ImageGallery, TagList } from 'oa-components';
+import { Category, ContentStatistics, ImageGallery } from 'oa-components';
 import type { Question } from 'oa-shared';
 import { PremiumTier } from 'oa-shared';
 import { useMemo, useState } from 'react';
@@ -9,6 +9,7 @@ import PageHeader from 'src/common/PageHeader';
 import { userHasPremiumTier } from 'src/common/PremiumTierWrapper';
 import { logger } from 'src/logger';
 import { Breadcrumbs } from 'src/pages/common/Breadcrumbs/Breadcrumbs';
+import { contentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
 import { formatImagesForGallery } from 'src/utils/formatImageListForGallery';
@@ -17,6 +18,7 @@ import { createUsefulStatistic } from 'src/utils/statistics';
 import { Box, Button, Card, Divider, Flex, Heading, Text } from 'theme-ui';
 import { DisplayDate } from '@/components/ui/display-date';
 import { LinkifyText } from '@/components/ui/linkify-text';
+import { TagList } from '@/components/ui/tag-list';
 import { UsefulButton } from '@/components/ui/useful-button';
 import { Username } from '@/components/ui/username';
 import { DraftTag } from '../common/Drafts/DraftTag';
@@ -65,7 +67,7 @@ export const QuestionPage = observer(({ question }: IProps) => {
           isEditable && (
             <Link to={'/questions/' + question.slug + '/edit'}>
               <Button type="button" variant="primary" data-cy="edit">
-                Edit
+                {contentLabels.edit}
               </Button>
             </Link>
           )
@@ -73,7 +75,7 @@ export const QuestionPage = observer(({ question }: IProps) => {
       >
         <Breadcrumbs
           steps={[
-            { text: 'Question', link: '/questions' },
+            { text: 'Questions', link: '/questions' },
             ...(question.category
               ? [
                   {
@@ -121,9 +123,7 @@ export const QuestionPage = observer(({ question }: IProps) => {
             />
           )}
 
-          {question.tags && (
-            <TagList data-cy="question-tags" tags={question.tags.map((t) => ({ label: t.name }))} />
-          )}
+          {question.tags && <TagList tags={question.tags.map((t) => t.name)} />}
         </Flex>
 
         <Divider sx={{ border: '1px solid black', margin: 0 }} />

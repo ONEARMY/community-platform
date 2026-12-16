@@ -1,4 +1,4 @@
-import { Category, ContentStatistics, TagList } from 'oa-components';
+import { Category, ContentStatistics } from 'oa-components';
 import type { Profile, Project } from 'oa-shared';
 import { DifficultyLevelRecord, ModerationRecord, PremiumTier } from 'oa-shared';
 import { useMemo } from 'react';
@@ -7,6 +7,7 @@ import DifficultyLevel from 'src/assets/icons/icon-difficulty-level.svg';
 import TimeNeeded from 'src/assets/icons/icon-time-needed.svg';
 import { DownloadWrapper } from 'src/common/DownloadWrapper';
 import { userHasPremiumTier } from 'src/common/PremiumTierWrapper';
+import { contentLabels } from 'src/pages/common/labels';
 import { buildStatisticsLabel, capitalizeFirstLetter, hasAdminRights } from 'src/utils/helpers';
 import { MODERATION_BADGE_VARIANTS } from 'src/utils/moderation';
 import { createUsefulStatistic } from 'src/utils/statistics';
@@ -15,6 +16,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { DisplayDate } from '@/components/ui/display-date';
 import { LinkifyText } from '@/components/ui/linkify-text';
+import { TagList } from '@/components/ui/tag-list';
 import { UsefulButton } from '@/components/ui/useful-button';
 import { Username } from '@/components/ui/username';
 
@@ -66,13 +68,13 @@ export const LibraryDescription = ({
         >
           {item.deleted && (
             <Text color="red" pl={2} mb={2} data-cy="how-to-deleted">
-              * Marked for deletion
+              * {contentLabels.markedForDeletion}
             </Text>
           )}
 
           {showFeedback && (
             <Alert variant="info" className="text-left" data-cy="moderationFeedback">
-              <AlertTitle size="lg">Moderator Feedback</AlertTitle>
+              <AlertTitle size="lg">Moderator feedback</AlertTitle>
               <AlertDescription size="sm">{item.moderationFeedback}</AlertDescription>
             </Alert>
           )}
@@ -140,7 +142,7 @@ export const LibraryDescription = ({
           </Flex>
 
           <Flex sx={{ marginTop: 'auto', flexDirection: 'column', gap: 1 }}>
-            <TagList tags={item.tags.map((t) => ({ label: t.name }))} />
+            <TagList tags={item.tags.map((t) => t.name)} />
             <DownloadWrapper
               contentType="projects"
               authorProfileId={item.author?.id}
@@ -191,7 +193,7 @@ export const LibraryDescription = ({
                     width: '100%',
                   }}
                   crossOrigin=""
-                  alt="project cover image"
+                  alt="Project cover image"
                 />
               )}
             </Box>

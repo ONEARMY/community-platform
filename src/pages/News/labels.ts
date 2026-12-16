@@ -1,15 +1,3 @@
-import type { ILabels } from 'src/common/Form/types';
-
-export const buttons = {
-  deletion: {
-    text: 'Delete this news',
-    confirm: 'Delete',
-    message: 'Are you sure you want to delete this news?',
-  },
-  publish: 'Publish',
-  update: 'Update',
-};
-
 export const headings = {
   create: 'Add news',
   edit: 'Edit your news',
@@ -18,7 +6,7 @@ export const headings = {
   tagline: 'The place where people meet, share and collaborate.',
 };
 
-export const fields: ILabels = {
+export const fields = {
   category: {
     placeholder: 'Start typing to find the perfect category...',
     title: 'Which category fits your news?',
@@ -28,7 +16,7 @@ export const fields: ILabels = {
     title: 'Email reach',
   },
   body: {
-    placeholder: 'Write your article...',
+    placeholder: 'Write your article',
     title: 'Body',
   },
   profileBadge: {
@@ -50,23 +38,9 @@ export const fields: ILabels = {
   },
   heroImage: {
     title: 'Cover image',
-    description: 'This image should be landscape with 2:1 aspect ratio. We advise 1240x620px',
+    description: 'Use a landscape image with a 2:1 ratio. We suggest 1240x620px.',
   },
   pollError: {
     title: 'Poll',
   },
-};
-
-export const listing = {
-  create: 'Add news',
-  filterCategory: 'Filter by category',
-  incompleteProfile: 'Complete your profile to add news',
-  loadMore: 'Load More',
-  locked: 'Just for members',
-  loggedOut: 'Gotta log in please for the awesome power of news adding.',
-  noNews: 'No new has been added yet',
-  search: 'Search for news',
-  sort: 'Sort by',
-  totalComments: 'Total comments',
-  usefulness: 'How useful it is',
 };

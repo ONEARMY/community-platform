@@ -2,6 +2,7 @@ import type { Category } from 'oa-shared';
 import { useState } from 'react';
 import { useRevalidator } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
+import { adminLabels } from 'src/pages/Admin/labels';
 import { categoryService } from 'src/services/categoryService';
 import { Button } from '@/components/ui/button';
 import {
@@ -48,9 +49,7 @@ export function DeleteCategoryDialog({ category, onOpenChange }: IProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Delete category</DialogTitle>
-          <DialogDescription>
-            Are you sure you want to delete "{category?.name}"? This cannot be undone.
-          </DialogDescription>
+          <DialogDescription>{adminLabels.confirmDelete(category?.name ?? '')}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>

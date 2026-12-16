@@ -1,14 +1,10 @@
-import {
-  Button,
-  Category,
-  ProfileBadgeContentLabel,
-  // ModerationStatus,
-} from 'oa-components';
+import { Button, Category } from 'oa-components';
 import type { News } from 'oa-shared';
 import { Link } from 'react-router';
 import { Highlighter } from 'src/common/Highlighter';
 import { AspectRatio, Card, Flex, Heading, Image, Text } from 'theme-ui';
 import { DisplayDate } from '@/components/ui/display-date';
+import { ProfileBadgeContentLabel } from '@/components/ui/profile-badge-label';
 import { NewsLockedImage } from './NewsLockedImage';
 
 interface IProps {

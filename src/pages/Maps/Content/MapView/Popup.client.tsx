@@ -1,9 +1,9 @@
 import type { Map as LeafletMap, Popup as LeafletPopupType } from 'leaflet';
 import { Point } from 'leaflet';
-import { PinProfile } from 'oa-components';
 import type { ILatLng, MapPin } from 'oa-shared';
 import React, { useEffect, useRef } from 'react';
 import { Popup as LeafletPopup } from 'react-leaflet';
+import { PinProfile } from '@/components/ui/pin-profile';
 
 import './popup.css';
 

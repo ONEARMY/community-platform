@@ -8,6 +8,9 @@ interface Props {
   user: Profile | undefined;
 }
 
+export const hasVisibleImpact = (impact: IUserImpact | null) =>
+  !!impact && IMPACT_YEARS.some((year) => impact[year]?.some((field) => field.isVisible));
+
 export const Impact = (props: Props) => {
   const impact = props.impact || [];
 
@@ -25,10 +28,13 @@ export const Impact = (props: Props) => {
   });
 
   return (
-    <Flex sx={{ flexFlow: 'row wrap' }} data-cy="ImpactPanel">
-      {renderByYear.map((year) => {
-        return year;
-      })}
-    </Flex>
+    <>
+      <h2 className="m-0 font-heading text-xl font-normal">Impact</h2>
+      <Flex sx={{ flexFlow: 'row wrap' }} data-cy="ImpactPanel">
+        {renderByYear.map((year) => {
+          return year;
+        })}
+      </Flex>
+    </>
   );
 };

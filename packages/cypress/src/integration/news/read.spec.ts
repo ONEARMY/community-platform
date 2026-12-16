@@ -53,6 +53,11 @@ describe('[News.Read]', () => {
 
       cy.get('[data-cy=breadcrumbsItem]').eq(1).should('contain', title);
 
+      cy.step('Existing comments and replies are shown');
+      cy.get('[data-cy=comment-text]').contains('First comment');
+      cy.get('[data-cy=show-replies]').first().click();
+      cy.get('[data-cy="ReplyItem"]').contains('First Reply');
+
       cy.step('News images are clickable');
 
       // Check content images

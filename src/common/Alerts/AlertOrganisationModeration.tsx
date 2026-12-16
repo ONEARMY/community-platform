@@ -1,8 +1,7 @@
 import { observer } from 'mobx-react';
-import { Banner } from 'oa-components';
 import { Link } from 'react-router';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
-import { Flex, Text } from 'theme-ui';
+import { Banner } from '@/components/ui/banner';
 
 export const AlertOrganisationModeration = observer(() => {
   const { profile } = useProfileStore();
@@ -15,11 +14,11 @@ export const AlertOrganisationModeration = observer(() => {
   }
 
   return (
-    <Flex data-cy="organisation-moderation-banner">
-      <Banner sx={{ backgroundColor: 'softblue', color: 'black' }}>
-        <Text sx={{ textAlign: 'center' }}>
-          Your organisation application is being reviewed. Until approved, your profile is not
-          visible to others.{' '}
+    <div data-cy="organisation-moderation-banner" className="flex">
+      <Banner>
+        <span>
+          Your organisation application is being reviewed. Until it's approved, only you can see
+          your profile.{' '}
           <Link
             data-cy="organisation-moderation-see-details"
             to="/settings/profile"
@@ -27,8 +26,8 @@ export const AlertOrganisationModeration = observer(() => {
           >
             See details.
           </Link>
-        </Text>
+        </span>
       </Banner>
-    </Flex>
+    </div>
   );
 });

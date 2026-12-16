@@ -4,6 +4,7 @@ import { sessionContext } from 'src/context';
 import { logger } from 'src/logger';
 import { sessionMiddleware } from 'src/middleware/session.server';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { ProfileServiceServer } from 'src/services/profileService.server';
 import { ResearchServiceServer } from 'src/services/researchService.server';
 import {
   forbiddenError,
@@ -56,6 +57,8 @@ export const action = async ({ request, params, context }: ActionFunctionArgs) =
     if (!(await researchService.reorderUpdates(researchId, updateIds))) {
       throw validationError('updateIds must match the research updates', 'updateIds');
     }
+
+    new ProfileServiceServer(client).updateUserActivity(session.authId);
 
     return Response.json({}, { headers, status: 200 });
   } catch (error) {

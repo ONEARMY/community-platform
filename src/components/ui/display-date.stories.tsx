@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { DisplayDate } from './display-date';
 
 const meta: Meta<typeof DisplayDate> = {
-  title: 'ui/DisplayDate',
+  title: 'Platform/DisplayDate',
   component: DisplayDate,
 };
 export default meta;

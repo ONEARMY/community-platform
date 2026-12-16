@@ -6,8 +6,11 @@ import {
   cancellationJustScheduled,
   cancellationReversed,
   deletionIsWorthAnnouncing,
-  priceIdOf,
+  pauseEnded,
+  pauseScheduled,
+  pauseStarted,
   type SubscriptionChanges,
+  scheduledPauseCancelled,
   stripeCustomerUrl,
   tierChange,
 } from './stripeEvents.server';
@@ -55,6 +58,41 @@ export async function notifyMembershipEvent(
       case 'customer.subscription.updated': {
         const subscription = event.data.object;
         const changes = event.data.previous_attributes as SubscriptionChanges | undefined;
+
+        if (pauseStarted(subscription, changes)) {
+          membership.subscriptionPaused(await nameFor(subscription.customer as string));
+          break;
+        }
+
+        if (pauseEnded(subscription, changes)) {
+          membership.subscriptionPauseEnded(await nameFor(subscription.customer as string));
+          break;
+        }
+
+        if (pauseScheduled(subscription, changes)) {
+          const pauseAt = await StripeServiceServer.getScheduledPauseAt(
+            subscription.schedule as string,
+          );
+          if (pauseAt) {
+            membership.pauseScheduled(
+              await nameFor(subscription.customer as string),
+              new Date(pauseAt * 1000).toLocaleDateString(MESSAGE_LOCALE, {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                timeZone: 'UTC',
+              }),
+            );
+          }
+          break;
+        }
+
+        if (scheduledPauseCancelled(subscription, changes)) {
+          if (await StripeServiceServer.getScheduledPauseAt(changes?.schedule as string)) {
+            membership.scheduledPauseCancelled(await nameFor(subscription.customer as string));
+          }
+          break;
+        }
 
         if (cancellationJustScheduled(subscription, changes)) {
           membership.subscriptionCancelled(await nameFor(subscription.customer as string));
@@ -105,12 +143,10 @@ export async function notifyMembershipEvent(
 
         const customerId = invoice.customer as string;
         const line = invoice.lines.data[0];
-        const priceId = priceIdOf(line);
 
-        const [supporter, tierName, interval] = await Promise.all([
+        const [supporter, tierName] = await Promise.all([
           supporterFor(customerId),
           tierNameOf(line?.pricing?.price_details?.product),
-          priceId ? StripeServiceServer.getPriceInterval(priceId) : null,
         ]);
 
         const amount = formatCurrency(invoice.amount_paid, invoice.currency, MESSAGE_LOCALE);
@@ -126,7 +162,8 @@ export async function notifyMembershipEvent(
               stripeCustomerUrl(customerId, event.livemode),
           );
         } else {
-          membership.recurringPayment(supporter.name, tierName, interval, amount);
+          // do not notify recurring payments - it's a bit of spam
+          // membership.recurringPayment(supporter.name, tierName, interval, amount);
         }
         break;
       }

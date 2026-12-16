@@ -6,6 +6,7 @@ import { data, Link, redirect, useActionData, useLoaderData } from 'react-router
 import { TextInputField } from 'src/common/Form/TextInput.field';
 import Main from 'src/pages/common/Layout/Main';
 import { ORGANISATION_SIGNUP_STEPS, organisationActivityClause } from 'src/pages/SignUp/constants';
+import { signUpFormLabels } from 'src/pages/SignUp/labels';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { OrganisationApplicationsServiceServer } from 'src/services/organisationApplicationsService.server';
 import { ProfileTypesServiceServer } from 'src/services/profileTypesService.server';
@@ -195,7 +196,7 @@ export default function Index() {
                       <div className="flex flex-col gap-1.5">
                         <Label htmlFor="email">Organisation's email</Label>
                         <p className="text-sm text-muted-foreground">
-                          Email that the organisation uses.
+                          The email your organisation uses.
                         </p>
                         <Field
                           id="email"
@@ -208,10 +209,8 @@ export default function Index() {
                         />
                       </div>
                       <div className="flex flex-col gap-1.5">
-                        <Label htmlFor="password">Password</Label>
-                        <p className="text-sm text-muted-foreground">
-                          We recommend a strong password.
-                        </p>
+                        <Label htmlFor="password">{signUpFormLabels.password}</Label>
+                        <p className="text-sm text-muted-foreground">Use a strong password.</p>
                         <Field
                           id="password"
                           data-cy="password"
@@ -223,14 +222,16 @@ export default function Index() {
                         />
                       </div>
                       <div className="flex flex-col gap-1.5">
-                        <Label htmlFor="confirm-password">Confirm Password</Label>
+                        <Label htmlFor="confirm-password">
+                          {signUpFormLabels.confirmPasswordTitle}
+                        </Label>
                         <Field
                           id="confirm-password"
                           data-cy="confirm-password"
                           name="confirm-password"
                           type="password"
                           component={TextInputField}
-                          placeholder="Confirm your Password"
+                          placeholder={signUpFormLabels.confirmPassword}
                           validate={required}
                         />
                       </div>
@@ -238,7 +239,7 @@ export default function Index() {
                       <Alert variant="info" className="text-left">
                         <div className="flex flex-col gap-3">
                           <AlertTitle>
-                            Heads up. After this you need to fill in some information.
+                            Next, we'll ask for some details about your organisation.
                           </AlertTitle>
                           <AlertDescription size="sm">
                             A <strong className="font-bold">link to your website</strong> or social
@@ -274,23 +275,23 @@ export default function Index() {
                               onBlur={input.onBlur}
                             />
                             <span className="text-sm">
-                              I agree to the{' '}
+                              {signUpFormLabels.agreeTo}{' '}
                               <a
                                 href="/terms"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="font-bold underline underline-offset-3 hover:no-underline"
                               >
-                                Terms of Service
+                                {signUpFormLabels.terms}
                               </a>{' '}
-                              and{' '}
+                              {signUpFormLabels.and}{' '}
                               <a
                                 href="/privacy"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="font-bold underline underline-offset-3 hover:no-underline"
                               >
-                                Privacy Policy
+                                {signUpFormLabels.privacy}
                               </a>
                             </span>
                           </Label>
@@ -325,7 +326,7 @@ export default function Index() {
                       data-cy="sign-up-member"
                       className="underline underline-offset-3 hover:no-underline"
                     >
-                      Sign-up as a member
+                      Sign up as a member
                     </Link>
                   </p>
                 </div>

@@ -1,5 +1,4 @@
 import { Button } from 'oa-components';
-import { drafts } from '../labels';
 
 type DraftButtonProps = {
   showDrafts: boolean;
@@ -20,13 +19,7 @@ const DraftButton = ({ showDrafts, draftCount, handleShowDrafts }: DraftButtonPr
       data-cy="my-drafts"
       onClick={() => handleShowDrafts()}
     >
-      {showDrafts ? (
-        <>{drafts.backToList}</>
-      ) : (
-        <>
-          {drafts.myDrafts} {draftCount ? `(${draftCount})` : ''}
-        </>
-      )}
+      {showDrafts ? <>Back to list</> : <>My drafts {draftCount ? `(${draftCount})` : ''}</>}
     </Button>
   );
 };

@@ -27,7 +27,7 @@ describe('[News.NewMemberChecklist]', () => {
 
     cy.step('Steps can be hidden and shown again');
     cy.get('[aria-label="Hide steps"]').click();
-    cy.contains('Complete your profile').should('not.be.visible');
+    cy.get('[data-cy=new-member-checklist] [data-cy=checklist-item-todo]').should('not.exist');
     cy.get('[aria-label="Show steps"]').click();
 
     cy.step('The next step links to settings');

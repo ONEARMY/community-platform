@@ -171,6 +171,7 @@ describe('UserSettings', () => {
       gaTrackingId: 'mock-ga-tracking-id',
       showImpact: true,
       impactMetrics: [],
+      sharePhotos: [],
       hasMembershipTiers: false,
       createResearchRoles: [UserRole.ADMIN, UserRole.RESEARCH_CREATOR],
       environment: {},

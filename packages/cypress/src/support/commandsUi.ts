@@ -7,6 +7,7 @@ export enum UserMenuItem {
   GetStarted = 'GetStarted',
   Profile = 'Profile',
   EditProfile = 'EditProfile',
+  Share = 'Share',
   Settings = 'Settings',
   LogOut = 'Logout',
 }
@@ -39,6 +40,10 @@ declare global {
       addReply(reply: string): Chainable<void>;
       addToRichTextField(text: string): Chainable<void>;
       clickMenuItem(menuItem: UserMenuItem): Chainable<void>;
+      expectClipboard(text: string): Chainable<void>;
+      readClipboard(): Chainable<string>;
+      removeShareSheet(): Chainable<void>;
+      stubShareSheet(): Chainable<void>;
       deleteDiscussionItem(element: string, item: string): Chainable<void>;
       editDiscussionItem(element: string, oldComment: string, updatedNewComment: string): Chainable<void>;
       signIn(email: string, password: string): Chainable<void>;
@@ -246,6 +251,35 @@ Cypress.Commands.add('clickMenuItem', (menuItem: UserMenuItem) => {
   });
   cy.toggleUserMenuOn();
   cy.get(`[data-cy=menu-${menuItem}]`).should('be.visible').click();
+});
+
+Cypress.Commands.add('removeShareSheet', () => {
+  Cypress.log({ displayName: 'removeShareSheet', message: 'This browser has no share sheet' });
+  cy.window({ log: false }).then((win) => {
+    Object.defineProperty(win.navigator, 'share', { value: undefined, configurable: true });
+  });
+});
+
+Cypress.Commands.add('stubShareSheet', () => {
+  Cypress.log({ displayName: 'stubShareSheet', message: 'This browser has a share sheet' });
+  cy.window({ log: false }).then((win) => {
+    Object.defineProperty(win.navigator, 'share', {
+      value: cy.stub().as('shareSheet').resolves(),
+      configurable: true,
+    });
+  });
+});
+
+Cypress.Commands.add('expectClipboard', (text: string) => {
+  Cypress.log({ displayName: 'expectClipboard', message: `Clipboard holds: ${text}` });
+  cy.window({ log: false }).then((win) =>
+    win.navigator.clipboard.readText().then((copied) => expect(copied).to.equal(text)),
+  );
+});
+
+Cypress.Commands.add('readClipboard', () => {
+  Cypress.log({ displayName: 'readClipboard', message: 'Read the clipboard' });
+  return cy.window({ log: false }).then((win) => win.navigator.clipboard.readText());
 });
 
 Cypress.Commands.add('screenClick', () => {

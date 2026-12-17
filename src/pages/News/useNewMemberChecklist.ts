@@ -12,7 +12,11 @@ import {
 import type { AppPlatform } from '@/components/ui/download-app-modal';
 import { checklist } from './labels';
 
-export type ChecklistStepId = 'createAccount' | 'completeProfile' | 'downloadApp';
+export type ChecklistStepId =
+  | 'createAccount'
+  | 'completeProfile'
+  | 'shareCommunity'
+  | 'downloadApp';
 
 export type ChecklistStep = {
   id: ChecklistStepId;
@@ -77,6 +81,8 @@ const load = async (profileId: number) => {
 
 export const resetNewMemberChecklist = () => setState(initialState);
 
+export const markCommunityShared = () => addRecord('share_community');
+
 export const getAppPlatform = (userAgent: string): AppPlatform =>
   /android/i.test(userAgent) ? 'android' : 'ios';
 
@@ -110,6 +116,13 @@ export const useNewMemberChecklist = () => {
       label: checklist.actions.completeProfile,
       href: '/settings',
       isComplete: !!isComplete,
+    },
+    {
+      id: 'shareCommunity',
+      label: checklist.actions.shareCommunity,
+      href: '/share',
+      isComplete: records.includes('share_community'),
+      isOptional: true,
     },
     {
       id: 'downloadApp',

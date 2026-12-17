@@ -1,6 +1,6 @@
 import { logger } from 'src/logger';
 
-export const checklistRecords = ['download_app', 'dismissed'] as const;
+export const checklistRecords = ['share_community', 'download_app', 'dismissed'] as const;
 
 export type ChecklistRecord = (typeof checklistRecords)[number];
 

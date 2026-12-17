@@ -340,3 +340,5 @@ END;
 $$;
 
 CREATE OR REPLACE TRIGGER "protect_profile_roles" BEFORE INSERT OR UPDATE ON "public"."profiles" FOR EACH ROW EXECUTE FUNCTION "public"."protect_profile_roles"();
+
+CREATE OR REPLACE TRIGGER "audit_profiles" AFTER UPDATE OF "moderation", "moderation_feedback", "profile_type", "roles" ON "public"."profiles" FOR EACH ROW EXECUTE FUNCTION "public"."log_audit_changes"('moderation', 'moderation_feedback', 'profile_type', 'roles');

@@ -30,6 +30,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      audit_log: {
+        Row: {
+          changed_by: string | null;
+          changed_via: string;
+          changes: Json;
+          created_at: string;
+          id: number;
+          record_id: number;
+          table_name: string;
+          tenant_id: string;
+        };
+        Insert: {
+          changed_by?: string | null;
+          changed_via: string;
+          changes: Json;
+          created_at?: string;
+          id?: number;
+          record_id: number;
+          table_name: string;
+          tenant_id: string;
+        };
+        Update: {
+          changed_by?: string | null;
+          changed_via?: string;
+          changes?: Json;
+          created_at?: string;
+          id?: number;
+          record_id?: number;
+          table_name?: string;
+          tenant_id?: string;
+        };
+        Relationships: [];
+      };
       banners: {
         Row: {
           created_at: string;

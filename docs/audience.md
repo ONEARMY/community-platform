@@ -11,8 +11,8 @@ Every profile on a community goes into exactly one segment. The rules are checke
 | # | Segment | Rule |
 |---|---|---|
 | 1 | **Core team** | Has the `admin`, `beta-tester`, `editor` or `moderator` role. |
-| 2 | **Members** | Has a subscription that is active, paused, or set to end (until its end date), or holds the `pro` badge. |
-| 3 | **Active community** | Not a member, and either has a profile type other than `member`, or did something in the last 90 days (`last_active`). |
+| 2 | **Members** | Has a subscription that is active, paused, or set to end (until its end date), or holds the `pro` badge. A `past_due` subscription doesn't count. |
+| 3 | **Active community** | Not a member, and either has a profile type other than `member`, or did something in the last 90 days (`last_active`; exactly 90 days counts). |
 | 4 | **Casual community** | Everyone else. |
 
 Core team is checked first, so team members never inflate the community numbers. `research_creator` on its own doesn't make someone core team.
@@ -54,7 +54,7 @@ If you add an API route where a user does something, call `updateUserActivity()`
 - `get_audience_summary()`: counts per segment, and the total.
 - Membership status comes from `stripe_subscriptions`, with one row per membership. It isn't taken from badges, because paused members lose their tier badge.
   - `StripeAdminService.syncSubscription()` reads the current state from Stripe and saves it. It skips subscriptions that aren't memberships and have no row yet, such as abandoned checkouts. `api.stripe.webhook.ts` calls it when a subscription changes or a payment succeeds. `api.stripe.create-account.ts` and `api.stripe.link-account.ts` call it for people who paid before they had an account.
-  - `status` is Stripe's own status. `active`, `paused` and `past_due` count as Members. `past_due` is included so a failed card doesn't drop someone while Stripe retries it.
+  - `status` is Stripe's own status. `active` (until `cancel_at`, if set) and `paused` count as Members. `past_due` is saved but doesn't count, because the payment failed.
   - `scripts/backfill-stripe-subscriptions.ts` adds subscriptions from before the webhook saved them. Run it once per community with `bun scripts/backfill-stripe-subscriptions.ts`.
 
 Counts are worked out when the page loads. Nothing is stored over time yet, so the page can't show trends.

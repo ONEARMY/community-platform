@@ -28,3 +28,15 @@ bunx @snaplet/seed sync
 bunx tsx seed.ts > seed.sql
 bun run format
 ```
+
+## What the seed contains
+
+`seed.ts` creates one community, `precious-plastic`, with 40 people: the 10 named ones in `seed/profilesSeed.ts` and 30 more from `seed/variedSeed.ts`. The data varies so filters and exports have something to show:
+
+- Join dates from 2015 to now, and a mix of recent, old and no activity.
+- Every profile type. Spaces have impact answers for 2021 to 2026, with some years missing. Half store impact as a JSON string, as the app saves it.
+- Some people signed up through membership, some can't be contacted, some haven't verified their email and some have unsubscribed.
+- Subscriptions in every status (`active`, `paused`, `canceled`, `past_due`, `trialing`) across the three tiers.
+- Comments on questions, some deleted, and remakes of projects.
+
+The data is the same on every run, so screenshots and counts stay stable.

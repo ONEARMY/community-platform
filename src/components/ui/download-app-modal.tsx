@@ -1,4 +1,5 @@
 import type { ComponentType, SVGProps } from 'react';
+import { AppIcon } from '@/components/ui/app-icon';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -14,6 +15,7 @@ import Download from '@/components/ui/icons/download.svg?react';
 import Ios from '@/components/ui/icons/ios.svg?react';
 import Share from '@/components/ui/icons/share.svg?react';
 import Smartphone from '@/components/ui/icons/smartphone.svg?react';
+import { PhoneFrame } from '@/components/ui/phone-frame';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { fireConfetti } from '@/utils/fireConfetti';
 
@@ -107,14 +109,18 @@ export function DownloadAppModal({
 
         <div className="flex flex-col gap-6 p-4">
           {iconUrl && (
-            <figure className="flex flex-col items-center gap-2">
-              <img
-                src={iconUrl}
-                alt=""
-                className="size-24 rounded-3xl shadow-md ring-1 ring-border"
-              />
-              <figcaption className="max-w-48 truncate text-sm">{siteName}</figcaption>
-            </figure>
+            <div className="-mx-4 -mt-4 flex justify-center border-b-2 border-outline bg-muted pt-4">
+              <PhoneFrame>
+                <div className="grid w-full grid-cols-3 justify-items-center gap-y-3">
+                  <AppIcon />
+                  <AppIcon src={iconUrl} name={siteName} />
+                  <AppIcon />
+                  <AppIcon />
+                  <AppIcon />
+                  <AppIcon />
+                </div>
+              </PhoneFrame>
+            </div>
           )}
 
           <Tabs defaultValue={defaultPlatform}>

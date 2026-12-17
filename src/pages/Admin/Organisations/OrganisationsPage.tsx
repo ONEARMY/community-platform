@@ -1,7 +1,8 @@
+import { EllipsisVerticalIcon } from 'lucide-react';
 import type { AdminOrganisation, Moderation } from 'oa-shared';
 import { MODERATIONS, ModerationRecord } from 'oa-shared';
 import { type FormEvent, useState } from 'react';
-import { Link, useRevalidator, useSearchParams } from 'react-router';
+import { Link, useNavigate, useRevalidator, useSearchParams } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
 import { AdminPagination } from 'src/pages/Admin/AdminPagination';
 import { profileService } from 'src/services/profileService';
@@ -9,6 +10,12 @@ import { MODERATION_BADGE_VARIANTS } from 'src/utils/moderation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -58,6 +65,7 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
   const [converting, setConverting] = useState<AdminOrganisation | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const revalidator = useRevalidator();
+  const navigate = useNavigate();
   const toast = useToast();
 
   const handleConvert = (organisation: AdminOrganisation) => {
@@ -184,21 +192,30 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
                 <TableCell>
                   <div className="flex gap-2">
                     <Button
-                      variant="outline"
                       size="sm"
                       aria-label={`Moderate ${organisation.displayName}`}
                       onClick={() => setModerating(organisation)}
                     >
                       Moderate
                     </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      aria-label={`Convert ${organisation.displayName} to member`}
-                      onClick={() => setConverting(organisation)}
-                    >
-                      {CONVERT_TO_MEMBER}
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={<Button type="button" variant="outline" size="icon-sm" />}
+                      >
+                        <EllipsisVerticalIcon aria-hidden="true" />
+                        <span className="sr-only">More actions for {organisation.displayName}</span>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem
+                          onClick={() => navigate(`/admin/audit-log?profile=${organisation.id}`)}
+                        >
+                          View audit log
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setConverting(organisation)}>
+                          {CONVERT_TO_MEMBER}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </TableCell>
               </TableRow>

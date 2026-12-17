@@ -1,5 +1,7 @@
-import { Link } from 'react-router';
+import type { FormEvent } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { AdminPagination } from 'src/pages/Admin/AdminPagination';
+import { Input } from '@/components/ui/input';
 import {
   Table,
   TableBody,
@@ -40,6 +42,8 @@ interface IProps {
   entries: AuditEntry[];
   page: number;
   totalPages: number;
+  search: string | null;
+  filteredProfile: AuditProfile | null;
 }
 
 function ProfileName({ profile, fallback }: { profile: AuditProfile | null; fallback: string }) {
@@ -56,15 +60,45 @@ function ProfileName({ profile, fallback }: { profile: AuditProfile | null; fall
   );
 }
 
-export function AuditLogPage({ entries, page, totalPages }: IProps) {
+export function AuditLogPage({ entries, page, totalPages, search, filteredProfile }: IProps) {
+  const [, setSearchParams] = useSearchParams();
+
+  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const q = String(new FormData(event.currentTarget).get('q') ?? '').trim();
+    setSearchParams(q ? { q } : {});
+  };
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-lg font-semibold">Audit log</h1>
-        <p className="text-sm text-muted-foreground">
-          Changes to profile status, feedback, type and roles. Newest first. Times are in UTC.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-lg font-semibold">Audit log</h1>
+          <p className="text-sm text-muted-foreground">
+            Changes to profile status, feedback, type and roles. Newest first. Times are in UTC.
+          </p>
+        </div>
+        <form role="search" onSubmit={handleSearch}>
+          <Input
+            key={search}
+            name="q"
+            type="search"
+            defaultValue={search ?? ''}
+            placeholder="Search name or username"
+            aria-label="Search audit log by profile"
+            className="w-56"
+          />
+        </form>
       </div>
+
+      {filteredProfile && (
+        <p className="text-sm">
+          Changes to and by <ProfileName profile={filteredProfile} fallback="this profile" />.{' '}
+          <Link to="/admin/audit-log" className="underline">
+            Show all changes
+          </Link>
+        </p>
+      )}
 
       <Table>
         <TableHeader>
@@ -79,7 +113,7 @@ export function AuditLogPage({ entries, page, totalPages }: IProps) {
           {entries.length === 0 ? (
             <TableRow>
               <TableCell colSpan={4} variant="muted" className="h-24 text-center">
-                No changes logged yet.
+                {search || filteredProfile ? 'No changes found.' : 'No changes logged yet.'}
               </TableCell>
             </TableRow>
           ) : (

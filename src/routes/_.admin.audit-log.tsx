@@ -5,10 +5,12 @@ import { AuditLogPage } from 'src/pages/Admin/AuditLog/AuditLogPage';
 import type { RawAuditChanges } from 'src/pages/Admin/AuditLog/auditChanges';
 import { formatAuditChanges, profileTypeIds } from 'src/pages/Admin/AuditLog/auditChanges';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
+import { escapeFilterValue } from 'src/utils/helpers';
 
 export const handle = { breadcrumb: 'Audit log' };
 
 const PAGE_SIZE = 25;
+const MAX_MATCHING_PROFILES = 100;
 
 const toAuditProfile = (profile: { username: string | null; display_name: string | null }) => ({
   username: profile.username,
@@ -18,15 +20,63 @@ const toAuditProfile = (profile: { username: string | null; display_name: string
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+  const profileId = Number(url.searchParams.get('profile')) || null;
+  const search = profileId ? null : url.searchParams.get('q')?.trim() || null;
   const from = (page - 1) * PAGE_SIZE;
   const client = createSupabaseAdminServerClient();
   const tenantId = process.env.TENANT_ID!;
 
-  const logResult = await client
+  let matching:
+    | { id: number; auth_id: string | null; username: string | null; display_name: string | null }[]
+    | null = null;
+
+  if (profileId || search) {
+    let profileQuery = client
+      .from('profiles')
+      .select('id, auth_id, username, display_name')
+      .eq('tenant_id', tenantId)
+      .limit(MAX_MATCHING_PROFILES);
+
+    if (profileId) {
+      profileQuery = profileQuery.eq('id', profileId);
+    } else {
+      const term = escapeFilterValue(search!);
+      profileQuery = profileQuery.or(`username.ilike."%${term}%",display_name.ilike."%${term}%"`);
+    }
+
+    const { data, error } = await profileQuery;
+
+    if (error) {
+      throw error;
+    }
+
+    matching = data;
+  }
+
+  const filteredProfile = profileId && matching?.[0] ? toAuditProfile(matching[0]) : null;
+
+  if (matching?.length === 0) {
+    return { entries: [], page, totalPages: 1, search, filteredProfile };
+  }
+
+  let logQuery = client
     .from('audit_log')
     .select('*', { count: 'exact' })
     .eq('tenant_id', tenantId)
-    .eq('table_name', 'profiles')
+    .eq('table_name', 'profiles');
+
+  if (matching) {
+    const ids = matching.map((profile) => profile.id).join(',');
+    const authIds = matching.flatMap((profile) => (profile.auth_id ? [profile.auth_id] : []));
+    logQuery = logQuery.or(
+      [
+        `record_id.in.(${ids})`,
+        ...(authIds.length ? [`changed_by.in.(${authIds.join(',')})`] : []),
+      ].join(','),
+    );
+  }
+
+  const logResult = await logQuery
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
     .range(from, from + PAGE_SIZE - 1);
@@ -83,11 +133,19 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const totalPages = Math.ceil((logResult.count || 0) / PAGE_SIZE) || 1;
 
-  return { entries, page, totalPages };
+  return { entries, page, totalPages, search, filteredProfile };
 }
 
 export default function Index() {
-  const { entries, page, totalPages } = useLoaderData<typeof loader>();
+  const { entries, page, totalPages, search, filteredProfile } = useLoaderData<typeof loader>();
 
-  return <AuditLogPage entries={entries} page={page} totalPages={totalPages} />;
+  return (
+    <AuditLogPage
+      entries={entries}
+      page={page}
+      totalPages={totalPages}
+      search={search}
+      filteredProfile={filteredProfile}
+    />
+  );
 }

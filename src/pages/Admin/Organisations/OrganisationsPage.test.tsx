@@ -77,10 +77,21 @@ describe('OrganisationsPage', () => {
     expect(screen.getByLabelText('Feedback (required)')).toHaveValue('Add a cover photo');
   });
 
+  it('links to the audit log for the organisation', async () => {
+    const router = renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'More actions for Acme Lab' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'View audit log' }));
+
+    expect(router.state.location.pathname).toBe('/admin/audit-log');
+    expect(router.state.location.search).toBe('?profile=7');
+  });
+
   it('converts an organisation to a member after confirming', async () => {
     renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Convert Acme Lab to member' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More actions for Acme Lab' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Convert to member' }));
 
     expect(await screen.findByText('Convert Acme Lab to a member?')).toBeInTheDocument();
 

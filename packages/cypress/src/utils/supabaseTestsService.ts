@@ -9,6 +9,7 @@ import type {
   DBProfileType,
   DBResearchItem,
   Profile,
+  SignupSource,
   TenantSettings,
 } from 'oa-shared';
 
@@ -507,6 +508,39 @@ export class SupabaseTestsService {
     });
   }
 
+  async seedMembership(profileBadges, profiles: DBProfile[]) {
+    const tierBadge = profileBadges[0];
+
+    await this.seedDatabase({
+      stripe_tier_config: [
+        {
+          badge_id: tierBadge.id,
+          description: 'Supports the community every month.',
+          color: '#fee77b',
+          tenant_id: this.tenantId,
+        },
+      ],
+    });
+
+    await this.seedDatabase({
+      stripe_subscriptions: MOCK_DATA.subscriptions.map((subscription, index) => {
+        const profile = profiles.find(({ username }) => username === subscription.username);
+
+        return {
+          auth_id: profile.auth_id,
+          stripe_customer_id: `cus_test_${index}`,
+          stripe_subscription_id: `sub_test_${index}`,
+          status: subscription.status,
+          first_paid_at: subscription.firstPaidAt,
+          cancel_at: subscription.cancelAt,
+          pause_scheduled_at: subscription.pauseScheduledAt,
+          tier_badge_id: tierBadge.id,
+          tenant_id: this.tenantId,
+        };
+      }),
+    });
+  }
+
   async seedBadges() {
     const response = await this.seedDatabase({
       profile_badges: MOCK_DATA.badges.map((badge) => ({
@@ -601,7 +635,7 @@ export class SupabaseTestsService {
   }
 
   async createProfile(
-    user: Partial<Profile>,
+    user: Partial<Profile> & { lastVisited?: Date; signupSource?: SignupSource },
     authId: string,
     profileBadgeId: number,
     profilTagIds: number[],
@@ -641,6 +675,8 @@ export class SupabaseTestsService {
       is_blocked_from_messaging: user.isBlockedFromMessaging || false,
       is_contactable: user.isContactable || true,
       last_active: user.lastActive || null,
+      last_visited: user.lastVisited?.toISOString() ?? null,
+      signup_source: user.signupSource,
       website: user.website || null,
       moderation: user.moderation || null,
       moderation_feedback: user.moderationFeedback || null,

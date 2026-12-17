@@ -16,6 +16,7 @@ export interface AdminSettingsFormData {
   welcomeEmailFromName?: string;
   welcomeEmailSubject?: string;
   welcomeEmailContent?: JSONContent | null;
+  userExportFields?: string[];
 }
 
 const update = async (form: AdminSettingsFormData) => {

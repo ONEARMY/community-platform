@@ -19,6 +19,8 @@ export const middleware: MiddlewareFunction<Response>[] = [
 const HEX_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 const METRIC_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const METRIC_TOTALS = ['sum', 'latest'];
+const FIELD_KEY = /^[a-z0-9_.-]+$/;
+const MAX_EXPORT_FIELDS = 500;
 
 const toText = (value: unknown) =>
   value === undefined ? undefined : (value as string)?.trim() || null;
@@ -129,6 +131,23 @@ const toImpactMetrics = (value: unknown): ImpactMetric[] | undefined => {
   });
 };
 
+const toExportFields = (value: unknown) => {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (
+    !Array.isArray(value) ||
+    value.length === 0 ||
+    value.length > MAX_EXPORT_FIELDS ||
+    !value.every((key) => typeof key === 'string' && FIELD_KEY.test(key))
+  ) {
+    throw validationError('Choose at least one field for the standard export', 'userExportFields');
+  }
+
+  return [...new Set(value as string[])];
+};
+
 export const action = async ({ request }: ActionFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
 
@@ -160,6 +179,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       welcomeEmailFromName: toText(body.welcomeEmailFromName),
       welcomeEmailSubject,
       welcomeEmailContent,
+      userExportFields: toExportFields(body.userExportFields),
     });
 
     return Response.json({}, { headers });

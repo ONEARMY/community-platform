@@ -109,6 +109,29 @@ describe('admin settings', () => {
     expect(update).not.toHaveBeenCalled();
   });
 
+  it('saves the standard export fields without repeats', async () => {
+    const { update } = setup();
+
+    const res = await put({ userExportFields: ['profiles.id', 'impact.2025.plastic', 'profiles.id'] });
+
+    expect(res.status).toBe(200);
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({ userExportFields: ['profiles.id', 'impact.2025.plastic'] }),
+    );
+  });
+
+  it.each([[[]], [['profiles.id', 'DROP TABLE;']], ['profiles.id']])(
+    'rejects standard export fields %j',
+    async (userExportFields) => {
+      const { update } = setup();
+
+      const res = await put({ userExportFields });
+
+      expect(res.status).toBe(400);
+      expect(update).not.toHaveBeenCalled();
+    },
+  );
+
   it('saves the welcome email', async () => {
     const { update } = setup();
     const content = { type: 'doc', content: [{ type: 'text', text: 'Hi {name}' }] };

@@ -30,16 +30,4 @@ export class NewMemberChecklistServiceServer {
       throw error;
     }
   }
-
-  async undo(profileId: number, step: ChecklistRecord) {
-    const { error } = await this.client
-      .from('new_member_checklist')
-      .delete()
-      .eq('profile_id', profileId)
-      .eq('step', step);
-
-    if (error) {
-      throw error;
-    }
-  }
 }

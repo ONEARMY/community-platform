@@ -47,15 +47,13 @@ const subscribe = (listener: () => void) => {
 
 const isRunningAsApp = () => window.matchMedia('(display-mode: standalone)').matches;
 
-const setRecord = (record: ChecklistRecord, isSet: boolean) => {
-  const records = state.records.filter((existing) => existing !== record);
-  setState({ ...state, records: isSet ? [...records, record] : records });
-
-  if (isSet) {
-    newMemberChecklistService.complete(record);
-  } else {
-    newMemberChecklistService.undo(record);
+const addRecord = (record: ChecklistRecord) => {
+  if (state.records.includes(record)) {
+    return;
   }
+
+  setState({ ...state, records: [...state.records, record] });
+  newMemberChecklistService.complete(record);
 };
 
 const load = async (profileId: number) => {
@@ -73,7 +71,7 @@ const load = async (profileId: number) => {
   setState({ profileId, isLoaded: true, records });
 
   if (!records.includes('download_app') && isRunningAsApp()) {
-    setRecord('download_app', true);
+    addRecord('download_app');
   }
 };
 
@@ -125,17 +123,15 @@ export const useNewMemberChecklist = () => {
   const isAllComplete = completedCount === steps.length;
 
   return {
-    isAvailable: isMember && isLoaded && !isAllComplete,
-    isDismissed: records.includes('dismissed'),
+    isAvailable: isMember && isLoaded && !isAllComplete && !records.includes('dismissed'),
     isSetUp: steps.every((step) => step.isOptional || step.isComplete),
     steps,
     completedCount,
     progress: Math.round((completedCount / steps.length) * 100),
     nextStep: steps.find((step) => !step.isComplete),
-    dismiss: () => setRecord('dismissed', true),
-    reopen: () => setRecord('dismissed', false),
+    dismiss: () => addRecord('dismissed'),
     canInstallApp,
     installApp: showInstallPrompt,
-    markAppDownloaded: () => setRecord('download_app', true),
+    markAppDownloaded: () => addRecord('download_app'),
   };
 };

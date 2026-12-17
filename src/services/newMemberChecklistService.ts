@@ -17,10 +17,10 @@ const get = async (): Promise<ChecklistRecord[]> => {
   }
 };
 
-const send = async (method: 'POST' | 'DELETE', step: ChecklistRecord) => {
+const complete = async (step: ChecklistRecord) => {
   try {
     await fetch(ENDPOINT, {
-      method,
+      method: 'POST',
       body: JSON.stringify({ step }),
       headers: { 'Content-Type': 'application/json' },
     });
@@ -31,6 +31,5 @@ const send = async (method: 'POST' | 'DELETE', step: ChecklistRecord) => {
 
 export const newMemberChecklistService = {
   get,
-  complete: (step: ChecklistRecord) => send('POST', step),
-  undo: (step: ChecklistRecord) => send('DELETE', step),
+  complete,
 };

@@ -1,30 +1,25 @@
 import { observer } from 'mobx-react';
 import { Link } from 'react-router';
-import Check from '@/components/ui/icons/check.svg?react';
+import Checklist from '@/components/ui/icons/checklist.svg?react';
 import { useNewMemberChecklist } from './useNewMemberChecklist';
 
 export const NewMemberChecklistMenuItem = observer(({ onClose }: { onClose: () => void }) => {
-  const { isAvailable, steps, completedCount, progress, reopen } = useNewMemberChecklist();
+  const { isAvailable, steps, completedCount, progress } = useNewMemberChecklist();
 
   if (!isAvailable) {
     return null;
   }
 
-  const openChecklist = () => {
-    reopen();
-    onClose();
-  };
-
   return (
     <Link
       to="/news"
-      onClick={openChecklist}
+      onClick={onClose}
       data-cy="menu-GetStarted"
       className="flex flex-col gap-2 rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm text-foreground no-underline hover:bg-primary/20"
     >
       <span className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2 font-bold">
-          <Check className="size-5" aria-hidden="true" />
+          <Checklist className="size-5" aria-hidden="true" />
           Get started
         </span>
         <span className="text-xs text-muted-foreground">

@@ -29,15 +29,14 @@ const setup = (opts: { authed?: boolean; profileId?: number | null } = {}) => {
 
   const getSteps = vi.fn().mockResolvedValue(['download_app']);
   const complete = vi.fn().mockResolvedValue(undefined);
-  const undo = vi.fn().mockResolvedValue(undefined);
 
   (NewMemberChecklistServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(
     function () {
-      return { getSteps, complete, undo };
+      return { getSteps, complete };
     },
   );
 
-  return { getSteps, complete, undo };
+  return { getSteps, complete };
 };
 
 const req = (method: string, body?: unknown) =>
@@ -88,15 +87,6 @@ describe('new member checklist api', () => {
 
     expect(res.status).toBe(200);
     expect(complete).toHaveBeenCalledWith(7, 'download_app');
-  });
-
-  it('removes a step', async () => {
-    const { undo } = setup();
-
-    const res = (await action(args(req('DELETE', { step: 'dismissed' })))) as Response;
-
-    expect(res.status).toBe(200);
-    expect(undo).toHaveBeenCalledWith(7, 'dismissed');
   });
 
   it('rejects an unknown step', async () => {

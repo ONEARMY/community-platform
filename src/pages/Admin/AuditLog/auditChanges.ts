@@ -3,13 +3,16 @@ import { ModerationRecord } from 'oa-shared';
 
 export type RawAuditChanges = Record<string, { old: unknown; new: unknown }>;
 
-export interface AuditChange {
-  field: string;
-  from: string;
-  to: string;
+export interface AuditValue {
+  text: string | null;
+  status: Moderation | null;
 }
 
-const NONE = 'None';
+export interface AuditChange {
+  field: string;
+  from: AuditValue;
+  to: AuditValue;
+}
 
 const FIELD_LABELS: Record<string, string> = {
   moderation: 'Status',
@@ -23,24 +26,28 @@ export const profileTypeIds = (changes: RawAuditChanges) =>
     (value): value is number => typeof value === 'number',
   );
 
-const formatValue = (field: string, value: unknown, typeNames: Record<number, string>) => {
+const formatValue = (
+  field: string,
+  value: unknown,
+  typeNames: Record<number, string>,
+): AuditValue => {
   if (value === null || value === undefined || value === '') {
-    return NONE;
+    return { text: null, status: null };
   }
 
-  if (field === 'moderation') {
-    return ModerationRecord[value as Moderation] ?? String(value);
+  if (field === 'moderation' && typeof value === 'string' && value in ModerationRecord) {
+    return { text: ModerationRecord[value as Moderation], status: value as Moderation };
   }
 
   if (field === 'profile_type') {
-    return typeNames[value as number] ?? `Type ${value}`;
+    return { text: typeNames[value as number] ?? `Type ${value}`, status: null };
   }
 
   if (Array.isArray(value)) {
-    return value.length ? value.join(', ') : NONE;
+    return { text: value.length ? value.join(', ') : null, status: null };
   }
 
-  return String(value);
+  return { text: String(value), status: null };
 };
 
 export const formatAuditChanges = (

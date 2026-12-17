@@ -1,6 +1,8 @@
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { AdminPagination } from 'src/pages/Admin/AdminPagination';
+import { MODERATION_BADGE_VARIANTS } from 'src/utils/moderation';
+import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import {
   Table,
@@ -10,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import type { AuditChange } from './auditChanges';
+import type { AuditChange, AuditValue } from './auditChanges';
 
 const DATE_TIME_FORMAT = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium',
@@ -58,6 +60,18 @@ function ProfileName({ profile, fallback }: { profile: AuditProfile | null; fall
       {name}
     </Link>
   );
+}
+
+function ChangeValue({ value, isOld }: { value: AuditValue; isOld?: boolean }) {
+  if (value.status) {
+    return <Badge variant={MODERATION_BADGE_VARIANTS[value.status]}>{value.text}</Badge>;
+  }
+
+  if (!value.text) {
+    return <span className="text-muted-foreground italic">None</span>;
+  }
+
+  return <span className={isOld ? 'text-muted-foreground' : undefined}>{value.text}</span>;
 }
 
 export function AuditLogPage({ entries, page, totalPages, search, filteredProfile }: IProps) {
@@ -126,15 +140,21 @@ export function AuditLogPage({ entries, page, totalPages, search, filteredProfil
                   <ProfileName profile={entry.profile} fallback={`Profile ${entry.recordId}`} />
                 </TableCell>
                 <TableCell>
-                  <ul className="flex flex-col gap-1">
+                  <dl className="grid max-w-lg grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5">
                     {entry.changes.map((change) => (
-                      <li key={change.field} className="max-w-md">
-                        <span className="font-medium">{change.field}:</span> {change.from}{' '}
-                        <span aria-hidden>→</span>
-                        <span className="sr-only">to</span> {change.to}
-                      </li>
+                      <div key={change.field} className="contents">
+                        <dt className="text-muted-foreground">{change.field}</dt>
+                        <dd className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <ChangeValue value={change.from} isOld />
+                          <span aria-hidden className="text-muted-foreground">
+                            →
+                          </span>
+                          <span className="sr-only">to</span>
+                          <ChangeValue value={change.to} />
+                        </dd>
+                      </div>
                     ))}
-                  </ul>
+                  </dl>
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-col">

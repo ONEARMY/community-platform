@@ -127,7 +127,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     recordId: row.record_id,
     profile: profiles.get(row.record_id) ?? null,
     changes: formatAuditChanges(changesById.get(row.id)!, typeNames),
-    changedBy: row.changed_by ? (authors.get(row.changed_by) ?? null) : null,
+    changedBy: row.changed_by
+      ? (authors.get(row.changed_by) ?? { username: null, displayName: 'Deleted user' })
+      : null,
     changedVia: row.changed_via,
   }));
 

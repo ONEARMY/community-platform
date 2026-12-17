@@ -10,7 +10,14 @@ const entry = (overrides: Partial<AuditEntry> = {}): AuditEntry => ({
   createdAt: '2026-12-17T10:30:00.000Z',
   recordId: 7,
   profile: { username: 'acme-lab', displayName: 'Acme Lab' },
-  changes: [{ field: 'Status', from: 'Awaiting Moderation', to: 'Accepted' }],
+  changes: [
+    {
+      field: 'Status',
+      from: { text: 'Awaiting Moderation', status: 'awaiting-moderation' },
+      to: { text: 'Accepted', status: 'accepted' },
+    },
+    { field: 'Feedback', from: { text: null, status: null }, to: { text: 'Looks good', status: null } },
+  ],
   changedBy: { username: 'jane', displayName: 'Jane' },
   changedVia: 'authenticated',
   ...overrides,
@@ -50,9 +57,10 @@ describe('AuditLogPage', () => {
 
     expect(screen.getByRole('link', { name: 'Acme Lab' })).toHaveAttribute('href', '/u/acme-lab');
     expect(screen.getByRole('link', { name: 'Jane' })).toHaveAttribute('href', '/u/jane');
-    expect(screen.getByText('Status:').closest('li')).toHaveTextContent(
-      'Status: Awaiting Moderation →to Accepted',
+    expect(screen.getByText('Status').nextElementSibling).toHaveTextContent(
+      'Awaiting Moderation→toAccepted',
     );
+    expect(screen.getByText('Feedback').nextElementSibling).toHaveTextContent('None→toLooks good');
     expect(screen.getByText('App')).toBeInTheDocument();
     expect(screen.getByText('17 Dec 2026, 10:30')).toBeInTheDocument();
   });

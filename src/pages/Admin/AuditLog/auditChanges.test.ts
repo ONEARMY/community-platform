@@ -14,17 +14,33 @@ describe('formatAuditChanges', () => {
     );
 
     expect(changes).toEqual([
-      { field: 'Status', from: 'Accepted', to: 'None' },
-      { field: 'Feedback', from: 'Add a photo', to: 'None' },
-      { field: 'Type', from: 'Workspace', to: 'Member' },
-      { field: 'Roles', from: 'None', to: 'admin, editor' },
+      {
+        field: 'Status',
+        from: { text: 'Accepted', status: 'accepted' },
+        to: { text: null, status: null },
+      },
+      {
+        field: 'Feedback',
+        from: { text: 'Add a photo', status: null },
+        to: { text: null, status: null },
+      },
+      {
+        field: 'Type',
+        from: { text: 'Workspace', status: null },
+        to: { text: 'Member', status: null },
+      },
+      {
+        field: 'Roles',
+        from: { text: null, status: null },
+        to: { text: 'admin, editor', status: null },
+      },
     ]);
   });
 
   it('falls back to the id for a deleted profile type', () => {
     const [change] = formatAuditChanges({ profile_type: { old: 9, new: 1 } }, { 1: 'Member' });
 
-    expect(change).toEqual({ field: 'Type', from: 'Type 9', to: 'Member' });
+    expect(change.from.text).toBe('Type 9');
   });
 });
 

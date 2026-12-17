@@ -238,7 +238,10 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
         handleCancel={() => setConverting(null)}
         handleConfirm={() => converting && handleConvert(converting)}
       >
-        <p>Their profile stops being an organisation and leaves this list. Their map pin stays.</p>
+        <p>
+          Their profile stops being an organisation and leaves this list. Their map pin will show on
+          the map, unless it was rejected.
+        </p>
       </ConfirmModal>
     </div>
   );

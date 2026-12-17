@@ -365,6 +365,16 @@ export class ProfileServiceServer {
       throw memberType.error;
     }
 
+    const pinResult = await this.client
+      .from('map_pins')
+      .update({ moderation: 'accepted', moderation_feedback: null })
+      .eq('profile_id', id)
+      .neq('moderation', 'rejected');
+
+    if (pinResult.error) {
+      throw pinResult.error;
+    }
+
     const { error } = await this.client
       .from('profiles')
       .update({ profile_type: memberType.data.id, moderation: null, moderation_feedback: null })

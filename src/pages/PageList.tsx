@@ -1,3 +1,4 @@
+import { UserRole } from 'oa-shared';
 import { MODULE } from 'src/modules';
 
 interface IPageNavigation {
@@ -75,6 +76,7 @@ export interface INavLeaf {
   title: string;
   icon: NavGlyph;
   description?: string;
+  requiredRoles?: UserRole[];
 }
 
 export interface INavGroup {
@@ -94,6 +96,16 @@ const NAVIGATION: INavEntry[] = [
   {
     kind: 'leaf',
     leaf: { module: MODULE.ACADEMY, path: '/academy', title: 'Academy', icon: 'nav-academy' },
+  },
+  {
+    kind: 'leaf',
+    leaf: {
+      module: MODULE.ACADEMY,
+      path: '/academy-v2',
+      title: 'Academy (Beta)',
+      icon: 'nav-academy',
+      requiredRoles: [UserRole.BETA_TESTER, UserRole.ADMIN],
+    },
   },
   {
     kind: 'group',
@@ -134,16 +146,22 @@ const NAVIGATION: INavEntry[] = [
   },
 ];
 
-export const getNavigation = (supportedModules: MODULE[], hiddenModules?: string): INavEntry[] => {
+export const getNavigation = (
+  supportedModules: MODULE[],
+  hiddenModules?: string,
+  userRoles: UserRole[] = [],
+): INavEntry[] => {
   const hidden = hiddenModules ? hiddenModules.split(',').map((s) => s.trim()) : [];
-  const isVisible = (module: MODULE) =>
-    supportedModules.includes(module) && !hidden.includes(module);
+  const isVisible = (leaf: INavLeaf) =>
+    supportedModules.includes(leaf.module) &&
+    !hidden.includes(leaf.module) &&
+    (!leaf.requiredRoles || leaf.requiredRoles.some((role) => userRoles.includes(role)));
 
   return NAVIGATION.flatMap((entry): INavEntry[] => {
     if (entry.kind === 'leaf') {
-      return isVisible(entry.leaf.module) ? [entry] : [];
+      return isVisible(entry.leaf) ? [entry] : [];
     }
-    const children = entry.group.children.filter((child) => isVisible(child.module));
+    const children = entry.group.children.filter((child) => isVisible(child));
     if (children.length === 0) {
       return [];
     }

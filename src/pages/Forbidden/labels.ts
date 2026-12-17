@@ -1,5 +1,6 @@
 export const ForbiddenPage = {
   ADMIN: 'admin',
+  ACADEMY: 'academy',
   RESEARCH_CREATE: 'research-create',
   NEWS_CREATE: 'news-create',
   RESEARCH_EDIT: 'research-edit',

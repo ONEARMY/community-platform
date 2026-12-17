@@ -6,14 +6,14 @@ import { TenantContext } from '../TenantContext';
 
 const HIDDEN_PATHS = ['/', '/map', '/academy', '/support', '/admin'];
 
+const isHiddenPath = (path: string) =>
+  HIDDEN_PATHS.some((p) => (p === '/' ? path === p : path === p || path.startsWith(`${p}/`)));
+
 const GlobalSiteFooter = () => {
   const tenantContext = useContext(TenantContext);
   const location = useLocation();
 
-  const showFooter = useMemo(() => {
-    const path = location?.pathname;
-    return !HIDDEN_PATHS.some((p) => (p === '/' ? path === p : path.startsWith(p)));
-  }, [location?.pathname]);
+  const showFooter = useMemo(() => !isHiddenPath(location?.pathname ?? ''), [location?.pathname]);
 
   return showFooter ? (
     <SiteFooter siteName={tenantContext?.siteName || 'Community Platform'} />

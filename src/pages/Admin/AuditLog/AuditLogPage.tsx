@@ -140,10 +140,10 @@ export function AuditLogPage({ entries, page, totalPages, search, filteredProfil
                   <ProfileName profile={entry.profile} fallback={`Profile ${entry.recordId}`} />
                 </TableCell>
                 <TableCell>
-                  <dl className="grid max-w-lg grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5">
+                  <dl className="flex max-w-lg flex-col gap-1.5">
                     {entry.changes.map((change) => (
-                      <div key={change.field} className="contents">
-                        <dt className="text-muted-foreground">{change.field}</dt>
+                      <div key={change.field} className="flex items-center gap-3">
+                        <dt className="w-20 shrink-0 text-muted-foreground">{change.field}</dt>
                         <dd className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <ChangeValue value={change.from} isOld />
                           <span aria-hidden className="text-muted-foreground">

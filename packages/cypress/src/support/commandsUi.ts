@@ -4,6 +4,7 @@ import { generateNewUserDetails, IUserSignUpDetails } from '../utils/TestUtils';
 // import { visitorDisplayData } from 'oa-components'
 
 export enum UserMenuItem {
+  GetStarted = 'GetStarted',
   Profile = 'Profile',
   EditProfile = 'EditProfile',
   Settings = 'Settings',

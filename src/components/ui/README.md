@@ -106,7 +106,7 @@ Every component in this folder has a `*.stories.tsx` next to it. A story file sh
 - **Cover mobile** if the layout changes below the `desktop-nav` breakpoint: add a story at the `mobile` viewport.
 - **Pass the Accessibility panel** in every tenant theme.
 
-`patterns/` holds stories that compose several components the way the platform repeats them on more than one page, such as a comment or a form field. Patterns use only components from this folder. Each pattern's description names the page it mirrors and any piece left out because it still comes from `oa-components`. Add new patterns to the list on `patterns/introduction.mdx`.
+`patterns/` holds stories that compose several components the way the platform repeats them on more than one page, such as a comment or a form field. Patterns use only components from this folder. Each pattern's description names the page it mirrors and any piece left out because it still comes from `oa-components`. Add new patterns to the list on `patterns/introduction.mdx`. When you change the code a pattern or layout mirrors, even outside this folder, update its story in the same PR.
 
 `layouts/` holds stories for whole pages, such as the settings page or an admin list page. Layouts reuse patterns and components from this folder, and show how the page changes on small screens. Add new layouts to the list on `layouts/introduction.mdx`.
 

@@ -13,6 +13,13 @@ export const joinedBefore2022 = accounts.filter(
   ({ createdAt }) => createdAt && new Date(createdAt) < new Date('2022-01-01'),
 );
 export const badgeHolders = [member];
+export const notContactable = accounts.filter(({ isContactable }) => isContactable === false);
+export const workspace = MOCK_DATA.users.settings_workplace_new;
+const firstImpactYear = Math.min(...Object.keys(workspace.impact ?? {}).map(Number));
+export const workspaceImpactField = `impact.${firstImpactYear}.plastic`;
+export const workspaceFirstPlastic = workspace.impact?.[firstImpactYear]?.find(
+  ({ id }) => id === 'plastic',
+)?.value;
 export const memberSubscription = MOCK_DATA.subscriptions.find(
   ({ username }) => username === member.username,
 )!;

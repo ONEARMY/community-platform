@@ -1,4 +1,5 @@
 import type { Profile } from '../../models';
+import { organisationImpact } from './impact';
 
 type Organisations = {
   [id: string]: Partial<Profile> & {
@@ -61,5 +62,6 @@ export const organisations: Organisations = {
   accepted: {
     ...organisation('org_accepted', 'Org Accepted'),
     moderation: 'accepted',
+    impact: organisationImpact,
   },
 };

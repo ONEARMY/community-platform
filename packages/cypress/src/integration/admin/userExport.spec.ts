@@ -9,9 +9,13 @@ import {
   member,
   memberResearch,
   memberSubscription,
+  notContactable,
   remaker,
   remakerRemakes,
   today,
+  workspace,
+  workspaceFirstPlastic,
+  workspaceImpactField,
   workspaces,
 } from '../../utils/userExport';
 
@@ -58,6 +62,15 @@ describe('[Admin - User export]', () => {
     cy.toggleOption('Badge held', 'No badge');
     cy.expectExportCount(matchText(badgeHolders.length));
     cy.toggleOption('Badge held', 'No badge');
+    cy.location('search').should('not.contain', 'badge=');
+
+    cy.step('Admin includes only people they can contact');
+    cy.toggleCheckbox('Only people we can contact');
+    cy.get('@everyone').then((everyone) => {
+      cy.expectExportCount(matchText(countIn(everyone) - notContactable.length));
+    });
+    cy.toggleCheckbox('Only people we can contact');
+    cy.location('search').should('not.contain', 'contactable');
 
     cy.step('Admin includes only people who joined before 2022');
     cy.typeDate('To', '2021-12-31');
@@ -76,6 +89,12 @@ describe('[Admin - User export]', () => {
     const fileName = `${Cypress.env('TENANT_ID')}-users-${today}.csv`;
 
     cy.contains('No exports yet. Your downloads will show here.');
+
+    cy.step('Impact fields start closed but ticked');
+    cy.contains(/^(\d+) of \1 ticked$/);
+    cy.expectCheckboxHidden(workspaceImpactField);
+    cy.pressButton('Show impact fields');
+    cy.expectCheckboxTicked(workspaceImpactField, true);
 
     cy.step('Admin must choose at least one field');
     cy.pressButton('Select no fields');
@@ -115,20 +134,30 @@ describe('[Admin - User export]', () => {
       );
     });
 
+    cy.step('The CSV has impact answers for every year');
+    cy.readFile(`src/downloads/${fileName}`).then((csv: string) => {
+      expect(csvCell(csv, workspace.username, workspaceImpactField)).to.equal(
+        String(workspaceFirstPlastic),
+      );
+      expect(csvCell(csv, member.username, workspaceImpactField)).to.equal('');
+    });
+
     cy.step('The export shows in the history');
     cy.contains('tr', admin.displayName).find(`a[href="/u/${admin.username}"]`);
 
     cy.step('Admin saves a smaller standard export');
     cy.contains('button', 'Save as standard export').should('be.disabled');
     cy.pressButton('Select no fields');
-    cy.toggleField('profiles.username');
+    cy.expectCheckboxTicked('profiles.id', false);
+    cy.toggleCheckbox('profiles.username');
+    cy.expectCheckboxTicked('profiles.username', true);
     cy.pressButton('Save as standard export');
     cy.contains('Standard export saved. It now has 1 field.');
 
     cy.step('The saved fields are ticked when the page opens');
     cy.visit('/admin/users/export');
-    cy.expectFieldTicked('profiles.username', true);
-    cy.expectFieldTicked('profiles.id', false);
+    cy.expectCheckboxTicked('profiles.username', true);
+    cy.expectCheckboxTicked('profiles.id', false);
     cy.contains('button', 'Save as standard export').should('be.disabled');
   });
 });

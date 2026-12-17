@@ -206,7 +206,7 @@ CREATE OR REPLACE FUNCTION "public"."get_user_export"("p_tenant_id" "text", "p_f
     subscriptions.pause_scheduled_at,
     subscriptions.cancel_at,
     tier.display_name,
-    page.impact
+    CASE WHEN json_typeof(page.impact) = 'string' THEN (page.impact #>> '{}')::json ELSE page.impact END
   FROM page
   LEFT JOIN auth.users au ON au.id = page.auth_id
   LEFT JOIN profile_types pt ON pt.id = page.profile_type
@@ -239,10 +239,15 @@ CREATE OR REPLACE FUNCTION "public"."get_user_export_first_impact_year"("p_tenan
     LANGUAGE "sql" STABLE SECURITY DEFINER SET search_path = public, pg_temp
     AS $$
   SELECT min(year_key::integer)
-  FROM profiles p, json_object_keys(p.impact) AS year_key
-  WHERE p.tenant_id = p_tenant_id
-    AND json_typeof(p.impact) = 'object'
-    AND year_key ~ '^[0-9]{4}$';
+  FROM (
+    SELECT impact FROM (
+      SELECT CASE WHEN json_typeof(p.impact) = 'string' THEN (p.impact #>> '{}')::json ELSE p.impact END AS impact
+      FROM profiles p
+      WHERE p.tenant_id = p_tenant_id AND p.impact IS NOT NULL
+    ) parsed
+    WHERE json_typeof(parsed.impact) = 'object'
+  ) objects, json_object_keys(objects.impact) AS year_key
+  WHERE year_key ~ '^[0-9]{4}$';
 $$;
 
 REVOKE EXECUTE ON FUNCTION "public"."user_export_profile_ids"("text", "jsonb", bigint, integer) FROM PUBLIC, "anon", "authenticated";

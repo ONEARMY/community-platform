@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ExportFieldOption } from './exportFields';
@@ -162,6 +162,38 @@ describe('UserExportPage', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'Member' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Workspace' }));
     expect(router.state.location.search).toBe('');
+  });
+
+  it('keeps impact fields closed until opened', () => {
+    const impactField: ExportFieldOption = {
+      key: 'impact.2026.plastic',
+      group: 'impact',
+      description: 'Plastic recycled: their answer for 2026.',
+      personal: false,
+    };
+    renderPage({ fields: [...fields, impactField] });
+
+    expect(screen.getByText('1 of 1 ticked')).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'impact.2026.plastic' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show impact fields' }));
+
+    expect(screen.getByRole('checkbox', { name: 'impact.2026.plastic' })).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Hide impact fields' })).toBeInTheDocument();
+  });
+
+  it('keeps every change when options are clicked quickly', () => {
+    const router = renderPage();
+
+    act(() => {
+      screen.getByRole('checkbox', { name: 'Member' }).click();
+      screen.getByRole('checkbox', { name: 'Workspace' }).click();
+      screen.getByRole('checkbox', { name: 'profiles.username' }).click();
+    });
+
+    const search = new URLSearchParams(router.state.location.search);
+    expect(search.getAll('type')).toEqual(['']);
+    expect(search.get('fields')).toBe('projects_count');
   });
 
   it('selects all or no profile types and badges at once', () => {

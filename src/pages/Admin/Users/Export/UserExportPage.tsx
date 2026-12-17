@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { Link, useNavigation, useRevalidator, useSearchParams } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
 import { adminSettingsService } from 'src/services/adminSettingsService';
@@ -6,6 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import ChevronDown from '@/components/ui/icons/chevron-down.svg?react';
+import ChevronUp from '@/components/ui/icons/chevron-up.svg?react';
 import DownloadIcon from '@/components/ui/icons/download.svg?react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -135,6 +138,47 @@ function OptionList({
   );
 }
 
+function CollapsedFieldGroup({
+  id,
+  label,
+  fieldCount: total,
+  tickedCount,
+  children,
+}: {
+  id: string;
+  label: string;
+  fieldCount: number;
+  tickedCount: number;
+  children: ReactNode;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const headingId = `${id}-fields-heading`;
+
+  return (
+    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+      <div role="group" aria-labelledby={headingId} className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-col gap-1">
+            <span id={headingId} className="text-base font-semibold">
+              {label}
+            </span>
+            <span className="text-sm text-muted-foreground">
+              {tickedCount} of {total} ticked
+            </span>
+          </div>
+          <CollapsibleTrigger render={<Button variant="outline" size="sm" />}>
+            {isOpen ? `Hide ${label.toLowerCase()} fields` : `Show ${label.toLowerCase()} fields`}
+            {isOpen ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+          </CollapsibleTrigger>
+        </div>
+        <CollapsibleContent>
+          <div className="flex flex-col gap-4">{children}</div>
+        </CollapsibleContent>
+      </div>
+    </Collapsible>
+  );
+}
+
 function FieldOption({
   field,
   checked,
@@ -210,28 +254,23 @@ export function UserExportPage({
       fields.map((field) => field.key),
     ) ?? presetKeys;
   const isCounting = navigation.state === 'loading';
+  const allKeys = fields.map((field) => field.key);
+  const latestParams = useRef(params);
+  latestParams.current = params;
 
-  const update = (change: (next: URLSearchParams) => void) =>
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        change(next);
-        return next;
-      },
-      { replace: true, preventScrollReset: true },
-    );
+  const update = (change: (next: URLSearchParams) => void) => {
+    const next = new URLSearchParams(latestParams.current);
+    change(next);
+    latestParams.current = next;
+    setParams(next, { replace: true, preventScrollReset: true });
+  };
 
   const setValue = (name: string, value: string | null) =>
     update((next) => (value ? next.set(name, value) : next.delete(name)));
 
-  const toggleOption = (
-    name: string,
-    options: FilterOption[],
-    selected: string[] | null,
-    value: string,
-    checked: boolean,
-  ) =>
+  const toggleOption = (name: string, options: FilterOption[], value: string, checked: boolean) =>
     update((next) => {
+      const selected = next.has(name) ? next.getAll(name).filter(Boolean) : null;
       const chosen = options
         .map((option) => option.value)
         .filter((optionValue) =>
@@ -262,16 +301,22 @@ export function UserExportPage({
   const setFields = (keys: string[]) => update((next) => next.set(FIELDS_PARAM, keys.join(',')));
 
   const toggleField = (key: string, checked: boolean) =>
-    setFields(
-      fields
-        .map((field) => field.key)
-        .filter((fieldKey) => (fieldKey === key ? checked : selectedKeys.includes(fieldKey))),
-    );
+    update((next) => {
+      const current = parseFieldKeys(next, allKeys) ?? presetKeys;
+      next.set(
+        FIELDS_PARAM,
+        allKeys
+          .filter((fieldKey) => (fieldKey === key ? checked : current.includes(fieldKey)))
+          .join(','),
+      );
+    });
 
   const applyStandardExport = () =>
-    setParams(new URLSearchParams({ [FIELDS_PARAM]: presetKeys.join(',') }), {
-      replace: true,
-      preventScrollReset: true,
+    update((next) => {
+      for (const name of [...next.keys()]) {
+        next.delete(name);
+      }
+      next.set(FIELDS_PARAM, presetKeys.join(','));
     });
 
   const saveStandardExport = async () => {
@@ -373,13 +418,7 @@ export function UserExportPage({
                 options={typeOptions}
                 selected={selectedTypes}
                 onToggle={(value, checked) =>
-                  toggleOption(
-                    FILTER_PARAMS.profileType,
-                    typeOptions,
-                    selectedTypes,
-                    value,
-                    checked,
-                  )
+                  toggleOption(FILTER_PARAMS.profileType, typeOptions, value, checked)
                 }
               />
             )}
@@ -391,7 +430,7 @@ export function UserExportPage({
                 options={badgeOptions}
                 selected={selectedBadges}
                 onToggle={(value, checked) =>
-                  toggleOption(FILTER_PARAMS.badge, badgeOptions, selectedBadges, value, checked)
+                  toggleOption(FILTER_PARAMS.badge, badgeOptions, value, checked)
                 }
               />
             )}
@@ -548,17 +587,35 @@ export function UserExportPage({
                 return null;
               }
 
+              const options = groupFields.map((field) => (
+                <FieldOption
+                  key={field.key}
+                  field={field}
+                  checked={selectedKeys.includes(field.key)}
+                  onChange={(checked) => toggleField(field.key, checked)}
+                />
+              ));
+
+              if (group.collapsed) {
+                return (
+                  <CollapsedFieldGroup
+                    key={group.id}
+                    id={group.id}
+                    label={group.label}
+                    fieldCount={groupFields.length}
+                    tickedCount={
+                      groupFields.filter((field) => selectedKeys.includes(field.key)).length
+                    }
+                  >
+                    {options}
+                  </CollapsedFieldGroup>
+                );
+              }
+
               return (
                 <fieldset key={group.id} className="flex flex-col gap-4">
                   <legend className="mb-3 text-base font-semibold">{group.label}</legend>
-                  {groupFields.map((field) => (
-                    <FieldOption
-                      key={field.key}
-                      field={field}
-                      checked={selectedKeys.includes(field.key)}
-                      onChange={(checked) => toggleField(field.key, checked)}
-                    />
-                  ))}
+                  {options}
                 </fieldset>
               );
             })}

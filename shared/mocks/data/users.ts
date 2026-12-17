@@ -1,5 +1,5 @@
 import type { Profile } from '../../models';
-import { UserRole } from '../../models';
+import { SignupSource, UserRole } from '../../models';
 
 type Users = {
   [id: string]: Partial<Profile> & {
@@ -11,6 +11,8 @@ type Users = {
     stripeCustomer?: boolean;
     subscriptionStatus?: string;
     withoutProfile?: boolean;
+    lastVisited?: Date;
+    signupSource?: SignupSource;
   };
 };
 export const users: Users = {
@@ -30,6 +32,8 @@ export const users: Users = {
     website: 'http://demo_user.example.com',
     about: "Hi! I'm a robot 🤖 Beep boop",
     email: 'demo_user@community.test',
+    lastVisited: new Date('2026-12-01T09:00:00.000Z'),
+    signupSource: SignupSource.MEMBERSHIP,
     password: 'demo_user',
     profileType: 'member',
   },
@@ -84,6 +88,8 @@ export const users: Users = {
   },
   howto_creator: {
     email: 'howto_creator@community.test',
+    lastVisited: new Date('2026-10-20T09:00:00.000Z'),
+    signupSource: SignupSource.MEMBERSHIP,
     username: 'howto_creator',
     password: 'test1234',
     createdAt: new Date('2020-01-07T15:46:00.297Z'),

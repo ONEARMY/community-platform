@@ -12,5 +12,6 @@ export { questions } from './questions';
 export { remakes } from './remakes';
 export { research } from './research';
 export { researchUpdates } from './researchUpdates';
+export { subscriptions } from './subscriptions';
 export { tags } from './tags';
 export { users } from './users';

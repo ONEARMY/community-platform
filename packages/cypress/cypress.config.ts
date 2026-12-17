@@ -114,6 +114,7 @@ export default defineConfig({
             supabaseService.seedLibrary(profiles, tags),
             supabaseService.seedTenantSettings(),
             supabaseService.seedTierConfig(profile_badges.data),
+            supabaseService.seedMembership(profile_badges.data, profiles),
           ]);
 
           return null;
@@ -153,6 +154,7 @@ export default defineConfig({
               'share_events',
               'academy_content',
               'banners',
+              'user_export_logs',
               'profiles',
             ],
             tenantId,

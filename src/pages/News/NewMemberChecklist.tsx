@@ -76,7 +76,6 @@ export const NewMemberChecklist = observer(({ className }: { className?: string 
   const tenant = useContext(TenantContext);
   const {
     isAvailable,
-    isDismissed,
     steps,
     nextStep,
     isSetUp,
@@ -87,7 +86,7 @@ export const NewMemberChecklist = observer(({ className }: { className?: string 
     markAppDownloaded,
   } = useNewMemberChecklist();
 
-  if (!isAvailable || isDismissed) {
+  if (!isAvailable) {
     return null;
   }
 

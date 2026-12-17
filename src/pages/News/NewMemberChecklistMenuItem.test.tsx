@@ -4,15 +4,13 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { FactoryUser } from 'src/test/factories/User';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { checklist } from './labels';
-import { NewMemberChecklist } from './NewMemberChecklist';
 import { NewMemberChecklistMenuItem } from './NewMemberChecklistMenuItem';
 import { resetNewMemberChecklist } from './useNewMemberChecklist';
 
 const mocks = vi.hoisted(() => ({
   profile: undefined as unknown,
   isComplete: false as boolean | null,
-  service: { get: vi.fn(), complete: vi.fn(), undo: vi.fn() },
+  service: { get: vi.fn(), complete: vi.fn() },
 }));
 
 vi.mock('src/services/newMemberChecklistService', () => ({
@@ -30,12 +28,7 @@ const renderMenuItem = (onClose = vi.fn()) => {
   const router = createMemoryRouter([
     {
       path: '*',
-      element: (
-        <>
-          <NewMemberChecklistMenuItem onClose={onClose} />
-          <NewMemberChecklist />
-        </>
-      ),
+      element: <NewMemberChecklistMenuItem onClose={onClose} />,
     },
   ]);
   return render(<RouterProvider router={router} />);
@@ -93,16 +86,21 @@ describe('NewMemberChecklistMenuItem', () => {
     expect(queryByText('Get started')).not.toBeInTheDocument();
   });
 
-  it('brings back a dismissed checklist and closes the menu', async () => {
+  it('is hidden once the checklist is marked complete', async () => {
     mocks.service.get.mockResolvedValue(['dismissed']);
+    const { queryByText } = renderMenuItem();
+
+    await waitFor(() => expect(mocks.service.get).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(queryByText('Get started')).not.toBeInTheDocument();
+  });
+
+  it('closes the menu when clicked', async () => {
     const onClose = vi.fn();
-    const { findByText, getByText, queryByText } = renderMenuItem(onClose);
+    const { findByText } = renderMenuItem(onClose);
 
     fireEvent.click(await findByText('Get started'));
 
-    expect(getByText(checklist.title)).toBeInTheDocument();
-    expect(mocks.service.undo).toHaveBeenCalledWith('dismissed');
     expect(onClose).toHaveBeenCalled();
-    expect(queryByText('1 of 3 done')).toBeInTheDocument();
   });
 });

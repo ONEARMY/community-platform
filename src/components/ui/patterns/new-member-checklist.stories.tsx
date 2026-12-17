@@ -7,6 +7,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../collapsi
 import { DownloadAppModal } from '../download-app-modal';
 import ArrowFullRight from '../icons/arrow-full-right.svg?react';
 import Check from '../icons/check.svg?react';
+import Checklist from '../icons/checklist.svg?react';
 import ChevronDown from '../icons/chevron-down.svg?react';
 import ChevronUp from '../icons/chevron-up.svg?react';
 
@@ -139,6 +140,10 @@ function UserMenuEntry(props: NewMemberChecklistProps) {
   const steps = getSteps(props);
   const completedCount = steps.filter((step) => step.isComplete).length;
 
+  if (completedCount === steps.length) {
+    return null;
+  }
+
   return (
     <div className="w-70 rounded-lg border bg-white p-2 shadow-md">
       <a
@@ -147,7 +152,7 @@ function UserMenuEntry(props: NewMemberChecklistProps) {
       >
         <span className="flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 font-bold">
-            <Check className="size-5" aria-hidden="true" />
+            <Checklist className="size-5" aria-hidden="true" />
             Get started
           </span>
           <span className="text-xs text-muted-foreground">
@@ -173,7 +178,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Shows a new member what to do next, with their progress. It sits beside the news list, and above it on small screens. Its steps can be hidden. Some steps are optional: once the required ones are done the member can dismiss it, and once every step is done it goes away by itself. The "Get started" entry at the top of the user menu shows the same progress and brings the checklist back. The download step opens DownloadAppModal, and ticks off when the member says they downloaded it. Mirrors `NewMemberChecklist` and `NewMemberChecklistMenuItem` in `src/pages/News`. Built from Card, Collapsible and Button. The rest of the user menu is left out: it still comes from `theme-ui` and `oa-components`.',
+          'Shows a new member what to do next, with their progress. It sits beside the news list, and above it on small screens. Its steps can be hidden. Some steps are optional: once the required ones are done the member can dismiss it, and once every step is done it goes away by itself. The "Get started" entry at the top of the user menu shows the same progress and links to the checklist, until it is dismissed or done. The download step opens DownloadAppModal, and ticks off when the member says they downloaded it. Mirrors `NewMemberChecklist` and `NewMemberChecklistMenuItem` in `src/pages/News`. Built from Card, Collapsible and Button. The rest of the user menu is left out: it still comes from `theme-ui` and `oa-components`.',
       },
     },
   },

@@ -1,0 +1,61 @@
+import '@testing-library/jest-dom/vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { buttons, stats } from './labels';
+import { SharePage } from './SharePage';
+
+const mocks = vi.hoisted(() => ({ recordShare: vi.fn() }));
+
+vi.mock('src/common/Toast/useToast', () => ({ useToast: () => ({ error: vi.fn() }) }));
+
+vi.mock('src/services/shareService', () => ({
+  shareService: { recordShare: mocks.recordShare },
+}));
+
+const renderPage = (shares: number, visits: number) =>
+  render(
+    <SharePage
+      link="https://community.example.com/?ref=abc12345"
+      message="Hi"
+      photos={[]}
+      shares={shares}
+      visits={visits}
+    />,
+  );
+
+describe('SharePage', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.recordShare.mockResolvedValue(true);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+      configurable: true,
+    });
+  });
+
+  it('shows no counts before the first share', () => {
+    renderPage(0, 0);
+
+    expect(screen.queryByText(stats.shares(1))).not.toBeInTheDocument();
+  });
+
+  it('shows how often the member has shared and how many people opened it', () => {
+    renderPage(3, 1);
+
+    expect(screen.getByText(`${stats.shares(3)} ${stats.visits(1)}`)).toBeInTheDocument();
+  });
+
+  it('adds a share to the count once it is recorded', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+      configurable: true,
+    });
+    renderPage(0, 0);
+
+    await user.click(screen.getByRole('button', { name: buttons.copyLink }));
+
+    expect(await screen.findByText(stats.shares(1))).toBeInTheDocument();
+  });
+});

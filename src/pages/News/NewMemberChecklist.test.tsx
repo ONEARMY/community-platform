@@ -80,7 +80,7 @@ describe('NewMemberChecklist', () => {
 
   it('is hidden once every step is done', async () => {
     mocks.isComplete = true;
-    mocks.service.get.mockResolvedValue(['download_app']);
+    mocks.service.get.mockResolvedValue(['share_community', 'download_app']);
     const { container } = await renderLoadedChecklist();
 
     expect(container).toBeEmptyDOMElement();
@@ -97,7 +97,7 @@ describe('NewMemberChecklist', () => {
       'href',
       '/settings',
     );
-    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '33');
+    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
     expect(queryByText(checklist.done)).not.toBeInTheDocument();
   });
 
@@ -106,11 +106,32 @@ describe('NewMemberChecklist', () => {
     const { findByText, getByRole, getByText } = renderChecklist();
 
     expect(
-      await findByText(`${checklist.nextStep}: ${checklist.actions.downloadApp}`),
+      await findByText(`${checklist.nextStep}: ${checklist.actions.shareCommunity}`),
     ).toBeInTheDocument();
     expect(getByText(checklist.actions.completeProfile)).toHaveClass('line-through');
-    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '67');
+    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
     expect(getByText(checklist.done)).toBeInTheDocument();
+  });
+
+  it('links to the share page until the member has shared', async () => {
+    mocks.isComplete = true;
+    const { findByRole } = renderChecklist();
+
+    expect(await findByRole('link', { name: checklist.actions.shareCommunity })).toHaveAttribute(
+      'href',
+      '/share',
+    );
+  });
+
+  it('ticks off sharing once the member has shared', async () => {
+    mocks.isComplete = true;
+    mocks.service.get.mockResolvedValue(['share_community']);
+    const { findByText, getByText } = renderChecklist();
+
+    expect(
+      await findByText(`${checklist.nextStep}: ${checklist.actions.downloadApp}`),
+    ).toBeInTheDocument();
+    expect(getByText(checklist.actions.shareCommunity)).toHaveClass('line-through');
   });
 
   it('saves the dismissal and hides itself', async () => {
@@ -125,6 +146,7 @@ describe('NewMemberChecklist', () => {
 
   it('saves the app download and hides itself once every step is done', async () => {
     mocks.isComplete = true;
+    mocks.service.get.mockResolvedValue(['share_community']);
     const { container, findByRole, getByRole } = renderChecklist();
 
     fireEvent.click(await findByRole('button', { name: new RegExp(checklist.actions.downloadApp) }));

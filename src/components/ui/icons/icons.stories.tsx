@@ -13,6 +13,7 @@ import ChevronUp from './chevron-up.svg?react';
 import Close from './close.svg?react';
 import Comment from './comment.svg?react';
 import Contact from './contact.svg?react';
+import CopyLink from './copy-link.svg?react';
 import Donate from './donate.svg?react';
 import Download from './download.svg?react';
 import Edit from './edit.svg?react';
@@ -21,6 +22,7 @@ import Impact from './impact.svg?react';
 import Information from './information.svg?react';
 import Ios from './ios.svg?react';
 import MapGlobe from './map.svg?react';
+import NavShare from './nav-share.svg?react';
 import Notifications from './notifications.svg?react';
 import NotificationsActive from './notifications-active.svg?react';
 import Search from './search.svg?react';
@@ -28,6 +30,7 @@ import Send from './send.svg?react';
 import Share from './share.svg?react';
 import Smartphone from './smartphone.svg?react';
 import StarActive from './star-active.svg?react';
+import Success from './success.svg?react';
 import Thunderbolt from './thunderbolt.svg?react';
 import Update from './update.svg?react';
 import VisitorsAppointment from './visitors-appointment.svg?react';
@@ -59,6 +62,9 @@ const icons = {
   ArrowFullRight,
   MapGlobe,
   Send,
+  NavShare,
+  CopyLink,
+  Success,
   Donate,
   Download,
   Smartphone,

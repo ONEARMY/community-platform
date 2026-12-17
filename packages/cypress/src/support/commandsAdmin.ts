@@ -19,6 +19,8 @@ declare global {
       selectOption(label: string, option: string): Chainable<void>;
       selectDialogOption(label: string, option: string): Chainable<void>;
       typeInDialog(label: string, text: string): Chainable<void>;
+      typeInField(label: string, text: string): Chainable<void>;
+      uploadPickerImage(file: string): Chainable<void>;
     }
   }
 }
@@ -30,6 +32,8 @@ const DIALOG_FOOTER_BUTTONS = `${DIALOG} [data-slot=dialog-footer] button`;
 const DIALOG_SUBMIT_BUTTON = `${DIALOG} button[type=submit]`;
 const DIALOG_LABELS = `${DIALOG} label`;
 const DIALOG_FIELDS = `${DIALOG} :is(input, textarea, select)`;
+const DIALOG_FILE_INPUT = `${DIALOG} input[type=file]`;
+const PAGE_FIELDS = ':is(input, textarea, select)';
 const CONFIRM_MODAL_BUTTONS = '[data-slot=confirm-modal] button';
 const SELECT_OPTIONS = '[data-slot=select-item]';
 const TOAST_MESSAGE = '[data-cy=toast-message]';
@@ -175,4 +179,20 @@ Cypress.Commands.add('typeInDialog', (label: string, text: string) => {
     .should('have.length', 1)
     .clear(quiet)
     .type(text, quiet);
+});
+
+Cypress.Commands.add('typeInField', (label: string, text: string) => {
+  logStep('typeInField', `Type in field "${label}": ${text}`);
+
+  cy.get(PAGE_FIELDS, quiet)
+    .filter(isLabelledBy(label), quiet)
+    .should('have.length', 1)
+    .clear(quiet)
+    .type(text, quiet);
+});
+
+Cypress.Commands.add('uploadPickerImage', (file: string) => {
+  logStep('uploadPickerImage', `Upload ${file} in the image picker`);
+
+  cy.get(DIALOG_FILE_INPUT, quiet).selectFile(file, { force: true, ...quiet });
 });

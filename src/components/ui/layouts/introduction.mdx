@@ -1,7 +1,9 @@
 import { Canvas, Meta } from '@storybook/addon-docs/blocks';
 import * as AdminListPageStories from './admin-list-page.stories';
+import * as AdminSettingsPageStories from './admin-settings-page.stories';
 import * as ContentListPageStories from './content-list-page.stories';
 import * as SettingsPageStories from './settings-page.stories';
+import * as SharePageStories from './share-page.stories';
 
 <Meta title="Layouts/Introduction" />
 
@@ -12,12 +14,18 @@ A layout is a whole page. It shows how components and [patterns](?path=/docs/pat
 Layouts use only components and patterns from this library. Where a page still uses a piece from `oa-components` or `theme-ui`, the layout leaves it out and its description says so.
 
 - [Admin list page](?path=/docs/layouts-adminlistpage--docs) mirrors the admin pages, such as Categories. Built from Table, Input, Select, Badge and Button.
+- [Admin settings page](?path=/docs/layouts-adminsettingspage--docs) mirrors the admin settings pages, such as Grow. Built from Label, Textarea and Button.
 - [Content list page](?path=/docs/layouts-contentlistpage--docs) mirrors the research, questions and library lists. Built from ToggleGroup, Select, Input, Button and the Content list item pattern.
 - [Settings page](?path=/docs/layouts-settingspage--docs) mirrors profile settings. Built from Tabs, Card, Input, Button and the Settings toggle section pattern.
+- [Share page](?path=/docs/layouts-sharepage--docs) mirrors the page where members invite a friend. Built from Button, Label and Textarea.
 
 ## Admin list page
 
 <Canvas of={AdminListPageStories.Default} />
+
+## Admin settings page
+
+<Canvas of={AdminSettingsPageStories.Default} />
 
 ## Content list page
 
@@ -27,8 +35,12 @@ Layouts use only components and patterns from this library. Where a page still u
 
 <Canvas of={SettingsPageStories.Default} />
 
+## Share page
+
+<Canvas of={SharePageStories.Default} />
+
 ## Adding a layout
 
-Add a layout for a page that others will copy, such as a settings or admin page. Put its stories in `src/components/ui/layouts/`, with a title in the `Layouts/` group, and add it to the list above. Reuse patterns rather than building their pieces again. Its description names the page it mirrors and anything left out. Give it a `mobile` story too.
+Add a layout for every new page built from this library, even one used in only one place, and for a page that others will copy, such as a settings or admin page. Put its stories in `src/components/ui/layouts/`, with a title in the `Layouts/` group, and add it to the list above. Reuse patterns rather than building their pieces again. Its description names the page it mirrors and anything left out. Give it a `mobile` story too.
 
 If you change a component or pattern used in a layout, include that layout in your Storybook screenshot.

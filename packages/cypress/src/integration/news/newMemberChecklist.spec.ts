@@ -16,13 +16,13 @@ describe('[News.NewMemberChecklist]', () => {
       cy.contains('h2', 'Get started on the community');
       cy.contains('[data-cy=checklist-next-step]', 'Next step: Complete your profile');
       cy.contains('[data-cy=checklist-item-complete]', 'Create your account');
-      cy.get('[role=progressbar]').should('have.attr', 'aria-valuenow', '33');
+      cy.get('[role=progressbar]').should('have.attr', 'aria-valuenow', '25');
       cy.get('[data-cy=checklist-done]').should('not.exist');
     });
 
     cy.step('The user menu shows the same progress');
     cy.toggleUserMenuOn();
-    cy.contains('[data-cy=menu-GetStarted]', 'Get started').should('contain', '1 of 3 done');
+    cy.contains('[data-cy=menu-GetStarted]', 'Get started').should('contain', '1 of 4 done');
     cy.toggleUserMenuOff();
 
     cy.step('Steps can be hidden and shown again');
@@ -39,14 +39,26 @@ describe('[News.NewMemberChecklist]', () => {
 
     cy.step('Get started in the user menu shows progress and leads to the checklist');
     cy.toggleUserMenuOn();
-    cy.contains('[data-cy=menu-GetStarted]', '2 of 3 done');
+    cy.contains('[data-cy=menu-GetStarted]', '2 of 4 done');
     cy.toggleUserMenuOff();
     cy.clickMenuItem(UserMenuItem.GetStarted);
     cy.url().should('include', '/news');
     cy.get('[data-cy=new-member-checklist]').within(() => {
-      cy.contains('[data-cy=checklist-next-step]', 'Next step: Download the app');
+      cy.contains('[data-cy=checklist-next-step]', 'Next step: Share the community');
       cy.contains('[data-cy=checklist-item-complete]', 'Complete your profile');
-      cy.get('[role=progressbar]').should('have.attr', 'aria-valuenow', '67');
+      cy.get('[role=progressbar]').should('have.attr', 'aria-valuenow', '50');
+    });
+
+    cy.step('The share step links to the share page, and sharing ticks it off');
+    cy.contains('[data-cy=checklist-item-todo] a', 'Share the community').click();
+    cy.url().should('include', '/share');
+    cy.contains('button', 'Copy link').click();
+    cy.contains("You've shared your link once.");
+    cy.clickMenuItem(UserMenuItem.GetStarted);
+    cy.get('[data-cy=new-member-checklist]').within(() => {
+      cy.contains('[data-cy=checklist-next-step]', 'Next step: Download the app');
+      cy.contains('[data-cy=checklist-item-complete]', 'Share the community');
+      cy.get('[role=progressbar]').should('have.attr', 'aria-valuenow', '75');
     });
 
     cy.step('The download step shows how to get the app');
@@ -74,11 +86,11 @@ describe('[News.NewMemberChecklist]', () => {
     cy.signUpCompletedUser(generateNewUserDetails());
     cy.visit('/news');
     cy.get('[data-cy=new-member-checklist]').within(() => {
-      cy.contains('[data-cy=checklist-next-step]', 'Next step: Download the app');
-      cy.get('[role=progressbar]').should('have.attr', 'aria-valuenow', '67');
+      cy.contains('[data-cy=checklist-next-step]', 'Next step: Share the community');
+      cy.get('[role=progressbar]').should('have.attr', 'aria-valuenow', '50');
     });
     cy.toggleUserMenuOn();
-    cy.contains('[data-cy=menu-GetStarted]', '2 of 3 done');
+    cy.contains('[data-cy=menu-GetStarted]', '2 of 4 done');
     cy.toggleUserMenuOff();
 
     cy.step('Marking it complete hides it and Get started for good');

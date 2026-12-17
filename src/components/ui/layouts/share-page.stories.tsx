@@ -1,0 +1,201 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import { cn } from '@/lib/utils';
+import { Button } from '../button';
+import CopyLinkIcon from '../icons/copy-link.svg?react';
+import NavShareIcon from '../icons/nav-share.svg?react';
+import SendIcon from '../icons/send.svg?react';
+import SuccessIcon from '../icons/success.svg?react';
+import { Label } from '../label';
+import { Textarea } from '../textarea';
+
+const PHOTO_POSITIONS = [
+  '-left-5 top-3.5 h-19 w-26 -rotate-8 lg:left-9 lg:top-6 lg:h-30 lg:w-42',
+  'left-26 top-7 h-16 w-22 rotate-5 lg:left-47 lg:top-30 lg:h-24 lg:w-32 lg:rotate-6',
+  '-right-6 top-2 h-20 w-28 rotate-9 lg:right-23 lg:top-0.5 lg:h-26 lg:w-36',
+  'hidden lg:block lg:left-7.5 lg:top-48 lg:h-26 lg:w-38 lg:-rotate-3',
+  'hidden lg:block lg:right-50 lg:top-45 lg:h-22 lg:w-30 lg:-rotate-5',
+  'hidden lg:block lg:-right-5 lg:top-36 lg:h-30 lg:w-44 lg:rotate-4',
+];
+
+const MESSAGE =
+  "I've joined a community of people who share projects, research and ideas. I think you'd love it. Come and have a look!";
+
+type Copied = 'message' | 'link' | null;
+
+type SharePageProps = {
+  photos: number;
+  copied: Copied;
+  shares: number;
+  visits: number;
+};
+
+function Hero({ photos }: { photos: number }) {
+  return (
+    <section className="text-primary-foreground">
+      <div
+        className={cn(
+          'relative overflow-hidden bg-primary px-4 pb-6 lg:px-5 lg:pt-13 lg:pb-10',
+          photos > 0 ? 'pt-30' : 'pt-10',
+        )}
+      >
+        <div className="absolute inset-0 lg:left-1/2 lg:w-288 lg:-translate-x-1/2">
+          {PHOTO_POSITIONS.slice(0, photos).map((position) => (
+            <div
+              key={position}
+              aria-hidden="true"
+              className={cn('absolute rounded-lg border-2 border-outline bg-muted', position)}
+            />
+          ))}
+        </div>
+        <div className="relative mx-auto flex max-w-128 flex-col items-center justify-center gap-2.5 text-center lg:min-h-50 lg:gap-3.5">
+          <h1 className="font-heading text-4xl leading-none lg:text-7xl">
+            Good things grow together
+          </h1>
+          <p className="max-w-104 text-base leading-relaxed lg:text-lg">
+            The more people who join, the more we can build together.
+          </p>
+        </div>
+      </div>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 10"
+        preserveAspectRatio="none"
+        className="block h-6 w-full fill-primary lg:h-10"
+      >
+        <path d="M0 0H100A50 10 0 0 1 0 0Z" />
+      </svg>
+    </section>
+  );
+}
+
+function Postcard({ copied }: { copied: Copied }) {
+  const [message, setMessage] = useState(MESSAGE);
+
+  return (
+    <div className="overflow-hidden rounded-card border-2 border-outline bg-background -rotate-1">
+      <div className="grid grid-cols-1 lg:grid-cols-5">
+        <div className="flex flex-col gap-2 border-b-2 border-dashed border-outline p-4 lg:col-span-3 lg:border-r-2 lg:border-b-0 lg:p-6">
+          <span className="font-heading text-2xl">Hello!</span>
+          <Label htmlFor="story-share-message" className="sr-only">
+            Your message
+          </Label>
+          <Textarea
+            id="story-share-message"
+            variant="filled"
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+          />
+          <p className="text-sm text-muted-foreground">Tap the message to change it.</p>
+        </div>
+        <div className="flex flex-row-reverse items-end gap-3 p-4 lg:col-span-2 lg:flex-col lg:items-stretch lg:justify-between lg:gap-5 lg:p-6">
+          <div
+            aria-hidden="true"
+            className="flex h-16 w-13 flex-none items-center justify-center rounded-sm border-2 border-dashed border-outline bg-primary lg:ml-auto lg:h-20 lg:w-16"
+          >
+            <NavShareIcon className="size-10 lg:size-12" />
+          </div>
+          <div className="flex flex-1 flex-col gap-2 text-sm lg:flex-none lg:gap-3">
+            <span className="border-b border-outline pb-1">To: someone you know</span>
+            <span className="border-b border-outline pb-1 break-all">
+              community.preciousplastic.com
+            </span>
+          </div>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2 border-t-2 border-outline p-4 lg:px-6">
+        <Button size="lg" className="min-h-11 [&_svg]:size-6">
+          {copied === 'message' ? <SuccessIcon /> : <SendIcon />}
+          {copied === 'message' ? 'Copied, ready to paste' : 'Share message'}
+        </Button>
+        <Button size="lg" variant="outline" className="min-h-11 [&_svg]:size-6">
+          {copied === 'link' ? <SuccessIcon /> : <CopyLinkIcon />}
+          {copied === 'link' ? 'Copied' : 'Copy link'}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function SharePage({ photos, copied, shares, visits }: SharePageProps) {
+  return (
+    <div className="flex flex-col bg-background font-sans text-foreground">
+      <Hero photos={photos} />
+      <section className="px-3 pt-4 pb-4 lg:px-8 lg:pt-8 lg:pb-10">
+        <div className="mx-auto flex max-w-240 flex-col gap-3 lg:grid lg:grid-cols-5 lg:items-center lg:gap-x-10 lg:gap-y-3">
+          <div className="flex flex-col gap-3 lg:col-span-2 lg:gap-3.5">
+            <div className="flex items-center gap-3 lg:flex-col lg:items-start lg:gap-3.5">
+              <NavShareIcon aria-hidden="true" className="size-10 flex-none lg:size-13" />
+              <h2 className="font-heading text-3xl leading-tight lg:text-5xl">
+                Invite someone you know
+              </h2>
+            </div>
+            <p className="text-base leading-relaxed lg:text-lg">
+              Every new member brings ideas, skills and questions. Send a friend a note from the
+              community.
+            </p>
+            {shares > 0 && (
+              <p className="text-base font-medium">
+                {shares === 1
+                  ? "You've shared your link once."
+                  : `You've shared your link ${shares} times.`}
+                {visits > 0 &&
+                  (visits === 1 ? ' 1 person has opened it.' : ` ${visits} people have opened it.`)}
+              </p>
+            )}
+          </div>
+          <div className="w-full max-w-141 min-w-0 lg:col-span-3">
+            <Postcard copied={copied} />
+          </div>
+          <p className="text-sm text-muted-foreground lg:col-span-3 lg:col-start-3 lg:pl-1.5">
+            Sharing sends your message and your own link to the community.
+          </p>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+const meta = {
+  title: 'Layouts/SharePage',
+  component: SharePage,
+  args: { photos: 6, copied: null, shares: 0, visits: 0 },
+  argTypes: {
+    photos: { control: { type: 'range', min: 0, max: 6 } },
+    copied: { control: 'inline-radio', options: [null, 'message', 'link'] },
+  },
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        component:
+          'The share page, where members invite a friend to join. A hero in the brand colour with scattered photos, then an editable postcard with Share message and Copy link. Share message opens the share sheet where there is one, and otherwise copies the message and link and says "Copied, ready to paste". Copy link says "Copied". Both go back after two seconds. Each member has their own link, and the page shows how often they have shared it and how many people opened it. On small screens the icon sits beside the heading, the postcard stacks and only the first three photos show. Mirrors `SharePage` in `src/pages/Share` (`/share`). Built from Button, Label and Textarea. Admins choose the photos and the message at `/admin/settings/share`; the grey frames stand in for the photos.',
+      },
+    },
+  },
+} satisfies Meta<typeof SharePage>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+export const WithoutPhotos: Story = {
+  args: { photos: 0 },
+};
+
+export const WithShares: Story = {
+  args: { shares: 3, visits: 1 },
+};
+
+export const MessageCopied: Story = {
+  args: { copied: 'message' },
+};
+
+export const LinkCopied: Story = {
+  args: { copied: 'link' },
+};
+
+export const Mobile: Story = {
+  globals: { viewport: { value: 'mobile' } },
+};

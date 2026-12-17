@@ -1,0 +1,66 @@
+import { MOCK_DATA } from '../data';
+import { UserMenuItem } from '../support/commandsUi';
+import { getTenantUser } from '../utils/TestUtils';
+
+const subscriber = getTenantUser(MOCK_DATA.users.subscriber);
+const shareLinkPattern = /^https:\/\/community\.preciousplastic\.com\/\?ref=[\w-]{8}$/;
+const message =
+  "I've joined a community of people who share projects, research and ideas. I think you'd love it. Come and have a look!";
+
+describe('[Grow]', () => {
+  it('[Signed-out visitors are asked to log in first]', () => {
+    cy.visit('/share');
+    cy.url().should('include', '/sign-in?returnUrl=%2Fshare');
+  });
+
+  it('[Member invites a friend and sees their shares and visits]', () => {
+    cy.visit('/sign-in');
+    cy.signIn(subscriber.email, subscriber.password);
+
+    cy.step('The user menu opens the share page');
+    cy.clickMenuItem(UserMenuItem.Share);
+    cy.url().should('include', '/share');
+    cy.contains('h1', 'Good things grow together');
+    cy.contains('community.preciousplastic.com/?ref=');
+
+    cy.step("Copy link copies the member's own link and confirms");
+    cy.contains('button', 'Copy link').click();
+    cy.contains('button', 'Copied');
+    cy.contains("You've shared your link once.");
+    cy.readClipboard().should('match', shareLinkPattern).as('shareLink');
+    cy.contains('button', 'Copy link');
+
+    cy.step('Without a share sheet, Share message copies the message and link');
+    cy.removeShareSheet();
+    cy.contains('button', 'Share message').click();
+    cy.contains('button', 'Copied, ready to paste');
+    cy.contains("You've shared your link 2 times.");
+    cy.get<string>('@shareLink').then((shareLink) => {
+      cy.expectClipboard(`${message}\n\n${shareLink}`);
+    });
+
+    cy.step('With a share sheet, Share message sends the edited message');
+    cy.stubShareSheet();
+    cy.get('textarea').clear().type('Come and see what we make');
+    cy.contains('button', 'Share message').click();
+    cy.get<string>('@shareLink').then((shareLink) => {
+      cy.get('@shareSheet').should('have.been.calledWith', {
+        text: 'Come and see what we make',
+        url: shareLink,
+      });
+    });
+    cy.contains("You've shared your link 3 times.");
+
+    cy.step('A friend opening the link shows as a visit');
+    cy.logout();
+    cy.get<string>('@shareLink').then((shareLink) => {
+      cy.visit(`/${new URL(shareLink).search}`);
+    });
+    cy.location('search').should('eq', '');
+
+    cy.visit('/sign-in');
+    cy.signIn(subscriber.email, subscriber.password);
+    cy.visit('/share');
+    cy.contains("You've shared your link 3 times. 1 person has opened it.");
+  });
+});

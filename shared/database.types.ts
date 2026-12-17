@@ -1441,6 +1441,73 @@ export type Database = {
           },
         ];
       };
+      share_codes: {
+        Row: {
+          code: string;
+          created_at: string;
+          id: number;
+          profile_id: number;
+          tenant_id: string;
+        };
+        Insert: {
+          code: string;
+          created_at?: string;
+          id?: never;
+          profile_id: number;
+          tenant_id: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          id?: never;
+          profile_id?: number;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'share_codes_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      share_events: {
+        Row: {
+          created_at: string;
+          event: string;
+          id: number;
+          method: string | null;
+          share_code_id: number;
+          tenant_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          event: string;
+          id?: never;
+          method?: string | null;
+          share_code_id: number;
+          tenant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          event?: string;
+          id?: never;
+          method?: string | null;
+          share_code_id?: number;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'share_events_share_code_id_fkey';
+            columns: ['share_code_id'];
+            isOneToOne: false;
+            referencedRelation: 'share_codes';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       stripe_badge_products: {
         Row: {
           badge_id: number;
@@ -1671,6 +1738,8 @@ export type Database = {
           profile_guidelines: string | null;
           pwa_icons: Json | null;
           questions_guidelines: string | null;
+          share_message: string | null;
+          share_photos: string[] | null;
           show_impact: boolean | null;
           site_description: string | null;
           site_favicon: string | null;
@@ -1713,6 +1782,8 @@ export type Database = {
           profile_guidelines?: string | null;
           pwa_icons?: Json | null;
           questions_guidelines?: string | null;
+          share_message?: string | null;
+          share_photos?: string[] | null;
           show_impact?: boolean | null;
           site_description?: string | null;
           site_favicon?: string | null;
@@ -1755,6 +1826,8 @@ export type Database = {
           profile_guidelines?: string | null;
           pwa_icons?: Json | null;
           questions_guidelines?: string | null;
+          share_message?: string | null;
+          share_photos?: string[] | null;
           show_impact?: boolean | null;
           site_description?: string | null;
           site_favicon?: string | null;
@@ -2259,6 +2332,7 @@ export type Database = {
         } & 'the function public.questions_search_fields with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
       };
       read_secret: { Args: { secret_name: string }; Returns: string };
+      record_share_visit: { Args: { p_code: string }; Returns: undefined };
     };
     Enums: {
       content_reach: 'all' | 'important';

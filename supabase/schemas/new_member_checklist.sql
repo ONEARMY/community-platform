@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS "public"."new_member_checklist" (
     "profile_id" bigint NOT NULL,
     "step" "text" NOT NULL,
     "tenant_id" "text" NOT NULL,
-    CONSTRAINT "new_member_checklist_step_check" CHECK ("step" IN ('download_app', 'dismissed')),
+    CONSTRAINT "new_member_checklist_step_check" CHECK ("step" IN ('share_community', 'download_app', 'dismissed')),
     CONSTRAINT "new_member_checklist_profile_id_step_key" UNIQUE ("profile_id", "step")
 );
 

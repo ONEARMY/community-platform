@@ -47,6 +47,7 @@ Storybook is the design reference for this library, not just a dev harness. Keep
 - **New or changed component:** add or update its `*.stories.tsx`, following the [story checklist](./src/components/ui/README.md#story-checklist).
 - **Changed app code that a `Patterns/` or `Layouts/` story mirrors:** update that story to match. Each story's description names the code it mirrors, such as `Header` in `src/pages/common/Header`. Search the stories for the file or component name you changed.
 - **New UI in `src/pages/` built from `src/components/ui/`, shown in more than one place:** add a `Patterns/` story for it, following [Adding a pattern](./src/components/ui/patterns/introduction.mdx).
+- **New page built from `src/components/ui/`, including a new admin or settings page:** add a `Layouts/` story for it, following [Adding a layout](./src/components/ui/layouts/introduction.mdx). This applies even when the page is used in only one place.
 - **Changed a token in `src/styles/ui-globals.css`:** update the matching page in `src/components/ui/docs/foundations/`.
 - **Added a tenant, or a new tenant colour:** add it to `.storybook/tenants.ts`.
 - **Changed a component used in a `Patterns/` or `Layouts/` story:** include that pattern or layout in your Storybook screenshot.

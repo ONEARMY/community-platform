@@ -1,4 +1,3 @@
-import { Pagination } from 'oa-components';
 import type { Project } from 'oa-shared';
 import { useContext, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -6,7 +5,9 @@ import { logger } from 'src/logger';
 import useDrafts from 'src/pages/common/Drafts/useDraftsSupabase';
 import { TenantContext } from 'src/pages/common/TenantContext';
 import { Flex, Grid } from 'theme-ui';
+import { Pagination } from '@/components/ui/pagination';
 import { Spinner } from '@/components/ui/spinner';
+import { usePageHref } from '@/hooks/use-page-href';
 import { ITEMS_PER_PAGE } from '../../constants';
 import { LibrarySearchParams, libraryService } from '../../library.service';
 import { LibraryListHeader } from './LibraryListHeader';
@@ -26,6 +27,7 @@ export const LibraryList = () => {
   );
 
   const [searchParams, setSearchParams] = useSearchParams();
+  const getPageHref = usePageHref();
   const q = searchParams.get(LibrarySearchParams.q) || '';
   const category = searchParams.get(LibrarySearchParams.category) || '';
   const sort = searchParams.get(LibrarySearchParams.sort) as LibrarySortOption;
@@ -66,12 +68,6 @@ export const LibraryList = () => {
     setIsFetching(false);
   };
 
-  const updatePageNumber = (value: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('page', value.toString());
-    setSearchParams(params, { replace: true });
-  };
-
   const showLoadMore =
     !isFetching && !showDrafts && projects && projects.length > 0 && projects.length < total;
 
@@ -106,7 +102,7 @@ export const LibraryList = () => {
         >
           <Pagination
             totalPages={Math.ceil(total / ITEMS_PER_PAGE)}
-            onPageChange={updatePageNumber}
+            getPageHref={getPageHref}
             page={pageNumber}
           />
         </Flex>

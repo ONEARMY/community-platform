@@ -1,10 +1,11 @@
-import { Pagination } from 'oa-components';
 import type { Question } from 'oa-shared';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { logger } from 'src/logger';
 import { Card, Flex, Heading } from 'theme-ui';
+import { Pagination } from '@/components/ui/pagination';
 import { Spinner } from '@/components/ui/spinner';
+import { usePageHref } from '@/hooks/use-page-href';
 import useDrafts from '../common/Drafts/useDraftsSupabase';
 import { ITEMS_PER_PAGE } from './constants';
 import { QuestionListHeader } from './QuestionListHeader';
@@ -24,6 +25,7 @@ export const QuestionListing = () => {
   const [total, setTotal] = useState<number>(0);
 
   const [searchParams, setSearchParams] = useSearchParams();
+  const getPageHref = usePageHref();
   const q = searchParams.get('q') || '';
   const category = searchParams.get('category') || '';
   const sort = searchParams.get('sort') as QuestionSortOption;
@@ -67,12 +69,6 @@ export const QuestionListing = () => {
   const showLoadMore = !isFetching && questions && questions.length > 0 && questions.length < total;
 
   const questionsList = showDrafts ? drafts : questions;
-
-  const updatePageNumber = (value: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('page', value.toString());
-    setSearchParams(params, { replace: true });
-  };
 
   return (
     <Flex
@@ -118,7 +114,7 @@ export const QuestionListing = () => {
         <Flex sx={{ justifyContent: 'center' }}>
           <Pagination
             totalPages={Math.ceil(total / ITEMS_PER_PAGE)}
-            onPageChange={updatePageNumber}
+            getPageHref={getPageHref}
             page={pageNumber}
           />
         </Flex>

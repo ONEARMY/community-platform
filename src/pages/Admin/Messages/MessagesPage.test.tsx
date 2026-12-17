@@ -100,8 +100,8 @@ describe('MessagesPage', () => {
   it('links to the neighbouring pages', () => {
     renderPage([first], 2, 3);
 
-    expect(screen.getByText('Page 2 of 3')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Previous/ })).toHaveAttribute('href', '/?page=1');
-    expect(screen.getByRole('button', { name: /Next/ })).toHaveAttribute('href', '/?page=3');
+    expect(screen.getByLabelText('Go to page 2')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByLabelText('Go to previous page')).toHaveAttribute('href', '/?page=1');
+    expect(screen.getByLabelText('Go to next page')).toHaveAttribute('href', '/?page=3');
   });
 });

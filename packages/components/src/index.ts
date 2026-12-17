@@ -22,8 +22,6 @@ export { ImageInputV2 } from './ImageInput/ImageInputV2';
 export { MultipleImageInput } from './ImageInput/MultipleImageInput';
 export { MemberBadge } from './MemberBadge/MemberBadge';
 export { Modal } from './Modal/Modal';
-export { Pagination } from './Pagination/Pagination';
-export { PaginationIcons } from './PaginationIcons/PaginationIcons';
 export { ReturnPathLink } from './ReturnPathLink/ReturnPathLink';
 export { SearchField } from './SearchField/SearchField';
 export { Select } from './Select/Select';

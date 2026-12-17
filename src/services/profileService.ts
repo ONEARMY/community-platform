@@ -262,6 +262,15 @@ const moderateOrganisation = async (
   }
 };
 
+const convertOrganisationToMember = async (profileId: number) => {
+  const response = await fetch(`/api/admin/organisations/${profileId}/member`, { method: 'PUT' });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || errorData.message || "Couldn't convert to a member");
+  }
+};
+
 export const profileService = {
   get,
   update,
@@ -273,4 +282,5 @@ export const profileService = {
   updateImpact,
   ban,
   moderateOrganisation,
+  convertOrganisationToMember,
 };

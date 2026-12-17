@@ -2,6 +2,7 @@ import {
   BellIcon,
   ChevronRightIcon,
   FlaskConicalIcon,
+  HistoryIcon,
   LibraryIcon,
   MailIcon,
   MapPinIcon,
@@ -62,6 +63,7 @@ const ADMIN_NAV_ITEMS = [
   { label: 'Comments', href: '/admin/comments', icon: MessageSquareIcon },
   { label: 'Messages', href: '/admin/messages', icon: MailIcon },
   { label: 'Notifications', href: '/admin/notifications', icon: BellIcon },
+  { label: 'Audit log', href: '/admin/audit-log', icon: HistoryIcon },
   {
     label: 'Settings',
     icon: SettingsIcon,

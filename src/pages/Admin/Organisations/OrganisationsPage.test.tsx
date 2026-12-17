@@ -1,9 +1,14 @@
 import '@testing-library/jest-dom/vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { profileService } from 'src/services/profileService';
 import { FactoryAdminOrganisation } from 'src/test/factories/profile';
 import { OrganisationsPage } from './OrganisationsPage';
+
+vi.mock('src/services/profileService', () => ({
+  profileService: { convertOrganisationToMember: vi.fn().mockResolvedValue(undefined) },
+}));
 
 const organisations = [
   FactoryAdminOrganisation({
@@ -70,6 +75,20 @@ describe('OrganisationsPage', () => {
 
     expect(await screen.findByText('Moderate Acme Lab')).toBeInTheDocument();
     expect(screen.getByLabelText('Feedback (required)')).toHaveValue('Add a cover photo');
+  });
+
+  it('converts an organisation to a member after confirming', async () => {
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Convert Acme Lab to member' }));
+
+    expect(await screen.findByText('Convert Acme Lab to a member?')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Convert to member action' }));
+
+    await waitFor(() =>
+      expect(profileService.convertOrganisationToMember).toHaveBeenCalledWith(7),
+    );
   });
 
   it('keeps the status filter when paging', () => {

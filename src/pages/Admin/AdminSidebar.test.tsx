@@ -40,6 +40,7 @@ describe('AdminSidebar', () => {
       'Comments',
       'Messages',
       'Notifications',
+      'Audit log',
       'Settings',
     ]);
   });

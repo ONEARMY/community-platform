@@ -36,6 +36,9 @@ import projectKampSpace from '@/assets/images/themes/project-kamp/avatar_space_l
 import fixingFashionLogo from '@/assets/images/themes/fixing-fashion/fixing-fashion-header.png';
 import projectKampLogo from 'packages/components/assets/images/themes/project-kamp/project-kamp-header.png';
 import oneArmyLogo from '../../icons/one-army-logo.svg';
+import { useStorybookTenant } from '../../../../../.storybook/tenants';
+import { AppIcon } from '../../app-icon';
+import { PhoneFrame } from '../../phone-frame';
 
 type Art = { name: string; src: string };
 
@@ -150,4 +153,28 @@ export const NavigationIcons: Story = {
       ]}
     />
   ),
+};
+
+function PhoneWithAppIcon() {
+  const tenant = useStorybookTenant();
+  return (
+    <div className="flex items-end gap-8">
+      <PhoneFrame>
+        <div className="grid w-full grid-cols-3 justify-items-center gap-y-3">
+          <AppIcon />
+          <AppIcon src={tenant.appIcon} name={tenant.name} />
+          <AppIcon />
+          <AppIcon />
+          <AppIcon />
+          <AppIcon />
+        </div>
+      </PhoneFrame>
+      <AppIcon src={tenant.appIcon} name={tenant.name} />
+      <AppIcon />
+    </div>
+  );
+}
+
+export const PhoneAndAppIcons: Story = {
+  render: () => <PhoneWithAppIcon />,
 };

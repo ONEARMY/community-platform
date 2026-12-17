@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   profile: undefined as unknown,
   isComplete: false as boolean | null,
   isRunningAsApp: false,
-  service: { get: vi.fn(), complete: vi.fn(), undo: vi.fn() },
+  service: { get: vi.fn(), complete: vi.fn() },
 }));
 
 vi.mock('@/utils/fireConfetti', () => ({ fireConfetti: vi.fn() }));

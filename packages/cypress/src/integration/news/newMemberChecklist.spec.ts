@@ -36,7 +36,13 @@ describe('[News.NewMemberChecklist]', () => {
 
     cy.step('Completing the profile ticks off the step');
     cy.completeUserProfile(user.username);
-    cy.visit('/news');
+
+    cy.step('Get started in the user menu shows progress and leads to the checklist');
+    cy.toggleUserMenuOn();
+    cy.contains('[data-cy=menu-GetStarted]', '2 of 3 done');
+    cy.toggleUserMenuOff();
+    cy.clickMenuItem(UserMenuItem.GetStarted);
+    cy.url().should('include', '/news');
     cy.get('[data-cy=new-member-checklist]').within(() => {
       cy.contains('[data-cy=checklist-next-step]', 'Next step: Download the app');
       cy.contains('[data-cy=checklist-item-complete]', 'Complete your profile');
@@ -71,24 +77,18 @@ describe('[News.NewMemberChecklist]', () => {
       cy.contains('[data-cy=checklist-next-step]', 'Next step: Download the app');
       cy.get('[role=progressbar]').should('have.attr', 'aria-valuenow', '67');
     });
+    cy.toggleUserMenuOn();
+    cy.contains('[data-cy=menu-GetStarted]', '2 of 3 done');
+    cy.toggleUserMenuOff();
 
-    cy.step('Dismissing the checklist keeps it hidden');
+    cy.step('Marking it complete hides it and Get started for good');
     cy.contains('[data-cy=checklist-done]', "I'm all set up").click();
     cy.get('[data-cy=new-member-checklist]').should('not.exist');
     cy.reload();
     cy.get('[data-cy=news-list-item]').should('be.visible');
     cy.get('[data-cy=new-member-checklist]').should('not.exist');
 
-    cy.step('The user menu brings the checklist back');
     cy.toggleUserMenuOn();
-    cy.contains('[data-cy=menu-GetStarted]', '2 of 3 done');
-    cy.toggleUserMenuOff();
-    cy.clickMenuItem(UserMenuItem.GetStarted);
-    cy.url().should('include', '/news');
-    cy.get('[data-cy=new-member-checklist]').should('be.visible');
-
-    cy.step('Marking it complete again hides it');
-    cy.contains('[data-cy=checklist-done]', "I'm all set up").click();
-    cy.get('[data-cy=new-member-checklist]').should('not.exist');
+    cy.get('[data-cy=menu-GetStarted]').should('not.exist');
   });
 });

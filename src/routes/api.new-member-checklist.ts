@@ -52,7 +52,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
 
   try {
-    if (request.method !== 'POST' && request.method !== 'DELETE') {
+    if (request.method !== 'POST') {
       throw methodNotAllowedError();
     }
 
@@ -63,13 +63,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     }
 
     const profileId = await getProfileId(client);
-    const service = new NewMemberChecklistServiceServer(client);
-
-    if (request.method === 'POST') {
-      await service.complete(profileId, step);
-    } else {
-      await service.undo(profileId, step);
-    }
+    await new NewMemberChecklistServiceServer(client).complete(profileId, step);
 
     return Response.json({}, { headers, status: 200 });
   } catch (error) {

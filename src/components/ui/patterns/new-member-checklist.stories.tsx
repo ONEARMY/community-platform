@@ -13,6 +13,7 @@ import ChevronUp from '../icons/chevron-up.svg?react';
 
 type NewMemberChecklistProps = {
   isProfileComplete: boolean;
+  hasShared: boolean;
   isAppDownloaded: boolean;
 };
 
@@ -20,9 +21,10 @@ const rowClassName = 'flex items-center gap-3 py-2';
 const markerClassName =
   'flex size-6 shrink-0 items-center justify-center rounded-full bg-softblue text-xs';
 
-const getSteps = ({ isProfileComplete, isAppDownloaded }: NewMemberChecklistProps) => [
+const getSteps = ({ isProfileComplete, hasShared, isAppDownloaded }: NewMemberChecklistProps) => [
   { label: 'Create your account', isComplete: true },
   { label: 'Complete your profile', href: '#settings', isComplete: isProfileComplete },
+  { label: 'Share the community', href: '#share', isComplete: hasShared },
   { label: 'Download the app', isComplete: isAppDownloaded },
 ];
 
@@ -173,12 +175,12 @@ function UserMenuEntry(props: NewMemberChecklistProps) {
 const meta = {
   title: 'Patterns/NewMemberChecklist',
   component: NewMemberChecklist,
-  args: { isProfileComplete: false, isAppDownloaded: false },
+  args: { isProfileComplete: false, hasShared: false, isAppDownloaded: false },
   parameters: {
     docs: {
       description: {
         component:
-          'Shows a new member what to do next, with their progress. It sits beside the news list, and above it on small screens. Its steps can be hidden. Some steps are optional: once the required ones are done the member can dismiss it, and once every step is done it goes away by itself. The "Get started" entry at the top of the user menu shows the same progress and links to the checklist, until it is dismissed or done. The download step opens DownloadAppModal, and ticks off when the member says they downloaded it. Mirrors `NewMemberChecklist` and `NewMemberChecklistMenuItem` in `src/pages/News`. Built from Card, Collapsible and Button. The rest of the user menu is left out: it still comes from `theme-ui` and `oa-components`.',
+          'Shows a new member what to do next, with their progress. It sits beside the news list, and above it on small screens. Its steps can be hidden. Some steps are optional: once the required ones are done the member can dismiss it, and once every step is done it goes away by itself. The "Get started" entry at the top of the user menu shows the same progress and links to the checklist, until it is dismissed or done. The share step links to the share page and ticks off once the member shares. The download step opens DownloadAppModal, and ticks off when the member says they downloaded it. Mirrors `NewMemberChecklist` and `NewMemberChecklistMenuItem` in `src/pages/News`. Built from Card, Collapsible and Button. The rest of the user menu is left out: it still comes from `theme-ui` and `oa-components`.',
       },
     },
   },
@@ -191,6 +193,10 @@ export const Default: Story = {};
 
 export const ProfileComplete: Story = {
   args: { isProfileComplete: true },
+};
+
+export const Shared: Story = {
+  args: { isProfileComplete: true, hasShared: true },
 };
 
 export const InUserMenu: Story = {

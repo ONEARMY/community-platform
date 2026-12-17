@@ -645,6 +645,8 @@ const main = async () => {
       news_cta_body: 'Become a member to read every article and support the project.',
       news_cta_image:
         'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/precious-plastic/pp-logo.png',
+      share_message:
+        "I've joined a community of people who share projects, research and ideas. I think you'd love it. Come and have a look!",
       show_impact: true,
       impact_metrics: [
         {

@@ -11,6 +11,7 @@ import { NavLink } from 'react-router';
 import { AuthWrapper } from 'src/common/AuthWrapper';
 import { NewMemberChecklistMenuItem } from 'src/pages/News/NewMemberChecklistMenuItem';
 import type { NavIcon } from 'src/pages/PageList';
+import { pageTitle as sharePageTitle } from 'src/pages/Share/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Avatar, Box, Divider, Flex, Text } from 'theme-ui';
 import { FlagIcon } from '@/components/ui/flag-icon';
@@ -20,6 +21,7 @@ import NavEditProfile from '@/components/ui/icons/nav-edit-profile.svg?react';
 import NavLogout from '@/components/ui/icons/nav-logout.svg?react';
 import NavProfile from '@/components/ui/icons/nav-profile.svg?react';
 import NavSettings from '@/components/ui/icons/nav-settings.svg?react';
+import NavShare from '@/components/ui/icons/nav-share.svg?react';
 import NavSupporter from '@/components/ui/icons/nav-supporter.svg?react';
 import { MemberBadge } from '@/components/ui/member-badge';
 
@@ -164,6 +166,9 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
         <AuthWrapper>
           <RowLink to="/settings/profile" data-cy="menu-EditProfile">
             <RowContent icon={NavEditProfile}>Edit profile</RowContent>
+          </RowLink>
+          <RowLink to="/share" data-cy="menu-Share">
+            <RowContent icon={NavShare}>{sharePageTitle}</RowContent>
           </RowLink>
           <RowLink to="/settings/account" data-cy="menu-Membership">
             <RowContent icon={NavSupporter}>Your membership</RowContent>

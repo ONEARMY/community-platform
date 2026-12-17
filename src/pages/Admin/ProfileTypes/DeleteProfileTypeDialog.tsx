@@ -2,6 +2,7 @@ import type { ProfileType } from 'oa-shared';
 import { useState } from 'react';
 import { useRevalidator } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
+import { adminLabels } from 'src/pages/Admin/labels';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -51,7 +52,7 @@ export function DeleteProfileTypeDialog({ profileType, onOpenChange }: IProps) {
         <DialogHeader>
           <DialogTitle>Delete Profile Type</DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete "{profileType?.name}"? This cannot be undone.
+            {adminLabels.confirmDelete(profileType?.name ?? '')}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

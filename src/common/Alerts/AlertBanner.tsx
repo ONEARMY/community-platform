@@ -1,8 +1,9 @@
-import { Banner, Icon } from 'oa-components';
 import type { Banner as BannerModel } from 'oa-shared';
 import { useEffect, useState } from 'react';
 import { bannerService } from 'src/pages/common/banner.service';
-import { IconButton, Text } from 'theme-ui';
+import { Banner } from '@/components/ui/banner';
+import { Button } from '@/components/ui/button';
+import CloseIcon from '@/components/ui/icons/close.svg?react';
 
 export const AlertBanner = () => {
   const [banner, setBanner] = useState<(BannerModel & { show: boolean }) | null>(null);
@@ -22,9 +23,7 @@ export const AlertBanner = () => {
     fetchBanner();
   }, []);
 
-  const onClose = (
-    e: React.MouseEvent<HTMLButtonElement> | React.KeyboardEvent<HTMLButtonElement>,
-  ) => {
+  const onClose = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
     if (banner) {
@@ -33,40 +32,17 @@ export const AlertBanner = () => {
     }
   };
 
-  const onKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      onClose(e);
-    }
-  };
-
   if (!banner?.text || !banner.show) {
     return null;
   }
 
   const bannerContent = (
-    <Banner
-      variant="accent"
-      sx={{
-        cursor: 'pointer',
-        display: 'flex',
-        alignItems: 'center',
-        position: 'relative',
-        justifyContent: 'space-between',
-        gap: 1,
-      }}
-    >
-      <div style={{ width: '32px' }} />
-      <Text>{banner.text}</Text>
-      <IconButton
-        onClick={onClose}
-        onKeyDown={onKeyDown}
-        sx={{
-          cursor: 'pointer',
-          flexShrink: 0,
-        }}
-      >
-        <Icon glyph="close" />
-      </IconButton>
+    <Banner variant="accent" className="justify-between">
+      <div className="size-8 shrink-0" />
+      <span>{banner.text}</span>
+      <Button variant="ghost" size="icon" aria-label="Close banner" onClick={onClose}>
+        <CloseIcon className="text-black" />
+      </Button>
     </Banner>
   );
 

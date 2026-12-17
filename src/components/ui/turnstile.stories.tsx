@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Turnstile, TURNSTILE_TEST_SITE_KEY } from './turnstile';
 
 const meta: Meta<typeof Turnstile> = {
-  title: 'ui/Turnstile',
+  title: 'Platform/Turnstile',
   component: Turnstile,
   args: {
     siteKey: TURNSTILE_TEST_SITE_KEY,

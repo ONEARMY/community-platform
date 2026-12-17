@@ -6,9 +6,10 @@ import { useToast } from 'src/common/Toast';
 import { TenantContext } from 'src/pages/common/TenantContext';
 import { profileService } from 'src/services/profileService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
-import { Box, Flex, Grid, Heading, Paragraph, Text } from 'theme-ui';
-import { buttons, fields, focusSection, form as formLabels, headings } from '../../labels';
-import { ProfileSection } from '../elements';
+import { Box, Flex, Grid, Paragraph, Text } from 'theme-ui';
+import { Card } from '@/components/ui/card';
+import { buttons, fields } from '../../labels';
+import { SettingsCardHeading } from '../elements';
 import { ProfileTypeRadioField } from '../fields/ProfileTypeRadio.field';
 
 export const FocusSection = observer(() => {
@@ -44,21 +45,21 @@ export const FocusSection = observer(() => {
     const promise = profileService.updateProfileType(selected.id);
 
     toast.promise(promise, {
-      loading: formLabels.focusChanging,
+      loading: 'Updating focus…',
       success: (updated) => {
         profileStore.update(updated);
         profileStore.refresh();
         setIsEditing(false);
-        return formLabels.focusChanged;
+        return 'Profile focus changed.';
       },
       error: (error) => `Error: ${error.message}`,
     });
   };
 
   return (
-    <ProfileSection data-cy="FocusSection">
+    <Card variant="panel" data-cy="FocusSection" className="-mx-2 sm:mx-0">
       <Flex sx={{ flexDirection: 'column', gap: 1 }}>
-        <Heading as="h2">{headings.focus}</Heading>
+        <SettingsCardHeading>Focus</SettingsCardHeading>
         <Paragraph sx={{ color: 'grey', fontSize: 3 }}>
           {fields.activities.description}{' '}
           <a
@@ -88,7 +89,7 @@ export const FocusSection = observer(() => {
         <MemberBadge size={90} profileType={currentType} />
         <Box sx={{ flex: 1, minWidth: '200px' }}>
           <Text sx={{ display: 'block', fontFamily: 'title', fontSize: 1 }}>
-            {focusSection.currentLabel}
+            Current profile type:
           </Text>
           <Text as="p" sx={{ fontSize: 5 }}>
             {currentType.displayName}
@@ -143,6 +144,6 @@ export const FocusSection = observer(() => {
           )}
         />
       )}
-    </ProfileSection>
+    </Card>
   );
 });

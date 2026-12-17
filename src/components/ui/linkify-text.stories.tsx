@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { LinkifyText } from './linkify-text';
 
 const meta: Meta<typeof LinkifyText> = {
-  title: 'ui/LinkifyText',
+  title: 'Platform/LinkifyText',
   component: LinkifyText,
 };
 export default meta;

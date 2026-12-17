@@ -52,7 +52,7 @@ export const ThankYouLoginForm = () => {
       >
         <Flex sx={{ flexDirection: 'column', gap: '20px' }}>
           <Heading as="h2" sx={{ fontSize: '30px' }}>
-            Login to your account
+            Log in to your account
           </Heading>
 
           <Text sx={{ fontSize: '14px', color: 'grey' }}>
@@ -114,7 +114,7 @@ export const ThankYouLoginForm = () => {
 
                 <Text sx={{ fontSize: 1 }}>
                   <a href="/reset-password" style={{ color: 'blue' }}>
-                    Forgot your password?
+                    Forgotten your password?
                   </a>
                 </Text>
               </Flex>
@@ -127,11 +127,11 @@ export const ThankYouLoginForm = () => {
                 disabled={isSubmitting || !password}
                 sx={{ justifyContent: 'center' }}
               >
-                {isSubmitting ? 'Logging in...' : 'Log in'}
+                {isSubmitting ? 'Logging in…' : 'Log in'}
               </Button>
 
               <Text sx={{ fontSize: '14px', color: 'grey' }}>
-                If something is not right, <a href="/contact">contact us</a>.
+                If something's not right, <a href="/contact">contact us</a>.
               </Text>
             </Flex>
           </Box>

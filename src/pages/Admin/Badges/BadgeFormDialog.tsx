@@ -343,7 +343,7 @@ export function BadgeFormDialog({ open, profileBadge, profileBadges, onOpenChang
                 <FieldHint>Editors can limit news articles to holders of this badge.</FieldHint>
               </div>
               {audienceLockReason && (
-                <p className="text-sm text-muted-foreground">{`Locked: ${audienceLockReason}.`}</p>
+                <p className="text-sm text-muted-foreground">Locked: {audienceLockReason}.</p>
               )}
               {errors.isAudience && <p className="text-sm text-destructive">{errors.isAudience}</p>}
             </div>

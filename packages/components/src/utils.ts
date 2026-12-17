@@ -5,8 +5,6 @@ import type {
   Comment,
   News,
   NotificationDisplay,
-  PinProfile,
-  ProfileType,
   Question,
   ResearchItem,
   ResearchUpdate,
@@ -175,38 +173,4 @@ export const fakeResearchUpdate = (
   videoUrl: null,
   title: faker.lorem.words(8),
   ...researchItemOverloads,
-});
-
-export const fakeProfileType = (profileTypeOverLoads: Partial<ProfileType> = {}): ProfileType => ({
-  id: faker.number.int(),
-  description: '',
-  displayName: '',
-  imageUrl: faker.image.avatar(),
-  smallImageUrl: faker.image.avatar(),
-  mapPinName: 'Wants to get started',
-  name: 'Member',
-  order: 0,
-  isSpace: false,
-  ...profileTypeOverLoads,
-});
-
-export const fakePinProfile = (pinProfileOverLoads: Partial<PinProfile> = {}): PinProfile => ({
-  id: faker.number.int(),
-  about: '',
-  country: faker.location.country(),
-  coverImages: null,
-  displayName: faker.person.firstName(),
-  username: faker.internet.username(),
-  photo: {
-    id: faker.string.uuid(),
-    path: faker.image.avatar(),
-    fullPath: faker.image.avatar(),
-    publicUrl: faker.image.avatar(),
-  },
-  type: fakeProfileType(),
-  badges: [],
-  visitorPolicy: null,
-  isContactable: true,
-  lastActive: new Date(),
-  ...pinProfileOverLoads,
 });

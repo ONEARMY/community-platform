@@ -1,6 +1,8 @@
 import type { ActionFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
+import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
+import { ProfileServiceServer } from 'src/services/profileService.server';
 import { StripeAdminService, StripeServiceServer } from 'src/services/stripeService.server';
 import { signInSupporter } from 'src/services/supporterSignIn.server';
 import { methodNotAllowedError } from 'src/utils/httpException';
@@ -44,19 +46,12 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     await stripeAdmin.linkCustomerToAuthUser(stripeCustomerId, signInData.user.id, tenantId);
 
-    // Assign badge based on active subscription's product
     const subscription = await StripeServiceServer.getSubscription(stripeCustomerId);
-    if (subscription) {
-      const productId = subscription.items.data[0]?.price?.product as string;
-      if (productId) {
-        const badgeId = await stripeAdmin.getBadgeIdForProduct(productId);
-        if (badgeId) {
-          await stripeAdmin.assignBadgeForSubscription(signInData.user.id, tenantId, badgeId);
-        }
-      }
-    }
+    await stripeAdmin.assignBadgeForActiveSubscription(subscription, signInData.user.id, tenantId);
 
     const headers = await signInSupporter(request, email);
+    const { client } = createSupabaseServerClient(request);
+    new ProfileServiceServer(client).updateUserActivity(signInData.user.id);
 
     return Response.json({ success: true }, { status: 200, headers });
   } catch (error: any) {

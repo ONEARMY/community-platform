@@ -2,17 +2,20 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Guidelines } from './guidelines';
 
 const meta: Meta<typeof Guidelines> = {
-  title: 'ui/Guidelines',
+  title: 'Platform/Guidelines',
   component: Guidelines,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Use Guidelines next to a create or edit form to show the numbered steps for posting, such as on the research, question, library and news forms.',
+      },
+    },
+  },
   args: {
     title: 'How does it work?',
     steps: [
-      <>
-        Choose a topic you want to research{' '}
-        <span role="img" aria-label="raised-hand">
-          🙌
-        </span>
-      </>,
+      <>Choose what you want to share</>,
       <>
         Read{' '}
         <a
@@ -21,18 +24,10 @@ const meta: Meta<typeof Guidelines> = {
           className="text-info hover:underline"
           href="/academy/guides/research"
         >
-          our guidelines{' '}
-          <span role="img" aria-label="nerd-face">
-            🤓
-          </span>
+          our guidelines
         </a>
       </>,
-      <>
-        Write your introduction{' '}
-        <span role="img" aria-label="archive-box">
-          🗄️
-        </span>
-      </>,
+      <>Prepare your text and images</>,
     ],
   },
 };
@@ -41,3 +36,17 @@ export default meta;
 type Story = StoryObj<typeof Guidelines>;
 
 export const Default: Story = {};
+
+export const LongContent: Story = {
+  args: {
+    steps: [
+      <>Pick a category and who can see it, so the right people hear about it</>,
+      <>Give enough detail for people to help, including what you have already tried</>,
+    ],
+  },
+  render: (args) => (
+    <div className="w-96 max-w-full">
+      <Guidelines {...args} />
+    </div>
+  ),
+};

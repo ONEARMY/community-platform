@@ -11,7 +11,7 @@ import {
 } from './table';
 
 const meta: Meta<typeof Table> = {
-  title: 'ui/Table',
+  title: 'Primitives/Table',
   component: Table,
 };
 export default meta;
@@ -71,6 +71,35 @@ export const WithCaptionAndFooter: Story = {
           <TableCell>{categories.length}</TableCell>
         </TableRow>
       </TableFooter>
+    </Table>
+  ),
+};
+
+export const AllVariants: Story = {
+  render: () => (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Row</TableHead>
+          <TableHead>Default cell</TableHead>
+          <TableHead>Muted cell</TableHead>
+          <TableHead>Strong cell</TableHead>
+          <TableHead>Truncated cell</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {(['default', 'muted'] as const).map((variant) => (
+          <TableRow key={variant} variant={variant}>
+            <TableCell>{variant}</TableCell>
+            <TableCell>Bottles</TableCell>
+            <TableCell variant="muted">Projects</TableCell>
+            <TableCell variant="strong">128</TableCell>
+            <TableCell truncate className="max-w-40">
+              PET bottle recycling machines and the moulds that go with them
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
     </Table>
   ),
 };

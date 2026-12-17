@@ -8,6 +8,21 @@ import { sendMembershipWelcomeEmail } from 'src/services/welcomeEmailService.ser
 import { methodNotAllowedError, validationError } from 'src/utils/httpException';
 import type Stripe from 'stripe';
 
+const syncTierBadge = async (
+  customerId: string,
+  authId: string,
+  tenantId: string,
+  stripeAdmin: StripeAdminService,
+) => {
+  const subscription = await StripeServiceServer.getSubscription(customerId);
+
+  if (subscription?.status === 'active') {
+    await stripeAdmin.assignBadgeForActiveSubscription(subscription, authId, tenantId);
+  } else {
+    await stripeAdmin.removeTierBadges(authId, tenantId);
+  }
+};
+
 export const action = async ({ request }: ActionFunctionArgs) => {
   if (request.method !== 'POST') {
     throw methodNotAllowedError();
@@ -60,26 +75,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
           break;
         }
 
-        if (tenantId && isActive) {
-          const productId = subscription.items.data[0]?.price?.product as string;
-          if (!productId) {
-            logger.warn(
-              `Subscription ${subscription.id} has no product, so Stripe customer ${customerId} did not get a badge.`,
-            );
-            break;
-          }
-
-          const badgeId = await stripeAdmin.getBadgeIdForProduct(productId);
-          if (!badgeId) {
-            logger.warn(
-              `No badge is linked to Stripe product ${productId}, so subscription ${subscription.id} did not get a badge. Link the product to a badge in Admin > Badges.`,
-            );
-            break;
-          }
-
-          await stripeAdmin.assignBadgeForSubscription(authId, tenantId, badgeId);
-        } else if (tenantId && !(await StripeServiceServer.getSubscription(customerId))) {
-          await stripeAdmin.removeTierBadges(authId, tenantId);
+        if (tenantId) {
+          await syncTierBadge(customerId, authId, tenantId, stripeAdmin);
         }
         break;
       }
@@ -99,8 +96,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
           break;
         }
 
-        if (tenantId && !(await StripeServiceServer.getSubscription(customerId))) {
-          await stripeAdmin.removeTierBadges(authId, tenantId);
+        if (tenantId) {
+          await syncTierBadge(customerId, authId, tenantId, stripeAdmin);
         }
         break;
       }

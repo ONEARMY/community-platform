@@ -12,10 +12,6 @@ vi.mock('src/stores/Profile/profile.store', () => ({
   useProfileStore: mockUseProfileStore,
 }));
 
-vi.mock('oa-components', () => ({
-  Banner: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}));
-
 const renderWith = (moderation: Moderation | null, hasProfile = true) => {
   mockUseProfileStore.mockReturnValue({ profile: hasProfile ? { moderation } : null });
   return render(
@@ -35,7 +31,7 @@ describe('AlertOrganisationModeration', () => {
     const { container } = renderWith('awaiting-moderation');
 
     expect(banner(container)).toBeInTheDocument();
-    expect(container.textContent).toContain('not visible to others');
+    expect(container.textContent).toContain("Your organisation application is being reviewed. Until it's approved, only you can see your profile.");
   });
 
   it('warns while changes have been requested', () => {

@@ -11,7 +11,7 @@ addons.setConfig({
   theme: create({
     base: 'light',
     brandTitle: 'Platform UI (shadcn/Base UI)',
-    brandUrl: 'https://onearmy.earth',
+    brandUrl: 'https://storybook.onearmy.earth',
   }),
   selectedPanel: undefined,
   initialActive: 'sidebar',

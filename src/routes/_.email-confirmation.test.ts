@@ -1,3 +1,4 @@
+import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { OrganisationApplicationsServiceServer } from 'src/services/organisationApplicationsService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
@@ -134,7 +135,7 @@ describe('email-confirmation — expired link', () => {
     const res = await runAction('http://localhost/email-confirmation?token=expired');
 
     expect(res.init?.status).toBe(400);
-    expect(res.data).toEqual({ error: 'Your link has expired or is invalid', canResend: true });
+    expect(res.data).toEqual({ error: 'This link has expired. Ask for a new one below.', canResend: true });
     expect(resend).not.toHaveBeenCalled();
   });
 
@@ -179,7 +180,7 @@ describe('email-confirmation — expired link', () => {
 
     expect(res.init?.status).toBe(400);
     expect(res.data).toEqual({
-      error: 'Please wait a minute before requesting another link.',
+      error: FRIENDLY_MESSAGES['auth/resend-rate-limited'],
       canResend: true,
     });
   });
@@ -190,7 +191,7 @@ describe('email-confirmation — expired link', () => {
     const res = await runAction('http://localhost/email-confirmation?token=expired', resendFields);
 
     expect(res.data).toEqual({
-      error: "We couldn't send a new link right now. Please try again in a moment.",
+      error: FRIENDLY_MESSAGES['auth/resend-failed'],
       canResend: true,
     });
   });

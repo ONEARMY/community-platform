@@ -54,10 +54,10 @@ describe('BanUserButton', () => {
     expect(button).toHaveAttribute('aria-disabled', 'true');
 
     await user.tab();
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Cannot ban your own profile');
+    expect(await screen.findByRole('tooltip')).toHaveTextContent("You can't ban your own profile");
 
     await user.click(button);
-    expect(screen.queryByText('Ban User - This action will:')).not.toBeInTheDocument();
+    expect(screen.queryByText('Ban this user?')).not.toBeInTheDocument();
   });
 
   it('should not render when user lacks permission', () => {
@@ -153,7 +153,7 @@ describe('BanUserButton', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('Confirm.modal: Modal')).toBeInTheDocument();
-      expect(screen.getByText(/Ban User - This action will:/)).toBeInTheDocument();
+      expect(screen.getByText('Ban this user?')).toBeInTheDocument();
     });
   });
 
@@ -229,6 +229,47 @@ describe('BanUserButton', () => {
         expect.objectContaining({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+        }),
+      );
+    });
+  });
+
+  it('should only delete the content left checked', async () => {
+    const user = userEvent.setup();
+    const currentUser = FactoryUser({
+      username: 'admin',
+      roles: [UserRole.ADMIN],
+    });
+
+    const targetUser = FactoryUser({
+      id: 123,
+      username: 'regularuser',
+      roles: [],
+    });
+
+    mockUseProfileStore.mockReturnValue({
+      profile: currentUser,
+      isUserAuthorized: vi.fn().mockReturnValue(true),
+    });
+
+    (global.fetch as any).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ success: true }),
+    });
+
+    render(<BanUserButton profile={targetUser as any} />);
+
+    await user.click(screen.getByTestId('BanUserButton'));
+    await user.click(screen.getByRole('checkbox', { name: 'Comments' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Profile' }));
+    await user.click(screen.getByTestId('Confirm.modal: Checkbox'));
+    await user.click(screen.getByTestId('Confirm.modal: Confirm'));
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith(
+        '/api/profile/123/ban',
+        expect.objectContaining({
+          body: JSON.stringify({ toDelete: ['projects', 'questions', 'research', 'news'] }),
         }),
       );
     });

@@ -1,4 +1,35 @@
-export const drafts = {
-  myDrafts: 'My Drafts',
-  backToList: 'Back to list',
+export const notifications = {
+  heading: 'Notifications',
+};
+
+export const draftToasts = {
+  saving: 'Saving draft…',
+  saved: 'Draft saved.',
+  view: 'View draft',
+};
+
+export const commentLabels = {
+  deleteConfirm: "Delete this comment? This can't be undone.",
+  showActions: 'Show actions',
+  copyLink: 'Copy link',
+  edit: 'Edit',
+  delete: 'Delete',
+};
+
+export const navLabels = {
+  main: 'Main',
+};
+
+export const postingGuidelinesLabels = {
+  title: 'How does it work?',
+};
+
+export const contentLabels = {
+  edit: 'Edit',
+  cancel: 'Cancel',
+  close: 'Close',
+  delete: 'Delete',
+  markedForDeletion: 'Marked for deletion',
+  sort: 'Sort',
+  supportAuthor: 'Support the author',
 };

@@ -3,6 +3,7 @@ import type { ActionFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
 import { MESSAGE_MAX_CHARACTERS, MESSAGE_MIN_CHARACTERS } from 'src/pages/User/constants';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { ProfileServiceServer } from 'src/services/profileService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { isContactable } from 'src/utils/helpers';
 import {
@@ -25,7 +26,6 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     const data = {
       to: formData.get('to') as string,
       message: formData.get('message') as string,
-      name: formData.has('name') ? (formData.get('name') as string) : undefined,
     };
 
     const claims = await client.auth.getClaims();
@@ -124,7 +124,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         text={data.message}
         receiverName={data.to}
         messengerEmailAddress={claims.data.claims.email as string}
-        messengerName={data.name}
+        messengerName={messenger.display_name || messenger.username}
         messengerUsername={messenger.username}
       />
     );
@@ -139,6 +139,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     if (sendResult.error) {
       throw sendResult.error;
     }
+
+    new ProfileServiceServer(client).updateUserActivity(claims.data.claims.sub);
 
     return Response.json(null, { headers, status: 201 });
   } catch (error) {

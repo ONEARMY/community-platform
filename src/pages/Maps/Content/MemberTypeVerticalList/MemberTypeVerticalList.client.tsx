@@ -1,6 +1,8 @@
-import { CardButton, MemberBadge, VerticalList } from 'oa-components';
+import { MemberBadge } from 'oa-components';
 import { useContext } from 'react';
 import { Text } from 'theme-ui';
+import { CardButton } from '@/components/ui/card-button';
+import { VerticalList } from '@/components/ui/vertical-list.client';
 
 import { MapContext } from '../../MapContext';
 
@@ -23,25 +25,10 @@ export const MemberTypeList = () => {
             title={profileType.displayName}
             key={index}
             onClick={() => mapState.toggleActiveProfileTypeFilter?.(profileType.name)}
-            extrastyles={{
-              background: 'none',
-              flexDirection: 'column',
-              minWidth: '130px',
-              marginX: 1,
-              paddingY: 2,
-              textAlign: 'center',
-              width: '130px',
-              ...(isSelected
-                ? {
-                    borderColor: 'green',
-                    ':hover': { borderColor: 'green' },
-                  }
-                : {
-                    borderColor: 'background',
-                    ':hover': { borderColor: 'background' },
-                  }),
-            }}
+            variant="profileType"
             isSelected={isSelected}
+            isActive={isSelected}
+            className="mx-1 w-26 min-w-26"
           >
             <MemberBadge size={40} profileType={profileType} />
             <Text variant="quiet" sx={{ fontSize: 1 }}>

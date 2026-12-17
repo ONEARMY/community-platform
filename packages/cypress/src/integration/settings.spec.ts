@@ -28,8 +28,8 @@ describe('[Settings]', () => {
   it('[Cancel edit profile and get confirmation]', () => {
     cy.signIn(settings_member_new.email, settings_member_new.password);
 
-    cy.step('Go to User Settings');
-    cy.clickMenuItem(UserMenuItem.Settings);
+    cy.step('Go to Edit profile');
+    cy.clickMenuItem(UserMenuItem.EditProfile);
     cy.url().should('include', '/settings');
     cy.get('[data-cy=displayName').clear().type('Wrong user');
 
@@ -49,7 +49,6 @@ describe('[Settings]', () => {
     const description = "I'm a very active member";
     const profileType = 'member';
     const tag = ['Product Design', 'Accounting'];
-    const website = 'https://social.network';
 
     cy.step('Incomplete profile banner visible when logged out');
     cy.get('[data-cy=notificationBanner]').should('not.exist');
@@ -85,11 +84,9 @@ describe('[Settings]', () => {
       displayName,
       country,
       description,
-      website,
     });
     cy.selectTag(tag[0], '[data-cy=profile-tag-select]');
     cy.selectTag(tag[1], '[data-cy=profile-tag-select]');
-    cy.get(`[data-cy="country:${countryCode}"]`);
 
     cy.step('Errors if trying to upload invalid image');
     cy.get(`[data-cy=userImage]`).find(':file').selectFile(`src/fixtures/files/Example.pdf`, { force: true });
@@ -126,12 +123,12 @@ describe('[Settings]', () => {
     cy.get('[data-cy=EditYourProfile]').click({ force: true });
     cy.get('[data-cy="tab-Map"]').click();
     cy.get('[data-cy=descriptionMember]').should('be.visible');
-    cy.contains('No map pin currently saved');
+    cy.contains('No map pin yet');
     cy.get('[data-cy=IncompleteProfileTextDisplay]').should('not.exist');
     cy.get('[data-cy=complete-profile-button]').should('not.exist');
     cy.fillSettingMapPin(mapDetails);
     cy.get('[data-cy=save-map-pin]').click();
-    cy.contains('Map pin saved!');
+    cy.contains('Map pin saved.');
     cy.contains('Your current map pin is here:');
     cy.contains(locationStub.country);
 
@@ -140,7 +137,7 @@ describe('[Settings]', () => {
     cy.get('[data-cy="tab-Map"]').click();
     cy.get('[data-cy=remove-map-pin]').click();
     cy.get('[data-cy="Confirm.modal: Confirm"]').click();
-    cy.contains('No map pin currently saved');
+    cy.contains('No map pin yet');
     cy.get('[data-cy="tab-Profile"]').click();
     cy.get('[data-cy=country-dropdown]').should('be.visible');
   });
@@ -187,13 +184,14 @@ describe('[Settings]', () => {
     cy.contains(tag);
     cy.get(`[data-cy="MemberBadge-${profileType}"]`);
     cy.get('[data-cy="userImage"]').should('have.attr', 'src').and('include', userImage);
-    cy.get('[data-cy="active-image"]').should('have.attr', 'src').and('include', coverImage);
+    cy.get('[data-cy="profile-cover-image"]').should('have.attr', 'src').and('include', coverImage);
 
-    cy.step('Updated settings display on contact tab');
-    cy.get('[data-cy="contact-tab"]').click({ force: true });
-    cy.get('[data-cy="contact-tab"]').click({ force: true });
-    cy.contains(`Other users are able to contact you`);
     cy.get('[data-cy="profile-website"]').should('have.attr', 'href', website);
+
+    cy.step('Own contact button explains that others can contact you');
+    cy.get('[data-cy=SendMessageButton]').click();
+    cy.contains('People can contact you');
+    cy.closeDialog();
   });
 });
 
@@ -265,27 +263,29 @@ describe('[Precious Plastic]', () => {
     cy.contains(displayName);
     cy.contains(description);
     cy.contains(tag);
-    cy.get('[data-cy="ImpactTab"]').should('not.exist');
+    cy.get('[data-cy="ImpactPanel"]').contains('a', 'Add impact data');
     cy.get(`[data-cy="MemberBadge-${profileType}"]`);
     cy.get('[data-cy="userImage"]').should('have.attr', 'src').and('include', userImage);
-    cy.get('[data-cy="active-image"]').should('have.attr', 'src').and('include', coverImage);
+    cy.get('[data-cy="profile-cover-image"]').should('have.attr', 'src').and('include', coverImage);
 
     cy.step('Can see visitor policy');
     cy.get('[data-cy=tag-openToVisitors]').contains(visitorType).click();
     cy.get('[data-cy=VisitorModal]').contains(visitorDetails);
-    cy.get('[data-cy="close"]').click();
+    cy.closeDialog();
 
     cy.step('Set and display impact data');
     cy.visit('/settings');
     cy.setSettingImpactData(2022, impactFields);
     cy.visit(`u/${user.username}`);
-    cy.get('[data-cy="ImpactTab"]').click();
 
-    // From visibleImpactFields above
-    cy.contains('5 Kg of plastic recycled');
-    cy.contains('USD 10,003 revenue');
-    cy.contains('7 full time employees');
-    cy.contains('28 volunteers');
+    cy.get('[data-cy=ImpactPanel]').within(() => {
+      cy.get('[data-cy=ImpactTile-plastic]').contains('5 kg');
+      cy.get('[data-cy=ImpactTile-employees]').contains('7 people');
+      cy.get('[data-cy=ImpactTile-machines]').should('not.exist');
+      cy.contains('button', 'Per year').click();
+      cy.contains('td', '10,003 USD');
+      cy.contains('td', '28 people');
+    });
 
     cy.step('Can remove visitor policy');
     cy.visit('/settings');
@@ -322,7 +322,7 @@ describe('[Account subscription]', () => {
     cy.step('Clicking Manage subscription shows the redirecting state');
     cy.get('[data-cy=manage-subscription]').should('contain', 'Manage subscription').click();
     cy.get('[data-cy=manage-subscription]')
-      .should('contain', 'Redirecting...')
+      .should('contain', 'Redirecting…')
       .and('be.disabled');
 
     cy.step('Returning via the back/forward cache resets the button');

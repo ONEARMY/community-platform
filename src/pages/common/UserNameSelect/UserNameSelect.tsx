@@ -64,7 +64,7 @@ export const UserNameSelect = (props: IProps) => {
         onInputChange={setInputValue}
         isClearable={true}
         isMulti={true}
-        noOptionsMessage={(i) => (i.inputValue ? 'Not found' : 'Search users')}
+        noOptionsMessage={(i) => (i.inputValue ? 'No one found' : 'Search for people')}
       />
     </FieldContainer>
   );

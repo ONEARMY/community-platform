@@ -36,10 +36,10 @@ export const NewsPreviewEmailButton = (props: IProps) => {
     );
 
     toast.promise(promise, {
-      loading: 'Sending preview news email',
+      loading: 'Sending preview email…',
       success: () => {
         return {
-          message: 'Preview news email sent',
+          message: 'Preview email sent.',
         };
       },
       error: (error) => {

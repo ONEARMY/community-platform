@@ -58,7 +58,7 @@ describe('[Research]', () => {
       cy.get('[data-cy=create]:visible').click();
 
       cy.step('Warn if title is identical to an existing one');
-      cy.contains('Start your Research');
+      cy.contains('Start your research');
 
       cy.step('Cannot be published when empty');
       cy.get('[data-cy=submit]').should('be.visible').click();
@@ -83,8 +83,7 @@ describe('[Research]', () => {
 
       cy.step('Drafted Research should not appear on users profile');
       cy.visit('/u/' + admin.displayName);
-      cy.get('[data-testid=research-stat]').should('not.exist');
-      cy.get('[data-cy=ContribTab]').should('not.exist');
+      cy.get('[data-testid="research-contributions"]').should('not.exist');
 
       cy.visit(`/research/${initialExpectedSlug}`);
       cy.get('[data-cy=edit]').click();
@@ -117,8 +116,6 @@ describe('[Research]', () => {
 
       cy.step('Published Research should appear on users profile');
       cy.visit('/u/' + admin.displayName);
-      cy.get('[data-testid=research-stat]').should('exist');
-      cy.get('[data-cy=ContribTab]').click();
       cy.get('[data-testid="research-contributions"]').within(() => {
         cy.contains(expected.title);
         cy.get(`[data-cy="UserDocumentItem: coverImage for ${expected.title}"]`);
@@ -216,7 +213,7 @@ describe('[Research]', () => {
 
       cy.step('Create a research article with image');
       cy.visit('/research/create');
-      cy.contains('Start your Research');
+      cy.contains('Start your research');
       cy.get('[data-cy=intro-title').clear().type(title).blur();
       cy.get('[data-cy=intro-description]').clear().type(description).blur();
       cy.get('[data-cy=image-input]').find(':file').selectFile('src/fixtures/images/howto-step-pic1.jpg', { force: true });
@@ -372,7 +369,7 @@ describe('[Research]', () => {
       cy.step('Another user creates a research article');
       cy.signIn(researcher.email, researcher.password);
       cy.visit('/research/create');
-      cy.contains('Start your Research');
+      cy.contains('Start your research');
       cy.get('[data-cy=intro-title]').clear().type(title).blur();
       cy.get('[data-cy=intro-description]').clear().type('Written by someone other than the admin').blur();
       cy.get('[data-cy=image-input]').find(':file').selectFile('src/fixtures/images/howto-step-pic1.jpg', { force: true });
@@ -421,7 +418,7 @@ describe('[Research]', () => {
 
       cy.step('Create research article');
       cy.visit('/research/create');
-      cy.contains('Start your Research');
+      cy.contains('Start your research');
       cy.get('[data-cy=intro-title').clear().type(researchTitle).blur();
       cy.get('[data-cy=intro-description]').clear().type('Research description').blur();
       cy.get('[data-cy=image-input]').find(':file').selectFile('src/fixtures/images/howto-step-pic1.jpg', { force: true });

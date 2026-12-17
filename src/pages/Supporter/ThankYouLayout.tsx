@@ -4,6 +4,7 @@ import projectKampLogo from 'packages/components/assets/images/themes/project-ka
 import type { ReactNode } from 'react';
 import thankYouDefault from 'src/assets/images/thank-you-lg.webp';
 import fixingFashionLogo from 'src/assets/images/themes/fixing-fashion/fixing-fashion-header.png';
+import { thankYouLabels } from 'src/pages/Supporter/labels';
 import { Flex, Image, Text } from 'theme-ui';
 import { useSupporterContext } from './SupporterContext';
 
@@ -34,7 +35,7 @@ export const ThankYouLayout = ({ children }: { children: ReactNode }) => {
       >
         <Image
           src={thankYouImageUrl || thankYouDefault}
-          alt="Thank you for your support"
+          alt={thankYouLabels.image}
           sx={{ maxWidth: '100%' }}
         />
       </Flex>
@@ -107,8 +108,8 @@ export const ThankYouLayout = ({ children }: { children: ReactNode }) => {
             >
               One Army
             </a>
-            . Use the same account for Precious Plastic, Project Kamp, and all the One Army
-            community platforms.
+            . Use the same account for Precious Plastic, Project Kamp and all the One Army community
+            platforms.
           </Text>
         </Flex>
       </Flex>

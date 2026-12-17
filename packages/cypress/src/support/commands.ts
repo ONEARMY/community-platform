@@ -14,6 +14,8 @@ declare global {
       clearNotifications(): Chainable<void>;
       expectNewNotification(notification: ExpectedNewNotification): Chainable<void>;
       expectNoNewNotification(): Chainable<void>;
+      expectNoNotificationContaining(content: string): Chainable<void>;
+      expectListedItemCount(table: 'projects' | 'questions' | 'research'): Chainable<void>;
       expectToast(text: string): Chainable<void>;
       interceptAddressSearchFetch(addressResponse): Chainable<void>;
       interceptAddressReverseFetch(addressResponse): Chainable<void>;
@@ -50,6 +52,14 @@ Cypress.Commands.add('step', (message: string) => {
   Cypress.log({
     displayName: 'step',
     message: [`**${message}**`],
+  });
+});
+
+Cypress.Commands.add('expectListedItemCount', (table) => {
+  Cypress.log({ displayName: 'expectListedItemCount', message: `Expect the ${table} item count` });
+
+  cy.task<number>('countListedItems', table, { log: false }).then((count) => {
+    cy.contains(new RegExp(`\\b${count} items?\\b`), { log: false });
   });
 });
 
@@ -162,4 +172,13 @@ Cypress.Commands.add('waitForUnreadNotification', () => {
 
 Cypress.Commands.add('expectNoNewNotification', () => {
   cy.get('[data-cy=notifications-no-new-messages]').first();
+});
+
+Cypress.Commands.add('expectNoNotificationContaining', (content: string) => {
+  Cypress.log({ displayName: 'NOTIFICATION', message: `None mention "${content}"` });
+
+  openNotifications();
+  cy.get('[data-testid=NotificationListSupabase-ShowAll]', { log: false }).click({ log: false });
+  cy.get('[data-cy=NotificationListSupabase] [data-slot=skeleton]', { log: false }).should('not.exist');
+  cy.get('[data-cy=NotificationListSupabase]', { log: false }).should('not.contain', content);
 });

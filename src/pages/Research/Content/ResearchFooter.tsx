@@ -1,14 +1,16 @@
 import { observer } from 'mobx-react';
-import { ContentStatistics, FollowButton } from 'oa-components';
+import { ContentStatistics } from 'oa-components';
 import { PremiumTier, type ResearchItem } from 'oa-shared';
 import { ClientOnly } from 'remix-utils/client-only';
 import { userHasPremiumTier } from 'src/common/PremiumTierWrapper';
+import { researchPageLabels } from 'src/pages/Research/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useSubscription } from 'src/stores/Subscription/useSubscription';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
 import { buildStatisticsLabel } from 'src/utils/helpers';
 import { createUsefulStatistic } from 'src/utils/statistics';
 import { Flex } from 'theme-ui';
+import { FollowButton } from '@/components/ui/follow-button';
 import { UsefulButton } from '@/components/ui/useful-button';
 
 type ResearchFooterProps = {
@@ -47,8 +49,8 @@ const ResearchFooter = observer(({ research }: ResearchFooterProps) => {
                 isFollowing={isSubscribed}
                 isLoggedIn={!!profile}
                 onFollowClick={toggleSubscription}
-                tooltipFollow="Follow to be notified about new updates"
-                tooltipUnfollow="Unfollow to stop being notified about new updates"
+                tooltipFollow={researchPageLabels.followUpdates}
+                tooltipUnfollow={researchPageLabels.unfollowUpdates}
               />
             </>
           )}

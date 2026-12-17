@@ -175,7 +175,7 @@ describe('[Library]', () => {
       cy.fillIntroTitle(`qwerty ${randomId}`);
 
       cy.get('[data-cy=draft]').click();
-      cy.contains('Draft saved!').should('be.visible');
+      cy.contains('Draft saved.').should('be.visible');
       cy.visitToastLink('View draft');
 
       const firstSlug = `/library/qwerty-${randomId}`;
@@ -184,8 +184,7 @@ describe('[Library]', () => {
 
       cy.step("Drafted project should not appear on user's profile");
       cy.visit('/u/' + creator.displayName);
-      cy.get('[data-testid=library-stat]').should('not.exist');
-      cy.get('[data-cy=ContribTab]').should('not.exist');
+      cy.get('[data-testid="library-contributions"]').should('not.exist');
 
       cy.step('Back to completing the project');
       cy.visit(firstSlug);
@@ -244,7 +243,7 @@ describe('[Library]', () => {
       cy.get('[data-cy=category]').should('contain', category);
       cy.get('[data-cy=difficulty-level]').should('contain', difficulty_level);
 
-      cy.get('[data-cy=follow-button]').first().should('contain', 'Following Comments');
+      cy.get('[data-cy=follow-button]').first().should('contain', 'Following comments');
 
       steps.forEach((step, index) => {
         cy.get(`[data-cy=step_${index + 1}]`)
@@ -262,8 +261,6 @@ describe('[Library]', () => {
       // Won't show on profile yet as project needs admin approval
       // cy.step('Published project should appear on users profile')
       // cy.visit('/u/' + creator.displayName)
-      // cy.get('[data-testid=library-stat]').contains('1')
-      // cy.get('[data-cy=ContribTab]').click()
       // cy.get('[data-cy="library-contributions"]').should('be.visible')
     });
 

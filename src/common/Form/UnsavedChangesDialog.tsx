@@ -1,8 +1,6 @@
 import { useBlocker } from 'react-router';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 
-const CONFIRM_DIALOG_MSG = 'You have unsaved changes. Are you sure you want to leave this page?';
-
 /**
  * When places inside a react-final-form <Form> element watches for form pristine/dirty
  * change and handles router and window confirmation if form contains changes
@@ -19,8 +17,8 @@ export const UnsavedChangesDialog = ({ hasChanges }: IProps) => {
   return (
     <ConfirmModal
       isOpen={blocker.state === 'blocked'}
-      message={CONFIRM_DIALOG_MSG}
-      confirmButtonText="Yes"
+      message="You have unsaved changes. Leave this page anyway?"
+      confirmButtonText="Leave"
       handleCancel={() => blocker.reset && blocker.reset()}
       handleConfirm={() => blocker.proceed && blocker.proceed()}
     />

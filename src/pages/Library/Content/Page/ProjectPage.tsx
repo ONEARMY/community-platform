@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react';
-import { Button, UserEngagementWrapper } from 'oa-components';
+import { Button } from 'oa-components';
 import type { Project, ProjectStep } from 'oa-shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
@@ -8,7 +8,8 @@ import { trackEvent } from 'src/common/Analytics';
 import { DonationRequestModalContainer } from 'src/common/DonationRequestModalContainer';
 import PageHeader from 'src/common/PageHeader';
 import { Breadcrumbs } from 'src/pages/common/Breadcrumbs/Breadcrumbs';
-import { CommentSectionSupabase } from 'src/pages/common/CommentsSupabase/CommentSectionSupabase';
+import { CommentSection } from 'src/pages/common/Comments/CommentSection';
+import { contentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
 import { hasAdminRights } from 'src/utils/helpers';
@@ -66,7 +67,7 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
           isEditable && (
             <Link to={'/library/' + item.slug + '/edit'} data-cy="edit">
               <Button type="button" variant="primary">
-                Edit
+                {contentLabels.edit}
               </Button>
             </Link>
           )
@@ -101,7 +102,7 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
       </Flex>
       <ClientOnly fallback={<></>}>
         {() => (
-          <UserEngagementWrapper>
+          <div className="speech-bubble flex flex-col mt-4 pt-6 pb-8 max-desktop-nav:mt-2 max-desktop-nav:pt-5 max-desktop-nav:pb-1 max-sm:mt-1 max-sm:pt-4">
             <ArticleCallToAction author={item.author!}>
               <Button
                 type="button"
@@ -149,13 +150,13 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
                       setIsDonationModalOpen(true);
                     }}
                   >
-                    Support the author
+                    {contentLabels.supportAuthor}
                   </Button>
                 </>
               )}
             </ArticleCallToAction>
             <Card sx={engagementCardSx}>
-              <CommentSectionSupabase
+              <CommentSection
                 authors={item.author?.id ? [item.author?.id] : []}
                 sourceId={item.id}
                 sourceType="projects"
@@ -165,7 +166,7 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
             <Card id="remakes" ref={remakesCardRef} sx={engagementCardSx}>
               <RemakesSection key={item.id} project={item} onRemakeCountChange={setRemakeCount} />
             </Card>
-          </UserEngagementWrapper>
+          </div>
         )}
       </ClientOnly>
     </>

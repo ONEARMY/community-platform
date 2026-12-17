@@ -7,6 +7,7 @@ import DifficultyLevel from 'src/assets/icons/icon-difficulty-level.svg';
 import TimeNeeded from 'src/assets/icons/icon-time-needed.svg';
 import { DownloadWrapper } from 'src/common/DownloadWrapper';
 import { userHasPremiumTier } from 'src/common/PremiumTierWrapper';
+import { contentLabels } from 'src/pages/common/labels';
 import { buildStatisticsLabel, capitalizeFirstLetter, hasAdminRights } from 'src/utils/helpers';
 import { MODERATION_BADGE_VARIANTS } from 'src/utils/moderation';
 import { createUsefulStatistic } from 'src/utils/statistics';
@@ -67,13 +68,13 @@ export const LibraryDescription = ({
         >
           {item.deleted && (
             <Text color="red" pl={2} mb={2} data-cy="how-to-deleted">
-              * Marked for deletion
+              * {contentLabels.markedForDeletion}
             </Text>
           )}
 
           {showFeedback && (
             <Alert variant="info" className="text-left" data-cy="moderationFeedback">
-              <AlertTitle size="lg">Moderator Feedback</AlertTitle>
+              <AlertTitle size="lg">Moderator feedback</AlertTitle>
               <AlertDescription size="sm">{item.moderationFeedback}</AlertDescription>
             </Alert>
           )}
@@ -192,7 +193,7 @@ export const LibraryDescription = ({
                     width: '100%',
                   }}
                   crossOrigin=""
-                  alt="project cover image"
+                  alt="Project cover image"
                 />
               )}
             </Box>

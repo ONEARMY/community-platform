@@ -1,8 +1,6 @@
 import { faker } from '@faker-js/faker';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-
-import { guidance } from '../../labels';
 import { LibraryCategoryGuidance } from './LibraryCategoryGuidance';
 import { LibraryFormProvider } from './LibraryFormProvider';
 
@@ -25,7 +23,7 @@ describe('LibraryCategoryGuidance', () => {
       </LibraryFormProvider>,
     );
 
-    const guidanceFirstLine = guidance.moulds.main.slice(0, 40);
+    const guidanceFirstLine = 'Cover image should show the fully built mould<br/>Steps we suggest: <ol><li>Explain the mould</li><li>Mention tools required</li><li>Challenges producing the mould</li><li>Explain how to use the mould</li><li>Tips & tricks</li><li>Show the final product</li><li>Link to the Bazar if you sell it there</li></ol>'.slice(0, 40);
 
     await screen.findByText(guidanceFirstLine, { exact: false });
   });

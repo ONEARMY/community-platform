@@ -12,15 +12,17 @@ import DraftButton from 'src/pages/common/Drafts/DraftButton';
 import { ListHeader } from 'src/pages/common/Layout/ListHeader';
 import type { FilterSection } from 'src/pages/common/Layout/MobileSortModal';
 import { MobileSortModal } from 'src/pages/common/Layout/MobileSortModal';
+import { contentLabels } from 'src/pages/common/labels';
 import { TenantContext } from 'src/pages/common/TenantContext';
 import { categoryService } from 'src/services/categoryService';
 import { Box, Button, Flex } from 'theme-ui';
 import { useDebouncedCallback } from 'use-debounce';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { listing } from '../labels';
 import type { ResearchSortOption } from '../ResearchSortOptions';
 import { ResearchSortOptions } from '../ResearchSortOptions';
 import { ResearchSearchParams } from './ResearchSearchParams';
+
+const CREATE = 'Add research';
 
 interface IProps {
   itemCount?: number;
@@ -31,7 +33,7 @@ interface IProps {
 
 const researchStatusOptions: { label: string; value: ResearchStatus | '' }[] = [
   { label: 'All', value: '' },
-  { label: 'In Progress', value: 'in-progress' },
+  { label: 'In progress', value: 'in-progress' },
   { label: 'Completed', value: 'complete' },
 ];
 
@@ -174,10 +176,10 @@ export const ResearchFilterHeader = (props: IProps) => {
           <Tooltip>
             <TooltipTrigger render={<Link to="/settings" />}>
               <Button type="button" variant="disabled" data-cy="complete-profile-research">
-                {listing.create}
+                {CREATE}
               </Button>
             </TooltipTrigger>
-            <TooltipContent>{listing.incompleteProfile}</TooltipContent>
+            <TooltipContent>Complete your profile to add your research</TooltipContent>
           </Tooltip>
         </AuthWrapper>
       }
@@ -191,7 +193,7 @@ export const ResearchFilterHeader = (props: IProps) => {
             />
             <Link to="/research/create">
               <Button type="button" variant="primary" data-cy="create">
-                {listing.create}
+                {CREATE}
               </Button>
             </Link>
           </Flex>
@@ -202,7 +204,7 @@ export const ResearchFilterHeader = (props: IProps) => {
           (Array.isArray(createResearchRoles) && createResearchRoles.length === 0)) && (
           <ReturnPathLink to="/sign-up">
             <Button type="button" variant="primary" data-cy="sign-up">
-              {listing.create}
+              {CREATE}
             </Button>
           </ReturnPathLink>
         )
@@ -235,7 +237,7 @@ export const ResearchFilterHeader = (props: IProps) => {
         <FieldContainer>
           <Select
             options={ResearchSortOptions.toArray(!!q)}
-            placeholder={listing.sort}
+            placeholder="Sort by"
             value={sort ? { label: ResearchSortOptions.get(sort), value: sort } : undefined}
             onChange={(sortBy) => updateFilter(ResearchSearchParams.sort, sortBy.value)}
           />
@@ -246,7 +248,7 @@ export const ResearchFilterHeader = (props: IProps) => {
         <FieldContainer>
           <Select
             options={researchStatusOptions}
-            placeholder={listing.status}
+            placeholder="Filter by status"
             value={status ? { label: ResearchStatusRecord[status], value: status } : undefined}
             onChange={(status) => updateFilter(ResearchSearchParams.status, status.value)}
           />
@@ -279,7 +281,7 @@ export const ResearchFilterHeader = (props: IProps) => {
       onSelect: (value) => setPendingStatus(value as ResearchStatus | ''),
     },
     {
-      title: 'Sort',
+      title: contentLabels.sort,
       options: sortOptions,
       selectedValue: pendingSort,
       onSelect: (value) => setPendingSort(value as ResearchSortOption),
@@ -369,7 +371,7 @@ export const ResearchFilterHeader = (props: IProps) => {
         itemCount={(showDrafts ? draftCount : itemCount) || 0}
         actionComponents={isSearchOpen ? null : actionComponents}
         showDrafts={showDrafts}
-        headingTitle={listing.heading}
+        headingTitle="Help out with Research & Development"
         categoryComponent={categoryComponent}
         filteringComponents={filteringComponents}
         mobileFilteringComponents={isSearchOpen ? mobileSearchBar : mobileFilteringComponents}

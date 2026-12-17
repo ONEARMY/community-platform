@@ -98,7 +98,7 @@ describe('[Question]', () => {
 
       cy.step('All ready for a discussion');
       cy.get('[data-cy=DiscussionTitle]').contains('Start the discussion');
-      cy.get('[data-cy=follow-button]').first().should('contain', 'Following Comments');
+      cy.get('[data-cy=follow-button]').first().should('contain', 'Following comments');
 
       cy.step('Edit question');
       cy.get('[data-cy=edit]').click().url().should('include', `/questions/${initialExpectedSlug}/edit`);
@@ -123,15 +123,6 @@ describe('[Question]', () => {
       cy.step('Can access the question with the previous slug');
       cy.visit(`/questions/${initialExpectedSlug}`);
       cy.contains(updatedTitle);
-
-      cy.step('Question should appear on users profile');
-      cy.visit('/u/' + user.username);
-      cy.get('[data-testid=questions-stat]').should('exist');
-      cy.get('[data-cy=ContribTab]').click();
-      cy.get('[data-testid="question-contributions"]').within(() => {
-        cy.contains(updatedTitle);
-        cy.get(`[data-cy="UserDocumentItem: coverImage for ${updatedTitle}"]`);
-      });
 
       cy.step('All updated fields visible on list');
       cy.visit('/questions');

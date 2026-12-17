@@ -24,6 +24,10 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { profileTypesService } from '@/services/profileTypesService';
 
+const CHOOSE_IMAGE = 'Choose image';
+
+const REMOVE = 'Remove';
+
 interface IProps {
   open: boolean;
   profileType: ProfileType | null;
@@ -197,7 +201,7 @@ export function ProfileTypeFormDialog({ open, profileType, onOpenChange }: IProp
                     size="sm"
                     onClick={() => setPickerOpen(true)}
                   >
-                    Choose image
+                    {CHOOSE_IMAGE}
                   </Button>
                   {form.imageUrl && (
                     <Button
@@ -206,7 +210,7 @@ export function ProfileTypeFormDialog({ open, profileType, onOpenChange }: IProp
                       size="sm"
                       onClick={() => setForm((f) => ({ ...f, imageUrl: '' }))}
                     >
-                      Remove
+                      {REMOVE}
                     </Button>
                   )}
                 </div>
@@ -234,7 +238,7 @@ export function ProfileTypeFormDialog({ open, profileType, onOpenChange }: IProp
                     size="sm"
                     onClick={() => setSmallPickerOpen(true)}
                   >
-                    Choose image
+                    {CHOOSE_IMAGE}
                   </Button>
                   {form.smallImageUrl && (
                     <Button
@@ -243,7 +247,7 @@ export function ProfileTypeFormDialog({ open, profileType, onOpenChange }: IProp
                       size="sm"
                       onClick={() => setForm((f) => ({ ...f, smallImageUrl: '' }))}
                     >
-                      Remove
+                      {REMOVE}
                     </Button>
                   )}
                 </div>

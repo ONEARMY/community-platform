@@ -3,20 +3,19 @@ import type { Question } from 'oa-shared';
 import { Dispatch, SetStateAction, useState } from 'react';
 import { hasAdminRights } from 'src/utils/helpers';
 import { Card } from 'theme-ui';
-import {
-  type CommentSectionLabels,
-  CommentSectionSupabase,
-} from '../common/CommentsSupabase/CommentSectionSupabase';
-import { CommentSortOption } from '../common/CommentsSupabase/CommentSortOptions';
+import { CommentSection, type CommentSectionLabels } from '../common/Comments/CommentSection';
+import { CommentSortOption } from '../common/Comments/CommentSortOptions';
 import { QuestionCommentContext } from './QuestionCommentContext';
 
-const ANSWER_LABELS: CommentSectionLabels = {
+const answerLabels = {
   title: 'Answers',
   createButtonLabel: 'Add your answer',
   createPlaceholder: 'Leave your answer',
   logInPrompt: 'Log in to leave your answer',
   incompleteProfilePrompt: 'Complete your profile to leave your answer',
 };
+
+const ANSWER_LABELS: CommentSectionLabels = answerLabels;
 
 interface IProps {
   question: Question;
@@ -71,7 +70,7 @@ export const QuestionCommentSection = observer(
             overflow: 'unset',
           }}
         >
-          <CommentSectionSupabase
+          <CommentSection
             authors={question.author?.id ? [question.author.id] : []}
             setSubscribersCount={setSubscribersCount}
             sourceId={question.id}

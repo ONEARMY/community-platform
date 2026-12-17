@@ -10,6 +10,7 @@ node_modules
 
 # production
 /build
+/storybook-ui-static
 /lib
 /geo
 
@@ -26,6 +27,7 @@ yarn-error.log*
 !.vscode/launch.json
 *.log
 .vs
+.claude
 
 # IntelliJ
 /.idea

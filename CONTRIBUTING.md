@@ -108,6 +108,10 @@ We expect code to follow standard practices:
 - Extend existing functions over creating new ones.
 - Don't add code comments.
 
+### Interface text
+
+All text people see follows our [Tone of voice guide](./docs/tone-of-voice.md). Text used in more than one file goes in a `labels.ts`. Text used once stays inline where it's used, and text used more than once in a file goes in a constant at the top of it. See [Where text lives](./docs/tone-of-voice.md#where-text-lives).
+
 ## ✅ Testing
 
 Writing tests is crucial for maintaining a robust and reliable codebase. Tests provide a safety net that helps catch errors and unintended behaviour changes before they reach production. Keep them simple and as easy to read as the other code.
@@ -119,6 +123,7 @@ Test Writing Guidelines:
 - Focus on testing significant aspects and edge cases, not for the sake of coverage.
 - Adhere to the testing conventions and styles established in the project.
 - If your changes affect existing functionality, update the corresponding tests to reflect the new behaviour.
+- To check interface text, unit tests import the label when the text is in a `labels.ts`, and use the literal text otherwise. E2E tests look for the exact text people see.
 
 ## Security
 
@@ -198,5 +203,5 @@ The best way to start would be to look at [open design issues](https://github.co
 
 In the meantime you can check out our UI component libraries in Storybook. There are currently two, side by side during the migration described in [src/components/ui/README.md](./src/components/ui/README.md):
 
-- Legacy `oa-components` (theme-ui): [storybook.onearmy.earth](https://storybook.onearmy.earth), or run `bun run storybook` locally.
-- New shadcn/Base UI library: run `bun run storybook:ui` locally (port 6008).
+- New shadcn/Base UI library: [storybook.onearmy.earth](https://storybook.onearmy.earth), or run `bun run storybook:ui` locally (port 6008).
+- Legacy `oa-components` (theme-ui): run `bun run storybook` locally (port 6006).

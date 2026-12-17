@@ -29,5 +29,3 @@ export interface IImpactDataField {
 export interface IUserImpact {
   [year: number]: IImpactDataField[];
 }
-
-export type IImpactYear = 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025;

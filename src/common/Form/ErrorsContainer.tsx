@@ -1,7 +1,5 @@
 import { Box, Card, Flex, Text } from 'theme-ui';
 
-import { headings } from './labels';
-
 import type { IErrorsListSet } from './types';
 
 interface IProps {
@@ -31,7 +29,7 @@ export const ErrorsContainer = ({ clientErrors, serverErrors }: IProps) => {
         gap: 2,
       }}
     >
-      <Text sx={{ fontSize: 2, fontWeight: 'bold' }}>{headings.errors}</Text>
+      <Text sx={{ fontSize: 2, fontWeight: 'bold' }}>A few things need fixing</Text>
       {hasServerErrors && (
         <ul style={{ padding: 0, margin: 0, listStylePosition: 'inside' }}>
           {serverErrors.map((x, i) => (

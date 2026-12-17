@@ -1,5 +1,6 @@
 import type { JSONContent } from '@tiptap/core';
 import { HTTPException } from 'hono/http-exception';
+import type { ImpactMetric } from 'oa-shared';
 import { UserRole } from 'oa-shared';
 import type { ActionFunctionArgs, MiddlewareFunction } from 'react-router';
 import { logger } from 'src/logger';
@@ -16,6 +17,8 @@ export const middleware: MiddlewareFunction<Response>[] = [
 ];
 
 const HEX_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+const METRIC_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const METRIC_TOTALS = ['sum', 'latest'];
 
 const toText = (value: unknown) =>
   value === undefined ? undefined : (value as string)?.trim() || null;
@@ -72,6 +75,60 @@ const toTiptapDoc = (value: unknown, field: string) => {
   return extractPlainTextFromTiptapJson(value as JSONContent) ? (value as JSONContent) : null;
 };
 
+const toBoolean = (value: unknown, field: string) => {
+  if (value !== undefined && typeof value !== 'boolean') {
+    throw validationError('Use true or false', field);
+  }
+
+  return value as boolean | undefined;
+};
+
+const toMetricText = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+
+const toImpactMetrics = (value: unknown): ImpactMetric[] | undefined => {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (!Array.isArray(value)) {
+    throw validationError('Invalid impact metrics', 'impactMetrics');
+  }
+
+  const ids = new Set<string>();
+
+  return value.map((metric) => {
+    const id = toMetricText(metric?.id);
+    const label = toMetricText(metric?.label);
+    const question = toMetricText(metric?.question);
+    const unit = toMetricText(metric?.unit);
+
+    if (!METRIC_ID.test(id) || ids.has(id)) {
+      throw validationError('Each metric needs a unique ID', 'impactMetrics');
+    }
+    if (!label || !question) {
+      throw validationError('Each metric needs a label and a question', 'impactMetrics');
+    }
+    if (!METRIC_TOTALS.includes(metric.total)) {
+      throw validationError('Choose how to add up the years', 'impactMetrics');
+    }
+
+    ids.add(id);
+
+    const archived = metric.archived === true || undefined;
+
+    return {
+      id,
+      label,
+      question,
+      unit: unit || undefined,
+      total: metric.total,
+      iconUrl: toUrl(metric.iconUrl, 'impactMetrics') || undefined,
+      highlight: (metric.highlight === true && !archived) || undefined,
+      archived,
+    };
+  });
+};
+
 export const action = async ({ request }: ActionFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
 
@@ -94,6 +151,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       colorAccent: toRequiredColor(body.colorAccent, 'colorAccent'),
       colorAccentHover: toRequiredColor(body.colorAccentHover, 'colorAccentHover'),
       colorSecondary: toColor(body.colorSecondary, 'colorSecondary'),
+      showImpact: toBoolean(body.showImpact, 'showImpact'),
+      impactMetrics: toImpactMetrics(body.impactMetrics),
       newsCtaTitle: toText(body.newsCtaTitle),
       newsCtaBody: toText(body.newsCtaBody),
       newsCtaImageUrl: toUrl(body.newsCtaImageUrl, 'newsCtaImageUrl'),

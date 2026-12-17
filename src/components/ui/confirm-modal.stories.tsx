@@ -4,8 +4,16 @@ import { Button } from './button';
 import { ConfirmModal, type ConfirmModalProps } from './confirm-modal';
 
 const meta: Meta<typeof ConfirmModal> = {
-  title: 'ui/ConfirmModal',
+  title: 'Overlays/ConfirmModal',
   component: ConfirmModal,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Use ConfirmModal to ask the user to confirm an action before it happens, especially one that is destructive or hard to undo (delete, reject, leave with unsaved changes). It takes a message and confirm text, and can require a checkbox. For anything with more content than a question, use Dialog.',
+      },
+    },
+  },
 };
 export default meta;
 
@@ -19,6 +27,7 @@ function ConfirmModalHarness(props: Partial<ConfirmModalProps>) {
       <ConfirmModal
         message={props.message ?? 'Are you sure you want to delete this?'}
         confirmButtonText={props.confirmButtonText ?? 'Delete'}
+        cancelButtonText={props.cancelButtonText}
         confirmVariant={props.confirmVariant}
         cancelVariant={props.cancelVariant}
         checkboxLabel={props.checkboxLabel}
@@ -75,10 +84,16 @@ export const WithChildren: Story = {
 export const TallContent: Story = {
   parameters: {
     viewport: {
-      defaultViewport: 'mobile1',
-      defaultSize: { width: 375, height: 320 },
+      options: {
+        'mobile-short': {
+          name: 'Mobile, short (375 x 320px)',
+          styles: { width: '375px', height: '320px' },
+          type: 'mobile',
+        },
+      },
     },
   },
+  globals: { viewport: { value: 'mobile-short' } },
   render: () => (
     <ConfirmModalHarness
       message="Delete Account - This action will:"

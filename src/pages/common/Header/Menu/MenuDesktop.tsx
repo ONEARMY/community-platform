@@ -1,20 +1,24 @@
+import { observer } from 'mobx-react';
 import { useContext } from 'react';
 import { useLocation } from 'react-router';
 import { getSupportedModules } from 'src/modules';
 import { navLabels } from 'src/pages/common/labels';
 import { getNavigation } from 'src/pages/PageList';
+import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Flex } from 'theme-ui';
 
 import { TenantContext } from '../../TenantContext';
 import { NavDropdown } from './NavDropdown';
 import { NavItem } from './NavItem';
 
-export const MenuDesktop = () => {
+export const MenuDesktop = observer(() => {
   const tenantContext = useContext(TenantContext);
+  const { profile } = useProfileStore();
   const { pathname } = useLocation();
   const navigation = getNavigation(
     getSupportedModules(tenantContext?.supportedModules || ''),
     tenantContext?.hiddenModules,
+    profile?.roles || [],
   );
 
   const matchesPath = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
@@ -43,6 +47,6 @@ export const MenuDesktop = () => {
       )}
     </Flex>
   );
-};
+});
 
 export default MenuDesktop;

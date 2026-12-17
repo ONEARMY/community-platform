@@ -176,6 +176,9 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
               <RowContent icon="nav-admin">Admin</RowContent>
             </RowLink>
           </AuthWrapper>
+          <RowLink to="/academy-v2" data-cy="menu-AcademyBeta">
+            <RowContent icon="nav-academy">Academy (Beta)</RowContent>
+          </RowLink>
           <RowExternalLink
             href="https://storybook.onearmy.earth"
             target="_blank"

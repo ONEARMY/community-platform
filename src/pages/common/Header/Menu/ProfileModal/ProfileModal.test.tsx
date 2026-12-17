@@ -44,16 +44,27 @@ describe('ProfileModal', () => {
     expect(menuRows(container)).toEqual([...quickLinks, 'menu-Logout']);
   });
 
-  it('shows beta testers the design guide', () => {
+  it('shows beta testers the design guide and academy beta', () => {
     const { container } = renderModal([UserRole.BETA_TESTER]);
 
-    expect(menuRows(container)).toEqual([...quickLinks, 'menu-DesignGuide', 'menu-Logout']);
+    expect(menuRows(container)).toEqual([
+      ...quickLinks,
+      'menu-AcademyBeta',
+      'menu-DesignGuide',
+      'menu-Logout',
+    ]);
   });
 
-  it('shows admins the admin page and the design guide', () => {
+  it('shows admins the admin page, academy beta, and the design guide', () => {
     const { container } = renderModal([UserRole.ADMIN]);
 
-    expect(menuRows(container)).toEqual([...quickLinks, 'menu-Admin', 'menu-DesignGuide', 'menu-Logout']);
+    expect(menuRows(container)).toEqual([
+      ...quickLinks,
+      'menu-Admin',
+      'menu-AcademyBeta',
+      'menu-DesignGuide',
+      'menu-Logout',
+    ]);
   });
 
   it('links each quick link to its page', () => {

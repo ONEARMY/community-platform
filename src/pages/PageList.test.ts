@@ -1,3 +1,4 @@
+import { UserRole } from 'oa-shared';
 import { describe, expect, it } from 'vitest';
 
 import { MODULE } from 'src/modules';
@@ -93,5 +94,15 @@ describe('getNavigation', () => {
 
     expect(titles(nav)).toEqual(['Updates', 'Academy', 'Library', 'Questions']);
     expect(nav.some((entry) => entry.kind === 'group')).toBe(false);
+  });
+
+  it('shows Academy (Beta) only for beta-tester and admin roles', () => {
+    const withoutBeta = getNavigation(ALL_MODULES, undefined, [UserRole.SUBSCRIBER]);
+    const withBeta = getNavigation(ALL_MODULES, undefined, [UserRole.BETA_TESTER]);
+    const withAdmin = getNavigation(ALL_MODULES, undefined, [UserRole.ADMIN]);
+
+    expect(titles(withoutBeta)).not.toContain('Academy (Beta)');
+    expect(titles(withBeta)).toContain('Academy (Beta)');
+    expect(titles(withAdmin)).toContain('Academy (Beta)');
   });
 });

@@ -11,11 +11,13 @@ Every profile on a community goes into exactly one segment. The rules are checke
 | # | Segment | Rule |
 |---|---|---|
 | 1 | **Core team** | Has the `admin`, `beta-tester`, `editor` or `moderator` role. |
-| 2 | **Members** | Has a subscription that is active, paused, or set to end (until its end date), or holds the `pro` badge. |
-| 3 | **Active community** | Not a member, and either has a profile type other than `member`, or did something in the last 90 days (`last_active`). |
+| 2 | **Members** | Has a subscription that is paused, or active with no end date or an end date in the future, or holds the `pro` badge. A `past_due` subscription does not count. Hidden on communities with no membership tiers. |
+| 3 | **Active community** | Not a member, and either has a profile type other than `member`, or did something in the last 90 days (`last_active`; exactly 90 days counts). |
 | 4 | **Casual community** | Everyone else. |
 
 Core team is checked first, so team members never inflate the community numbers. `research_creator` on its own doesn't make someone core team.
+
+A `past_due` subscription means a payment failed, so it is not a membership. A profile whose only subscription is `past_due` falls through to Active community or Casual community.
 
 ### How communities differ
 
@@ -52,6 +54,6 @@ If you add an API route where a user does something, call `updateUserActivity()`
 
 - `get_audience_segments()`: one row per profile on the current community, with its segment. Admins only.
 - `get_audience_summary()`: counts per segment, and the total.
-- Membership status comes from `stripe_subscriptions`, which `api.stripe.webhook.ts` keeps up to date. It isn't taken from badges, because paused members lose their tier badge.
+- Membership status comes from `stripe_subscriptions`, which `api.stripe.webhook.ts` keeps up to date. Only `paused` subscriptions and qualifying `active` subscriptions count, meaning `active` with no end date or an end date in the future; `past_due` and `canceled` do not. It isn't taken from badges, because paused members lose their tier badge.
 
 Counts are worked out when the page loads. Nothing is stored over time yet, so the page can't show trends.

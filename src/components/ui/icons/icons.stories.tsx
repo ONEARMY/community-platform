@@ -3,6 +3,7 @@ import Account from './account.svg?react';
 import AddToHomeScreen from './add-to-home-screen.svg?react';
 import Android from './android.svg?react';
 import ArrowFullDown from './arrow-full-down.svg?react';
+import ArrowFullRight from './arrow-full-right.svg?react';
 import Check from './check.svg?react';
 import ChevronDown from './chevron-down.svg?react';
 import ChevronLeft from './chevron-left.svg?react';
@@ -55,6 +56,7 @@ const icons = {
   Website,
   Contact,
   ArrowFullDown,
+  ArrowFullRight,
   MapGlobe,
   Send,
   Donate,

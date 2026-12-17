@@ -143,6 +143,7 @@ export default defineConfig({
               'poll_options',
               'polls',
               'organisation_applications',
+              'new_member_checklist',
               'profiles',
             ],
             tenantId,

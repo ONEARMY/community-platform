@@ -46,7 +46,7 @@ Every field is defined once, in `EXPORT_FIELDS` in `src/pages/Admin/Users/Export
 | `comments_count`, `remakes_count` | Comments, deleted ones included, and remakes they shared. |
 | `projects_useful_votes`, `research_useful_votes`, `questions_useful_votes` | Useful votes on content they created. |
 | `profile_tags.name`, `profile_badges.display_name` | Several values in one cell, separated by `; `. |
-| `impact.<year>.<metric>` | One column for each year and impact metric, archived metrics included. Years run from the earliest year with data to this year. Hidden when impact is off or there are no metrics. |
+| `impact.<year>.<metric>` | One column for each year and impact metric, archived metrics included. Years run from the earliest year with data to this year. Hidden when impact is off or there are no metrics. The group starts closed on the page, because it can be long, but its fields are still ticked. |
 
 Fields marked **Personal data** on the page identify a person. Only export them when you need them.
 
@@ -59,7 +59,7 @@ The counts match the old Retool query:
 
 ## Test data
 
-The e2e seed has data for every field. `demo_user` signed up through membership, has an active PRO subscription and a recent visit. `howto_creator` has a paused subscription and a remake. The PRO badge is the seeded membership tier, so membership fields show.
+The e2e seed has data for every field. `settings_workplace_new` has impact answers for 2021 to 2026, and `org_accepted` for 2025 and 2026. `settings_workplace_new` is the one account that can't be contacted. `demo_user` signed up through membership, has an active PRO subscription and a recent visit. `howto_creator` has a paused subscription and a remake. The PRO badge is the seeded membership tier, so membership fields show.
 
 ## The CSV
 

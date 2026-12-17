@@ -21,13 +21,13 @@ export interface ExportFieldDefinition {
   value: (row: UserExportRow) => CsvValue;
 }
 
-export const EXPORT_FIELD_GROUPS: { id: ExportFieldGroup; label: string }[] = [
+export const EXPORT_FIELD_GROUPS: { id: ExportFieldGroup; label: string; collapsed?: boolean }[] = [
   { id: 'profile', label: 'Profile' },
   { id: 'account', label: 'Account' },
   { id: 'membership', label: 'Membership' },
   { id: 'map', label: 'Map pin' },
   { id: 'content', label: 'Content' },
-  { id: 'impact', label: 'Impact' },
+  { id: 'impact', label: 'Impact', collapsed: true },
 ];
 
 const INCLUDES_ALL = 'Includes drafts, deleted and unapproved content.';

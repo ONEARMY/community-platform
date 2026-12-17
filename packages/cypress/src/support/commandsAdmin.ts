@@ -26,8 +26,9 @@ declare global {
       clearDate(label: string): Chainable<void>;
       expectDate(label: string, date: string): Chainable<void>;
       expectExportCount(text: string): Chainable<void>;
-      toggleField(key: string): Chainable<void>;
-      expectFieldTicked(key: string, ticked: boolean): Chainable<void>;
+      toggleCheckbox(label: string): Chainable<void>;
+      expectCheckboxTicked(label: string, ticked: boolean): Chainable<void>;
+      expectCheckboxHidden(label: string): Chainable<void>;
     }
   }
 }
@@ -251,16 +252,23 @@ Cypress.Commands.add('expectExportCount', (text: string) => {
   cy.contains('[data-cy=export-count]', text, quiet);
 });
 
-const findFieldLabel = (key: string) => cy.get('label', quiet).filter(hasText(key), quiet);
+const findCheckboxLabel = (label: string) =>
+  cy.get('label', quiet).filter(hasText(label), quiet);
 
-Cypress.Commands.add('toggleField', (key: string) => {
-  logStep('toggleField', `Tick or untick the ${key} field`);
+Cypress.Commands.add('toggleCheckbox', (label: string) => {
+  logStep('toggleCheckbox', `Tick or untick "${label}"`);
 
-  clickOnly(findFieldLabel(key));
+  clickOnly(findCheckboxLabel(label));
 });
 
-Cypress.Commands.add('expectFieldTicked', (key: string, ticked: boolean) => {
-  logStep('expectFieldTicked', `Expect the ${key} field ${ticked ? 'ticked' : 'unticked'}`);
+Cypress.Commands.add('expectCheckboxTicked', (label: string, ticked: boolean) => {
+  logStep('expectCheckboxTicked', `Expect "${label}" ${ticked ? 'ticked' : 'unticked'}`);
 
-  findInputFor(findFieldLabel(key)).should(ticked ? 'be.checked' : 'not.be.checked');
+  findInputFor(findCheckboxLabel(label)).should(ticked ? 'be.checked' : 'not.be.checked');
+});
+
+Cypress.Commands.add('expectCheckboxHidden', (label: string) => {
+  logStep('expectCheckboxHidden', `Expect "${label}" hidden`);
+
+  cy.get('label', quiet).filter(hasText(label), quiet).should('not.exist');
 });

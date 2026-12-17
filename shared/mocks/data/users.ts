@@ -1,5 +1,6 @@
 import type { Profile } from '../../models';
 import { SignupSource, UserRole } from '../../models';
+import { workspaceImpact } from './impact';
 
 type Users = {
   [id: string]: Partial<Profile> & {
@@ -210,35 +211,7 @@ export const users: Users = {
     email: 'settings_workplace_new@test.com',
     password: 'test1234',
     roles: [UserRole.BETA_TESTER],
-    impact: {
-      2022: [
-        {
-          id: 'plastic',
-          value: 43000,
-          isVisible: true,
-        },
-        {
-          id: 'revenue',
-          value: 36000,
-          isVisible: true,
-        },
-        {
-          id: 'employees',
-          value: 3,
-          isVisible: true,
-        },
-        {
-          id: 'volunteers',
-          value: 45,
-          isVisible: false,
-        },
-        {
-          id: 'machines',
-          value: 2,
-          isVisible: true,
-        },
-      ],
-    },
+    impact: workspaceImpact,
     isContactable: false,
     about: '',
     photo: {

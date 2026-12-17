@@ -59,6 +59,8 @@ The counts match the old Retool query:
 
 ## Test data
 
+The local seed (`bun run db:reset`) has varied data for every field, including six years of impact. See [Seeding](./db-seeding.md#what-the-seed-contains).
+
 The e2e seed has data for every field. `settings_workplace_new` has impact answers for 2021 to 2026, and `org_accepted` for 2025 and 2026. `settings_workplace_new` is the one account that can't be contacted. `demo_user` signed up through membership, has an active PRO subscription and a recent visit. `howto_creator` has a paused subscription and a remake. The PRO badge is the seeded membership tier, so membership fields show.
 
 ## The CSV

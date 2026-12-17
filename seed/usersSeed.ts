@@ -1,6 +1,7 @@
 import { copycat } from '@snaplet/copycat';
+import { extraPeople, variedUser } from './variedSeed';
 
-export const usersSeed = () => [
+const namedUsers = () => [
   {
     email: 'jereerickson92@seed.com',
     password: copycat.password({}),
@@ -42,3 +43,9 @@ export const usersSeed = () => [
     password: copycat.password({}),
   },
 ];
+
+export const usersSeed = () =>
+  [
+    ...namedUsers(),
+    ...extraPeople().map(({ email }) => ({ email, password: copycat.password({}) })),
+  ].map((user, index) => ({ ...user, ...variedUser(index) }));

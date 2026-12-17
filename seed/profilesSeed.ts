@@ -1,4 +1,5 @@
 import type { profilesChildInputs, profilesScalars } from '@snaplet/seed';
+import { extraPeople } from './variedSeed';
 
 const _PROFILES_BASE: (tenant_id: string) => Partial<profilesScalars> = (tenant_id: string) => ({
   tenant_id,
@@ -11,7 +12,7 @@ const _PROFILES_BASE: (tenant_id: string) => Partial<profilesScalars> = (tenant_
   total_views: 0,
 });
 
-export const profilesSeed = (tenant_id: string): profilesChildInputs => [
+const namedProfiles = (tenant_id: string): Partial<profilesScalars>[] => [
   {
     ..._PROFILES_BASE(tenant_id),
     username: 'jereerickson92',
@@ -92,4 +93,15 @@ export const profilesSeed = (tenant_id: string): profilesChildInputs => [
     about:
       "Bookworm with a passion for storytelling and deep discussions. I'm always immersed in a good novel or seeking out new perspectives on life. Looking to connect with fellow book lovers or anyone interested in meaningful conversations. Let's dive into the world of words together!",
   },
+];
+
+export const profilesSeed = (tenant_id: string): profilesChildInputs => [
+  ...namedProfiles(tenant_id),
+  ...extraPeople().map(({ username, display_name, country }) => ({
+    ..._PROFILES_BASE(tenant_id),
+    username,
+    display_name,
+    country,
+    about: '',
+  })),
 ];

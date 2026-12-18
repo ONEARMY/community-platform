@@ -1,22 +1,33 @@
 import { observer } from 'mobx-react';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { Link } from 'react-router';
+import { TenantContext } from 'src/pages/common/TenantContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { DownloadAppModal } from '@/components/ui/download-app-modal';
+import ArrowFullRight from '@/components/ui/icons/arrow-full-right.svg?react';
 import Check from '@/components/ui/icons/check.svg?react';
 import ChevronDown from '@/components/ui/icons/chevron-down.svg?react';
-import ChevronRight from '@/components/ui/icons/chevron-right.svg?react';
 import ChevronUp from '@/components/ui/icons/chevron-up.svg?react';
 import { cn } from '@/lib/utils';
+import { fireConfetti } from '@/utils/fireConfetti';
 import { checklist } from './labels';
-import { type ChecklistStep, useNewMemberChecklist } from './useNewMemberChecklist';
+import { type ChecklistStep, getAppPlatform, useNewMemberChecklist } from './useNewMemberChecklist';
 
 const rowClassName = 'flex items-center gap-3 py-2';
 const markerClassName =
   'flex size-6 shrink-0 items-center justify-center rounded-full bg-softblue text-xs';
 
-const ChecklistItem = ({ step, number }: { step: ChecklistStep; number: number }) => {
+const ChecklistItem = ({
+  step,
+  number,
+  onSelect,
+}: {
+  step: ChecklistStep;
+  number: number;
+  onSelect?: () => void;
+}) => {
   if (step.isComplete) {
     return (
       <li className={rowClassName} data-cy="checklist-item-complete">
@@ -34,7 +45,7 @@ const ChecklistItem = ({ step, number }: { step: ChecklistStep; number: number }
         {number}
       </span>
       <span className="flex-1">{step.label}</span>
-      <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
+      <ArrowFullRight className="size-4 text-muted-foreground" aria-hidden="true" />
     </>
   );
 
@@ -44,6 +55,14 @@ const ChecklistItem = ({ step, number }: { step: ChecklistStep; number: number }
         <Link to={step.href} className={cn(rowClassName, 'hover:underline')}>
           {content}
         </Link>
+      ) : onSelect ? (
+        <button
+          type="button"
+          onClick={onSelect}
+          className={cn(rowClassName, 'w-full cursor-pointer text-left hover:underline')}
+        >
+          {content}
+        </button>
       ) : (
         <div className={rowClassName}>{content}</div>
       )}
@@ -53,11 +72,31 @@ const ChecklistItem = ({ step, number }: { step: ChecklistStep; number: number }
 
 export const NewMemberChecklist = observer(({ className }: { className?: string }) => {
   const [isOpen, setIsOpen] = useState(true);
-  const { isAvailable, isDismissed, steps, nextStep, progress, dismiss } = useNewMemberChecklist();
+  const [isDownloadAppOpen, setIsDownloadAppOpen] = useState(false);
+  const tenant = useContext(TenantContext);
+  const {
+    isAvailable,
+    steps,
+    nextStep,
+    isSetUp,
+    progress,
+    dismiss,
+    canInstallApp,
+    installApp,
+    markAppDownloaded,
+  } = useNewMemberChecklist();
 
-  if (!isAvailable || isDismissed) {
+  if (!isAvailable) {
     return null;
   }
+
+  const installAndCelebrate = async () => {
+    if (await installApp()) {
+      fireConfetti();
+      markAppDownloaded();
+      setIsDownloadAppOpen(false);
+    }
+  };
 
   return (
     <Card
@@ -93,11 +132,18 @@ export const NewMemberChecklist = observer(({ className }: { className?: string 
           <CardContent>
             <ol className="flex flex-col pt-2 text-sm">
               {steps.map((step, index) => (
-                <ChecklistItem key={step.label} step={step} number={index + 1} />
+                <ChecklistItem
+                  key={step.id}
+                  step={step}
+                  number={index + 1}
+                  onSelect={
+                    step.id === 'downloadApp' ? () => setIsDownloadAppOpen(true) : undefined
+                  }
+                />
               ))}
             </ol>
 
-            {!nextStep && (
+            {isSetUp && (
               <Button
                 variant="secondary"
                 className="mt-2 w-full"
@@ -122,6 +168,16 @@ export const NewMemberChecklist = observer(({ className }: { className?: string 
           <div className="h-full bg-green" style={{ width: `${progress}%` }} />
         </div>
       </Collapsible>
+
+      <DownloadAppModal
+        open={isDownloadAppOpen}
+        onOpenChange={setIsDownloadAppOpen}
+        siteName={tenant?.siteName ?? ''}
+        iconUrl={tenant?.pwaIcons?.[256] || undefined}
+        defaultPlatform={getAppPlatform(navigator.userAgent)}
+        onInstall={canInstallApp ? installAndCelebrate : undefined}
+        onDone={markAppDownloaded}
+      />
     </Card>
   );
 });

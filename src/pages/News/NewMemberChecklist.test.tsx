@@ -1,15 +1,24 @@
 import '@testing-library/jest-dom/vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, waitFor } from '@testing-library/react';
 import { FactoryUser } from 'src/test/factories/User';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { checklist } from './labels';
 import { NewMemberChecklist } from './NewMemberChecklist';
+import { resetNewMemberChecklist } from './useNewMemberChecklist';
 
 const mocks = vi.hoisted(() => ({
   profile: undefined as unknown,
   isComplete: false as boolean | null,
+  isRunningAsApp: false,
+  service: { get: vi.fn(), complete: vi.fn() },
+}));
+
+vi.mock('@/utils/fireConfetti', () => ({ fireConfetti: vi.fn() }));
+
+vi.mock('src/services/newMemberChecklistService', () => ({
+  newMemberChecklistService: mocks.service,
 }));
 
 vi.mock('src/stores/Profile/profile.store', () => ({
@@ -24,11 +33,25 @@ const renderChecklist = () => {
   return render(<RouterProvider router={router} />);
 };
 
+const renderLoadedChecklist = async () => {
+  const result = renderChecklist();
+  await waitFor(() => expect(mocks.service.get).toHaveBeenCalled());
+  await Promise.resolve();
+  return result;
+};
+
 describe('NewMemberChecklist', () => {
   beforeEach(() => {
-    localStorage.clear();
+    vi.clearAllMocks();
+    resetNewMemberChecklist();
     mocks.profile = FactoryUser({ id: 7 });
     mocks.isComplete = false;
+    mocks.isRunningAsApp = false;
+    mocks.service.get.mockResolvedValue([]);
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: mocks.isRunningAsApp })),
+    );
   });
 
   it('is hidden for logged out visitors', () => {
@@ -36,6 +59,7 @@ describe('NewMemberChecklist', () => {
     const { container } = renderChecklist();
 
     expect(container).toBeEmptyDOMElement();
+    expect(mocks.service.get).not.toHaveBeenCalled();
   });
 
   it('is hidden for organisation profiles', () => {
@@ -44,26 +68,28 @@ describe('NewMemberChecklist', () => {
     const { container } = renderChecklist();
 
     expect(container).toBeEmptyDOMElement();
+    expect(mocks.service.get).not.toHaveBeenCalled();
   });
 
-  it('is hidden once dismissed by this profile', () => {
-    localStorage.setItem('newMemberChecklistDismissed_7', 'true');
-    const { container } = renderChecklist();
+  it('is hidden once dismissed', async () => {
+    mocks.service.get.mockResolvedValue(['dismissed']);
+    const { container } = await renderLoadedChecklist();
 
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('is still shown when a different profile dismissed it', () => {
-    localStorage.setItem('newMemberChecklistDismissed_8', 'true');
-    const { getByText } = renderChecklist();
+  it('is hidden once every step is done', async () => {
+    mocks.isComplete = true;
+    mocks.service.get.mockResolvedValue(['download_app']);
+    const { container } = await renderLoadedChecklist();
 
-    expect(getByText(checklist.title)).toBeInTheDocument();
+    expect(container).toBeEmptyDOMElement();
   });
 
-  it('links to the profile settings while the profile is incomplete', () => {
-    const { getByRole, getByText, queryByText } = renderChecklist();
+  it('links to the profile settings while the profile is incomplete', async () => {
+    const { findByText, getByRole, getByText, queryByText } = renderChecklist();
 
-    expect(getByText(checklist.title)).toBeInTheDocument();
+    expect(await findByText(checklist.title)).toBeInTheDocument();
     expect(
       getByText(`${checklist.nextStep}: ${checklist.actions.completeProfile}`),
     ).toBeInTheDocument();
@@ -71,28 +97,47 @@ describe('NewMemberChecklist', () => {
       'href',
       '/settings',
     );
-    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
+    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '33');
     expect(queryByText(checklist.done)).not.toBeInTheDocument();
   });
 
-  it('shows the done button once the profile is complete', () => {
+  it('shows the done button once the required steps are done', async () => {
     mocks.isComplete = true;
-    const { getByRole, getByText, queryByRole, queryByText } = renderChecklist();
+    const { findByText, getByRole, getByText } = renderChecklist();
 
-    expect(queryByText(new RegExp(checklist.nextStep))).not.toBeInTheDocument();
-    expect(queryByRole('link', { name: checklist.actions.completeProfile })).not.toBeInTheDocument();
+    expect(
+      await findByText(`${checklist.nextStep}: ${checklist.actions.downloadApp}`),
+    ).toBeInTheDocument();
     expect(getByText(checklist.actions.completeProfile)).toHaveClass('line-through');
-    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '67');
     expect(getByText(checklist.done)).toBeInTheDocument();
   });
 
-  it('hides itself and remembers the dismissal', () => {
+  it('saves the dismissal and hides itself', async () => {
     mocks.isComplete = true;
-    const { container, getByText } = renderChecklist();
+    const { container, findByText } = renderChecklist();
 
-    fireEvent.click(getByText(checklist.done));
+    fireEvent.click(await findByText(checklist.done));
 
     expect(container).toBeEmptyDOMElement();
-    expect(localStorage.getItem('newMemberChecklistDismissed_7')).toBe('true');
+    expect(mocks.service.complete).toHaveBeenCalledWith('dismissed');
+  });
+
+  it('saves the app download and hides itself once every step is done', async () => {
+    mocks.isComplete = true;
+    const { container, findByRole, getByRole } = renderChecklist();
+
+    fireEvent.click(await findByRole('button', { name: new RegExp(checklist.actions.downloadApp) }));
+    fireEvent.click(getByRole('button', { name: 'I downloaded it' }));
+
+    expect(mocks.service.complete).toHaveBeenCalledWith('download_app');
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
+  });
+
+  it('saves the app download when opened as an installed app', async () => {
+    mocks.isRunningAsApp = true;
+    await renderLoadedChecklist();
+
+    await waitFor(() => expect(mocks.service.complete).toHaveBeenCalledWith('download_app'));
   });
 });

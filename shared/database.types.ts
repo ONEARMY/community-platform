@@ -327,6 +327,38 @@ export type Database = {
           },
         ];
       };
+      new_member_checklist: {
+        Row: {
+          created_at: string;
+          id: number;
+          profile_id: number;
+          step: string;
+          tenant_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: number;
+          profile_id: number;
+          step: string;
+          tenant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: number;
+          profile_id?: number;
+          step?: string;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'new_member_checklist_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       news: {
         Row: {
           body: string;

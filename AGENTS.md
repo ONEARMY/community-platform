@@ -102,6 +102,13 @@ New work uses `src/components/ui/` (shadcn / Base UI, Tailwind v4). `packages/co
 - `packages/cypress` — e2e tests
 - `shared` — shared types
 
+## Database changes
+
+Follow [Migrations](./docs/supabase.md#migrations) for every change to the database.
+
+- Change the schema file in `supabase/schemas` first, then generate the migration from it. Never write a migration without its schema change.
+- Regenerate `shared/database.types.ts` with `bun run db:types`. Do not edit it by hand.
+
 ## Security
 
 Database access is server-side only. Secrets live server-side on fly.io. Never add a client-side DB call or commit a secret.

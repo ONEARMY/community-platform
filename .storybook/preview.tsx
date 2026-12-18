@@ -6,6 +6,7 @@ import '../src/styles/ui-globals.css';
 import {
   defaultTenantId,
   getTenantVariables,
+  StorybookTenantContext,
   scopedTenantTokens,
   TenantVariables,
   tenantIds,
@@ -31,7 +32,7 @@ function AllTenants({ children }: { children: ReactNode }) {
           style={{ ...getTenantVariables(id), ...scopedTenantTokens } as CSSProperties}
         >
           <h2 className="text-sm font-bold text-muted-foreground">{tenants[id].name}</h2>
-          {children}
+          <StorybookTenantContext.Provider value={id}>{children}</StorybookTenantContext.Provider>
         </section>
       ))}
     </div>
@@ -129,7 +130,9 @@ const preview: Preview = {
                   <Story />
                 </AllTenants>
               ) : (
-                <Story />
+                <StorybookTenantContext.Provider value={tenantId}>
+                  <Story />
+                </StorybookTenantContext.Provider>
               )}
             </>
           ),

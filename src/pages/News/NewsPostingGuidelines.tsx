@@ -1,5 +1,5 @@
-import { Guidelines } from 'oa-components';
 import { postingGuidelinesLabels } from 'src/pages/common/labels';
+import { Guidelines } from '@/components/ui/guidelines';
 
 export const NewsPostingGuidelines = () => {
   const steps = [

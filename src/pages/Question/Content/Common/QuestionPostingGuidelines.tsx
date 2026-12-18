@@ -1,7 +1,7 @@
-import { Guidelines } from 'oa-components';
 import { useContext } from 'react';
 import { postingGuidelinesLabels } from 'src/pages/common/labels';
 import { TenantContext } from 'src/pages/common/TenantContext';
+import { Guidelines } from '@/components/ui/guidelines';
 
 export const QuestionPostingGuidelines = () => {
   const tenantContext = useContext(TenantContext);

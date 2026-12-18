@@ -9,7 +9,6 @@ import {
   RouterProvider,
 } from 'react-router';
 import { ThemeProvider } from '@theme-ui/core';
-import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { theme } from 'oa-themes';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TenantContext } from 'src/pages/common/TenantContext';
@@ -191,7 +190,7 @@ const mockTenantSettings = {
 
 const renderPage = (
   initialUrl: string,
-  overrides: { isAuthenticated?: boolean; userEmail?: string } = {},
+  overrides: { isAuthenticated?: boolean; userEmail?: string; passwordPending?: boolean } = {},
 ) => {
   const router = createMemoryRouter(
     createRoutesFromElements(
@@ -204,6 +203,7 @@ const renderPage = (
               tierConfig={mockTierConfig}
               isAuthenticated={overrides.isAuthenticated ?? false}
               userEmail={overrides.userEmail ?? ''}
+              passwordPending={overrides.passwordPending ?? false}
             />
           </TenantContext.Provider>
         }
@@ -262,6 +262,13 @@ describe('SupporterPage', () => {
 
       expect(screen.getByText(supporterFormLabels.membership('Test'))).toBeInTheDocument();
     });
+  });
+
+  it('asks for a password when logged in without one', async () => {
+    renderPage('/support', { isAuthenticated: true, passwordPending: true });
+
+    expect(await screen.findByText('Set up your account')).toBeInTheDocument();
+    expect(screen.getByText('Set password')).toBeInTheDocument();
   });
 
   describe('preview mode uses ?preview= param', () => {

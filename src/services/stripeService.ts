@@ -30,7 +30,6 @@ type ElementsSubscriptionResponse =
 
 type CreateSupporterAccountParams = {
   email: string;
-  password: string;
   name: string;
   stripeCustomerId: string;
 };
@@ -46,8 +45,6 @@ type LinkExistingAccountParams = {
 type LinkExistingAccountResponse = { ok: true } | { ok: false; error: string };
 
 type SetPasswordParams = {
-  email: string;
-  stripeCustomerId: string;
   password: string;
 };
 

@@ -19,6 +19,7 @@ const {
   mockGetSecret,
   mockLoggerError,
   mockLoggerWarn,
+  mockIsTestEnvironment,
 } = vi.hoisted(() => ({
   mockPricesList: vi.fn(),
   mockPricesRetrieve: vi.fn(),
@@ -37,6 +38,12 @@ const {
   mockGetSecret: vi.fn(),
   mockLoggerError: vi.fn(),
   mockLoggerWarn: vi.fn(),
+  mockIsTestEnvironment: vi.fn(() => false),
+}));
+
+vi.mock('src/config/config', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('src/config/config')>()),
+  isTestEnvironment: mockIsTestEnvironment,
 }));
 
 vi.mock('stripe', () => ({
@@ -695,5 +702,43 @@ describe('StripeAdminService.assignBadgeForActiveSubscription', () => {
     expect(mockLoggerWarn).toHaveBeenCalledWith(
       expect.stringContaining('No badge is linked to Stripe product prod_1'),
     );
+  });
+});
+
+describe('test build without Stripe', () => {
+  beforeEach(() => {
+    mockGetSecret.mockRejectedValue(new Error('no key'));
+    mockIsTestEnvironment.mockReturnValue(true);
+  });
+
+  it('returns a stub customer whose email is in the test customer id', async () => {
+    const Service = await loadService();
+
+    expect(await Service.getStripeCustomer('cus_test_new@example.com')).toEqual({
+      id: 'cus_test_new@example.com',
+      email: 'new@example.com',
+      name: null,
+    });
+  });
+
+  it('returns an active stub subscription for a test customer', async () => {
+    const Service = await loadService();
+
+    expect((await Service.getSubscription('cus_test_new@example.com'))?.status).toBe('active');
+  });
+
+  it('returns nothing for other customer ids', async () => {
+    const Service = await loadService();
+
+    expect(await Service.getStripeCustomer('cus_real')).toBeNull();
+    expect(await Service.getSubscription('cus_real')).toBeNull();
+  });
+
+  it('never stubs outside the test build', async () => {
+    mockIsTestEnvironment.mockReturnValue(false);
+    const Service = await loadService();
+
+    expect(await Service.getStripeCustomer('cus_test_new@example.com')).toBeNull();
+    expect(await Service.getSubscription('cus_test_new@example.com')).toBeNull();
   });
 });

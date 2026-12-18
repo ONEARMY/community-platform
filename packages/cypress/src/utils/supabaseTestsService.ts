@@ -540,6 +540,14 @@ export class SupabaseTestsService {
           tenant_id: this.tenantId,
         },
       ],
+      stripe_badge_products: [
+        {
+          stripe_product_id: `prod_test_${this.tenantId}`,
+          name: 'Test tier',
+          badge_id: proBadge.id,
+          tenant_id: this.tenantId,
+        },
+      ],
     });
   }
 
@@ -616,7 +624,7 @@ export class SupabaseTestsService {
       authId = authUser.data.user.id;
     }
 
-    return await this.createProfile(
+    const profile = await this.createProfile(
       user,
       authId,
       profileBadgeId,
@@ -624,6 +632,19 @@ export class SupabaseTestsService {
       profileTypeId,
       profileImages,
     );
+
+    if (user.stripeCustomer) {
+      await this.seedDatabase({
+        stripe_customers: [
+          { auth_id: authId, stripe_customer_id: `cus_test_${user.email}`, tenant_id: this.tenantId },
+        ],
+        profile_badges_relations: [
+          { profile_id: profile.id, profile_badge_id: profileBadgeId, tenant_id: this.tenantId },
+        ],
+      });
+    }
+
+    return profile;
   }
 
   async createProfile(

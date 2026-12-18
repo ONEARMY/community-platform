@@ -6,6 +6,15 @@ import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.se
 import { getSecret } from 'src/services/secretsService.server';
 import Stripe from 'stripe';
 import { type BillingInterval, isBillingInterval } from './membership.server';
+import {
+  cancelStubPause,
+  getStubCustomer,
+  getStubPauseAt,
+  getStubSubscription,
+  isStubCustomer,
+  isStubSchedule,
+  planStubPause,
+} from './stripeStub.server';
 
 export type SupporterPrice = {
   id: string;
@@ -105,21 +114,6 @@ const hasPaymentMethod = async (stripe: Stripe, subscription: Stripe.Subscriptio
   );
 };
 
-const STUB_CUSTOMER_PREFIX = 'cus_test_';
-
-const getStubCustomerEmail = (customerId: string): string | null =>
-  isTestEnvironment() && customerId.startsWith(STUB_CUSTOMER_PREFIX)
-    ? customerId.slice(STUB_CUSTOMER_PREFIX.length)
-    : null;
-
-const getStubSubscription = (customerId: string) =>
-  ({
-    id: `sub_test_${customerId}`,
-    status: 'active',
-    customer: customerId,
-    items: { data: [] },
-  }) as unknown as Stripe.Subscription;
-
 let stripeInstance: Stripe | null = null;
 let stripeUnavailable = false;
 
@@ -151,8 +145,7 @@ export class StripeServiceServer {
   ): Promise<{ id: string; email: string | null; name: string | null } | null> {
     const stripe = await getStripe();
     if (!stripe) {
-      const stubEmail = getStubCustomerEmail(customerId);
-      return stubEmail ? { id: customerId, email: stubEmail, name: null } : null;
+      return isStubCustomer(customerId) ? getStubCustomer(customerId) : null;
     }
     try {
       const customer = await stripe.customers.retrieve(customerId);
@@ -189,7 +182,7 @@ export class StripeServiceServer {
   static async getSubscription(customerId: string): Promise<Stripe.Subscription | null> {
     const stripe = await getStripe();
     if (!stripe) {
-      return getStubCustomerEmail(customerId) ? getStubSubscription(customerId) : null;
+      return isStubCustomer(customerId) ? getStubSubscription(customerId) : null;
     }
 
     const subscriptions = await stripe.subscriptions.list({ customer: customerId, limit: 100 });
@@ -203,6 +196,9 @@ export class StripeServiceServer {
 
   static async pauseAtPeriodEnd(subscription: Stripe.Subscription): Promise<void> {
     const stripe = await getStripe();
+    if (!stripe && isStubCustomer(subscription.customer as string)) {
+      return planStubPause(subscription);
+    }
     if (!stripe) {
       throw new Error('Stripe is not configured');
     }
@@ -224,6 +220,9 @@ export class StripeServiceServer {
 
   static async cancelScheduledPause(scheduleId: string): Promise<void> {
     const stripe = await getStripe();
+    if (!stripe && isStubSchedule(scheduleId)) {
+      return cancelStubPause(scheduleId);
+    }
     if (!stripe) {
       throw new Error('Stripe is not configured');
     }
@@ -234,7 +233,7 @@ export class StripeServiceServer {
   static async getScheduledPauseAt(scheduleId: string): Promise<number | null> {
     const stripe = await getStripe();
     if (!stripe) {
-      return null;
+      return isStubSchedule(scheduleId) ? getStubPauseAt(scheduleId) : null;
     }
 
     const schedule = await stripe.subscriptionSchedules.retrieve(scheduleId);
@@ -384,6 +383,9 @@ export class StripeServiceServer {
 
   static async createBillingPortalSession(customerId: string, returnUrl: string): Promise<string> {
     const stripe = await getStripe();
+    if (!stripe && isStubCustomer(customerId)) {
+      return returnUrl;
+    }
     if (!stripe) {
       throw new Error('Stripe is not configured');
     }
@@ -713,7 +715,7 @@ export class StripeAdminService {
       await stripe.customers.update(stripeCustomerId, {
         metadata: { supabase_user_id: authId, tenant_id: tenantId },
       });
-    } else if (!getStubCustomerEmail(stripeCustomerId)) {
+    } else if (!isStubCustomer(stripeCustomerId)) {
       throw new Error('Stripe is not configured');
     }
     const { error } = await this.client.from('stripe_customers').upsert(

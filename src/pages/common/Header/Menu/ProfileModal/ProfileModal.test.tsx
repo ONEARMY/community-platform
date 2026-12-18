@@ -4,7 +4,7 @@ import { ThemeProvider } from '@theme-ui/core';
 import { UserRole } from 'oa-shared';
 import { theme } from 'oa-themes';
 import { MemoryRouter } from 'react-router';
-import { pageTitle as sharePageTitle } from 'src/pages/Share/labels';
+import { pageTitle as growPageTitle } from 'src/pages/Grow/labels';
 import { FactoryUser } from 'src/test/factories/User';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { ProfileModal } from './ProfileModal';
@@ -50,7 +50,7 @@ const menuRows = (container: HTMLElement) =>
 const quickLinks = [
   'menu-Profile',
   'menu-EditProfile',
-  'menu-Share',
+  'menu-Grow',
   'menu-Membership',
   'menu-Settings',
 ];
@@ -85,7 +85,7 @@ describe('ProfileModal', () => {
       'href',
       '/settings/profile',
     );
-    expect(screen.getByText(sharePageTitle).closest('a')).toHaveAttribute('href', '/share');
+    expect(screen.getByText(growPageTitle).closest('a')).toHaveAttribute('href', '/grow');
     expect(screen.getByText('Your membership').closest('a')).toHaveAttribute(
       'href',
       '/settings/account',

@@ -103,6 +103,10 @@ New work uses `src/components/ui/` (shadcn / Base UI, Tailwind v4). `packages/co
 - `packages/cypress` — e2e tests
 - `shared` — shared types
 
+## Admin pages
+
+Follow [Adding an admin screen](./docs/admin-moderation.md#adding-an-admin-screen). Put each page in the sidebar group that matches its URL: `/admin/settings/<name>` goes in **Settings**.
+
 ## Database changes
 
 Follow [Migrations](./docs/supabase.md#migrations) for every change to the database.

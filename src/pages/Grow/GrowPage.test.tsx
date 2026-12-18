@@ -3,9 +3,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buttons, stats } from './labels';
-import { SharePage } from './SharePage';
+import { GrowPage } from './GrowPage';
 
 const mocks = vi.hoisted(() => ({ recordShare: vi.fn() }));
+
+vi.mock('@/utils/fireConfetti', () => ({ fireConfetti: vi.fn() }));
 
 vi.mock('src/common/Toast/useToast', () => ({ useToast: () => ({ error: vi.fn() }) }));
 
@@ -13,18 +15,19 @@ vi.mock('src/services/shareService', () => ({
   shareService: { recordShare: mocks.recordShare },
 }));
 
-const renderPage = (shares: number, visits: number) =>
+const renderPage = (shares: number, visits: number, isTracked = true) =>
   render(
-    <SharePage
+    <GrowPage
       link="https://community.example.com/?ref=abc12345"
       message="Hi"
       photos={[]}
       shares={shares}
       visits={visits}
+      isTracked={isTracked}
     />,
   );
 
-describe('SharePage', () => {
+describe('GrowPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.recordShare.mockResolvedValue(true);
@@ -57,5 +60,19 @@ describe('SharePage', () => {
     await user.click(screen.getByRole('button', { name: buttons.copyLink }));
 
     expect(await screen.findByText(stats.shares(1))).toBeInTheDocument();
+  });
+
+  it('does not record shares for signed-out visitors', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+      configurable: true,
+    });
+    renderPage(0, 0, false);
+
+    await user.click(screen.getByRole('button', { name: buttons.copyLink }));
+
+    expect(await screen.findByRole('button', { name: buttons.linkCopied })).toBeInTheDocument();
+    expect(mocks.recordShare).not.toHaveBeenCalled();
   });
 });

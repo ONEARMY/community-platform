@@ -113,14 +113,14 @@ describe('admin settings', () => {
     const { update } = setup();
 
     const res = await put({
-      sharePhotos: [' https://example.com/one.jpg ', 'https://example.com/two.jpg'],
+      growPhotos: [' https://example.com/one.jpg ', 'https://example.com/two.jpg'],
       shareMessage: ' Come and see ',
     });
 
     expect(res.status).toBe(200);
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({
-        sharePhotos: ['https://example.com/one.jpg', 'https://example.com/two.jpg'],
+        growPhotos: ['https://example.com/one.jpg', 'https://example.com/two.jpg'],
         shareMessage: 'Come and see',
       }),
     );
@@ -132,10 +132,10 @@ describe('admin settings', () => {
     ['a photo that is not text', [42]],
     ['an empty photo', [' ']],
     ['a value that is not a list', 'https://example.com/photo.jpg'],
-  ])('rejects share photos with %s', async (_, sharePhotos) => {
+  ])('rejects share photos with %s', async (_, growPhotos) => {
     const { update } = setup();
 
-    const res = await put({ sharePhotos });
+    const res = await put({ growPhotos });
 
     expect(res.status).toBe(400);
     expect(update).not.toHaveBeenCalled();

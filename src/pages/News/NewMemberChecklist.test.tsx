@@ -113,13 +113,13 @@ describe('NewMemberChecklist', () => {
     expect(getByText(checklist.done)).toBeInTheDocument();
   });
 
-  it('links to the share page until the member has shared', async () => {
+  it('links to the grow page until the member has shared', async () => {
     mocks.isComplete = true;
     const { findByRole } = renderChecklist();
 
     expect(await findByRole('link', { name: checklist.actions.shareCommunity })).toHaveAttribute(
       'href',
-      '/share',
+      '/grow',
     );
   });
 

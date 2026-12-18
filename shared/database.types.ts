@@ -1739,7 +1739,7 @@ export type Database = {
           pwa_icons: Json | null;
           questions_guidelines: string | null;
           share_message: string | null;
-          share_photos: string[] | null;
+          grow_photos: string[] | null;
           show_impact: boolean | null;
           site_description: string | null;
           site_favicon: string | null;
@@ -1783,7 +1783,7 @@ export type Database = {
           pwa_icons?: Json | null;
           questions_guidelines?: string | null;
           share_message?: string | null;
-          share_photos?: string[] | null;
+          grow_photos?: string[] | null;
           show_impact?: boolean | null;
           site_description?: string | null;
           site_favicon?: string | null;
@@ -1827,7 +1827,7 @@ export type Database = {
           pwa_icons?: Json | null;
           questions_guidelines?: string | null;
           share_message?: string | null;
-          share_photos?: string[] | null;
+          grow_photos?: string[] | null;
           show_impact?: boolean | null;
           site_description?: string | null;
           site_favicon?: string | null;

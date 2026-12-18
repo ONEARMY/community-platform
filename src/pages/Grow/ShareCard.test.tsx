@@ -2,11 +2,17 @@ import '@testing-library/jest-dom/vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { InviteCard } from './InviteCard';
+import { ShareCard } from './ShareCard';
 import { buttons, card, toasts } from './labels';
-import { CONFIRMATION_MS } from './useShareInvite';
+import { CONFIRMATION_MS } from './useShareCard';
 
-const mocks = vi.hoisted(() => ({ toastError: vi.fn(), recordShare: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  toastError: vi.fn(),
+  recordShare: vi.fn(),
+  fireConfetti: vi.fn(),
+}));
+
+vi.mock('@/utils/fireConfetti', () => ({ fireConfetti: mocks.fireConfetti }));
 
 vi.mock('src/common/Toast/useToast', () => ({
   useToast: () => ({ error: mocks.toastError }),
@@ -29,11 +35,11 @@ const onShared = vi.fn();
 const setup = () => {
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
   setNavigator('clipboard', { writeText });
-  render(<InviteCard link={LINK} message={MESSAGE} onShared={onShared} />);
+  render(<ShareCard link={LINK} message={MESSAGE} onShared={onShared} />);
   return user;
 };
 
-describe('InviteCard', () => {
+describe('ShareCard', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.clearAllMocks();
@@ -65,6 +71,7 @@ describe('InviteCard', () => {
     expect(share).toHaveBeenCalledWith({ text: 'Come and see', url: LINK });
     expect(writeText).not.toHaveBeenCalled();
     expect(mocks.recordShare).toHaveBeenCalledWith('share_sheet');
+    expect(mocks.fireConfetti).toHaveBeenCalled();
   });
 
   it('does nothing when the share sheet is closed', async () => {
@@ -76,6 +83,7 @@ describe('InviteCard', () => {
     expect(writeText).not.toHaveBeenCalled();
     expect(screen.queryByText(buttons.messageCopied)).not.toBeInTheDocument();
     expect(mocks.recordShare).not.toHaveBeenCalled();
+    expect(mocks.fireConfetti).not.toHaveBeenCalled();
   });
 
   it('copies the message and link when there is no share sheet, then confirms', async () => {
@@ -86,6 +94,7 @@ describe('InviteCard', () => {
     expect(writeText).toHaveBeenCalledWith(`${MESSAGE}\n\n${LINK}`);
     expect(screen.getByRole('button', { name: buttons.messageCopied })).toBeInTheDocument();
     expect(mocks.recordShare).toHaveBeenCalledWith('copy_message');
+    expect(mocks.fireConfetti).toHaveBeenCalled();
 
     act(() => vi.advanceTimersByTime(CONFIRMATION_MS));
 
@@ -110,6 +119,7 @@ describe('InviteCard', () => {
     expect(writeText).toHaveBeenCalledWith(LINK);
     expect(screen.getByRole('button', { name: buttons.linkCopied })).toBeInTheDocument();
     expect(mocks.recordShare).toHaveBeenCalledWith('copy_link');
+    expect(mocks.fireConfetti).toHaveBeenCalled();
 
     act(() => vi.advanceTimersByTime(CONFIRMATION_MS));
 
@@ -125,6 +135,7 @@ describe('InviteCard', () => {
     expect(mocks.toastError).toHaveBeenCalledWith(toasts.copyFailed);
     expect(screen.queryByText(buttons.linkCopied)).not.toBeInTheDocument();
     expect(mocks.recordShare).not.toHaveBeenCalled();
+    expect(mocks.fireConfetti).not.toHaveBeenCalled();
   });
 
   it('counts a share once it is recorded', async () => {

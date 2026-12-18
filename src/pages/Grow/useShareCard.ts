@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useToast } from 'src/common/Toast/useToast';
 import { type ShareMethod, shareService } from 'src/services/shareService';
+import { fireConfetti } from '@/utils/fireConfetti';
 import { toasts } from './labels';
 
 export const CONFIRMATION_MS = 2000;
@@ -12,16 +13,18 @@ const COPY_METHODS: Record<Exclude<Copied, null>, ShareMethod> = {
   link: 'copy_link',
 };
 
-export const useShareInvite = (message: string, link: string, onShared?: () => void) => {
+export const useShareCard = (message: string, link: string, onShared?: () => void) => {
   const [copied, setCopied] = useState<Copied>(null);
   const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
   const toast = useToast();
 
   useEffect(() => () => clearTimeout(timeout.current), []);
 
-  const record = async (method: ShareMethod) => {
-    if (await shareService.recordShare(method)) {
-      onShared?.();
+  const celebrate = async (method: ShareMethod) => {
+    fireConfetti();
+
+    if (onShared && (await shareService.recordShare(method))) {
+      onShared();
     }
   };
 
@@ -33,7 +36,7 @@ export const useShareInvite = (message: string, link: string, onShared?: () => v
       return;
     }
 
-    record(COPY_METHODS[what]);
+    celebrate(COPY_METHODS[what]);
     setCopied(what);
     clearTimeout(timeout.current);
     timeout.current = setTimeout(() => setCopied(null), CONFIRMATION_MS);
@@ -43,7 +46,7 @@ export const useShareInvite = (message: string, link: string, onShared?: () => v
     if (navigator.share) {
       try {
         await navigator.share({ text: message, url: link });
-        record('share_sheet');
+        celebrate('share_sheet');
         return;
       } catch (error) {
         if ((error as Error).name === 'AbortError') {

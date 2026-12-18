@@ -1,4 +1,4 @@
-export const pageTitle = 'Grow';
+export const pageTitle = 'Help grow the community';
 
 export const hero = {
   heading: 'Good things grow together',

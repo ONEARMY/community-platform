@@ -11,9 +11,9 @@ import { Textarea } from '../textarea';
 
 const PHOTO_POSITIONS = [
   '-left-5 top-3.5 h-19 w-26 -rotate-8 lg:left-9 lg:top-6 lg:h-30 lg:w-42',
-  'left-26 top-7 h-16 w-22 rotate-5 lg:left-47 lg:top-30 lg:h-24 lg:w-32 lg:rotate-6',
+  'left-1/2 top-7 h-16 w-22 -translate-x-1/2 rotate-5 lg:left-47 lg:top-30 lg:h-24 lg:w-32 lg:translate-x-0 lg:rotate-6',
   '-right-6 top-2 h-20 w-28 rotate-9 lg:right-23 lg:top-0.5 lg:h-26 lg:w-36',
-  'hidden lg:block lg:left-7.5 lg:top-48 lg:h-26 lg:w-38 lg:-rotate-3',
+  'hidden lg:block lg:left-7.5 lg:top-40 lg:h-26 lg:w-38 lg:-rotate-3',
   'hidden lg:block lg:right-50 lg:top-45 lg:h-22 lg:w-30 lg:-rotate-5',
   'hidden lg:block lg:-right-5 lg:top-36 lg:h-30 lg:w-44 lg:rotate-4',
 ];
@@ -23,7 +23,7 @@ const MESSAGE =
 
 type Copied = 'message' | 'link' | null;
 
-type SharePageProps = {
+type GrowPageProps = {
   photos: number;
   copied: Copied;
   shares: number;
@@ -69,7 +69,7 @@ function Hero({ photos }: { photos: number }) {
   );
 }
 
-function Postcard({ copied }: { copied: Copied }) {
+function ShareCard({ copied }: { copied: Copied }) {
   const [message, setMessage] = useState(MESSAGE);
 
   return (
@@ -117,7 +117,7 @@ function Postcard({ copied }: { copied: Copied }) {
   );
 }
 
-function SharePage({ photos, copied, shares, visits }: SharePageProps) {
+function GrowPage({ photos, copied, shares, visits }: GrowPageProps) {
   return (
     <div className="flex flex-col bg-background font-sans text-foreground">
       <Hero photos={photos} />
@@ -145,7 +145,7 @@ function SharePage({ photos, copied, shares, visits }: SharePageProps) {
             )}
           </div>
           <div className="w-full max-w-141 min-w-0 lg:col-span-3">
-            <Postcard copied={copied} />
+            <ShareCard copied={copied} />
           </div>
           <p className="text-sm text-muted-foreground lg:col-span-3 lg:col-start-3 lg:pl-1.5">
             Sharing sends your message and your own link to the community.
@@ -157,8 +157,8 @@ function SharePage({ photos, copied, shares, visits }: SharePageProps) {
 }
 
 const meta = {
-  title: 'Layouts/SharePage',
-  component: SharePage,
+  title: 'Layouts/GrowPage',
+  component: GrowPage,
   args: { photos: 6, copied: null, shares: 0, visits: 0 },
   argTypes: {
     photos: { control: { type: 'range', min: 0, max: 6 } },
@@ -169,11 +169,11 @@ const meta = {
     docs: {
       description: {
         component:
-          'The share page, where members invite a friend to join. A hero in the brand colour with scattered photos, then an editable postcard with Share message and Copy link. Share message opens the share sheet where there is one, and otherwise copies the message and link and says "Copied, ready to paste". Copy link says "Copied". Both go back after two seconds. Each member has their own link, and the page shows how often they have shared it and how many people opened it. On small screens the icon sits beside the heading, the postcard stacks and only the first three photos show. Mirrors `SharePage` in `src/pages/Share` (`/share`). Built from Button, Label and Textarea. Admins choose the photos and the message at `/admin/settings/share`; the grey frames stand in for the photos.',
+          'The grow page, where members invite a friend to join. A hero in the brand colour with scattered photos, then the share card: an editable postcard with Share message and Copy link. Share message opens the share sheet where there is one, and otherwise copies the message and link and says "Copied, ready to paste". Copy link says "Copied". Both go back after two seconds. Both fire confetti. Each member has their own link, and the page shows how often they have shared it and how many people opened it. Signed-out visitors get the plain community link and no counts. On small screens the icon sits beside the heading, the postcard stacks and only the first three photos show. Mirrors `GrowPage`, `GrowHero` and `ShareCard` in `src/pages/Grow` (`/grow`). Built from Button, Label and Textarea. Admins choose the photos and the message at `/admin/settings/grow`; the grey frames stand in for the photos.',
       },
     },
   },
-} satisfies Meta<typeof SharePage>;
+} satisfies Meta<typeof GrowPage>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

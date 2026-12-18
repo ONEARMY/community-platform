@@ -7,7 +7,7 @@ export enum UserMenuItem {
   GetStarted = 'GetStarted',
   Profile = 'Profile',
   EditProfile = 'EditProfile',
-  Share = 'Share',
+  Grow = 'Grow',
   Settings = 'Settings',
   LogOut = 'Logout',
 }

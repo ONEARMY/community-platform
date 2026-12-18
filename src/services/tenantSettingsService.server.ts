@@ -23,7 +23,7 @@ export interface TenantSettingsInput {
   newsCtaBody?: string | null;
   newsCtaImageUrl?: string | null;
   newsCtaHelpLink?: string | null;
-  sharePhotos?: string[];
+  growPhotos?: string[];
   shareMessage?: string | null;
   welcomeEmailFromName?: string | null;
   welcomeEmailSubject?: string | null;
@@ -90,7 +90,7 @@ export class TenantSettingsService {
       newsCtaBody: data?.news_cta_body ?? undefined,
       newsCtaImageUrl: data?.news_cta_image ?? undefined,
       newsCtaHelpLink: data?.news_cta_help_link ?? undefined,
-      sharePhotos: data?.share_photos ?? [],
+      growPhotos: data?.grow_photos ?? [],
       shareMessage: data?.share_message ?? undefined,
     });
 
@@ -114,7 +114,7 @@ export class TenantSettingsService {
         news_cta_body: input.newsCtaBody,
         news_cta_image: input.newsCtaImageUrl,
         news_cta_help_link: input.newsCtaHelpLink,
-        share_photos: input.sharePhotos,
+        grow_photos: input.growPhotos,
         share_message: input.shareMessage,
         welcome_email_from_name: input.welcomeEmailFromName,
         welcome_email_subject: input.welcomeEmailSubject,
@@ -178,7 +178,7 @@ export class TenantSettingsService {
         news_cta_body,
         news_cta_image,
         news_cta_help_link,
-        share_photos,
+        grow_photos,
         share_message`,
       )
       .eq('tenant_id', process.env.TENANT_ID!)

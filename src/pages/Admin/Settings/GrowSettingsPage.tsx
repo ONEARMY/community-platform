@@ -6,24 +6,24 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useSaveSettings } from './useSaveSettings';
 
-export const MAX_SHARE_PHOTOS = 6;
+export const MAX_GROW_PHOTOS = 6;
 
 interface IProps {
-  sharePhotos: string[];
+  growPhotos: string[];
   shareMessage: string;
 }
 
-export function SharePageSettingsPage(props: IProps) {
-  const [photos, setPhotos] = useState(props.sharePhotos);
+export function GrowSettingsPage(props: IProps) {
+  const [photos, setPhotos] = useState(props.growPhotos);
   const [message, setMessage] = useState(props.shareMessage);
   const [pickerOpen, setPickerOpen] = useState(false);
   const { save, submitting } = useSaveSettings();
 
-  const isFull = photos.length >= MAX_SHARE_PHOTOS;
+  const isFull = photos.length >= MAX_GROW_PHOTOS;
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    save({ sharePhotos: photos, shareMessage: message });
+    save({ growPhotos: photos, shareMessage: message });
   };
 
   return (
@@ -34,8 +34,8 @@ export function SharePageSettingsPage(props: IProps) {
         <div className="flex flex-col gap-2">
           <h2 className="text-sm font-medium">Photos</h2>
           <p className="text-sm text-muted-foreground">
-            Scattered across the top of the page. Add up to {MAX_SHARE_PHOTOS}. Phones show the
-            first 3.
+            Scattered across the top of the page. Add up to {MAX_GROW_PHOTOS}. Phones show the first
+            3.
           </p>
 
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -94,7 +94,7 @@ export function SharePageSettingsPage(props: IProps) {
 
       <ImagePickerDialog
         open={pickerOpen}
-        path="settings/share"
+        path="settings/grow"
         onOpenChange={setPickerOpen}
         onSelect={(url) =>
           setPhotos((current) => (current.includes(url) ? current : [...current, url]))

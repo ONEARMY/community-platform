@@ -1961,6 +1961,7 @@ export type Database = {
         Args: { p_tenant_id: string; p_weeks?: number };
         Returns: Json;
       };
+      get_audience_change: { Args: { p_tenant_id: string }; Returns: Json };
       get_audience_details: {
         Args: { p_segment: string; p_tenant_id: string };
         Returns: Json;
@@ -2369,6 +2370,7 @@ export type Database = {
       };
       read_secret: { Args: { secret_name: string }; Returns: string };
       record_share_visit: { Args: { p_code: string }; Returns: undefined };
+      save_audience_snapshots: { Args: never; Returns: undefined };
     };
     Enums: {
       content_reach: 'all' | 'important' | 'none';

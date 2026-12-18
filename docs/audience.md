@@ -57,4 +57,10 @@ If you add an API route where a user does something, call `updateUserActivity()`
   - `status` is Stripe's own status. `active`, `paused` and `past_due` count as Members. `past_due` is included so a failed card doesn't drop someone while Stripe retries it.
   - `scripts/backfill-stripe-subscriptions.ts` adds subscriptions from before the webhook saved them. Run it once per community with `bun scripts/backfill-stripe-subscriptions.ts`.
 
-Counts are worked out when the page loads. Nothing is stored over time yet, so the page can't show trends.
+Counts are worked out when the page loads.
+
+## Snapshots
+
+- `save_audience_snapshots()` runs every day at 00:05 (UTC) through `pg_cron`. It saves one row per community in `audience_snapshots`: the summary and the highlights. Running it again on the same day keeps the first row.
+- `get_audience_change()` compares today's summary with the latest snapshot that is at least 30 days old. It returns how much each segment and the total changed, and nothing until a snapshot that old exists.
+

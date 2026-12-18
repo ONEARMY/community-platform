@@ -1789,6 +1789,7 @@ export type Database = {
           donation_settings: Json | null;
           email_from: string | null;
           ga_tracking_id: string | null;
+          grow_photos: string[] | null;
           hidden_modules: string | null;
           id: number;
           impact_metrics: Json | null;
@@ -1807,7 +1808,6 @@ export type Database = {
           pwa_icons: Json | null;
           questions_guidelines: string | null;
           share_message: string | null;
-          grow_photos: string[] | null;
           show_impact: boolean | null;
           site_description: string | null;
           site_favicon: string | null;
@@ -1833,6 +1833,7 @@ export type Database = {
           donation_settings?: Json | null;
           email_from?: string | null;
           ga_tracking_id?: string | null;
+          grow_photos?: string[] | null;
           hidden_modules?: string | null;
           id?: number;
           impact_metrics?: Json | null;
@@ -1851,7 +1852,6 @@ export type Database = {
           pwa_icons?: Json | null;
           questions_guidelines?: string | null;
           share_message?: string | null;
-          grow_photos?: string[] | null;
           show_impact?: boolean | null;
           site_description?: string | null;
           site_favicon?: string | null;
@@ -1877,6 +1877,7 @@ export type Database = {
           donation_settings?: Json | null;
           email_from?: string | null;
           ga_tracking_id?: string | null;
+          grow_photos?: string[] | null;
           hidden_modules?: string | null;
           id?: number;
           impact_metrics?: Json | null;
@@ -1895,7 +1896,6 @@ export type Database = {
           pwa_icons?: Json | null;
           questions_guidelines?: string | null;
           share_message?: string | null;
-          grow_photos?: string[] | null;
           show_impact?: boolean | null;
           site_description?: string | null;
           site_favicon?: string | null;
@@ -2342,8 +2342,8 @@ export type Database = {
           id: number;
           slug: string;
           title: string;
-          total_useful: number;
           total_downloads: number;
+          total_useful: number;
           total_views: number;
         }[];
       };
@@ -2365,17 +2365,17 @@ export type Database = {
           image: Json;
           slug: string;
           title: string;
-          total_useful: number;
           total_downloads: number;
+          total_useful: number;
           total_views: number;
         }[];
       };
       is_poll_admin: { Args: never; Returns: boolean };
-      is_valid_impact_metrics: { Args: { metrics: Json }; Returns: boolean };
       is_username_available: {
         Args: { exclude_profile_id?: number; username: string };
         Returns: boolean;
       };
+      is_valid_impact_metrics: { Args: { metrics: Json }; Returns: boolean };
       news_search_fields: {
         Args: { '': Database['public']['Tables']['news']['Row'] };
         Returns: {

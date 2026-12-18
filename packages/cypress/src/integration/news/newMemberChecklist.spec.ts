@@ -49,9 +49,9 @@ describe('[News.NewMemberChecklist]', () => {
       cy.get('[role=progressbar]').should('have.attr', 'aria-valuenow', '50');
     });
 
-    cy.step('The share step links to the share page, and sharing ticks it off');
+    cy.step('The share step links to the grow page, and sharing ticks it off');
     cy.contains('[data-cy=checklist-item-todo] a', 'Share the community').click();
-    cy.url().should('include', '/share');
+    cy.url().should('include', '/grow');
     cy.contains('button', 'Copy link').click();
     cy.contains("You've shared your link once.");
     cy.clickMenuItem(UserMenuItem.GetStarted);

@@ -33,7 +33,7 @@ export class TenantSettings {
   newsCtaBody?: string;
   newsCtaImageUrl?: string;
   newsCtaHelpLink?: string;
-  sharePhotos: string[];
+  growPhotos: string[];
   shareMessage?: string;
 
   constructor(obj: Partial<TenantSettings>) {

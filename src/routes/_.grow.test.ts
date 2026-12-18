@@ -3,9 +3,9 @@ import { ShareServiceServer } from 'src/services/shareService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { card } from 'src/pages/Share/labels';
+import { card } from 'src/pages/Grow/labels';
 
-import { loader } from './_.share';
+import { loader } from './_.grow';
 
 vi.mock('src/repository/supabase.server');
 vi.mock('src/services/tenantSettingsService.server');
@@ -31,7 +31,7 @@ const setup = (claims: object | null, shareMessage?: string, code: string | null
     return {
       get: vi.fn().mockResolvedValue({
         siteUrl: 'https://community.example.com',
-        sharePhotos: ['https://example.com/photo.jpg'],
+        growPhotos: ['https://example.com/photo.jpg'],
         shareMessage,
       }),
     };
@@ -40,21 +40,25 @@ const setup = (claims: object | null, shareMessage?: string, code: string | null
 
 const load = () =>
   loader({
-    request: new Request('http://localhost/share'),
+    request: new Request('http://localhost/grow'),
     params: {},
     context: {},
   } as any);
 
-describe('share page', () => {
+describe('grow page', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('asks signed-out visitors to log in first', async () => {
+  it('gives signed-out visitors the plain community link, without tracking', async () => {
     setup(null);
 
-    const res = (await load()) as Response;
+    const res = (await load()) as any;
 
-    expect(res.status).toBe(302);
-    expect(res.headers.get('Location')).toBe('/sign-in?returnUrl=%2Fshare');
+    expect(res.data).toMatchObject({
+      link: 'https://community.example.com',
+      shares: 0,
+      visits: 0,
+      isTracked: false,
+    });
   });
 
   it("gives members their own link, the message and photos", async () => {
@@ -68,6 +72,7 @@ describe('share page', () => {
       photos: ['https://example.com/photo.jpg'],
       shares: 3,
       visits: 1,
+      isTracked: true,
     });
   });
 
@@ -85,6 +90,6 @@ describe('share page', () => {
     const res = (await load()) as any;
 
     expect(res.data.link).toBe('https://community.example.com');
-    expect(res.data).toMatchObject({ shares: 0, visits: 0 });
+    expect(res.data).toMatchObject({ shares: 0, visits: 0, isTracked: false });
   });
 });

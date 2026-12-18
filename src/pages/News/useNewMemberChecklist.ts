@@ -120,7 +120,7 @@ export const useNewMemberChecklist = () => {
     {
       id: 'shareCommunity',
       label: checklist.actions.shareCommunity,
-      href: '/share',
+      href: '/grow',
       isComplete: records.includes('share_community'),
       isOptional: true,
     },

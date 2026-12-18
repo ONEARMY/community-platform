@@ -123,6 +123,7 @@ A black strip at the top shows that you're in the admin area. The community's na
 | **Banner** (`/admin/banners`) | A message across the top of every page, with an optional link. |
 | **News CTA** (`/admin/settings/news-cta`) | The box shown to non-members on members-only news: title, body, image and a "How does it work?" link. |
 | **Welcome email** (`/admin/settings/welcome-email`) | The email new paying members get. Use `{name}` for their name. "Send test email to me" sends it to you. See [Email](./email.md). |
+| **Grow** (`/admin/settings/grow`) | The grow page (`/grow`), where members invite a friend: its photos and the message on its share card. |
 
 Settings are cached for up to an hour per server in production. Saving from an admin screen clears the cache on the server you're using, so another server may show the old value for a while.
 
@@ -136,6 +137,6 @@ To add a guide, add it to `guides.ts` and write its content in `Guides/content`.
 
 1. Add a route `src/routes/_.admin.<name>.tsx`. It sits under `_.admin.tsx`, so it's already admin-only.
 2. Put the page in `src/pages/Admin/<Name>/` and use `Pagination` from `@/components/ui/pagination` for long tables.
-3. Add it to the section it belongs to in `src/pages/Admin/adminSections.ts`. The header menu, the sidebar and the breadcrumb all come from that list.
+3. Add it to the section it belongs to in `src/pages/Admin/adminSections.ts`. The header menu, the sidebar and the breadcrumb all come from that list. Add it to the matching table above too.
 4. Any API route it writes to must gate itself with `requireRoleApi(UserRole.ADMIN)`. The page being admin-only doesn't protect the API.
 5. Add a Cypress test that signs in as an admin and checks the page loads.

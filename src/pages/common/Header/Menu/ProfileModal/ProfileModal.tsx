@@ -9,9 +9,9 @@ import { theme } from 'oa-themes';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { AuthWrapper } from 'src/common/AuthWrapper';
+import { pageTitle as growPageTitle } from 'src/pages/Grow/labels';
 import { NewMemberChecklistMenuItem } from 'src/pages/News/NewMemberChecklistMenuItem';
 import type { NavIcon } from 'src/pages/PageList';
-import { pageTitle as sharePageTitle } from 'src/pages/Share/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Avatar, Box, Divider, Flex, Text } from 'theme-ui';
 import { FlagIcon } from '@/components/ui/flag-icon';
@@ -167,8 +167,8 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
           <RowLink to="/settings/profile" data-cy="menu-EditProfile">
             <RowContent icon={NavEditProfile}>Edit profile</RowContent>
           </RowLink>
-          <RowLink to="/share" data-cy="menu-Share">
-            <RowContent icon={NavShare}>{sharePageTitle}</RowContent>
+          <RowLink to="/grow" data-cy="menu-Grow">
+            <RowContent icon={NavShare}>{growPageTitle}</RowContent>
           </RowLink>
           <RowLink to="/settings/account" data-cy="menu-Membership">
             <RowContent icon={NavSupporter}>Your membership</RowContent>

@@ -8,18 +8,25 @@ const message =
   "I've joined a community of people who share projects, research and ideas. I think you'd love it. Come and have a look!";
 
 describe('[Grow]', () => {
-  it('[Signed-out visitors are asked to log in first]', () => {
-    cy.visit('/share');
-    cy.url().should('include', '/sign-in?returnUrl=%2Fshare');
+  it('[Signed-out visitors can share the plain community link]', () => {
+    cy.visit('/grow');
+    cy.contains('h1', 'Good things grow together');
+    cy.contains('community.preciousplastic.com');
+    cy.contains('/?ref=').should('not.exist');
+
+    cy.contains('button', 'Copy link').click();
+    cy.contains('button', 'Copied');
+    cy.expectClipboard('https://community.preciousplastic.com');
+    cy.contains("You've shared your link").should('not.exist');
   });
 
   it('[Member invites a friend and sees their shares and visits]', () => {
     cy.visit('/sign-in');
     cy.signIn(subscriber.email, subscriber.password);
 
-    cy.step('The user menu opens the share page');
-    cy.clickMenuItem(UserMenuItem.Share);
-    cy.url().should('include', '/share');
+    cy.step('The user menu opens the grow page');
+    cy.clickMenuItem(UserMenuItem.Grow);
+    cy.url().should('include', '/grow');
     cy.contains('h1', 'Good things grow together');
     cy.contains('community.preciousplastic.com/?ref=');
 
@@ -60,7 +67,7 @@ describe('[Grow]', () => {
 
     cy.visit('/sign-in');
     cy.signIn(subscriber.email, subscriber.password);
-    cy.visit('/share');
+    cy.visit('/grow');
     cy.contains("You've shared your link 3 times. 1 person has opened it.");
   });
 });

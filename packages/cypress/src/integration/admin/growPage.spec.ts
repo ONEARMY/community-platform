@@ -5,9 +5,9 @@ const admin = getTenantUser(MOCK_DATA.users.admin);
 const newMessage = 'Come and see what we make together.';
 
 describe('[Admin - Grow]', () => {
-  it('[Admin sets the share page photos and message]', () => {
+  it('[Admin sets the grow page photos and share message]', () => {
     cy.signIn(admin.email, admin.password);
-    cy.visit('/admin/settings/share');
+    cy.visit('/admin/settings/grow');
     cy.contains('h1', 'Grow');
 
     cy.step('Admin uploads a photo');
@@ -21,19 +21,19 @@ describe('[Admin - Grow]', () => {
     cy.contains('button', 'Save').click();
     cy.expectToast('Settings saved');
 
-    cy.step('The share page shows the photo and the new message');
-    cy.visit('/share');
+    cy.step('The grow page shows the photo and the new message');
+    cy.visit('/grow');
     cy.contains('h1', 'Good things grow together');
-    cy.get('[aria-labelledby=share-hero-heading] img').should('have.length', 1);
+    cy.get('[aria-labelledby=grow-hero-heading] img').should('have.length', 1);
     cy.get('textarea').should('have.value', newMessage);
 
     cy.step('Admin removes the photo');
-    cy.visit('/admin/settings/share');
+    cy.visit('/admin/settings/grow');
     cy.get('button[aria-label="Remove photo 1"]').click();
     cy.contains('button', 'Save').click();
     cy.expectToast('Settings saved');
-    cy.visit('/share');
+    cy.visit('/grow');
     cy.contains('h1', 'Good things grow together');
-    cy.get('[aria-labelledby=share-hero-heading] img').should('not.exist');
+    cy.get('[aria-labelledby=grow-hero-heading] img').should('not.exist');
   });
 });

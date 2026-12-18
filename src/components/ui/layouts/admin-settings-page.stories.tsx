@@ -76,7 +76,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'An admin settings page: a heading, then groups of fields with a short hint each, and one Save button for the page. Mirrors `SharePageSettingsPage` (`/admin/settings/share`); `NewsCtaSettingsPage` and `ThemeSettingsPage` work the same way. Built from Button, Label and Textarea. Images are chosen in the image picker dialog, which is left out, and the grey frames stand in for them. The admin sidebar is left out too.',
+          'An admin settings page: a heading, then groups of fields with a short hint each, and one Save button for the page. Mirrors `GrowSettingsPage` (`/admin/settings/grow`); `NewsCtaSettingsPage` and `ThemeSettingsPage` work the same way. Built from Button, Label and Textarea. Images are chosen in the image picker dialog, which is left out, and the grey frames stand in for them. The admin sidebar is left out too.',
       },
     },
   },

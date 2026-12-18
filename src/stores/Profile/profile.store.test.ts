@@ -297,7 +297,7 @@ describe('ProfileStore', () => {
         const missing = getMissingFields(user);
         expect(missing).toContain('Display name');
         expect(missing).toContain('About');
-        expect(missing).toContain('Profile photo');
+        expect(missing).toContain('Avatar');
       });
 
       it('returns only missing about', () => {

@@ -74,6 +74,7 @@ Everything here is at `/admin` and needs the `admin` role. Most screens are tabl
 | Screen | What it's for |
 | --- | --- |
 | **Overview** (`/admin/users`) | How many members there are of each profile type, and how many hold each supporter badge. |
+| **Audience** (`/admin/audience`) | Every account, sorted into core team, members, active community or casual community. See [Audience segments](./audience.md). |
 | **Supporters** (`/admin/supporters`) | Paying members, with their email and tier. |
 | **Organisations** (`/admin/organisations`) | The organisation moderation queue (above). Searchable by name or username. |
 | **Welcome email** (`/admin/settings/welcome-email`) | The email new paying members get. Use `{name}` for their name. "Send preview" sends it to you. See [Email](./email.md). |

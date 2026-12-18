@@ -161,12 +161,12 @@ export class ProfileStore {
       missing.push('Cover image');
     }
 
-    if (!username) {
-      missing.push('Username');
-    }
-
     if (!displayName) {
       missing.push('Display name');
+    }
+
+    if (!username) {
+      missing.push('Username');
     }
 
     if (!about) {

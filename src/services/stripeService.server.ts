@@ -105,6 +105,21 @@ const hasPaymentMethod = async (stripe: Stripe, subscription: Stripe.Subscriptio
   );
 };
 
+const STUB_CUSTOMER_PREFIX = 'cus_test_';
+
+const getStubCustomerEmail = (customerId: string): string | null =>
+  isTestEnvironment() && customerId.startsWith(STUB_CUSTOMER_PREFIX)
+    ? customerId.slice(STUB_CUSTOMER_PREFIX.length)
+    : null;
+
+const getStubSubscription = (customerId: string) =>
+  ({
+    id: `sub_test_${customerId}`,
+    status: 'active',
+    customer: customerId,
+    items: { data: [] },
+  }) as unknown as Stripe.Subscription;
+
 let stripeInstance: Stripe | null = null;
 let stripeUnavailable = false;
 
@@ -136,7 +151,8 @@ export class StripeServiceServer {
   ): Promise<{ id: string; email: string | null; name: string | null } | null> {
     const stripe = await getStripe();
     if (!stripe) {
-      return null;
+      const stubEmail = getStubCustomerEmail(customerId);
+      return stubEmail ? { id: customerId, email: stubEmail, name: null } : null;
     }
     try {
       const customer = await stripe.customers.retrieve(customerId);
@@ -173,7 +189,7 @@ export class StripeServiceServer {
   static async getSubscription(customerId: string): Promise<Stripe.Subscription | null> {
     const stripe = await getStripe();
     if (!stripe) {
-      return null;
+      return getStubCustomerEmail(customerId) ? getStubSubscription(customerId) : null;
     }
 
     const subscriptions = await stripe.subscriptions.list({ customer: customerId, limit: 100 });
@@ -693,12 +709,13 @@ export class StripeAdminService {
     tenantId: string,
   ): Promise<void> {
     const stripe = await getStripe();
-    if (!stripe) {
+    if (stripe) {
+      await stripe.customers.update(stripeCustomerId, {
+        metadata: { supabase_user_id: authId, tenant_id: tenantId },
+      });
+    } else if (!getStubCustomerEmail(stripeCustomerId)) {
       throw new Error('Stripe is not configured');
     }
-    await stripe.customers.update(stripeCustomerId, {
-      metadata: { supabase_user_id: authId, tenant_id: tenantId },
-    });
     const { error } = await this.client.from('stripe_customers').upsert(
       {
         auth_id: authId,

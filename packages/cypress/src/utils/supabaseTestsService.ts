@@ -584,6 +584,7 @@ export class SupabaseTestsService {
       email: user.email,
       password: user.password,
       email_confirm: true,
+      app_metadata: user.appMetadata,
     });
 
     let authId: string;

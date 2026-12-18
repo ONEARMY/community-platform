@@ -73,6 +73,7 @@ const ADMIN_NAV_ITEMS = [
       { label: 'Badges', href: '/admin/badges' },
       { label: 'Colour theme', href: '/admin/settings/theme' },
       { label: 'Impact', href: '/admin/settings/impact' },
+      { label: 'Grow', href: '/admin/settings/grow' },
     ],
   },
 ];

@@ -63,6 +63,11 @@ CREATE TABLE IF NOT EXISTS "public"."tenant_settings" (
     "welcome_email_from_name" "text",
     "welcome_email_subject" "text",
     "welcome_email_content" "jsonb",
+    "grow_photos" text[],
+    "share_message" "text",
+    CONSTRAINT "check_grow_photos_count" CHECK (
+        "grow_photos" IS NULL OR cardinality("grow_photos") <= 6
+    ),
     CONSTRAINT "check_impact_metrics_schema" CHECK (
         "impact_metrics" IS NULL OR "public"."is_valid_impact_metrics"("impact_metrics")
     ),

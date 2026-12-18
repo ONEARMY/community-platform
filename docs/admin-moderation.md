@@ -103,6 +103,7 @@ Everything here is at `/admin` and needs the `admin` role. Most screens are tabl
 | **Banner** (`/admin/banners`) | A message across the top of every page, with an optional link. |
 | **Badges** (`/admin/badges`) | Profile badges and who they're for. See [Badges](./badges.md) before changing these. |
 | **Colour theme** (`/admin/settings/theme`) | The site's primary, accent and secondary colours. |
+| **Grow** (`/admin/settings/grow`) | The grow page (`/grow`), where members invite a friend: its photos and the message on its share card. |
 
 Settings are cached for up to an hour per server in production. Saving from these screens clears the cache on the server you're using, so another server may show the old value for a while.
 
@@ -110,6 +111,6 @@ Settings are cached for up to an hour per server in production. Saving from thes
 
 1. Add a route `src/routes/_.admin.<name>.tsx`. It sits under `_.admin.tsx`, so it's already admin-only.
 2. Put the page in `src/pages/Admin/<Name>/` and use `AdminPagination` for long tables.
-3. Add it to `AdminSidebar.tsx`.
+3. Add it to `AdminSidebar.tsx`, in the group that matches its URL. A page at `/admin/settings/<name>` goes in **Settings**, with `breadcrumbParent: 'Settings'`. Add it to the matching table above too.
 4. Any API route it writes to must gate itself with `requireRoleApi(UserRole.ADMIN)`. The page being admin-only doesn't protect the API.
 5. Add a Cypress test that signs in as an admin and checks the page loads.

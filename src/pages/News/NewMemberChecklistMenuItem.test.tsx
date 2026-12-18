@@ -65,7 +65,7 @@ describe('NewMemberChecklistMenuItem', () => {
   it('shows progress and links to the news page', async () => {
     const { findByText, getByRole } = renderMenuItem();
 
-    expect(await findByText('1 of 3 done')).toBeInTheDocument();
+    expect(await findByText('1 of 4 done')).toBeInTheDocument();
     expect(getByRole('link', { name: /Get started/ })).toHaveAttribute('href', '/news');
   });
 
@@ -73,12 +73,12 @@ describe('NewMemberChecklistMenuItem', () => {
     mocks.isComplete = true;
     const { findByText } = renderMenuItem();
 
-    expect(await findByText('2 of 3 done')).toBeInTheDocument();
+    expect(await findByText('2 of 4 done')).toBeInTheDocument();
   });
 
   it('is hidden once every step is done', async () => {
     mocks.isComplete = true;
-    mocks.service.get.mockResolvedValue(['download_app']);
+    mocks.service.get.mockResolvedValue(['share_community', 'download_app']);
     const { queryByText } = renderMenuItem();
 
     await waitFor(() => expect(mocks.service.get).toHaveBeenCalled());

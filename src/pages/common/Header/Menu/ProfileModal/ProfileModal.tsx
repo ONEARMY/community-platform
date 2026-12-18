@@ -9,10 +9,12 @@ import { theme } from 'oa-themes';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { AuthWrapper } from 'src/common/AuthWrapper';
+import { pageTitle as growPageTitle } from 'src/pages/Grow/labels';
 import { NewMemberChecklistMenuItem } from 'src/pages/News/NewMemberChecklistMenuItem';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Avatar, Box, Divider, Flex, Text } from 'theme-ui';
 import { FlagIcon } from '@/components/ui/flag-icon';
+import NavShareIcon from '@/components/ui/icons/nav-share.svg?react';
 
 const rowStyles = ({ theme }: { theme: Theme }) => `
   display: flex;
@@ -164,6 +166,10 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
         <AuthWrapper>
           <RowLink to="/settings/profile" data-cy="menu-EditProfile">
             <RowContent icon="nav-edit-profile">Edit profile</RowContent>
+          </RowLink>
+          <RowLink to="/grow" data-cy="menu-Grow">
+            <NavShareIcon aria-hidden="true" className="size-4.5" />
+            <span>{growPageTitle}</span>
           </RowLink>
           <RowLink to="/settings/account" data-cy="menu-Membership">
             <RowContent icon="nav-supporter">Your membership</RowContent>

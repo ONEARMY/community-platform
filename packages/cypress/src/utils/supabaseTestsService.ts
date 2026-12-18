@@ -296,6 +296,8 @@ export class SupabaseTestsService {
           color_primary_hover: '#ffde45',
           color_accent: '#fee77b',
           color_accent_hover: '#ffde45',
+          share_message:
+            "I've joined a community of people who share projects, research and ideas. I think you'd love it. Come and have a look!",
           show_impact: true,
           impact_metrics: [
             {

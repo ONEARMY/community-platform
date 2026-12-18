@@ -55,6 +55,7 @@ export const checklist = {
   actions: {
     createAccount: 'Create your account',
     completeProfile: 'Complete your profile',
+    shareCommunity: 'Share the community',
     downloadApp: 'Download the app',
   },
 };

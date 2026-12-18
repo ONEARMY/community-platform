@@ -1,0 +1,44 @@
+import { data, type LoaderFunctionArgs, useLoaderData } from 'react-router';
+import Main from 'src/pages/common/Layout/Main';
+import { GrowPage } from 'src/pages/Grow/GrowPage';
+import { card, pageTitle } from 'src/pages/Grow/labels';
+import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { ShareServiceServer, shareLink } from 'src/services/shareService.server';
+import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
+import { generateTags } from 'src/utils/seo.utils';
+
+export const meta = generateTags(pageTitle);
+
+export async function loader({ request }: LoaderFunctionArgs) {
+  const { client, headers } = createSupabaseServerClient(request);
+  const claims = await client.auth.getClaims();
+  const authId = claims.data?.claims?.sub;
+
+  const shareService = new ShareServiceServer(client);
+  const [settings, shareCode] = await Promise.all([
+    new TenantSettingsService(client).get(),
+    authId ? shareService.getOrCreateCode(authId) : null,
+  ]);
+  const stats = shareCode ? await shareService.getStats(shareCode.id) : { shares: 0, visits: 0 };
+
+  return data(
+    {
+      link: shareLink(settings.siteUrl, shareCode?.code ?? null),
+      message: settings.shareMessage || card.message,
+      photos: settings.growPhotos,
+      ...stats,
+      isTracked: !!shareCode,
+    },
+    { headers },
+  );
+}
+
+export default function Index() {
+  const props = useLoaderData<typeof loader>();
+
+  return (
+    <Main ignoreMaxWidth style={{ flex: 1 }}>
+      <GrowPage {...props} />
+    </Main>
+  );
+}

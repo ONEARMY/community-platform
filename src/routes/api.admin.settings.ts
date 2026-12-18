@@ -19,6 +19,7 @@ export const middleware: MiddlewareFunction<Response>[] = [
 const HEX_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 const METRIC_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const METRIC_TOTALS = ['sum', 'latest'];
+const MAX_GROW_PHOTOS = 6;
 
 const toText = (value: unknown) =>
   value === undefined ? undefined : (value as string)?.trim() || null;
@@ -81,6 +82,26 @@ const toBoolean = (value: unknown, field: string) => {
   }
 
   return value as boolean | undefined;
+};
+
+const toGrowPhotos = (value: unknown) => {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (!Array.isArray(value) || value.length > MAX_GROW_PHOTOS) {
+    throw validationError(`Choose up to ${MAX_GROW_PHOTOS} photos`, 'growPhotos');
+  }
+
+  return value.map((photo) => {
+    const url = typeof photo === 'string' ? toUrl(photo, 'growPhotos') : null;
+
+    if (!url) {
+      throw validationError('Use a full image URL', 'growPhotos');
+    }
+
+    return url;
+  });
 };
 
 const toMetricText = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
@@ -157,6 +178,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       newsCtaBody: toText(body.newsCtaBody),
       newsCtaImageUrl: toUrl(body.newsCtaImageUrl, 'newsCtaImageUrl'),
       newsCtaHelpLink: toLink(body.newsCtaHelpLink, 'newsCtaHelpLink'),
+      growPhotos: toGrowPhotos(body.growPhotos),
+      shareMessage: toText(body.shareMessage),
       welcomeEmailFromName: toText(body.welcomeEmailFromName),
       welcomeEmailSubject,
       welcomeEmailContent,

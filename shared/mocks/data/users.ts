@@ -8,6 +8,7 @@ type Users = {
     username: string;
     profileType: string;
     appMetadata?: Record<string, unknown>;
+    stripeCustomer?: boolean;
   };
 };
 export const users: Users = {
@@ -307,5 +308,16 @@ export const users: Users = {
     about: '',
     profileType: 'member',
     appMetadata: { supporter_password_pending: true },
+  },
+  linked_supporter: {
+    username: 'linked_supporter',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    displayName: 'linked_supporter',
+    email: 'linked_supporter@test.com',
+    password: 'linked_supporter',
+    roles: [],
+    about: '',
+    profileType: 'member',
+    stripeCustomer: true,
   },
 };

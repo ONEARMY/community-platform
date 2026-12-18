@@ -18,6 +18,7 @@ const mapDetails = {
 };
 
 const settings_member_new = getTenantUser(MOCK_DATA.users.settings_member_new);
+const linkedSupporter = getTenantUser(MOCK_DATA.users.linked_supporter);
 
 describe('[Settings]', () => {
   beforeEach(() => {
@@ -332,5 +333,34 @@ describe('[Account subscription]', () => {
     cy.get('[data-cy=manage-subscription]')
       .should('contain', 'Manage subscription')
       .and('not.be.disabled');
+  });
+});
+
+describe('[Supporter membership]', () => {
+  it('[Supporter can plan a pause, keep their membership and manage it]', () => {
+    cy.signIn(linkedSupporter.email, linkedSupporter.password);
+    cy.visit('/settings/account');
+
+    cy.step('Their membership shows as active');
+    cy.contains('h2', 'Your supporter membership');
+    cy.contains('Active');
+
+    cy.step('Pausing asks first and then plans the pause for their renewal date');
+    cy.get('[data-cy=pause-membership]').click();
+    cy.contains('[data-slot=confirm-modal]', 'Pause your membership?')
+      .contains('button', 'Pause membership')
+      .click();
+    cy.contains('Pause planned. Thanks for your support so far.');
+    cy.contains('Pauses on');
+
+    cy.step('Keeping their membership cancels the planned pause');
+    cy.get('[data-cy=keep-membership]').click();
+    cy.contains('Pause cancelled. Your membership stays active.');
+    cy.contains('Active');
+    cy.get('[data-cy=pause-membership]').should('exist');
+
+    cy.step('Manage subscription opens the billing portal');
+    cy.get('[data-cy=manage-subscription]').click();
+    cy.location('pathname').should('eq', '/setup-email-preferences');
   });
 });

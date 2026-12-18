@@ -734,6 +734,24 @@ describe('test build without Stripe', () => {
     expect(await Service.getSubscription('cus_real')).toBeNull();
   });
 
+  it('plans and cancels a pause for a test customer', async () => {
+    const Service = await loadService();
+    const subscription = (await Service.getSubscription('cus_test_pause@example.com'))!;
+
+    await Service.pauseAtPeriodEnd(subscription);
+    const planned = (await Service.getSubscription('cus_test_pause@example.com'))!;
+    const scheduleId = planned.schedule as string;
+
+    expect(await Service.getScheduledPauseAt(scheduleId)).toBe(
+      subscription.items.data[0].current_period_end,
+    );
+
+    await Service.cancelScheduledPause(scheduleId);
+
+    expect(await Service.getScheduledPauseAt(scheduleId)).toBeNull();
+    expect((await Service.getSubscription('cus_test_pause@example.com'))!.schedule).toBeNull();
+  });
+
   it('never stubs outside the test build', async () => {
     mockIsTestEnvironment.mockReturnValue(false);
     const Service = await loadService();

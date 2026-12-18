@@ -34,6 +34,8 @@ CREATE POLICY "tenant_isolation" ON "public"."share_events"
 AS PERMISSIVE FOR ALL TO public
 USING ((tenant_id = ((current_setting('request.headers'::text, true))::json ->> 'x-tenant-id'::text)));
 
+REVOKE ALL ON TABLE "public"."share_codes" FROM "anon";
+REVOKE ALL ON TABLE "public"."share_events" FROM "anon";
 GRANT INSERT, SELECT ON TABLE "public"."share_codes" TO "authenticated";
 GRANT INSERT, SELECT ON TABLE "public"."share_events" TO "authenticated";
 GRANT ALL ON TABLE "public"."share_codes" TO "service_role";

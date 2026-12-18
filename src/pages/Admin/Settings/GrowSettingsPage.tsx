@@ -40,7 +40,7 @@ export function GrowSettingsPage(props: IProps) {
 
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {photos.map((url, index) => (
-              <li key={url} className="relative">
+              <li key={`${index}-${url}`} className="relative">
                 <img
                   src={url}
                   alt={`Photo ${index + 1}`}

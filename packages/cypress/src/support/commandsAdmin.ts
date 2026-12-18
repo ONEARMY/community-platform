@@ -63,6 +63,12 @@ const hasText = (text: string) => (_: number, element: HTMLElement) =>
 
 const isNotCancel = (_: number, element: HTMLElement) => element.innerText.trim() !== 'Cancel';
 
+const isLabelledBy = (label: string) => (_: number, element: HTMLElement) =>
+  element.getAttribute('aria-label') === label ||
+  Array.from((element as HTMLInputElement).labels ?? []).some(
+    (labelElement) => labelElement.innerText.trim() === label,
+  );
+
 const findByLabel = (label: string) => cy.get('[aria-label]', quiet).filter(hasLabel(label), quiet);
 
 const findRowActions = (action: AdminAction, rowText: string) =>

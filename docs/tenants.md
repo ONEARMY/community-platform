@@ -45,7 +45,7 @@ The full list is in `supabase/schemas/tenant_settings.sql`. The main ones:
 | `create_research_roles` | Which roles may start research, e.g. `{admin,research_creator}`. |
 | `show_impact` | Shows the impact section on profiles. Admins turn it on or off at `/admin/settings/impact`. |
 | `impact_metrics` | The impact figures spaces can report, in display order. Highlighted ones show at the top. Edited at `/admin/settings/impact`. |
-| `share_photos`, `share_message` | The share page's photos (up to six, phones show the first three) and the message members send. Edited at `/admin/settings/share`. |
+| `grow_photos`, `share_message` | The grow page's photos (up to six, phones show the first three) and the message on its share card. Edited at `/admin/settings/grow`. |
 | `pwa_icons` | Install icons. Either null or all five sizes. See [PWA Setup](./pwa-setup.md). |
 | `ga_tracking_id` | Google Analytics, if the tenant uses it. |
 | `donation_settings` | Default copy and image for donations. |

@@ -104,6 +104,10 @@ New work uses `src/components/ui/` (shadcn / Base UI, Tailwind v4). `packages/co
 - `packages/cypress` — e2e tests
 - `shared` — shared types
 
+## Admin pages
+
+Follow [Adding an admin screen](./docs/admin-moderation.md#adding-an-admin-screen). Add each page to the section it belongs to in `src/pages/Admin/adminSections.ts`. Pages that change the whole site, such as Colour theme and Grow, go in **Settings**.
+
 ## Database changes
 
 Follow [Migrations](./docs/supabase.md#migrations) for every change to the database.

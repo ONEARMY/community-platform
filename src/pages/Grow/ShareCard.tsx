@@ -7,7 +7,7 @@ import SuccessIcon from '@/components/ui/icons/success.svg?react';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { buttons, card } from './labels';
-import { useShareInvite } from './useShareInvite';
+import { useShareCard } from './useShareCard';
 
 const BUTTON_CLASSES = 'min-h-11 [&_svg]:size-6';
 
@@ -17,10 +17,10 @@ interface IProps {
   onShared?: () => void;
 }
 
-export const InviteCard = (props: IProps) => {
+export const ShareCard = (props: IProps) => {
   const { link } = props;
   const [message, setMessage] = useState(props.message);
-  const { copied, shareMessage, copyLink } = useShareInvite(message, link, props.onShared);
+  const { copied, shareMessage, copyLink } = useShareCard(message, link, props.onShared);
 
   return (
     <div className="overflow-hidden rounded-card border-2 border-outline bg-background -rotate-1">

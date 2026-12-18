@@ -25,7 +25,7 @@ export const GrowHero = ({ photos }: IProps) => (
       <div className="absolute inset-0 lg:left-1/2 lg:w-288 lg:-translate-x-1/2">
         {photos.slice(0, PHOTO_POSITIONS.length).map((url, index) => (
           <img
-            key={url}
+            key={`${index}-${url}`}
             src={url}
             alt=""
             aria-hidden="true"

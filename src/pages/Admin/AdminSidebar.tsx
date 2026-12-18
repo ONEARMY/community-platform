@@ -38,6 +38,7 @@ const ADMIN_NAV_ITEMS = [
       { label: 'Overview', href: '/admin/users' },
       { label: 'Supporters', href: '/admin/supporters' },
       { label: 'Organisations', href: '/admin/organisations' },
+      { label: 'Export', href: '/admin/users/export' },
       { label: 'Welcome email', href: '/admin/settings/welcome-email' },
     ],
   },

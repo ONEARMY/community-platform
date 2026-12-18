@@ -76,6 +76,7 @@ Everything here is at `/admin` and needs the `admin` role. Most screens are tabl
 | **Overview** (`/admin/users`) | How many members there are of each profile type, and how many hold each supporter badge. |
 | **Supporters** (`/admin/supporters`) | Paying members, with their email and tier. |
 | **Organisations** (`/admin/organisations`) | The organisation moderation queue (above). Searchable by name or username. |
+| **Export** (`/admin/users/export`) | Download a CSV of users. Filter who to include, tick the fields you need, and see who exported before. See [User export](./user-export.md). |
 | **Welcome email** (`/admin/settings/welcome-email`) | The email new paying members get. Use `{name}` for their name. "Send preview" sends it to you. See [Email](./email.md). |
 
 ### Content

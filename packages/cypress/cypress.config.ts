@@ -97,6 +97,7 @@ export default defineConfig({
             supabaseService.seedResearch(profiles, tags),
             supabaseService.seedLibrary(profiles, tags),
             supabaseService.seedTenantSettings(),
+            supabaseService.seedMembership(profile_badges.data, profiles),
           ]);
 
           return null;
@@ -127,6 +128,7 @@ export default defineConfig({
               'poll_options',
               'polls',
               'organisation_applications',
+              'user_export_logs',
               'profiles',
             ],
             tenantId,

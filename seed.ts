@@ -27,6 +27,13 @@ import libraryJson from './.snaplet/library.json';
 import questionsJson from './.snaplet/questions.json';
 import { profilesSeed } from './seed/profilesSeed';
 import { usersSeed } from './seed/usersSeed';
+import {
+  seedComments,
+  seedNotificationPreferences,
+  seedRemakes,
+  seedSubscriptions,
+  variedProfile,
+} from './seed/variedSeed';
 
 // Copied from the helper to decouple the seed script from any app builing processes
 export const convertToSlug = (text: string) => {
@@ -702,22 +709,29 @@ const main = async () => {
   // await seed.profile_tags(seedProfileTags())
   const { profile_types } = await seed.profile_types(seedProfileTypes());
 
+  const typeNames = [
+    'member',
+    'workspace',
+    'machine-builder',
+    'community-point',
+    'collection-point',
+  ];
+
   const { profiles } = await seed.profiles(
-    (profilesSeed(tenant_id) as any[]).map((profile: profilesInputs, index) => ({
-      ...profile,
-      moderation: null,
-      moderation_feedback: null,
-      auth_id: users[index].id,
-      profile_type: (
-        profile_types.find(
-          (t) =>
-            t.name ===
-            (['member', 'workspace', 'machine-builder', 'community-point', 'collection-point'][
-              index
-            ] ?? 'member'),
-        ) ?? profile_types[0]
-      ).id,
-    })),
+    (profilesSeed(tenant_id) as any[]).map((profile: profilesInputs, index) => {
+      const profileType =
+        profile_types.find((t) => t.name === typeNames[index % typeNames.length]) ??
+        profile_types[0];
+
+      return {
+        ...profile,
+        ...variedProfile(index, profileType.is_space),
+        moderation: null,
+        moderation_feedback: null,
+        auth_id: users[index].id,
+        profile_type: profileType.id,
+      };
+    }),
   );
 
   const {
@@ -726,6 +740,14 @@ const main = async () => {
   const { profile_badges } = await seed.profile_badges(seedBadges(memberBadge.id));
   await seed.profile_badges_relations(seedBadgesRelations(profiles, profile_badges));
   await seed.stripe_tier_config(seedStripeTierConfig(profile_badges));
+  await seed.stripe_subscriptions(
+    seedSubscriptions(
+      profiles,
+      profile_badges.filter((badge) => badge.name?.startsWith('stripe-tier-')),
+      tenant_id,
+    ),
+  );
+  await seed.notifications_preferences(seedNotificationPreferences(profiles, tenant_id));
 
   await seed.map_pins(seedMapPins(profiles));
   const { tags } = await seed.tags(seedTags());
@@ -739,6 +761,8 @@ const main = async () => {
     });
     questionsAcc.push(...questions);
   }
+
+  await seed.comments(seedComments(profiles, questionsAcc, tenant_id));
 
   for (const profile of profiles) {
     const questionsExceptMine = questionsAcc.filter((q) => q.created_by !== profile.id);
@@ -775,6 +799,7 @@ const main = async () => {
   );
 
   await seed.project_steps(seedProjectSteps(projects));
+  await seed.remakes(seedRemakes(profiles, projects, tenant_id));
 
   await seed.research(
     seedResearch.map((item) => ({

@@ -19,6 +19,16 @@ declare global {
       selectOption(label: string, option: string): Chainable<void>;
       selectDialogOption(label: string, option: string): Chainable<void>;
       typeInDialog(label: string, text: string): Chainable<void>;
+      pressButton(name: string): Chainable<void>;
+      toggleOption(group: string, option: string): Chainable<void>;
+      expectOptionTicked(group: string, option: string, ticked: boolean): Chainable<void>;
+      typeDate(label: string, date: string): Chainable<void>;
+      clearDate(label: string): Chainable<void>;
+      expectDate(label: string, date: string): Chainable<void>;
+      expectExportCount(text: string): Chainable<void>;
+      toggleCheckbox(label: string): Chainable<void>;
+      expectCheckboxTicked(label: string, ticked: boolean): Chainable<void>;
+      expectCheckboxHidden(label: string): Chainable<void>;
     }
   }
 }
@@ -175,4 +185,90 @@ Cypress.Commands.add('typeInDialog', (label: string, text: string) => {
     .should('have.length', 1)
     .clear(quiet)
     .type(text, quiet);
+});
+
+const findOption = (group: string, option: string) =>
+  cy
+    .get(`[role=group][aria-labelledby]`, quiet)
+    .filter((_, element) => {
+      const labelId = element.getAttribute('aria-labelledby') as string;
+      return element.ownerDocument.getElementById(labelId)?.innerText.trim() === group;
+    }, quiet)
+    .find('label', quiet)
+    .filter(hasText(option), quiet);
+
+const findDateInput = (label: string) =>
+  findInputFor(cy.get('label', quiet).filter(hasText(label), quiet));
+
+Cypress.Commands.add('pressButton', (name: string) => {
+  logStep('pressButton', `Press "${name}"`);
+
+  clickOnly(
+    cy
+      .get('button', quiet)
+      .filter(
+        (_, element) =>
+          (element.getAttribute('aria-label') ?? element.innerText.trim()) === name,
+        quiet,
+      ),
+  );
+});
+
+Cypress.Commands.add('toggleOption', (group: string, option: string) => {
+  logStep('toggleOption', `Tick or untick "${option}" in ${group}`);
+
+  clickOnly(findOption(group, option));
+});
+
+Cypress.Commands.add('expectOptionTicked', (group: string, option: string, ticked: boolean) => {
+  logStep('expectOptionTicked', `Expect "${option}" in ${group} ${ticked ? 'ticked' : 'unticked'}`);
+
+  findOption(group, option)
+    .find('[role=checkbox]', quiet)
+    .should('have.attr', 'aria-checked', String(ticked));
+});
+
+Cypress.Commands.add('typeDate', (label: string, date: string) => {
+  logStep('typeDate', `Set ${label} to ${date}`);
+
+  findDateInput(label).type(date, quiet);
+});
+
+Cypress.Commands.add('clearDate', (label: string) => {
+  logStep('clearDate', `Clear ${label}`);
+
+  findDateInput(label).clear(quiet);
+});
+
+Cypress.Commands.add('expectDate', (label: string, date: string) => {
+  logStep('expectDate', `Expect ${label} to show ${date}`);
+
+  findDateInput(label).should('have.value', date);
+});
+
+Cypress.Commands.add('expectExportCount', (text: string) => {
+  logStep('expectExportCount', `Expect "${text}"`);
+
+  cy.contains('[data-cy=export-count]', text, quiet);
+});
+
+const findCheckboxLabel = (label: string) =>
+  cy.get('label', quiet).filter(hasText(label), quiet);
+
+Cypress.Commands.add('toggleCheckbox', (label: string) => {
+  logStep('toggleCheckbox', `Tick or untick "${label}"`);
+
+  clickOnly(findCheckboxLabel(label));
+});
+
+Cypress.Commands.add('expectCheckboxTicked', (label: string, ticked: boolean) => {
+  logStep('expectCheckboxTicked', `Expect "${label}" ${ticked ? 'ticked' : 'unticked'}`);
+
+  findInputFor(findCheckboxLabel(label)).should(ticked ? 'be.checked' : 'not.be.checked');
+});
+
+Cypress.Commands.add('expectCheckboxHidden', (label: string) => {
+  logStep('expectCheckboxHidden', `Expect "${label}" hidden`);
+
+  cy.get('label', quiet).filter(hasText(label), quiet).should('not.exist');
 });

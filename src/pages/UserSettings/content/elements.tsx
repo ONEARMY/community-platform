@@ -21,7 +21,7 @@ export const SettingsField = ({
     <div className="flex flex-col gap-1">
       <label htmlFor={htmlFor} className="font-heading text-base">
         {label}
-        {required && ' *'}
+        {required && <span className="text-destructive"> *</span>}
       </label>
       {description && <p className="text-sm text-muted-foreground">{description}</p>}
     </div>

@@ -29,18 +29,20 @@ export const ThankYouAccountForm = () => {
       return;
     }
 
-    const result = accountCreated
-      ? await stripeService.setPassword({
-          email,
-          stripeCustomerId: stripeCustomerId!,
-          password,
-        })
-      : await stripeService.createSupporterAccount({
-          email,
-          password,
-          name,
-          stripeCustomerId: stripeCustomerId!,
-        });
+    if (!accountCreated) {
+      const created = await stripeService.createSupporterAccount({
+        email,
+        name,
+        stripeCustomerId: stripeCustomerId!,
+      });
+      if (!created.ok) {
+        setError(created.error);
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    const result = await stripeService.setPassword({ password });
 
     if (!result.ok) {
       setError(result.error);

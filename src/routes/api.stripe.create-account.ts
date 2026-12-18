@@ -15,17 +15,13 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   }
 
   try {
-    const { email, password, name, stripeCustomerId } = await request.json();
+    const { email, name, stripeCustomerId } = await request.json();
 
-    if (!email || !password || !name || !stripeCustomerId) {
+    if (!email || !name || !stripeCustomerId) {
       return Response.json(
-        { error: 'Email, password, name, and stripeCustomerId are required.' },
+        { error: 'Email, name, and stripeCustomerId are required.' },
         { status: 400 },
       );
-    }
-
-    if (password.length < 6) {
-      return Response.json({ error: 'Password must be at least 6 characters.' }, { status: 400 });
     }
 
     const adminClient = createSupabaseAdminServerClient();
@@ -48,7 +44,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     const { data: newUser, error: createError } = await adminClient.auth.admin.createUser({
       email,
-      password,
+      password: crypto.randomUUID(),
       email_confirm: true,
       app_metadata: { supporter_password_pending: true },
     });

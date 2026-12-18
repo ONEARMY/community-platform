@@ -33,12 +33,14 @@ export const SupporterPage = ({
   thankYouImageUrl,
   isAuthenticated,
   userEmail,
+  passwordPending,
 }: {
   prices: SupporterPrice[];
   tierConfig?: TierConfigMap;
   thankYouImageUrl?: string | null;
   isAuthenticated: boolean;
   userEmail: string;
+  passwordPending: boolean;
 }) => {
   const tenantContext = useContext(TenantContext);
   const siteImage = tenantContext?.siteImage;
@@ -183,7 +185,6 @@ export const SupporterPage = ({
       try {
         const result = await stripeService.createSupporterAccount({
           email: emailParam,
-          password: crypto.randomUUID(),
           name: nameParam || emailParam.split('@')[0],
           stripeCustomerId: customerParam,
         });
@@ -268,7 +269,6 @@ export const SupporterPage = ({
       try {
         const result = await stripeService.createSupporterAccount({
           email,
-          password: crypto.randomUUID(),
           name: name || email.split('@')[0],
           stripeCustomerId,
         });
@@ -310,7 +310,7 @@ export const SupporterPage = ({
     isLoading,
     error,
     accountExists,
-    accountCreated,
+    accountCreated: accountCreated || passwordPending,
     clientSecret,
     stripeInstance,
     stripeCustomerId,
@@ -326,7 +326,9 @@ export const SupporterPage = ({
 
   return (
     <SupporterProvider value={ctx}>
-      {pageState === 'thank-you' && effectiveIsAuthenticated ? (
+      {passwordPending ? (
+        <ThankYouAccountForm />
+      ) : pageState === 'thank-you' && effectiveIsAuthenticated ? (
         <ThankYouAuthenticatedView />
       ) : pageState === 'thank-you' && stripeCustomerId && accountExists ? (
         <ThankYouLoginForm />

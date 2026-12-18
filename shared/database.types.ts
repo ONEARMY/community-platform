@@ -1853,6 +1853,7 @@ export type Database = {
         Args: { p_tenant_id: string; p_weeks?: number };
         Returns: Json;
       };
+      get_audience_change: { Args: { p_tenant_id: string }; Returns: Json };
       get_audience_details: {
         Args: { p_segment: string; p_tenant_id: string };
         Returns: Json;
@@ -2260,6 +2261,7 @@ export type Database = {
         } & 'the function public.questions_search_fields with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
       };
       read_secret: { Args: { secret_name: string }; Returns: string };
+      save_audience_snapshots: { Args: never; Returns: undefined };
     };
     Enums: {
       content_reach: 'all' | 'important';

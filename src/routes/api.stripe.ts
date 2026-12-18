@@ -174,8 +174,6 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         );
       }
 
-      const publishableKey = await getSecret('STRIPE_PUBLISHABLE_KEY');
-
       let customerId: string;
       let accountExists = false;
 
@@ -242,6 +240,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       // Clear out any earlier abandoned checkout attempts so they don't pile up
       // as orphaned incomplete subscriptions on the customer.
       await StripeServiceServer.cancelIncompleteSubscriptions(customerId);
+
+      const publishableKey = await getSecret('STRIPE_PUBLISHABLE_KEY');
 
       const clientSecret = await StripeServiceServer.createSubscriptionWithPaymentIntent(
         customerId,

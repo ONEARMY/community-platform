@@ -1,4 +1,5 @@
 import { loadStripe, type Stripe as StripeType } from '@stripe/stripe-js';
+import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast as sonnerToast } from 'sonner';
@@ -222,7 +223,7 @@ export const SupporterPage = ({
       setStripeCustomerId(result.stripeCustomerId);
       setAccountExists(result.accountExists);
       setPageState('checkout');
-    } else if (result.error.includes('active subscription')) {
+    } else if (result.error === FRIENDLY_MESSAGES['supporter/already-subscribed']) {
       if (isAuthenticated) {
         sonnerToast.custom(
           (toastId) => (

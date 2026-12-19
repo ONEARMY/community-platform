@@ -2,13 +2,14 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 import type {
   Database,
   DBAdminOrganisation,
+  DBAdminProfile,
   DBAuthorVotes,
   DBMedia,
   DBProfile,
   Moderation,
   ProfileDTO,
 } from 'oa-shared';
-import { AdminOrganisation } from 'oa-shared';
+import { AdminOrganisation, AdminProfile } from 'oa-shared';
 import { ProfileFactory } from 'src/factories/profileFactory.server';
 import { logger } from 'src/logger';
 import { escapeFilterValue } from 'src/utils/helpers';
@@ -333,6 +334,43 @@ export class ProfileServiceServer {
     return {
       organisations: (data as unknown as DBAdminOrganisation[]).map(AdminOrganisation.fromDB),
       totalCount: count ?? 0,
+    };
+  }
+
+  // Needs the service role client: the RPC reads auth.users for email and sign-in data.
+  async getAdminProfiles({
+    tenantId,
+    search,
+    profileType,
+    role,
+    page,
+    pageSize,
+  }: {
+    tenantId: string;
+    search: string | null;
+    profileType: number | null;
+    role: string | null;
+    page: number;
+    pageSize: number;
+  }) {
+    const { data, error } = await this.client.rpc('get_admin_profiles', {
+      p_tenant_id: tenantId,
+      p_search: search ? search.replace(/[\\%_]/g, '\\$&') : undefined,
+      p_profile_type: profileType ?? undefined,
+      p_role: role ?? undefined,
+      p_limit: pageSize,
+      p_offset: (page - 1) * pageSize,
+    });
+
+    if (error) {
+      throw error;
+    }
+
+    const rows = (data ?? []) as unknown as (DBAdminProfile & { total_count: number })[];
+
+    return {
+      profiles: rows.map(AdminProfile.fromDB),
+      totalCount: Number(rows[0]?.total_count ?? 0),
     };
   }
 

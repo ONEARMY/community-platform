@@ -1853,6 +1853,32 @@ export type Database = {
         Args: { p_tenant_id: string; p_weeks?: number };
         Returns: Json;
       };
+      get_admin_profiles: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_profile_type?: number;
+          p_role?: string;
+          p_search?: string;
+          p_tenant_id: string;
+        };
+        Returns: {
+          about: string;
+          badges: string[];
+          country: string;
+          created_at: string;
+          display_name: string;
+          email: string;
+          email_confirmed: boolean;
+          id: number;
+          last_sign_in_at: string;
+          profile_type_id: number;
+          profile_type_name: string;
+          roles: string[];
+          total_count: number;
+          username: string;
+        }[];
+      };
       get_audience_details: {
         Args: { p_segment: string; p_tenant_id: string };
         Returns: Json;

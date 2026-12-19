@@ -64,12 +64,20 @@ function TableRow({
   );
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
+// Keeps the column in view while the table scrolls sideways.
+const STICKY_COLUMN = 'sticky left-0 z-10 bg-background';
+
+function TableHead({
+  className,
+  sticky = false,
+  ...props
+}: React.ComponentProps<'th'> & { sticky?: boolean }) {
   return (
     <th
       data-slot="table-head"
       className={cn(
         'h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0',
+        sticky && STICKY_COLUMN,
         className,
       )}
       {...props}
@@ -99,12 +107,13 @@ function TableCell({
   className,
   variant = 'default',
   truncate = false,
+  sticky = false,
   ...props
-}: React.ComponentProps<'td'> & VariantProps<typeof tableCellVariants>) {
+}: React.ComponentProps<'td'> & VariantProps<typeof tableCellVariants> & { sticky?: boolean }) {
   return (
     <td
       data-slot="table-cell"
-      className={cn(tableCellVariants({ variant, truncate, className }))}
+      className={cn(tableCellVariants({ variant, truncate, className }), sticky && STICKY_COLUMN)}
       {...props}
     />
   );

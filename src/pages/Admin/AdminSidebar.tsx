@@ -36,6 +36,7 @@ const ADMIN_NAV_ITEMS = [
     icon: UsersIcon,
     items: [
       { label: 'Overview', href: '/admin/users' },
+      { label: 'Profiles', href: '/admin/profiles' },
       { label: 'Supporters', href: '/admin/supporters' },
       { label: 'Organisations', href: '/admin/organisations' },
       { label: 'Welcome email', href: '/admin/settings/welcome-email' },

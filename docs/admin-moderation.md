@@ -84,6 +84,7 @@ Every screen has a line under its title that says what it's for. Hover over a mo
 | **Overview** (`/admin/users`) | How many members there are of each profile type, and how many hold each supporter badge. |
 | **Segments** (`/admin/audience`) | Every account, sorted into core team, members, active community or casual community. Counts are worked out when the page loads. See [Audience segments](./audience.md). |
 | **Onboarding** (`/admin/onboarding`) | How many new members complete each step of the checklist on the news page. Counts members who joined since it started on 17 December 2026, without organisations. |
+| **Profiles** (`/admin/profiles`) | Every profile, with its email, last sign in, roles, profile type and badges. Searchable by name, username or email. |
 | **Supporters** (`/admin/supporters`) | Paying members, with their email and tier. |
 | **Ambassadors** (`/admin/ambassadors`) | Every member with an ambassador code, with how often they shared their link and how often it was opened. It doesn't count new supporters yet. |
 | **Organisations** (`/admin/organisations`) | The organisation moderation queue (above). Searchable by name or username. |

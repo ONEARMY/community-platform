@@ -618,3 +618,57 @@ export class AdminOrganisation {
     });
   }
 }
+
+export type DBAdminProfile = {
+  id: number;
+  created_at: string;
+  display_name: string;
+  username: string | null;
+  country: string | null;
+  about: string | null;
+  roles: string[];
+  email: string | null;
+  email_confirmed: boolean;
+  last_sign_in_at: string | null;
+  profile_type_id: number | null;
+  profile_type_name: string | null;
+  badges: string[];
+};
+
+export class AdminProfile {
+  id: number;
+  createdAt: Date;
+  displayName: string;
+  username: string | null;
+  country: string | null;
+  about: string | null;
+  roles: string[];
+  email: string | null;
+  emailConfirmed: boolean;
+  lastSignInAt: Date | null;
+  profileTypeId: number | null;
+  profileTypeName: string | null;
+  badges: string[];
+
+  constructor(obj: AdminProfile) {
+    Object.assign(this, obj);
+  }
+
+  static fromDB(obj: DBAdminProfile) {
+    return new AdminProfile({
+      id: obj.id,
+      createdAt: new Date(obj.created_at),
+      displayName: obj.display_name,
+      username: obj.username,
+      country: obj.country,
+      about: obj.about,
+      roles: obj.roles ?? [],
+      email: obj.email,
+      emailConfirmed: obj.email_confirmed,
+      lastSignInAt: obj.last_sign_in_at ? new Date(obj.last_sign_in_at) : null,
+      profileTypeId: obj.profile_type_id,
+      profileTypeName: obj.profile_type_name,
+      badges: obj.badges ?? [],
+    });
+  }
+}

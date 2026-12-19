@@ -24,6 +24,7 @@ import NavNotYet from '@/components/ui/icons/nav-not-yet.svg?react';
 import NavNotifications from '@/components/ui/icons/nav-notifications.svg?react';
 import NavOnboarding from '@/components/ui/icons/nav-onboarding.svg?react';
 import NavOrganisations from '@/components/ui/icons/nav-organisations.svg?react';
+import NavProfile from '@/components/ui/icons/nav-profile.svg?react';
 import NavProfileTypes from '@/components/ui/icons/nav-profile-types.svg?react';
 import NavQuestions from '@/components/ui/icons/nav-questions.svg?react';
 import NavRemakes from '@/components/ui/icons/nav-remakes.svg?react';
@@ -75,6 +76,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { label: 'Overview', href: '/admin/users', icon: NavAudience, isViewOnly: true },
       { label: 'Segments', href: '/admin/audience', icon: NavSegments, isViewOnly: true },
       { label: 'Onboarding', href: '/admin/onboarding', icon: NavOnboarding, isViewOnly: true },
+      { label: 'Profiles', href: '/admin/profiles', icon: NavProfile, isViewOnly: true },
       { label: 'Supporters', href: '/admin/supporters', icon: NavSupporter, isViewOnly: true },
       { label: 'Ambassadors', href: '/admin/ambassadors', icon: NavAmbassadors, isViewOnly: true },
       {

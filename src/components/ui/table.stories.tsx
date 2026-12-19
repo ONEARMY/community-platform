@@ -103,3 +103,32 @@ export const AllVariants: Story = {
     </Table>
   ),
 };
+
+export const StickyColumn: Story = {
+  render: () => (
+    <div className="max-w-sm">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead sticky>Name</TableHead>
+            {['Type', 'Description', 'Owner', 'Created', 'Updated'].map((column) => (
+              <TableHead key={column}>{column}</TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {categories.map((category) => (
+            <TableRow key={category.name}>
+              <TableCell sticky>{category.name}</TableCell>
+              <TableCell>{category.type}</TableCell>
+              <TableCell>{category.description}</TableCell>
+              <TableCell>Admin</TableCell>
+              <TableCell>12 Oct 2026</TableCell>
+              <TableCell>14 Oct 2026</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  ),
+};

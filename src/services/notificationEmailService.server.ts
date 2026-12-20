@@ -11,8 +11,10 @@ import { NotificationEmailContextServiceServer } from './notificationEmailContex
 import { NotificationMapperServiceServer } from './notificationMapperService.server';
 import { TenantSettingsService } from './tenantSettingsService.server';
 
-const unsubscribeHeaders = (siteUrl: string, userCode: string) => ({
-  'List-Unsubscribe': `<${siteUrl}/api/notifications-preferences-via-email/${userCode}>`,
+const unsubscribeHeaders = (siteUrl: string, userCode: string, newsId?: number) => ({
+  'List-Unsubscribe': `<${siteUrl}/api/notifications-preferences-via-email/${userCode}${
+    newsId ? `?source_type=news&source_id=${newsId}` : ''
+  }>`,
   'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
 });
 
@@ -134,6 +136,7 @@ export class NotificationEmailServiceServer {
 
       const from = `${tenantSettings.messageSignOff} <${tenantSettings.emailFrom}>`;
       if (isNews) {
+        const newsId = dbNotification.content_id;
         const notification = await new NotificationMapperServiceServer(
           this.client,
         ).transformNotification(dbNotification);
@@ -145,8 +148,10 @@ export class NotificationEmailServiceServer {
               notification,
               userCode: code,
               settings: tenantSettings,
+              newsId,
+              contentReach: subscriber.content_reach ?? null,
             }),
-            headers: unsubscribeHeaders(tenantSettings.siteUrl, code),
+            headers: unsubscribeHeaders(tenantSettings.siteUrl, code, newsId),
           };
         });
         sendBatchEmails({ from, subject: notification.email.subject, emails });

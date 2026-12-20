@@ -117,6 +117,18 @@ describe('createNotificationsNews', () => {
     expect(emailedIds()).toEqual([2, 3]);
   });
 
+  it("passes each reader's setting on, so their email shows it", async () => {
+    const { service } = setup({ anyBadge: [reader(1, null), reader(2, 'all')] });
+
+    await service.createNotificationsNews(news('important'), 'http://localhost');
+
+    const subscribers = sendInstantNotificationEmails.mock.calls[0][0].emailSubscribers;
+    expect(subscribers.map((s: ProfileWithEmailAndPreferences) => s.content_reach)).toEqual([
+      null,
+      'all',
+    ]);
+  });
+
   it('emails a small update only to readers on all updates', async () => {
     const { service } = setup({
       anyBadge: [reader(1, null), reader(2, 'important'), reader(3, 'all'), reader(4, 'none')],

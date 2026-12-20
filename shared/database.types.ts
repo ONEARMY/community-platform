@@ -229,6 +229,47 @@ export type Database = {
           },
         ];
       };
+      email_preference_changes: {
+        Row: {
+          created_at: string;
+          from_reach: string | null;
+          id: number;
+          profile_id: number;
+          source_id: number;
+          source_type: string;
+          tenant_id: string;
+          to_reach: string;
+        };
+        Insert: {
+          created_at?: string;
+          from_reach?: string | null;
+          id?: number;
+          profile_id: number;
+          source_id: number;
+          source_type: string;
+          tenant_id: string;
+          to_reach: string;
+        };
+        Update: {
+          created_at?: string;
+          from_reach?: string | null;
+          id?: number;
+          profile_id?: number;
+          source_id?: number;
+          source_type?: string;
+          tenant_id?: string;
+          to_reach?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'email_preference_changes_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       file_downloads: {
         Row: {
           content_id: number;

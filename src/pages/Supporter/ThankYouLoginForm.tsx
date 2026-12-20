@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react';
 import { stripeService } from 'src/services/stripeService';
 import { Box, Card, Flex, Heading, Input, Text } from 'theme-ui';
 import { useSupporterContext } from './SupporterContext';
+import { ThankYouEmailPreferences } from './ThankYouEmailPreferences';
 import { ThankYouLayout } from './ThankYouLayout';
 
 export const ThankYouLoginForm = () => {
@@ -12,6 +13,7 @@ export const ThankYouLoginForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loggedIn, setLoggedIn] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -34,8 +36,12 @@ export const ThankYouLoginForm = () => {
       return;
     }
 
-    window.location.assign('/settings/account');
+    setLoggedIn(true);
   };
+
+  if (loggedIn) {
+    return <ThankYouEmailPreferences onDone={() => window.location.assign('/settings/account')} />;
+  }
 
   return (
     <ThankYouLayout>

@@ -1,9 +1,10 @@
 // Similar to src/.server/templates/Layout.tsx
 
-import type { TenantSettings } from 'oa-shared';
+import type { EmailReach, TenantSettings } from 'oa-shared';
 import React from 'react';
 import { Body, Container, Head, Html, Img, Link, Preview, Section } from 'react-email';
 import { Footer } from './components/footer';
+import { ReachSwitch } from './components/reach-switch';
 
 const link = {
   color: '#27272c',
@@ -20,6 +21,7 @@ type LayoutArgs = {
   settings: TenantSettings;
   userCode?: string;
   showFeedback?: boolean;
+  reach?: { current: EmailReach; newsId?: number };
 };
 
 export const urlAppend = (path: string, emailType: EmailType) => {
@@ -37,10 +39,21 @@ export const notificationPreferencesUrl = (settings: TenantSettings, userCode?: 
 };
 
 export const Layout = (props: LayoutArgs) => {
-  const { children, emailType, preview, settings, userCode, showFeedback = true } = props;
+  const { children, emailType, preview, settings, userCode, showFeedback = true, reach } = props;
   const preferencesUpdatePath = notificationPreferencesUrl(settings, userCode);
+  const newsPreferencesPath = (params: Record<string, string>) => {
+    const url = new URL(preferencesUpdatePath);
+    for (const [key, value] of Object.entries(params)) {
+      url.searchParams.set(key, value);
+    }
+    return url.toString();
+  };
 
   const isNotificationEmail = emailType === 'notification';
+  const showReachSwitch = isNotificationEmail && !!reach && !!userCode;
+  const newsSource: Record<string, string> = reach?.newsId
+    ? { source_type: 'news', source_id: String(reach.newsId) }
+    : {};
 
   return (
     <Html lang="en">
@@ -80,9 +93,18 @@ export const Layout = (props: LayoutArgs) => {
           >
             {children}
           </Section>
+          {showReachSwitch && (
+            <Section style={{ textAlign: 'center', paddingTop: '16px' }}>
+              <ReachSwitch
+                current={reach.current}
+                reachPath={(choice) => newsPreferencesPath({ reach: choice, ...newsSource })}
+                preferencesPath={newsPreferencesPath(newsSource)}
+              />
+            </Section>
+          )}
           <Footer>
             {!isNotificationEmail && 'This is a service email.'}
-            {isNotificationEmail && (
+            {isNotificationEmail && !showReachSwitch && (
               <>
                 <Link href={preferencesUpdatePath} style={link}>
                   Unsubscribe or update your email preferences.
@@ -91,7 +113,7 @@ export const Layout = (props: LayoutArgs) => {
             )}
             {showFeedback && (
               <>
-                <br />
+                {!showReachSwitch && <br />}
                 Something's not right? Send us{' '}
                 <Link href={`${settings.siteUrl}/feedback/#page=email`} style={link}>
                   feedback

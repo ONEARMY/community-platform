@@ -62,7 +62,7 @@ export function EmailPreview({ email, partial, plainText, theme }: EmailPreviewP
   };
 
   return (
-    <div ref={containerRef} className="w-full max-w-[600px]">
+    <div ref={containerRef} className="w-full max-w-120">
       {output === null ? null : plainText ? (
         <pre className="font-mono text-sm whitespace-pre-wrap">{output}</pre>
       ) : (

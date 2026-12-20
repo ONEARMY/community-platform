@@ -6,7 +6,12 @@ import type { DBCategory } from './category';
 import { Category } from './category';
 import type { IContentDoc, IDBContentDoc } from './content';
 import { DBMedia, Image, MediaWithPublicUrl } from './media';
-import { ContentReach, contentReachSettings } from './notificationPreferences';
+import {
+  ContentReach,
+  contentReachSettings,
+  NewsContentReach,
+  toNewsContentReach,
+} from './notificationPreferences';
 import { PollDTO } from './poll';
 import type { DBProfileBadge } from './profileBadge';
 import { ProfileBadge } from './profileBadge';
@@ -45,7 +50,7 @@ export class DBNews implements IDBContentDoc {
   readonly content: JSONContent | null;
   readonly content_search_text: string | null;
   readonly hero_image: DBMedia | null;
-  readonly content_reach: ContentReach | null;
+  readonly content_reach: ContentReach;
   readonly poll: number | null;
   readonly is_locked?: boolean;
   readonly cta_badge_id?: number | null;
@@ -72,7 +77,7 @@ export class DBNews implements IDBContentDoc {
       profileBadges,
       tags: news.tags ?? undefined,
       title: news.title,
-      contentReach: (contentReachOption?.value || null) as ContentReach,
+      contentReach: toNewsContentReach(contentReachOption?.value),
       poll,
     } satisfies NewsFormData;
   }
@@ -107,7 +112,7 @@ export class News implements IContentDoc {
   title: string;
   totalViews: number;
   usefulCount: number;
-  contentReach: ContentReach | null;
+  contentReach: NewsContentReach;
   poll: PollDTO | null;
   isLocked: boolean;
   ctaBadgeId: number | null;
@@ -157,7 +162,7 @@ export class News implements IContentDoc {
       title: news.title,
       totalViews: news.total_views || 0,
       usefulCount: news.useful_count || 0,
-      contentReach: news.content_reach || null,
+      contentReach: toNewsContentReach(news.content_reach),
       poll: poll,
       isLocked: news.is_locked || false,
       ctaBadgeId: news.cta_badge_id || null,
@@ -173,7 +178,7 @@ export type NewsFormData = {
   profileBadges: (string | null)[] | null;
   tags?: number[];
   title: string;
-  contentReach: ContentReach | null;
+  contentReach: NewsContentReach;
   poll: PollDTO | null;
 };
 
@@ -185,7 +190,7 @@ export type NewsDTO = {
   isDraft: boolean | null;
   profileBadges: number[] | null;
   tags: number[] | null;
-  contentReach: ContentReach | null;
+  contentReach: NewsContentReach;
   poll?: PollDTO | null;
 };
 

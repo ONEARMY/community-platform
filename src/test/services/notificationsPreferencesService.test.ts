@@ -116,4 +116,26 @@ describe('notificationsPreferencesService', () => {
       ).rejects.toThrow('Error saving preferences');
     });
   });
+
+  it('saves No emails as none, so news stays off', async () => {
+    mockFetch.mockResolvedValue({ ok: true, status: 200 });
+
+    await notificationsPreferencesService.setPreferences({
+      comments: true,
+      replies: true,
+      researchUpdates: true,
+      contentReach: null,
+      isUnsubscribed: false,
+    });
+
+    expect((mockFetch.mock.calls[0][1].body as FormData).get('contentReach')).toBe('none');
+  });
+
+  it('turns news off when unsubscribing', async () => {
+    mockFetch.mockResolvedValue({ ok: true, status: 200 });
+
+    await notificationsPreferencesService.unsubscribe();
+
+    expect((mockFetch.mock.calls[0][1].body as FormData).get('contentReach')).toBe('none');
+  });
 });

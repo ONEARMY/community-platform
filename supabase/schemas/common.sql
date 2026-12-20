@@ -9,7 +9,7 @@ CREATE TYPE "public"."content_types" AS ENUM (
     'comments'
 );
 
-CREATE TYPE "public"."content_reach" AS ENUM ('all', 'important');
+CREATE TYPE "public"."content_reach" AS ENUM ('all', 'important', 'none');
 ALTER TYPE "public"."content_reach" OWNER TO "postgres";
 
 CREATE OR REPLACE FUNCTION "public"."get_user_email_by_id"("id" "uuid") RETURNS TABLE("email" character varying)

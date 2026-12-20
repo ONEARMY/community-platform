@@ -12,7 +12,7 @@ export const ContentReachSwitch = () => {
     } else {
       input.onChange({
         value: 'important' satisfies ContentReach,
-        label: contentReachSettings.find((x) => x.value === 'important')!.contentLabel,
+        label: contentReachSettings.find((x) => x.value === 'important')!.preferencesLabel,
       });
     }
   };

@@ -124,7 +124,7 @@ export class StorageServiceServer {
         let finalFileName = file.name;
 
         if (needsProcessing) {
-          let processedImage = sharp(buffer, sharpOptions);
+          let processedImage = sharp(buffer, sharpOptions).autoOrient();
 
           // Only resize if dimensions exceed limits
           const needsResize = metadata.width && height && (metadata.width > 2048 || height > 2048);

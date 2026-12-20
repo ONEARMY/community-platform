@@ -75,6 +75,7 @@ To work on `send-email` itself, see `supabase/README.md`: create `supabase/.env`
 ## Changing or adding an email
 
 - **Changing copy or layout:** edit the template. App templates share `src/.server/templates/Layout.tsx`; auth templates share `send-email/_templates/layout.tsx`. Keep them looking alike.
+- **Checking a change:** every email and email component has a story under Emails in the Platform UI Storybook (`bun run storybook:ui`). Update the story with the template. Storybook shows the email in a browser, so still send yourself a test to catch mail app quirks.
 - **Changing an auth email:** edit the template, then deploy the function with `supabase functions deploy send-email --no-verify-jwt`. **This isn't part of the CircleCI deploy**, so a merged change does nothing until someone deploys the function.
 - **Adding an app email:** call `sendEmail()` (one recipient) or `sendBatchEmails()` (many) from a server-side service, with a template in `src/.server/templates`. Use the tenant's sender (`messageSignOff <emailFrom>`). Pass an `idempotencyKey` if the trigger could fire twice (as the welcome email does with the Stripe invoice id). If it's a bulk or notification email, add unsubscribe headers like `notificationEmailService.server.ts` does.
 

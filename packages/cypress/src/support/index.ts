@@ -17,4 +17,5 @@ import './commands';
 import './commandsUi';
 import './commandsAdmin';
 import './commandsMap';
+import './commandsNotifications';
 import './rules';

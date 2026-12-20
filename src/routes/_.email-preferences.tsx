@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { LoaderFunctionArgs } from 'react-router';
 import { data, redirect, useLoaderData } from 'react-router';
 import Main from 'src/pages/common/Layout/Main';
@@ -29,21 +30,28 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
 export default function Index() {
   const data = useLoaderData<typeof loader>();
+  const [isCodeInvalid, setIsCodeInvalid] = useState(false);
+  const error = isCodeInvalid
+    ? "This link doesn't work. It may be broken or out of date."
+    : data.error;
 
   return (
     <Main style={{ flex: 1 }}>
       <Flex sx={{ justifyContent: 'center', width: '100%', padding: [2, 4, 6] }}>
-        {data.error && (
+        {error && (
           <Alert variant="destructive">
             <AlertDescription>
-              <p>{data.error}</p>
+              <p>{error}</p>
               <p>{emailPreferences.invalidLinkHelp}</p>
             </AlertDescription>
           </Alert>
         )}
-        {data.code && (
+        {data.code && !isCodeInvalid && (
           <Card sx={{ borderRadius: 3, padding: 4, maxWidth: '650px' }}>
-            <SupabaseNotificationsViaEmail userCode={data.code} />
+            <SupabaseNotificationsViaEmail
+              userCode={data.code}
+              onInvalidCode={() => setIsCodeInvalid(true)}
+            />
           </Card>
         )}
       </Flex>

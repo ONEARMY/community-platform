@@ -10,10 +10,11 @@ interface IProps {
   draftCount: number;
   handleShowDrafts: () => void;
   showDrafts: boolean;
+  filter: (f: string) => void;
 }
 
 export const NewsListHeader = (props: IProps) => {
-  const { draftCount, handleShowDrafts, showDrafts } = props;
+  const { draftCount, handleShowDrafts, showDrafts, filter } = props;
   const { profile, isUserAuthorized } = useProfileStore();
 
   return (
@@ -48,13 +49,17 @@ export const NewsListHeader = (props: IProps) => {
           </>
         )}
         {profile ? (
-          <ToggleGroup>
-            <ToggleGroupItem>Members</ToggleGroupItem>
-            <ToggleGroupItem>Public</ToggleGroupItem>
+          <ToggleGroup
+            onValueChange={(e) => {
+              filter(e[0]);
+            }}
+          >
+            <ToggleGroupItem value="Members">Members</ToggleGroupItem>
+            <ToggleGroupItem value="Public">Public</ToggleGroupItem>
           </ToggleGroup>
         ) : (
           <ToggleGroup>
-            <ToggleGroupItem variant="ghost">Members</ToggleGroupItem>
+            <ToggleGroupItem>Members</ToggleGroupItem>
             <ToggleGroupItem>Public</ToggleGroupItem>
           </ToggleGroup>
         )}

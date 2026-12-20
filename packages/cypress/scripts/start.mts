@@ -69,6 +69,7 @@ async function main() {
   const tenantId = process.env.CI_NODE
   ? `${generateAlphaNumeric(8).toLowerCase()}-node-${process.env.CI_NODE}`
   : generateAlphaNumeric(8).toLowerCase();
+  const tokenSecret = process.env.TOKEN_SECRET || generateAlphaNumeric(32);
 
   fs.writeFileSync(
     'cypress.env.json',

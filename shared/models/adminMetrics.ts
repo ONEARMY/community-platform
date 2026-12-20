@@ -39,7 +39,7 @@ export interface NotificationPreferenceTotals {
   comments: NotificationBooleanPreference;
   replies: NotificationBooleanPreference;
   research_updates: NotificationBooleanPreference;
-  content_reach: { all: number; important: number; unset: number };
+  content_reach: { all: number; important: number; none: number; unset: number };
 }
 
 export interface NotificationStats {

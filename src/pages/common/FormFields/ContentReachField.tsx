@@ -1,5 +1,5 @@
 import { Select } from 'oa-components';
-import { contentReachSettings, SelectValue } from 'oa-shared';
+import { contentReachSettings, SelectValue, toNewsContentReach } from 'oa-shared';
 import { Field } from 'react-final-form';
 import { FieldContainer } from 'src/common/Form/FieldContainer';
 import { FormFieldWrapper } from './FormFieldWrapper';
@@ -19,7 +19,7 @@ export const ContentReachField = (props: IProps) => {
     : undefined;
 
   const contentReachOptions: SelectValue[] = contentReachSettings.map((option) => ({
-    value: option.value?.toString() || null,
+    value: toNewsContentReach(option.value),
     label: option.contentLabel,
   }));
 

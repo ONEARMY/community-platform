@@ -25,7 +25,7 @@ const stats: NotificationStats = {
     comments: { enabled: 1, disabled: 1 },
     replies: { enabled: 2, disabled: 0 },
     research_updates: { enabled: 2, disabled: 0 },
-    content_reach: { all: 1, important: 1, unset: 0 },
+    content_reach: { all: 1, important: 1, none: 0, unset: 0 },
   },
   unsubscribed: 7,
 };

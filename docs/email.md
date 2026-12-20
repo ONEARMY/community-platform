@@ -35,8 +35,6 @@ Both use [Resend](https://resend.com) and [React Email](https://react.email) tem
 
 Despite its name, the **welcome email only goes to new paying members**, not to everyone who signs up. Admins write it at `/admin/settings/welcome-email`; `{name}` in the subject or body is replaced with the member's name. If the subject or body is empty, nothing is sent.
 
-`send-email` also handles a `moderation_notification` type, but nothing in the app sends it any more.
-
 ## Who gets notification and news emails
 
 Notification emails go to people subscribed to the content, minus:

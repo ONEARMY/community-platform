@@ -325,15 +325,9 @@ export class NotificationsSupabaseServiceServer {
 
       switch (news.content_reach) {
         case 'important': {
-          // Send to users who opted into 'important' or 'all' emails
-          const emailSubscribers = emailSubscribersPool.filter((subscriber) => {
-            if (!subscriber.content_reach) {
-              return true; // include by default
-            }
-
-            const reach = subscriber.content_reach;
-            return reach === 'important' || reach === 'all';
-          });
+          const emailSubscribers = emailSubscribersPool.filter(
+            (subscriber) => subscriber.content_reach !== 'none',
+          );
 
           await new NotificationEmailServiceServer(this.client).sendInstantNotificationEmails({
             emailSubscribers,

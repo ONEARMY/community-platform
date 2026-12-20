@@ -224,6 +224,7 @@ const PREFERENCE_SERIES: { key: string; label: string; colour: string }[] = [
   { key: 'disabled', label: 'Disabled', colour: 'var(--color-chart-1)' },
   { key: 'all', label: 'All', colour: 'var(--color-chart-3)' },
   { key: 'important', label: 'Important only', colour: 'var(--color-chart-4)' },
+  { key: 'none', label: 'No emails', colour: 'var(--color-chart-1)' },
   { key: 'unset', label: 'Not set', colour: 'var(--color-chart-5)' },
 ];
 

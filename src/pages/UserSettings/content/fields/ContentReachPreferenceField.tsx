@@ -26,7 +26,7 @@ export const ContentReachRadioOptions = () => {
       }}
     >
       {contentReachSettings
-        .filter((x) => x.value !== null)
+        .filter((x) => x.value !== 'none')
         .map((option) => (
           <Label
             key={option.value}
@@ -48,12 +48,12 @@ export const ContentReachRadioOptions = () => {
 
             <Radio
               name={`${name}-radio`}
-              value={option.value?.toString() || ''}
-              checked={selectedValue === option.value?.toString()}
+              value={option.value}
+              checked={selectedValue === option.value}
               onChange={() =>
                 handleRadioChange({
-                  value: option.value?.toString() || null,
-                  label: option.contentLabel,
+                  value: option.value,
+                  label: option.preferencesLabel,
                 })
               }
               sx={{

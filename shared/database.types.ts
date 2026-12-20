@@ -2329,7 +2329,7 @@ export type Database = {
       read_secret: { Args: { secret_name: string }; Returns: string };
     };
     Enums: {
-      content_reach: 'all' | 'important';
+      content_reach: 'all' | 'important' | 'none';
       content_types: 'questions' | 'projects' | 'research' | 'news' | 'comments';
       notification_action_types: 'newComment' | 'newContent' | 'newReply' | 'newNews';
       notification_content_types:
@@ -2478,7 +2478,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      content_reach: ['all', 'important'],
+      content_reach: ['all', 'important', 'none'],
       content_types: ['questions', 'projects', 'research', 'news', 'comments'],
       notification_action_types: ['newComment', 'newContent', 'newReply', 'newNews'],
       notification_content_types: [

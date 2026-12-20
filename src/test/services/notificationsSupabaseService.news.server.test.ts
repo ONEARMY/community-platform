@@ -101,9 +101,19 @@ describe('createNotificationsNews', () => {
     );
   });
 
+  it('never emails a big update to readers who chose no emails', async () => {
+    const { service } = setup({
+      anyBadge: [reader(1, 'none'), reader(2, null), reader(3, 'important')],
+    });
+
+    await service.createNotificationsNews(news('important'), 'http://localhost');
+
+    expect(emailedIds()).toEqual([2, 3]);
+  });
+
   it('emails a small update only to readers on all updates', async () => {
     const { service } = setup({
-      anyBadge: [reader(1, null), reader(2, 'important'), reader(3, 'all')],
+      anyBadge: [reader(1, null), reader(2, 'important'), reader(3, 'all'), reader(4, 'none')],
     });
 
     await service.createNotificationsNews(news('all'), 'http://localhost');

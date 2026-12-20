@@ -79,10 +79,11 @@ async function main() {
       SUPABASE_API_URL: process.env.SUPABASE_API_URL,
       SUPABASE_KEY: process.env.SUPABASE_KEY,
       SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+      TOKEN_SECRET: tokenSecret,
     }),
   );
 
-  await startAppServer(tenantId);
+  await startAppServer(tenantId, tokenSecret);
   runTests();
 }
 
@@ -91,7 +92,7 @@ async function main() {
  * performance in some environments (https://github.com/bahmutov/start-server-and-test/issues/250).
  * Instead manually track via child spawns
  */
-async function startAppServer(tenantId: string) {
+async function startAppServer(tenantId: string, tokenSecret: string) {
   const { CROSSENV_BIN } = PATHS;
   // by default spawns will not respect colours used in stdio, so try to force
   const crossEnvArgs = `VITE_SITE_VARIANT=test-ci PORT=3456`;
@@ -115,6 +116,7 @@ async function startAppServer(tenantId: string) {
       ...process.env,
       VITE_SITE_VARIANT: 'test-ci',
       TENANT_ID: tenantId,
+      TOKEN_SECRET: tokenSecret,
       PORT: '3456',
     },
   });

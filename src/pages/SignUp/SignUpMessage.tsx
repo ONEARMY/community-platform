@@ -1,4 +1,5 @@
-import { HeroBanner, Icon } from 'oa-components';
+import { Icon } from 'oa-components';
+import emailIllustration from 'src/assets/images/email.svg';
 import { ORGANISATION_SIGNUP_STEPS } from 'src/pages/SignUp/constants';
 import { Card, CardContent } from '@/components/ui/card';
 import { Stepper } from '@/components/ui/stepper';
@@ -6,7 +7,7 @@ import { Stepper } from '@/components/ui/stepper';
 const SignUpMessagePage = ({ email, isOrganisation = false }) => {
   return (
     <div className="mx-auto mt-10 mb-4 w-full max-w-124 px-2 md:mt-20">
-      <HeroBanner type="email" />
+      <img src={emailIllustration} loading="lazy" alt="" />
       <div className="flex -translate-y-10 flex-col">
         <div className="z-3 self-center rounded-3xl border-2 border-black">
           <Icon

@@ -4,6 +4,7 @@ import { Button } from '../button';
 import ChevronLeftIcon from '../icons/chevron-left.svg?react';
 import ChevronRightIcon from '../icons/chevron-right.svg?react';
 import SearchIcon from '../icons/search.svg?react';
+import SlidersIcon from '../icons/sliders.svg?react';
 import { Input } from '../input';
 import { ContentListItem } from '../patterns/content-list-item.stories';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../select';
@@ -83,9 +84,14 @@ function ContentListPage({ items, total }: ContentListPageProps) {
             </form>
           </div>
           <div className="flex items-center gap-1 desktop-nav:hidden">
-            <Button variant="outline" size="sm">
-              Sort
-            </Button>
+            <div className="relative">
+              <Button variant="filter" size="icon" aria-label="Filter">
+                <SlidersIcon aria-hidden="true" />
+              </Button>
+              <span className="pointer-events-none absolute -top-1 -right-1 flex size-3.5 items-center justify-center rounded-full bg-destructive text-xs font-bold text-background">
+                1
+              </span>
+            </div>
             <Button variant="ghost" size="icon" aria-label="Search for research">
               <SearchIcon />
             </Button>

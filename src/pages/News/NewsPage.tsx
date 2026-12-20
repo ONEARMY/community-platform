@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react';
-import { Category, ContentStatistics, useImageLightbox } from 'oa-components';
+import { ContentStatistics, useImageLightbox } from 'oa-components';
 import { type News, UserRole } from 'oa-shared';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
@@ -10,6 +10,7 @@ import { contentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { buildStatisticsLabel } from 'src/utils/helpers';
 import { AspectRatio, Box, Button, Card, Divider, Flex, Heading, Image, Text } from 'theme-ui';
+import { Badge } from '@/components/ui/badge';
 import { DisplayDate } from '@/components/ui/display-date';
 import { ProfileBadgeContentLabel } from '@/components/ui/profile-badge-label';
 import { TagList } from '@/components/ui/tag-list';
@@ -108,7 +109,11 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
           <Flex sx={{ flexDirection: 'column', gap: 2, marginBottom: 3 }}>
             {news.category || (news.profileBadges && news.profileBadges.length > 0) ? (
               <Flex sx={{ alignItems: 'center', gap: 2 }}>
-                {news.category && <Category category={news.category} />}
+                {news.category && (
+                  <Badge variant="category" data-cy="category">
+                    {news.category.name}
+                  </Badge>
+                )}
                 {news.profileBadges?.map((badge) => (
                   <ProfileBadgeContentLabel key={badge.id} profileBadge={badge} />
                 ))}

@@ -1,8 +1,9 @@
-import { Button, Category } from 'oa-components';
+import { Button } from 'oa-components';
 import type { News } from 'oa-shared';
 import { Link } from 'react-router';
 import { Highlighter } from 'src/common/Highlighter';
 import { AspectRatio, Card, Flex, Heading, Image, Text } from 'theme-ui';
+import { Badge } from '@/components/ui/badge';
 import { DisplayDate } from '@/components/ui/display-date';
 import { ProfileBadgeContentLabel } from '@/components/ui/profile-badge-label';
 import { NewsLockedImage } from './NewsLockedImage';
@@ -71,7 +72,11 @@ export const NewsListItem = ({ news, query }: IProps) => {
               </Heading>
             </Link>
 
-            {news.category && <Category category={news.category} sx={{ fontSize: 2 }} />}
+            {news.category && (
+              <Badge variant="category" size="lg" data-cy="category">
+                {news.category.name}
+              </Badge>
+            )}
             {news.profileBadges?.map((badge) => (
               <ProfileBadgeContentLabel key={badge.id} profileBadge={badge} />
             ))}

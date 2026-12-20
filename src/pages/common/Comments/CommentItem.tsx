@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
 import { EllipsisVerticalIcon } from 'lucide-react';
 import { observer } from 'mobx-react';
-import { Button, FollowIcon, Icon } from 'oa-components';
+import { Button, Icon } from 'oa-components';
 import type { Comment, DiscussionContentType } from 'oa-shared';
 import { UserRole } from 'oa-shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -23,6 +23,7 @@ import { useSubscription } from 'src/stores/Subscription/useSubscription';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
 import { Card, Flex } from 'theme-ui';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
+import ThunderboltIcon from '@/components/ui/icons/thunderbolt.svg?react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { CommentDisplay } from './CommentDisplay';
 import { CommentReply } from './CommentReply';
@@ -30,6 +31,8 @@ import { CreateComment } from './CreateComment';
 import { EditCommentDialog } from './EditCommentDialog';
 import { useAcceptedAnswer } from './hooks/useAcceptedAnswer';
 import { useCopyCommentLink } from './useCopyCommentLink';
+
+const FOLLOWING_REPLIES = 'Following replies';
 
 export interface ICommentItemProps {
   comment: Comment;
@@ -122,7 +125,17 @@ export const CommentItem = observer((props: ICommentItemProps) => {
             <>
               {!!profile && isFollowingReplies && (
                 <Flex sx={{ display: ['none', 'inline'] }}>
-                  <FollowIcon tooltip="Following replies" />
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={<span role="img" aria-label={FOLLOWING_REPLIES} tabIndex={0} />}
+                      data-cy="follow-icon"
+                      data-testid="follow-icon"
+                      className="inline-flex items-center"
+                    >
+                      <ThunderboltIcon className="size-icon" aria-hidden="true" />
+                    </TooltipTrigger>
+                    <TooltipContent>{FOLLOWING_REPLIES}</TooltipContent>
+                  </Tooltip>
                 </Flex>
               )}
               <DropdownMenu>

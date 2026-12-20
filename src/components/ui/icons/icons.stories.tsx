@@ -20,6 +20,7 @@ import Notifications from './notifications.svg?react';
 import NotificationsActive from './notifications-active.svg?react';
 import Search from './search.svg?react';
 import Send from './send.svg?react';
+import Sliders from './sliders.svg?react';
 import StarActive from './star-active.svg?react';
 import Thunderbolt from './thunderbolt.svg?react';
 import Update from './update.svg?react';
@@ -37,6 +38,7 @@ const icons = {
   ChevronLeft,
   ChevronRight,
   Search,
+  Sliders,
   Notifications,
   NotificationsActive,
   Comment,

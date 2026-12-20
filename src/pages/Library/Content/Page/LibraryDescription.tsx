@@ -1,4 +1,4 @@
-import { Category, ContentStatistics } from 'oa-components';
+import { ContentStatistics } from 'oa-components';
 import type { Profile, Project } from 'oa-shared';
 import { DifficultyLevelRecord, ModerationRecord, PremiumTier } from 'oa-shared';
 import { useMemo } from 'react';
@@ -121,7 +121,11 @@ export const LibraryDescription = ({
               </Flex>
             )}
 
-            {item.category && <Category category={item.category} sx={{ fontSize: 2 }} />}
+            {item.category && (
+              <Badge variant="category" size="lg" data-cy="category">
+                {item.category.name}
+              </Badge>
+            )}
           </Flex>
 
           <Text variant="paragraph" sx={{ whiteSpace: 'pre-line' }} data-cy="project-description">

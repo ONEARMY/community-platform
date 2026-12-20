@@ -1,9 +1,9 @@
-import { HeroBanner } from 'oa-components';
 import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { useEffect, useState } from 'react';
 import { Field, Form } from 'react-final-form';
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import { data, Link, redirect, useActionData, useLoaderData, useNavigation } from 'react-router';
+import celebration from 'src/assets/images/celebration.svg';
 import { TextInputField } from 'src/common/Form/TextInput.field';
 import { logger } from 'src/logger';
 import Main from 'src/pages/common/Layout/Main';
@@ -162,7 +162,7 @@ export default function Index() {
           return (
             <form data-cy="login-form" method="post">
               <div className="mx-auto mt-10 mb-4 w-full max-w-124 px-2 md:mt-20">
-                <HeroBanner type="celebration" />
+                <img src={celebration} loading="lazy" alt="" />
                 <Card variant="outline">
                   <CardHeader>
                     <h1 className="text-2xl font-semibold">Log in</h1>

@@ -1,4 +1,6 @@
-import { Button, ReturnPathLink } from 'oa-components';
+import { Button } from 'oa-components';
+import { Link } from 'react-router';
+import { useReturnPath } from '@/hooks/use-return-path';
 
 interface IProps {
   link: string;
@@ -8,11 +10,12 @@ interface IProps {
 }
 
 export const ProfileButtonItem = ({ link, text, variant, small }: IProps) => {
+  const returnPath = useReturnPath(link);
   return (
-    <ReturnPathLink to={link} style={{ minWidth: 'auto' }}>
+    <Link to={returnPath} style={{ minWidth: 'auto' }}>
       <Button type="button" variant={variant} small={small} data-cy={text.toLowerCase()}>
         {text}
       </Button>
-    </ReturnPathLink>
+    </Link>
   );
 };

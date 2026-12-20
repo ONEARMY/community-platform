@@ -1,10 +1,10 @@
 import { max } from 'date-fns';
-import { Category } from 'oa-components';
 import { type ResearchItem, ResearchStatusRecord } from 'oa-shared';
 import { useMemo } from 'react';
 import { DraftTag } from 'src/pages/common/Drafts/DraftTag';
 import { contentLabels } from 'src/pages/common/labels';
 import { Card, Divider, Flex, Heading, Text } from 'theme-ui';
+import { Badge } from '@/components/ui/badge';
 import { DisplayDate } from '@/components/ui/display-date';
 import { LinkifyText } from '@/components/ui/linkify-text';
 import { TagList } from '@/components/ui/tag-list';
@@ -84,7 +84,11 @@ const ResearchDescription = (props: IProps) => {
               />
             </Text>
 
-            {research.category && <Category category={research.category} sx={{ fontSize: 2 }} />}
+            {research.category && (
+              <Badge variant="category" size="lg" data-cy="category">
+                {research.category.name}
+              </Badge>
+            )}
 
             <Flex
               sx={{

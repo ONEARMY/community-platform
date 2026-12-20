@@ -19,8 +19,6 @@ const storyGroups = [
 
 const notComponents: string[] = [
   '../../.server/templates/renderTiptapEmail.tsx',
-  '../../../supabase/functions/send-email/_templates/moderation-email.tsx',
-  '../../../supabase/functions/send-email/_templates/components/parent-box.tsx',
 ];
 
 const withoutDotSlash = (path: string) => path.replace(/^\.\//, '');

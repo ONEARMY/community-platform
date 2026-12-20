@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Button, Flex, Heading, Text } from 'theme-ui';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import DraftButton from '../common/Drafts/DraftButton';
 import { headings, listing } from './labels';
 
@@ -58,10 +59,17 @@ export const NewsListHeader = (props: IProps) => {
             <ToggleGroupItem value="Public">Public</ToggleGroupItem>
           </ToggleGroup>
         ) : (
-          <ToggleGroup>
-            <ToggleGroupItem>Members</ToggleGroupItem>
-            <ToggleGroupItem>Public</ToggleGroupItem>
-          </ToggleGroup>
+          <TooltipProvider>
+            <ToggleGroup>
+              <ToggleGroupItem>
+                <Tooltip>
+                  <TooltipContent>Members only</TooltipContent>
+                </Tooltip>
+                Members
+              </ToggleGroupItem>
+              <ToggleGroupItem>Public</ToggleGroupItem>
+            </ToggleGroup>
+          </TooltipProvider>
         )}
       </Flex>
       {isUserAuthorized([UserRole.ADMIN, UserRole.EDITOR]) && (

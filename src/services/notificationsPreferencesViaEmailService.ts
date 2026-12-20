@@ -1,4 +1,5 @@
 import type {
+  EmailReach,
   NotificationsPreferencesViaEmailFormData,
   PreferencesWithProfileContact,
 } from 'oa-shared';
@@ -40,7 +41,10 @@ const setPreferences = async (
   });
 };
 
-const unsubscribe = async (userCode: string): Promise<Response> => {
+const withSource = (userCode: string, source?: string) =>
+  `/api/notifications-preferences-via-email/${userCode}${source ? `?${source}` : ''}`;
+
+const unsubscribe = async (userCode: string, source?: string): Promise<Response> => {
   const body = new FormData();
 
   body.append('comments', 'false');
@@ -49,14 +53,33 @@ const unsubscribe = async (userCode: string): Promise<Response> => {
   body.append('isUnsubscribed', 'true');
   body.append('contentReach', 'none');
 
-  return fetch(`/api/notifications-preferences-via-email/${userCode}`, {
+  return fetch(withSource(userCode, source), {
     method: 'POST',
     body,
   });
 };
 
+const setReach = async (userCode: string, reach: EmailReach, source?: string) => {
+  const body = new FormData();
+
+  body.append('intent', 'setReach');
+  body.append('reach', reach);
+
+  const response = await fetch(withSource(userCode, source), {
+    method: 'POST',
+    body,
+  });
+
+  if (!response.ok) {
+    throw new Error("We couldn't save your choice. Try again.");
+  }
+
+  return response;
+};
+
 export const notificationsPreferencesViaEmailService = {
   getPreferences,
   setPreferences,
+  setReach,
   unsubscribe,
 };

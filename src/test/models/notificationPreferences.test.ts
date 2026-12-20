@@ -17,10 +17,10 @@ describe('NotificationsPreferences.toFormData', () => {
     });
   });
 
-  it('shows Keep me close as itself', () => {
+  it('shows All updates as itself', () => {
     expect(NotificationsPreferences.toFormData(preferences('all')).contentReach).toEqual({
       value: 'all',
-      label: 'Keep me close',
+      label: 'All updates',
     });
   });
 

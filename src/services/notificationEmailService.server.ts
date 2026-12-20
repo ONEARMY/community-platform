@@ -9,8 +9,10 @@ import { tokens } from 'src/utils/tokens.server';
 import { NotificationMapperServiceServer } from './notificationMapperService.server';
 import { TenantSettingsService } from './tenantSettingsService.server';
 
-const unsubscribeHeaders = (siteUrl: string, userCode: string) => ({
-  'List-Unsubscribe': `<${siteUrl}/api/notifications-preferences-via-email/${userCode}>`,
+const unsubscribeHeaders = (siteUrl: string, userCode: string, newsId?: number) => ({
+  'List-Unsubscribe': `<${siteUrl}/api/notifications-preferences-via-email/${userCode}${
+    newsId ? `?source_type=news&source_id=${newsId}` : ''
+  }>`,
   'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
 });
 
@@ -113,7 +115,6 @@ export class NotificationEmailServiceServer {
 
   async sendInstantNotificationEmails(props: SendInstantNotificationEmailsProps) {
     const { emailSubscribers, dbNotification, isNews = false, excludeTriggerer = true } = props;
-    const emailTemplate = isNews ? NewsEmail : InstantNotificationEmail;
 
     try {
       const emailsToSend = this.subscribersToEmail(
@@ -133,22 +134,32 @@ export class NotificationEmailServiceServer {
       const codes = emailsToSend.map((p) => ({
         email: p.email,
         code: tokens.generate(p.profile_id, p.profile_created_at),
+        contentReach: p.content_reach ?? null,
       }));
+      const newsId = isNews ? dbNotification.content_id : undefined;
 
       const tenantSettings = await new TenantSettingsService(
         this.client,
         props.requestOrigin,
       ).get();
 
-      const emails = codes.map(({ code, email }) => {
+      const emails = codes.map(({ code, email, contentReach }) => {
         return {
           to: email,
-          template: createElement(emailTemplate, {
-            notification: fullNotification,
-            userCode: code,
-            settings: tenantSettings,
-          }),
-          headers: unsubscribeHeaders(tenantSettings.siteUrl, code),
+          template: isNews
+            ? createElement(NewsEmail, {
+                notification: fullNotification,
+                userCode: code,
+                settings: tenantSettings,
+                newsId,
+                contentReach,
+              })
+            : createElement(InstantNotificationEmail, {
+                notification: fullNotification,
+                userCode: code,
+                settings: tenantSettings,
+              }),
+          headers: unsubscribeHeaders(tenantSettings.siteUrl, code, newsId),
         };
       });
 

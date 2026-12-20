@@ -42,7 +42,7 @@ describe('news emails setting', () => {
 
     expect(newsSwitch).toBeChecked();
     expect(document.querySelector('input[type="radio"][value="important"]')).toBeChecked();
-    expect(screen.getByText('Keep me close')).toBeInTheDocument();
+    expect(screen.getByText('All updates')).toBeInTheDocument();
   });
 
   it('shows No emails as off', () => {

@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import type { LoaderFunctionArgs } from 'react-router';
 import { data, redirect, useLoaderData } from 'react-router';
 import Main from 'src/pages/common/Layout/Main';
-import { emailPreferences } from 'src/pages/SignUp/labels';
+import { TenantContext } from 'src/pages/common/TenantContext';
 import { SupabaseNotificationsViaEmail } from 'src/pages/UserSettings/SupabaseNotificationsViaEmail';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { Card, Flex } from 'theme-ui';
@@ -21,7 +21,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const code = url.searchParams.get('code');
 
   if (!code) {
-    const error = `Oh no! Doesn't look you gave us the info needed to workout who you are.`;
+    const error = 'This link is missing the code that tells us who you are.';
     return data({ code, error }, { headers });
   }
 
@@ -30,6 +30,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
 export default function Index() {
   const data = useLoaderData<typeof loader>();
+  const tenantContext = useContext(TenantContext);
+  const contactEmail = tenantContext?.emailFrom;
   const [isCodeInvalid, setIsCodeInvalid] = useState(false);
   const error = isCodeInvalid
     ? "This link doesn't work. It may be broken or out of date."
@@ -42,7 +44,13 @@ export default function Index() {
           <Alert variant="destructive">
             <AlertDescription>
               <p>{error}</p>
-              <p>{emailPreferences.invalidLinkHelp}</p>
+              <p>
+                Open the link in your email again. If the problem continues, contact us at{' '}
+                <a href={`mailto:${contactEmail}`} className="underline">
+                  {contactEmail}
+                </a>
+                .
+              </p>
             </AlertDescription>
           </Alert>
         )}

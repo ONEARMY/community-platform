@@ -20,7 +20,8 @@ const NEWS_FREQUENCY = 'input[type=radio]';
 const notificationSwitch = (name: string) =>
   cy.contains('h4', name, quiet).closest(`:has(${NOTIFICATION_SWITCH})`, quiet).find(NOTIFICATION_SWITCH, quiet);
 
-const newsFrequency = (frequency: string) => cy.contains('label', frequency, quiet).find(NEWS_FREQUENCY, quiet);
+const newsFrequency = (frequency: string) =>
+  cy.contains('label', new RegExp(`^${frequency}`), quiet).find(NEWS_FREQUENCY, quiet);
 
 Cypress.Commands.add('toggleNotification', (name: string) => {
   Cypress.log({ displayName: 'toggleNotification', message: `Toggle ${name}` });

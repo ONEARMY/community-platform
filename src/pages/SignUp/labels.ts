@@ -1,6 +1,4 @@
 export const emailPreferences = {
-  invalidLinkHelp:
-    'Click a link in a notification email again. If that does not work, report the problem.',
   heading: 'Get our news by email',
   subtitle: 'How often do you want to hear from us?',
   submit: 'Save and continue',

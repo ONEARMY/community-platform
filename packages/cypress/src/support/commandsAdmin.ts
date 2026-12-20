@@ -15,7 +15,6 @@ declare global {
       expectSelectedMessage(message: string): Chainable<void>;
       expectDeleteBlocked(name: string, reason: string): Chainable<void>;
       confirmDialog(): Chainable<void>;
-      cancelDialog(): Chainable<void>;
       closeDialog(): Chainable<void>;
       saveDialog(): Chainable<void>;
       expectFormError(error: string): Chainable<void>;
@@ -158,13 +157,6 @@ Cypress.Commands.add('confirmDialog', () => {
   clickOnly(
     cy.get(`${DIALOG_FOOTER_BUTTONS}, ${CONFIRM_MODAL_BUTTONS}`, quiet).filter(isNotCancel, quiet),
   );
-});
-
-Cypress.Commands.add('cancelDialog', () => {
-  logStep('cancelDialog', 'Cancel dialog');
-
-  clickOnly(cy.get(`${DIALOG_FOOTER_BUTTONS}, ${CONFIRM_MODAL_BUTTONS}`, quiet).filter(hasText('Cancel'), quiet));
-  cy.get(`${DIALOG}, [data-slot=confirm-modal]`, quiet).should('not.exist');
 });
 
 Cypress.Commands.add('closeDialog', () => {

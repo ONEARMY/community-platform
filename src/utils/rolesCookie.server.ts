@@ -4,6 +4,7 @@ import pkg from 'jsonwebtoken';
 const COOKIE_NAME = 'oa_roles';
 const TTL_SECONDS = 10 * 60;
 const key = process.env.TOKEN_SECRET as string;
+const COOKIE_OPTIONS = { httpOnly: true, secure: true, sameSite: 'lax', path: '/' } as const;
 
 type RolesPayload = {
   authId: string;
@@ -16,14 +17,10 @@ type RolesPayload = {
 const sign = (payload: RolesPayload) => {
   const token = pkg.sign(payload, key, { expiresIn: TTL_SECONDS });
 
-  return serializeCookieHeader(COOKIE_NAME, token, {
-    httpOnly: true,
-    secure: true,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: TTL_SECONDS,
-  });
+  return serializeCookieHeader(COOKIE_NAME, token, { ...COOKIE_OPTIONS, maxAge: TTL_SECONDS });
 };
+
+const clear = () => serializeCookieHeader(COOKIE_NAME, '', { ...COOKIE_OPTIONS, maxAge: 0 });
 
 // authId/tenantId are the current, trusted values (from the just-verified Supabase claims),
 // so a cookie minted for a different user or tenant is rejected rather than trusted.
@@ -53,4 +50,4 @@ const verify = (
   }
 };
 
-export const rolesCookie = { sign, verify };
+export const rolesCookie = { sign, clear, verify };

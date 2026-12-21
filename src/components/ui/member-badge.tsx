@@ -1,26 +1,11 @@
-import { cva, type VariantProps } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
 import type { ProfileType } from 'oa-shared';
-import { Avatar, AvatarFallback, AvatarImage } from './avatar';
+import { Avatar, AvatarFallback, AvatarImage, type avatarVariants } from './avatar';
 import starActive from './icons/star-active.svg';
-
-const memberBadgeVariants = cva('', {
-  variants: {
-    size: {
-      sm: 'size-6.5 aspect-square h-auto max-w-full',
-      default: 'size-8 aspect-square h-auto max-w-full',
-      md: 'size-12 aspect-square h-auto max-w-full',
-      lg: 'size-18 aspect-square h-auto max-w-full',
-      xl: 'size-26 aspect-square h-auto max-w-full',
-    },
-  },
-  defaultVariants: {
-    size: 'default',
-  },
-});
 
 const smallImageSizes = ['sm', 'default'];
 
-interface MemberBadgeProps extends VariantProps<typeof memberBadgeVariants> {
+interface MemberBadgeProps extends Pick<VariantProps<typeof avatarVariants>, 'size'> {
   profileType?: ProfileType;
   ring?: boolean;
 }
@@ -39,8 +24,9 @@ function MemberBadge({ profileType, size = 'default', ring = false }: MemberBadg
       data-slot="member-badge"
       data-cy={`MemberBadge-${profileType.name}`}
       title={profileType.displayName}
+      size={size}
       ring={ring}
-      className={memberBadgeVariants({ size })}
+      className="aspect-square h-auto max-w-full"
     >
       <AvatarImage src={src || undefined} alt={profileType.displayName} loading="lazy" />
       <AvatarFallback>
@@ -50,4 +36,4 @@ function MemberBadge({ profileType, size = 'default', ring = false }: MemberBadg
   );
 }
 
-export { MemberBadge, memberBadgeVariants };
+export { MemberBadge };

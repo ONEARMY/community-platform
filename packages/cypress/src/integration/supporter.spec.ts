@@ -48,14 +48,19 @@ describe('[Supporter]', () => {
 
     cy.visit(stripeReturnUrl(newSupporter.email));
 
-    cy.step('Returning from payment creates their account and asks for a password');
+    cy.step('Returning from payment creates their account and asks about emails first');
+    cy.get('[data-cy=supporter-email-preferences]').contains('Get our news by email');
+    cy.get('[data-cy=email-preference-all]').click();
+    cy.get('[data-cy=email-preferences-submit]').click();
+
+    cy.step('Choosing their emails moves them on to set a password');
     cy.get('[data-cy=supporter-account-form]').contains('h1', 'Set up your account');
     cy.get('[data-cy=supporter-set-password]').should('contain', 'Set password');
 
-    cy.step('Setting a password moves them on to email preferences');
+    cy.step('Setting a password opens their profile settings, without asking about emails again');
     cy.get('[data-cy=supporter-password]').type(password);
     cy.get('[data-cy=supporter-set-password]').click();
-    cy.location('pathname').should('eq', '/setup-email-preferences');
+    cy.location('pathname').should('eq', '/settings/profile');
 
     cy.step('They can log in with their new account');
     cy.logout();
@@ -111,9 +116,13 @@ describe('[Supporter]', () => {
     cy.get('[data-cy=supporter-login-submit]').click();
     cy.get('[data-cy=supporter-login-form]').should('contain', 'Invalid email or password.');
 
-    cy.step('Logging in links the payment and opens their account settings');
+    cy.step('Logging in links the payment and asks about emails');
     cy.get('[data-cy=supporter-login-password]').clear().type(existingMember.password);
     cy.get('[data-cy=supporter-login-submit]').click();
+    cy.get('[data-cy=supporter-email-preferences]').contains('Get our news by email');
+
+    cy.step('Choosing their emails opens their account settings');
+    cy.get('[data-cy=email-preferences-submit]').click();
     cy.location('pathname').should('eq', '/settings/account');
     cy.contains('h2', 'Your supporter membership');
     cy.contains('Active');

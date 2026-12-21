@@ -175,6 +175,16 @@ export class SupabaseTestsService {
     return data;
   }
 
+  async getPasswordResetToken(email: string) {
+    const { data, error } = await this.adminClient.auth.admin.generateLink({
+      type: 'recovery',
+      email,
+    });
+    if (error) throw new Error(`Creating a password reset link failed: ${error.message}`);
+
+    return data.properties.hashed_token;
+  }
+
   async seedResearch(profiles: DBProfile[], tagsData) {
     const { categories } = await this.seedCategories('research');
 

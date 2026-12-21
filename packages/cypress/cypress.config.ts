@@ -68,6 +68,11 @@ export default defineConfig({
           );
         },
 
+        async 'passwordResetToken'(email: string) {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          return await supabaseService.getPasswordResetToken(email);
+        },
+
         async 'countListedItems'(table: 'projects' | 'questions' | 'research') {
           const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
           return await supabaseService.countListedItems(table);

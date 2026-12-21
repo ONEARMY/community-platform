@@ -20,6 +20,8 @@ const generateArticle = () => {
 };
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
+const author = getTenantUser(MOCK_DATA.users.event_reader);
+const deletableResearch = MOCK_DATA.research.find(({ slug }) => slug === 'a-research-test-11');
 const researcher = getTenantUser(MOCK_DATA.users.research_creator);
 
 describe('[Research]', () => {
@@ -238,13 +240,42 @@ describe('[Research]', () => {
       cy.contains(updatedDescription);
     });
 
-    it('[Delete button is visible]', () => {
-      cy.signIn(admin.email, admin.password);
+    it('[Author deletes their research]', () => {
+      const { slug, title } = deletableResearch;
+      const searchUrl = `/research?q=${author.username}`;
 
-      cy.visit('/research/a-research-test-4/edit');
+      cy.signIn(author.email, author.password);
 
-      cy.step('Delete button should be visible to research author');
-      cy.get('[data-cy="Research: delete button"]').should('be.visible');
+      cy.step('It is in the list and on their profile');
+      cy.visit(searchUrl);
+      cy.contains('3 items');
+      cy.contains('a', title);
+      cy.visit(`/u/${author.username}`);
+      cy.contains('[data-testid=research-contributions]', title);
+
+      cy.step('Delete asks for confirmation and can be cancelled');
+      cy.visit(`/research/${slug}`);
+      cy.get('[data-cy=edit]').click();
+      cy.clickDelete('Research');
+      cy.contains("Delete this research? This can't be undone.");
+      cy.cancelConfirmModal();
+      cy.location('pathname').should('eq', `/research/${slug}/edit`);
+
+      cy.step('Author confirms and goes back to the list');
+      cy.clickDelete('Research');
+      cy.confirmDialog();
+      cy.expectToast('Research deleted.');
+      cy.location('pathname').should('eq', '/research');
+
+      cy.step('It is gone from the list');
+      cy.visit(searchUrl);
+      cy.contains('2 items');
+      cy.contains('a', title).should('not.exist');
+
+      cy.step('It is gone from their profile');
+      cy.visit(`/u/${author.username}`);
+      cy.contains('[data-cy=userDisplayName]', author.username);
+      cy.contains(title).should('not.exist');
     });
   });
 

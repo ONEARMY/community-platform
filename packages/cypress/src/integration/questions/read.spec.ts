@@ -73,4 +73,41 @@ describe('[Questions]', () => {
       cy.visit(`/questions/${slug}`); // Page doesn't reload after login
     });
   });
+
+  describe('[Useful votes]', () => {
+    const questionUrl = `/questions/${question.slug}`;
+
+    it('[Logged-out visitor is asked to log in to mark a question as useful]', () => {
+      cy.visit(questionUrl);
+      cy.clickUsefulLoggedOut();
+      cy.expectLoginWithReturnTo(questionUrl);
+    });
+
+    it('[Member marks a question as useful]', () => {
+      cy.signIn(howtoCreator.email, howtoCreator.password);
+      cy.visitWithUsefulVote(questionUrl);
+
+      cy.usefulCount().then((count) => {
+        cy.step('Marking it as useful adds one to the count');
+        cy.clickUseful();
+        cy.contains('button', 'Marked as useful');
+        cy.expectUsefulCount(count + 1);
+
+        cy.step('The vote is still there on the next visit');
+        cy.visitWithUsefulVote(questionUrl);
+        cy.contains('button', 'Marked as useful');
+        cy.expectUsefulCount(count + 1);
+
+        cy.step('Clicking again takes it back');
+        cy.clickUseful();
+        cy.contains('button', 'Mark as useful');
+        cy.expectUsefulCount(count);
+
+        cy.step('The vote is still gone on the next visit');
+        cy.visitWithUsefulVote(questionUrl);
+        cy.contains('button', 'Mark as useful');
+        cy.expectUsefulCount(count);
+      });
+    });
+  });
 });

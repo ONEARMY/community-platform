@@ -1,3 +1,4 @@
+export * from './academy';
 export * from './adminMetrics';
 export * from './audience';
 export * from './author';

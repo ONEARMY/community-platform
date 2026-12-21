@@ -3,12 +3,13 @@ import {
   AUDIENCE_SEGMENT_ORDER,
   type AudienceSegment,
   type AudienceSummary,
+  type CasualDetails,
 } from 'oa-shared';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { CasualPanel } from './CasualPanel';
+import { formatCount } from './formatCount';
 import { audienceLabels } from './labels';
-
-const NUMBER_FORMAT = new Intl.NumberFormat('en-GB');
 
 const SEGMENT_COLOURS: Record<AudienceSegment, string> = {
   core: 'bg-grey',
@@ -45,9 +46,10 @@ const getRule = (segment: AudienceSegment, summary: AudienceSummary) => {
 
 interface IProps {
   summary: AudienceSummary;
+  casualDetails?: CasualDetails;
 }
 
-export function AudiencePage({ summary }: IProps) {
+export function AudiencePage({ summary, casualDetails }: IProps) {
   const { total } = summary;
   const inRuleOrder = [...summary.segments].sort(
     (a, b) => AUDIENCE_SEGMENT_ORDER.indexOf(a.segment) - AUDIENCE_SEGMENT_ORDER.indexOf(b.segment),
@@ -64,7 +66,7 @@ export function AudiencePage({ summary }: IProps) {
       <section className="flex flex-col gap-2 rounded-lg border p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-sm font-semibold">
-            {audienceLabels.allAccounts(NUMBER_FORMAT.format(total))}
+            {audienceLabels.allAccounts(formatCount(total))}
           </h2>
           <span className="text-xs text-muted-foreground">{audienceLabels.coreNote}</span>
         </div>
@@ -93,7 +95,7 @@ export function AudiencePage({ summary }: IProps) {
                   />
                   {audienceLabels.segmentNames[segment]}
                 </span>
-                <span className="text-3xl font-bold">{NUMBER_FORMAT.format(count)}</span>
+                <span className="text-3xl font-bold">{formatCount(count)}</span>
                 <span className="text-xs text-muted-foreground">{getShareLabel(count, total)}</span>
               </span>
             </TabsTrigger>
@@ -116,6 +118,9 @@ export function AudiencePage({ summary }: IProps) {
                   <span className="text-muted-foreground">{audienceLabels.ruleSuffix}</span>
                 </span>
               </div>
+              {segment === 'casual' && casualDetails && (
+                <CasualPanel details={casualDetails} hasMessaging={summary.has_messaging} />
+              )}
             </div>
           </TabsContent>
         ))}

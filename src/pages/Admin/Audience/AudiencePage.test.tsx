@@ -1,10 +1,11 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { AudienceSummary } from 'oa-shared';
+import type { AudienceSummary, CasualDetails } from 'oa-shared';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import {
+  casualDetails,
   summaryEverythingOn,
   summaryNoMembers,
   summarySingleProfileType,
@@ -14,10 +15,10 @@ import { audienceLabels } from './labels';
 
 const { segmentRules } = audienceLabels;
 
-const renderPage = (summary: AudienceSummary) =>
+const renderPage = (summary: AudienceSummary, casual?: CasualDetails) =>
   render(
     <MemoryRouter>
-      <AudiencePage summary={summary} />
+      <AudiencePage summary={summary} casualDetails={casual} />
     </MemoryRouter>,
   );
 
@@ -163,6 +164,50 @@ describe('AudiencePage', () => {
     expect(screen.getByRole('heading', { name: audienceLabels.title })).toBeInTheDocument();
     expect(screen.queryAllByRole('tab')).toHaveLength(0);
     expect(screen.getByText(audienceLabels.activeHeading)).toBeInTheDocument();
+  });
+
+  it('shows the casual details under the Casual community rule', async () => {
+    const user = userEvent.setup();
+    renderPage(summaryEverythingOn, casualDetails);
+
+    expect(
+      screen.queryByRole('heading', { name: audienceLabels.casual.whoHeading }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Casual community/ }));
+
+    expect(
+      screen.getByRole('heading', { name: audienceLabels.casual.whoHeading }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: audienceLabels.casual.messagesHeading }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows only the rule when there are no casual details', async () => {
+    const user = userEvent.setup();
+    renderPage(summaryEverythingOn);
+
+    await user.click(screen.getByRole('tab', { name: /Casual community/ }));
+
+    expect(screen.getByText(audienceLabels.rule(4, 4))).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: audienceLabels.casual.whoHeading }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('hides casual messages when the community has no messaging', async () => {
+    const user = userEvent.setup();
+    renderPage({ ...summaryEverythingOn, has_messaging: false }, casualDetails);
+
+    await user.click(screen.getByRole('tab', { name: /Casual community/ }));
+
+    expect(
+      screen.getByRole('heading', { name: audienceLabels.casual.whoHeading }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: audienceLabels.casual.messagesHeading }),
+    ).not.toBeInTheDocument();
   });
 
   it('explains what counts as active', () => {

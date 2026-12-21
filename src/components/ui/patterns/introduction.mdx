@@ -1,5 +1,6 @@
 import { Canvas, Meta } from '@storybook/addon-docs/blocks';
 import * as AdminSectionStories from './admin-section.stories';
+import * as AudienceSegmentDetailsStories from './audience-segment-details.stories';
 import * as CommentStories from './comment.stories';
 import * as ContentListItemStories from './content-list-item.stories';
 import * as DestructiveConfirmationStories from './destructive-confirmation.stories';
@@ -34,6 +35,7 @@ Patterns use only components from this library. Where a page still uses a piece 
 - [Admin section](?path=/docs/patterns-adminsection--docs) mirrors the sidebar and breadcrumb around every admin page. Built from Sidebar, Breadcrumb, Badge and Tooltip.
 - [Sensitive content gate](?path=/docs/patterns-sensitivecontentgate--docs) mirrors the warning before the private messages in admin. Built from Card and Button.
 - [New member checklist](?path=/docs/patterns-newmemberchecklist--docs) mirrors the checklist beside the news list and the Get started entry in the user menu. Built from Card, Collapsible and Button.
+- [Audience segment details](?path=/docs/patterns-audiencesegmentdetails--docs) mirrors the Casual community panel on Users › Audience. Renders the page's own `CasualPanel`.
 
 Whole pages built from these live in [Layouts](?path=/docs/layouts-introduction--docs).
 
@@ -88,6 +90,10 @@ Whole pages built from these live in [Layouts](?path=/docs/layouts-introduction-
 ## New member checklist
 
 <Canvas of={NewMemberChecklistStories.Default} />
+
+## Audience segment details
+
+<Canvas of={AudienceSegmentDetailsStories.Casual} />
 
 ## Adding a pattern
 

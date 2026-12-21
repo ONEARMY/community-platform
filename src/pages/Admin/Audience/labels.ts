@@ -66,4 +66,46 @@ export const audienceLabels = {
       ],
     },
   ],
+  casual: {
+    whoHeading: 'Who is in this segment',
+    lastActiveHeading: 'Last active',
+    lastActive: {
+      days_91_to_180: '91–180 days ago',
+      months_6_to_12: '6–12 months ago',
+      over_12_months: 'Over 12 months ago',
+      never: 'Never',
+    },
+    aboutHeading: 'About this group',
+    aboutIntro: `People with an account who haven't done anything here in the last ${AUDIENCE_ACTIVE_WINDOW_DAYS} days.`,
+    visitedRecently: {
+      title: 'Visited recently',
+      description: `Came back in ${AUDIENCE_ACTIVE_WINDOW_DAYS} days, didn't do anything`,
+    },
+    signedUpRecently: {
+      title: 'Signed up recently',
+      description: `Joined in ${AUDIENCE_ACTIVE_WINDOW_DAYS} days, nothing yet`,
+    },
+    wereActiveBefore: {
+      title: 'Were active before',
+      description: 'Did something here, then stopped',
+    },
+    getEmails: {
+      title: 'Get our emails',
+      description: "Haven't unsubscribed",
+    },
+    tip: 'Tip: people who were active before are often the easiest to welcome back, for example with a news post or a question they could answer.',
+    messagesHeading: `Messages in the last ${AUDIENCE_ACTIVE_WINDOW_DAYS} days`,
+    sentMessage: {
+      title: 'Sent a message',
+      description: 'Sending one would make them active',
+    },
+    receivedMessage: {
+      title: 'Received a message',
+      description: 'Someone reached out to them',
+    },
+    yearJoinedHeading: 'Year joined',
+    yearOrEarlier: (year: number) => `${year} or earlier`,
+    source:
+      'From profiles.last_active, profiles.last_visited, profiles.created_at, messages and notification preferences.',
+  },
 };

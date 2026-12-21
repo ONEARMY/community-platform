@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect } from 'react';
-import fixingFashionAppIcon from '../src/assets/images/themes/fixing-fashion/app-icon.png';
-import preciousPlasticAppIcon from '../src/assets/images/themes/precious-plastic/app-icon.png';
-import projectKampAppIcon from '../src/assets/images/themes/project-kamp/app-icon.png';
+import fixingFashionAppIcon from './assets/themes/fixing-fashion/app-icon.png';
+import preciousPlasticAppIcon from './assets/themes/precious-plastic/app-icon.png';
+import projectKampAppIcon from './assets/themes/project-kamp/app-icon.png';
 
 type TenantColors = {
   name: string;

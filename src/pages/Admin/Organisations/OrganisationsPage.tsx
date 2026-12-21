@@ -4,7 +4,6 @@ import { MODERATIONS, ModerationRecord } from 'oa-shared';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate, useRevalidator, useSearchParams } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
-import { AdminPagination } from 'src/pages/Admin/AdminPagination';
 import { profileService } from 'src/services/profileService';
 import { MODERATION_BADGE_VARIANTS } from 'src/utils/moderation';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +17,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Select,
   SelectContent,
@@ -33,6 +33,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { usePageHref } from '@/hooks/use-page-href';
 import { ModerateOrganisationDialog } from './ModerateOrganisationDialog';
 
 const STATUS = 'Status';
@@ -61,6 +62,7 @@ interface IProps {
 }
 
 export function OrganisationsPage({ organisations, status, search, page, totalPages }: IProps) {
+  const getPageHref = usePageHref();
   const [moderating, setModerating] = useState<AdminOrganisation | null>(null);
   const [converting, setConverting] = useState<AdminOrganisation | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -224,7 +226,7 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
         </TableBody>
       </Table>
 
-      <AdminPagination page={page} totalPages={totalPages} />
+      <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
 
       <ModerateOrganisationDialog
         organisation={moderating}

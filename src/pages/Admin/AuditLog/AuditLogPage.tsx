@@ -1,9 +1,9 @@
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { AdminPagination } from 'src/pages/Admin/AdminPagination';
 import { MODERATION_BADGE_VARIANTS } from 'src/utils/moderation';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
   TableBody,
@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { usePageHref } from '@/hooks/use-page-href';
 import type { AuditChange, AuditValue } from './auditChanges';
 
 const DATE_TIME_FORMAT = new Intl.DateTimeFormat('en-GB', {
@@ -75,6 +76,7 @@ function ChangeValue({ value, isOld }: { value: AuditValue; isOld?: boolean }) {
 }
 
 export function AuditLogPage({ entries, page, totalPages, search, filteredProfile }: IProps) {
+  const getPageHref = usePageHref();
   const [, setSearchParams] = useSearchParams();
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
@@ -174,7 +176,7 @@ export function AuditLogPage({ entries, page, totalPages, search, filteredProfil
         </TableBody>
       </Table>
 
-      <AdminPagination page={page} totalPages={totalPages} />
+      <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
     </div>
   );
 }

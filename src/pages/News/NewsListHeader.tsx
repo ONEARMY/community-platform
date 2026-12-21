@@ -1,9 +1,14 @@
 import { UserRole } from 'oa-shared';
 import { Link } from 'react-router';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from 'src/components/ui/tooltip';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Button, Flex, Heading, Text } from 'theme-ui';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { Tooltip, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 import DraftButton from '../common/Drafts/DraftButton';
 import { headings, listing } from './labels';
 
@@ -60,17 +65,20 @@ export const NewsListHeader = (props: IProps) => {
           </ToggleGroup>
         ) : (
           <ToggleGroup>
-            <ToggleGroupItem>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipContent>
-                    Become a member to access exclusive news <Link to="/">Learn more</Link>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-              Members
-            </ToggleGroupItem>
-            <ToggleGroupItem>Public</ToggleGroupItem>
+            <Tooltip>
+              <TooltipTrigger
+                render={<span tabIndex={0} />}
+                data-cy="member-only-toggle"
+                aria-label="members only"
+                className="inline-flex items-center text-xs text-foreground sm:text-sm"
+              >
+                <ToggleGroupItem value="Members">Members</ToggleGroupItem>
+              </TooltipTrigger>
+              <TooltipContent>
+                Become a member to access exclusive news <Link to="/">Learn more</Link>
+              </TooltipContent>
+            </Tooltip>
+            <ToggleGroupItem value="Public">Public</ToggleGroupItem>
           </ToggleGroup>
         )}
       </Flex>

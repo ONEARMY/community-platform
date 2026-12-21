@@ -12,8 +12,7 @@ import { signWebhookHeader } from './signWebhookHeader.ts';
 import { getTenantSettings } from './getTenantSettings.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2.46.1';
 
-import type { NotificationDisplay, UserEmailData } from 'oa-shared';
-import { ModerationEmail } from './_templates/moderation-email.tsx';
+import type { UserEmailData } from 'oa-shared';
 
 const hookSecret = (Deno.env.get('SEND_EMAIL_HOOK_SECRET') as string).replace(
   'v1,whsec_',
@@ -25,7 +24,6 @@ const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
 
 type EmailData = {
   email_action_type: string;
-  notification?: NotificationDisplay;
   redirect_to?: string;
   token_hash?: string;
 };
@@ -64,13 +62,6 @@ Deno.serve(async (req) => {
     const username = await getUsername(req, user.id);
 
     switch (email_data.email_action_type) {
-      case 'moderation_notification': {
-        if (email_data.notification) {
-          subject = `Moderation update for: ${email_data.notification.email.subject}`;
-          html = await render(React.createElement(ModerationEmail, details));
-        }
-        break;
-      }
       case 'signup': {
         subject = 'Welcome! Please confirm your email';
         details.username = username;

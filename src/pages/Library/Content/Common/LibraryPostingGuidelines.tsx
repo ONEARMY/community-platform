@@ -1,12 +1,12 @@
-import { Guidelines } from 'oa-components';
+import { FormGuidelines } from 'src/common/Form/FormGuidelines';
 import { postingGuidelinesLabels } from 'src/pages/common/labels';
 
 export const LibraryPostingGuidelines = () => {
   return (
-    <Guidelines
+    <FormGuidelines
       title={postingGuidelinesLabels.title}
       steps={[
-        <>Choose what you want to share</>,
+        'Choose what you want to share',
         <>
           Read{' '}
           <a
@@ -18,12 +18,12 @@ export const LibraryPostingGuidelines = () => {
             our guidelines
           </a>
         </>,
-        <>Prepare your text and images</>,
-        <>Create your project</>,
-        <>Select "Publish"</>,
-        <>We'll either send you feedback, or</>,
-        <>approve it if everything's fine</>,
-        <>Be proud</>,
+        'Prepare your text and images',
+        'Create your project',
+        'Select "Publish"',
+        "We'll either send you feedback, or",
+        "approve it if everything's fine",
+        'Be proud',
       ]}
     />
   );

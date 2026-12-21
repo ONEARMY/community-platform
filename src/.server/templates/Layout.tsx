@@ -53,8 +53,8 @@ export const Layout = (props: LayoutArgs) => {
       >
         <Container
           style={{
-            maxWidth: '100%',
-            width: '600px',
+            maxWidth: '600px',
+            width: '100%',
           }}
         >
           <Link href={settings.siteUrl}>

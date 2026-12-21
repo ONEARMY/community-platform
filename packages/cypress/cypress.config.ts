@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 
 import { defineConfig } from 'cypress';
+import jwt from 'jsonwebtoken';
 
 import { SupabaseTestsService } from './src/utils/supabaseTestsService';
 
@@ -56,6 +57,15 @@ export default defineConfig({
           const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
           const profile = await supabaseService.getUserProfileByUsername(username);
           return profile ?? null;
+        },
+
+        async 'emailPreferencesCode'(username: string) {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          const profile = await supabaseService.getUserProfileByUsername(username);
+          return jwt.sign(
+            { profileId: profile.id, profileCreatedAt: profile.created_at },
+            config.env.TOKEN_SECRET,
+          );
         },
 
         async 'countListedItems'(table: 'projects' | 'questions' | 'research') {

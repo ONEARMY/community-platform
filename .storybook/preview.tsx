@@ -69,6 +69,8 @@ const preview: Preview = {
           ['Introduction'],
           'Layouts',
           ['Introduction'],
+          'Emails',
+          ['App', ['Components'], 'Auth', ['Components']],
         ],
       },
     },

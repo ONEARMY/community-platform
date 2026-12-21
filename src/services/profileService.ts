@@ -180,8 +180,9 @@ const upsertPin = async (pin: MapPinFormData): Promise<MapPin> => {
   });
 
   if (response.status !== 200 && response.status !== 201) {
-    const errorData = await response.json().catch(() => ({ error: 'Error saving research' }));
-    const errorMessage = errorData.error || errorData.message || 'Error saving research';
+    const errorData = await response.json().catch(() => ({}));
+    const errorMessage =
+      errorData.error || errorData.message || "Couldn't save your map pin. Please try again.";
     throw new Error(errorMessage, { cause: response.status });
   }
 

@@ -98,7 +98,7 @@ Running Cypress E2E Tests
 
    Rebuild after changing app code. Changes to specs and commands don't need a rebuild.
 
-3. **Write `packages/cypress/cypress.env.json`** (gitignored). `TENANT_ID` is any 8 lowercase letters or digits. The other values come from `packages/cypress/.env.local`.
+3. **Write `packages/cypress/cypress.env.json`** (gitignored). `TENANT_ID` is any 8 lowercase letters or digits. `TOKEN_SECRET` is any string; specs use it to sign the links in notification emails. The other values come from `packages/cypress/.env.local`.
 
    ```json
    {
@@ -106,14 +106,15 @@ Running Cypress E2E Tests
      "RESEND_API_KEY": "…",
      "SUPABASE_API_URL": "…",
      "SUPABASE_KEY": "…",
-     "SUPABASE_SERVICE_ROLE_KEY": "…"
+     "SUPABASE_SERVICE_ROLE_KEY": "…",
+     "TOKEN_SECRET": "abcd1234"
    }
    ```
 
-4. **Start the app on port 3456** with the same `TENANT_ID`, and leave it running:
+4. **Start the app on port 3456** with the same `TENANT_ID` and `TOKEN_SECRET`, and leave it running:
 
    ```
-   VITE_SITE_VARIANT=test-ci PORT=3456 TENANT_ID=abcd1234 NODE_ENV=production bun ./server.js
+   VITE_SITE_VARIANT=test-ci PORT=3456 TENANT_ID=abcd1234 TOKEN_SECRET=abcd1234 NODE_ENV=production bun ./server.js
    ```
 
 5. **Run the spec** from `packages/cypress`:

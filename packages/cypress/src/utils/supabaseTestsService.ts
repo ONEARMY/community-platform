@@ -165,6 +165,7 @@ export class SupabaseTestsService {
       .from('profiles')
       .select()
       .eq('username', username)
+      .eq('tenant_id', this.tenantId)
       .maybeSingle();
 
     if (error || !data) {

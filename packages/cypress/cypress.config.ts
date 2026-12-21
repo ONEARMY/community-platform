@@ -151,6 +151,7 @@ export default defineConfig({
               'new_member_checklist',
               'share_events',
               'academy_content',
+              'academy_pages',
               'profiles',
             ],
             tenantId,

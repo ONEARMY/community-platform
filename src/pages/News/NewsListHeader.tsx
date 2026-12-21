@@ -1,11 +1,6 @@
 import { UserRole } from 'oa-shared';
 import { Link } from 'react-router';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from 'src/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from 'src/components/ui/tooltip';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Button, Flex, Heading, Text } from 'theme-ui';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';

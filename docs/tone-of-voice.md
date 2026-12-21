@@ -78,10 +78,15 @@ Use one word for one thing, everywhere.
 
 ## Where text lives
 
-Interface text is kept out of components, so it can be reviewed in one place against this guide.
+Put text where it is easiest to read and change. That depends on how it is used.
 
-- Put text in the `labels.ts` file of the feature you are working on, like `src/pages/Question/labels.ts`. If the feature has none, add one next to the component.
-- Export plain objects grouped by purpose (`headings`, `buttons`, `fields`, `listing`, `errors`). Use a function when the text needs a value, like `` (name: string) => `Send a message to ${name}` ``.
-- Some older components still have text written inline. When you change one, move its text into `labels.ts` in the same PR.
+- **Used in more than one file, with the same meaning:** put it in a `labels.ts` and import it. Use the feature's own file, like `src/pages/Question/labels.ts`, or `src/pages/common/labels.ts` when features share it. Toasts, common buttons and delete messages usually belong here, so they stay the same everywhere.
+- **Used once:** write it inline, where it's used.
+- **Used more than once in one file:** put it in a constant at the top of that file.
+- **Longer than a sentence:** keep it inline where it's used, so it reads as prose. This covers emails, guidance and the legal pages.
+
+Share text by meaning, not by matching words. Two "Save" buttons that do different things can each keep their own text.
+
+In a `labels.ts`, export plain objects grouped by purpose (`headings`, `buttons`, `toasts`). Use a function when the text needs a value, like `` (name: string) => `Send a message to ${name}` ``.
 
 Not interface text, and fine to leave inline: CSS classes, URLs, `data-cy` and `data-testid` values, enum and API values, and log messages only developers see.

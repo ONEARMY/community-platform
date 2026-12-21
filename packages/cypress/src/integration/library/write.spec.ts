@@ -175,7 +175,7 @@ describe('[Library]', () => {
       cy.fillIntroTitle(`qwerty ${randomId}`);
 
       cy.get('[data-cy=draft]').click();
-      cy.contains('Draft saved!').should('be.visible');
+      cy.contains('Draft saved.').should('be.visible');
       cy.visitToastLink('View draft');
 
       const firstSlug = `/library/qwerty-${randomId}`;
@@ -243,7 +243,7 @@ describe('[Library]', () => {
       cy.get('[data-cy=category]').should('contain', category);
       cy.get('[data-cy=difficulty-level]').should('contain', difficulty_level);
 
-      cy.get('[data-cy=follow-button]').first().should('contain', 'Following Comments');
+      cy.get('[data-cy=follow-button]').first().should('contain', 'Following comments');
 
       steps.forEach((step, index) => {
         cy.get(`[data-cy=step_${index + 1}]`)

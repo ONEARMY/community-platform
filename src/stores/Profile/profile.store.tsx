@@ -153,24 +153,24 @@ export class ProfileStore {
     const { about, coverImages, displayName, photo, username } = profile;
     const missing: string[] = [];
 
-    if (!username) {
-      missing.push('Username');
+    const isMember = !profile.type?.isSpace;
+
+    if (isMember && !photo?.id) {
+      missing.push('Avatar');
+    } else if (!isMember && (!coverImages || !coverImages[0]?.publicUrl)) {
+      missing.push('Cover image');
     }
 
     if (!displayName) {
       missing.push('Display name');
     }
 
-    if (!about) {
-      missing.push('About');
+    if (!username) {
+      missing.push('Username');
     }
 
-    const isMember = !profile.type?.isSpace;
-
-    if (isMember && !photo?.id) {
-      missing.push('Profile photo');
-    } else if (!isMember && (!coverImages || !coverImages[0]?.publicUrl)) {
-      missing.push('Cover image');
+    if (!about) {
+      missing.push('About');
     }
 
     return missing;

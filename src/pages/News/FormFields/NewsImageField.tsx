@@ -5,6 +5,7 @@ import { commonStyles } from 'oa-themes';
 import { useState } from 'react';
 import { useForm } from 'react-final-form';
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
+import { uploadLabels } from 'src/pages/common/FormFields/labels';
 import { fields } from 'src/pages/News/labels';
 import { storageService } from 'src/services/storageService';
 import { Spinner, Text } from 'theme-ui';
@@ -41,9 +42,7 @@ export const NewsImageField = (props: IProps) => {
       const uploadedImage = await storageService.imageUpload(contentId, 'news', file);
       form.change('heroImage', uploadedImage);
     } catch (error) {
-      setUploadError(
-        error instanceof Error ? error.message : 'Failed to upload image. Please try again.',
-      );
+      setUploadError(error instanceof Error ? error.message : uploadLabels.imageError);
       form.change('heroImage', null);
     } finally {
       setIsUploading(false);
@@ -82,7 +81,7 @@ export const NewsImageField = (props: IProps) => {
             }}
           >
             <Spinner sx={{ color: commonStyles.colors.darkGrey }} />
-            <Text sx={{ ml: 2 }}>Uploading image...</Text>
+            <Text sx={{ ml: 2 }}>{uploadLabels.uploadingImage}</Text>
           </div>
         </ImageInputFieldWrapper>
       )}

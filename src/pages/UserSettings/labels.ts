@@ -1,5 +1,3 @@
-import type { ILabels } from 'src/common/Form/types';
-
 export const buttons = {
   deleteAccount: 'Delete account',
   impact: {
@@ -18,7 +16,7 @@ export const buttons = {
   submitNewPassword: 'Save new password',
 };
 
-export const fields: ILabels = {
+export const fields = {
   activities: {
     description: 'Choose your main activity. Not sure?',
     error: 'Please select a focus',
@@ -27,10 +25,11 @@ export const fields: ILabels = {
   about: {
     title: 'Tell us a bit about yourself',
     placeholder:
-      "Describe in details what you do and who you are. Write in English otherwise your profile won't be approved.",
+      "Tell us what you do and who you are. Write in English, or we can't approve your profile.",
   },
   country: {
     title: 'Country',
+    placeholder: 'Select your country',
     description:
       "Thought about adding yourself to our map? If you do, we'll automatically set this field.",
   },
@@ -48,19 +47,18 @@ export const fields: ILabels = {
     title: 'Delete account',
   },
   displayName: {
-    title: 'Display Name',
+    title: 'Display name',
     description: 'Shown on your profile. You can use spaces.',
   },
   email: {
     title: 'Current email address',
   },
   emailNotifications: {
-    description: "We can send you emails with all the notifications you've missed.",
+    description: "We'll email you about notifications you've missed.",
     title: 'Email notifications',
   },
   impact: {
-    description:
-      'Add data about your recycling work. Together, we show what small-scale recycling can do.',
+    description: 'Add yearly figures about your work. Together, we show what our community can do.',
     title: 'Positive impact',
   },
   website: {
@@ -88,7 +86,7 @@ export const fields: ILabels = {
   publicContentPreference: {
     title: 'Contact preference',
     description:
-      "Regardless of your email notifications setting, do you want people to be able to contact you? We'll email you their message whenever they do.",
+      "Can people contact you? We'll email you their messages, whatever your notification settings.",
     placeholder: 'I want people to be able to contact me',
   },
   repeatNewPassword: {
@@ -97,17 +95,15 @@ export const fields: ILabels = {
   },
   userName: {
     title: 'Username',
-    description:
-      'Your unique identifier. Used in your profile URL. Once set, it cannot be changed.',
+    description: "Your unique name, used in your profile link. You can't change it later.",
   },
   tags: {
-    description: 'What are your main activities? (choose max five)',
+    description: 'What are your main activities? Choose up to five.',
     title: 'Tags',
   },
   visitorDetails: {
-    title: 'Specify your visitor status',
-    placeholder:
-      'Optionally describe details that help people understand your visitor policy.  For example when or how to reach you, or when you expect to change your status.',
+    title: 'Visitor details',
+    placeholder: 'Optional. Tell people when or how to reach you, or when your status will change.',
   },
   visitorPolicy: {
     title: 'Visitor policy',
@@ -115,25 +111,12 @@ export const fields: ILabels = {
   visitorPreference: {
     title: 'Show my visitor policy',
     description:
-      'This will be visible in your public profile. You can specify the opening hours, conditions or other details in the field below',
+      'Shown on your public profile. Add opening hours, conditions or other details below.',
   },
-};
-
-export const avatarField = {
-  change: 'Change avatar',
-  invalid: 'Invalid image file. Please upload a valid image (jpeg, jpg, png, gif, svg, or webp).',
-  tooLarge: 'Image is too large. Maximum size is 10MB.',
-  uploadFailed: 'Could not upload the image. Please try again.',
 };
 
 export const form = {
   saveNotificationPreferences: "Preferences saved. We'll email you based on these.",
-  focusChanging: 'Updating focus…',
-  focusChanged: 'Profile focus changed.',
-};
-
-export const focusSection = {
-  currentLabel: 'Current profile type:',
 };
 
 type OrganisationModerationMessage = {
@@ -158,41 +141,91 @@ export const organisationModeration: Record<
   },
   'improvements-needed': {
     title: 'Your application as an organisation needs changes.',
-    body: 'Change the information below accordingly, save your profile and send the application again.',
+    body: 'Make the changes below, save your profile and send your application again.',
     bodyWithoutFeedback:
-      'Check your email for further information from the moderator to see what is missing. Change the information below accordingly, save your profile and send the application again.',
+      'Check your email to see what the moderator needs. Then make the changes below, save your profile and send your application again.',
     feedbackHeading: 'Moderator feedback',
-    contactPrefix: 'If you did not receive a message from a moderator, contact us at',
-    afterContact: 'Until approved, your profile is not visible to others.',
+    contactPrefix: "Didn't get a message from a moderator? Contact us at",
+    afterContact: "Until it's approved, only you can see your profile.",
     background: 'softorange',
   },
 };
 
-export const headings = {
-  accountSettings: 'Account settings',
-  focus: 'Focus',
-  images: 'Images',
-  infos: 'Main profile',
-  community: (siteName: string) => `On ${siteName}`,
-  map: {
-    description:
-      'Add yourself to the map as an individual who wants to get started. Find local community members and meetup to join forces and collaborate.',
-    yourPinTitle: 'Your map pin',
-  },
-  visitors: 'Visitors',
-  workspace: {
-    title: 'Your map pin',
-  },
+export const completeProfileLabels = {
+  heading: 'Complete your profile',
 };
 
-export const mapForm = {
-  confirmDeletePin: 'Delete your map pin? A new one may need approval again.',
-  descriptionMember: 'Add yourself to the map so that people can reach out and collaborate!',
-  locationLabel: 'Your current map pin is here:',
-  noLocationLabel: 'No map pin yet. Add one so people nearby can find you.',
-  notApprovedYet: 'Your pin will show on the map once your organisation has been approved.',
+export const settingsToasts = {
+  savingNotifications: 'Saving your notification preferences…',
+  unsubscribing: 'Unsubscribing…',
 };
 
-export const missingData = 'Do you have impact data for this year?';
+export const accountLabels = {
+  password: 'Password',
+};
 
-export const inCompleteProfile = 'Complete your profile to add yourself to the map.';
+export const membershipLabels = {
+  heading: 'Your supporter membership',
+  buttons: {
+    manage: 'Manage subscription',
+    pause: 'Pause membership',
+    resume: 'Resume membership',
+    keep: 'Keep my membership',
+    completePayment: 'Complete payment',
+    pausing: 'Pausing…',
+    resuming: 'Resuming…',
+    redirecting: 'Redirecting…',
+  },
+  active: {
+    status: 'Active',
+    text: 'Update your payment method, see invoices or cancel under Manage subscription. Need a break? You can pause instead.',
+  },
+  pausePlanned: {
+    status: (date: string) => `Pauses on ${date}`,
+    line: (tier: string | undefined, date: string) =>
+      tier ? `${tier} · active until ${date}` : `Active until ${date}`,
+    text: "You keep your badge until then, and we won't charge you again. Changed your mind? Keep your membership and nothing changes.",
+    cancelInstead:
+      'Want to cancel instead? Keep your membership first, then cancel under Manage subscription.',
+    success: 'Pause planned. Thanks for your support so far.',
+    kept: 'Pause cancelled. Your membership stays active.',
+  },
+  paused: {
+    status: 'Paused',
+    line: (date: string) => `Paused since ${date}`,
+    text: "We aren't charging you, and your supporter badge is off your profile. Resume any time to get your badge back.",
+  },
+  setToEnd: {
+    status: (date: string) => `Ends ${date}`,
+    line: (tier: string | undefined, date: string) =>
+      tier
+        ? `${tier} · your support continues until ${date}`
+        : `Your support continues until ${date}`,
+    text: 'Changed your mind? You can renew under Manage subscription. Want a break instead? Renew first, then pause it here.',
+  },
+  confirmPause: {
+    title: 'Pause your membership?',
+    intro: "Everyone needs a break sometimes. Here's what happens:",
+    points: [
+      'Nothing changes until your next renewal date. You keep your membership and badge until then.',
+      "On that date your membership pauses. We won't charge you while it's paused.",
+      "We'll remove your supporter badge from your profile while it's paused.",
+      'Change your mind before then? Keep your membership and nothing changes.',
+      "Resume any time after that. We'll take a payment, and your renewal date moves to that day.",
+    ],
+    cancel: 'Keep it active',
+    confirm: 'Pause membership',
+  },
+  confirmResume: {
+    title: 'Resume your membership?',
+    points: [
+      "We'll take your next payment today.",
+      'Your renewal date moves to today.',
+      "We'll add your supporter badge back when the payment is complete.",
+      'If the payment fails, your membership stays paused.',
+    ],
+    cancel: 'Not yet',
+    confirm: 'Resume and pay',
+  },
+  paymentPending: 'Your membership stays paused until the payment is complete.',
+};

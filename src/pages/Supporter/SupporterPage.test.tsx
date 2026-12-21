@@ -1,3 +1,4 @@
+import { supporterFormLabels } from 'src/pages/Supporter/labels';
 import '@testing-library/jest-dom/vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -8,7 +9,6 @@ import {
   RouterProvider,
 } from 'react-router';
 import { ThemeProvider } from '@theme-ui/core';
-import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { theme } from 'oa-themes';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TenantContext } from 'src/pages/common/TenantContext';
@@ -190,7 +190,7 @@ const mockTenantSettings = {
 
 const renderPage = (
   initialUrl: string,
-  overrides: { isAuthenticated?: boolean; userEmail?: string } = {},
+  overrides: { isAuthenticated?: boolean; userEmail?: string; passwordPending?: boolean } = {},
 ) => {
   const router = createMemoryRouter(
     createRoutesFromElements(
@@ -203,6 +203,7 @@ const renderPage = (
               tierConfig={mockTierConfig}
               isAuthenticated={overrides.isAuthenticated ?? false}
               userEmail={overrides.userEmail ?? ''}
+              passwordPending={overrides.passwordPending ?? false}
             />
           </TenantContext.Provider>
         }
@@ -239,7 +240,7 @@ describe('SupporterPage', () => {
         expect(getStepParam(router)).toBe('form');
       });
 
-      expect(screen.getByText('Test Membership')).toBeInTheDocument();
+      expect(screen.getByText(supporterFormLabels.membership('Test'))).toBeInTheDocument();
     });
 
     it('resets ?step=checkout to ?step=form on direct visit', async () => {
@@ -249,7 +250,7 @@ describe('SupporterPage', () => {
         expect(getStepParam(router)).toBe('form');
       });
 
-      expect(screen.getByText('Test Membership')).toBeInTheDocument();
+      expect(screen.getByText(supporterFormLabels.membership('Test'))).toBeInTheDocument();
     });
 
     it('resets ?step=thank-you to ?step=form on direct visit', async () => {
@@ -259,8 +260,15 @@ describe('SupporterPage', () => {
         expect(getStepParam(router)).toBe('form');
       });
 
-      expect(screen.getByText('Test Membership')).toBeInTheDocument();
+      expect(screen.getByText(supporterFormLabels.membership('Test'))).toBeInTheDocument();
     });
+  });
+
+  it('asks for a password when logged in without one', async () => {
+    renderPage('/support', { isAuthenticated: true, passwordPending: true });
+
+    expect(await screen.findByText('Set up your account')).toBeInTheDocument();
+    expect(screen.getByText('Set password')).toBeInTheDocument();
   });
 
   describe('preview mode uses ?preview= param', () => {
@@ -268,7 +276,7 @@ describe('SupporterPage', () => {
       const { router } = renderPage('/support?preview=login');
 
       await waitFor(() => {
-        expect(screen.getByText('Login to your account')).toBeInTheDocument();
+        expect(screen.getByText('Log in to your account')).toBeInTheDocument();
       });
 
       expect(getPreviewParam(router)).toBe('login');
@@ -279,7 +287,7 @@ describe('SupporterPage', () => {
       const { router } = renderPage('/support?preview=create');
 
       await waitFor(() => {
-        expect(screen.getByText('Setup your account')).toBeInTheDocument();
+        expect(screen.getByText('Set up your account')).toBeInTheDocument();
       });
 
       expect(getPreviewParam(router)).toBe('create');
@@ -303,7 +311,7 @@ describe('SupporterPage', () => {
       const { router } = renderPage('/support?preview=form');
 
       await waitFor(() => {
-        expect(screen.getByText('Test Membership')).toBeInTheDocument();
+        expect(screen.getByText(supporterFormLabels.membership('Test'))).toBeInTheDocument();
       });
 
       expect(getPreviewParam(router)).toBe('form');
@@ -328,7 +336,7 @@ describe('SupporterPage', () => {
         expect(getStepParam(router)).toBe('form');
       });
 
-      expect(screen.getByText('Test Membership')).toBeInTheDocument();
+      expect(screen.getByText(supporterFormLabels.membership('Test'))).toBeInTheDocument();
     });
   });
 
@@ -423,7 +431,7 @@ describe('SupporterPage', () => {
         expect(getStepParam(router)).toBe('form');
       });
 
-      expect(screen.getByText('Test Membership')).toBeInTheDocument();
+      expect(screen.getByText(supporterFormLabels.membership('Test'))).toBeInTheDocument();
     });
 
     it('updates to ?step=thank-you after payment success (authenticated)', async () => {

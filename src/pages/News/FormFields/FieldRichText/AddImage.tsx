@@ -4,8 +4,12 @@ import { Button, ImageInputV2, Modal } from 'oa-components';
 import type { Image } from 'oa-shared';
 import { useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from 'src/components/ui/tooltip';
+import { uploadLabels } from 'src/pages/common/FormFields/labels';
+import { contentLabels } from 'src/pages/common/labels';
 import { Box, Flex } from 'theme-ui';
 import { Spinner } from '@/components/ui/spinner';
+
+const INSERT_IMAGE = 'Insert image';
 
 interface IProps {
   editor: Editor;
@@ -31,14 +35,12 @@ export const AddImage = ({ editor, imageUploadHandler }: IProps) => {
       if (mediaFile) {
         editor.chain().focus().setImage({ src: mediaFile.publicUrl }).run();
       } else {
-        setError('Failed to upload image. Please try again.');
+        setError(uploadLabels.imageError);
       }
 
       setIsOpen(false);
     } catch (error) {
-      setError(
-        error instanceof Error ? error.message : 'Failed to upload image. Please try again.',
-      );
+      setError(error instanceof Error ? error.message : uploadLabels.imageError);
     } finally {
       setIsLoading(false);
     }
@@ -62,14 +64,14 @@ export const AddImage = ({ editor, imageUploadHandler }: IProps) => {
               small
               variant="subtle"
               type="button"
-              aria-label="Insert image"
+              aria-label={INSERT_IMAGE}
               onClick={() => setIsOpen(true)}
             />
           }
         >
           <ImageIcon size={16} />
         </TooltipTrigger>
-        <TooltipContent>Insert image</TooltipContent>
+        <TooltipContent>{INSERT_IMAGE}</TooltipContent>
       </Tooltip>
 
       <Modal isOpen={isOpen} width={600} onDismiss={close}>
@@ -83,7 +85,7 @@ export const AddImage = ({ editor, imageUploadHandler }: IProps) => {
               <Spinner />
             ) : (
               <Button variant="secondary" type="button" onClick={close}>
-                Cancel
+                {contentLabels.cancel}
               </Button>
             )}
           </Flex>

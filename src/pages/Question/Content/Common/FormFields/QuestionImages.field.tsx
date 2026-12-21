@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useForm, useFormState } from 'react-final-form';
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
 import { ImageInputFieldWrapper } from 'src/pages/common/FormFields/ImageInputFieldWrapper';
+import { uploadLabels } from 'src/pages/common/FormFields/labels';
 import { fields } from 'src/pages/Question/labels';
 import { storageService } from 'src/services/storageService';
 import { Flex, Spinner, Text } from 'theme-ui';
@@ -42,9 +43,7 @@ export const QuestionImagesField = (props: IProps) => {
       const uniqueImages = Array.from(uniqueImagesMap.values());
       form.change('images', uniqueImages);
     } catch (error) {
-      setUploadError(
-        error instanceof Error ? error.message : 'Failed to upload image. Please try again.',
-      );
+      setUploadError(error instanceof Error ? error.message : uploadLabels.imageError);
     } finally {
       setUploadingIndex(null);
     }

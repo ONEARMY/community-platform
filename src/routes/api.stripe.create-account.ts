@@ -4,6 +4,7 @@ import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
 import { AuthServiceServer } from 'src/services/authService.server';
+import { ProfileServiceServer } from 'src/services/profileService.server';
 import { StripeAdminService, StripeServiceServer } from 'src/services/stripeService.server';
 import { signInSupporter } from 'src/services/supporterSignIn.server';
 import { methodNotAllowedError } from 'src/utils/httpException';
@@ -14,17 +15,13 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   }
 
   try {
-    const { email, password, name, stripeCustomerId } = await request.json();
+    const { email, name, stripeCustomerId } = await request.json();
 
-    if (!email || !password || !name || !stripeCustomerId) {
+    if (!email || !name || !stripeCustomerId) {
       return Response.json(
-        { error: 'Email, password, name, and stripeCustomerId are required.' },
+        { error: 'Email, name, and stripeCustomerId are required.' },
         { status: 400 },
       );
-    }
-
-    if (password.length < 6) {
-      return Response.json({ error: 'Password must be at least 6 characters.' }, { status: 400 });
     }
 
     const adminClient = createSupabaseAdminServerClient();
@@ -47,7 +44,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     const { data: newUser, error: createError } = await adminClient.auth.admin.createUser({
       email,
-      password,
+      password: crypto.randomUUID(),
       email_confirm: true,
       app_metadata: { supporter_password_pending: true },
     });
@@ -70,16 +67,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     await stripeAdmin.linkCustomerToAuthUser(stripeCustomerId, newUser.user.id, tenantId);
 
-    // Assign badge based on active subscription's product
-    const productId = subscription.items.data[0]?.price?.product as string;
-    if (productId) {
-      const badgeId = await stripeAdmin.getBadgeIdForProduct(productId);
-      if (badgeId) {
-        await stripeAdmin.assignBadgeForSubscription(newUser.user.id, tenantId, badgeId);
-      }
-    }
+    await stripeAdmin.assignBadgeForActiveSubscription(subscription, newUser.user.id, tenantId);
 
     const headers = await signInSupporter(request, email);
+    new ProfileServiceServer(client).updateUserActivity(newUser.user.id);
 
     return Response.json({ success: true }, { status: 200, headers });
   } catch (error: any) {

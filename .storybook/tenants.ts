@@ -34,6 +34,13 @@ export const tenants = {
   },
 } satisfies Record<string, TenantColors>;
 
+export const scopedTenantTokens = {
+  '--primary': 'var(--color-primary)',
+  '--primary-hover': 'var(--color-primary-hover)',
+  '--accent': 'var(--color-accent)',
+  '--secondary': 'var(--color-brand-secondary, oklch(0.97 0 0))',
+};
+
 export type TenantId = keyof typeof tenants;
 
 export const tenantIds = Object.keys(tenants) as TenantId[];

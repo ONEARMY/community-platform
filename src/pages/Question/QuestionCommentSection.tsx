@@ -7,13 +7,15 @@ import { CommentSection, type CommentSectionLabels } from '../common/Comments/Co
 import { CommentSortOption } from '../common/Comments/CommentSortOptions';
 import { QuestionCommentContext } from './QuestionCommentContext';
 
-const ANSWER_LABELS: CommentSectionLabels = {
+const answerLabels = {
   title: 'Answers',
   createButtonLabel: 'Add your answer',
   createPlaceholder: 'Leave your answer',
   logInPrompt: 'Log in to leave your answer',
   incompleteProfilePrompt: 'Complete your profile to leave your answer',
 };
+
+const ANSWER_LABELS: CommentSectionLabels = answerLabels;
 
 interface IProps {
   question: Question;

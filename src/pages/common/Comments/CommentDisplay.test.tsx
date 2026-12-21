@@ -41,7 +41,7 @@ describe('CommentDisplay', () => {
   it('renders a placeholder for a deleted comment', () => {
     renderComment(FactoryComment({ comment: 'Hidden', deleted: true }));
 
-    expect(screen.getByText('[The original comment got deleted]')).toBeInTheDocument();
+    expect(screen.getByText('[The original comment was deleted]')).toBeInTheDocument();
     expect(screen.queryByText('Hidden')).not.toBeInTheDocument();
     expect(screen.queryByText('Menu')).not.toBeInTheDocument();
   });

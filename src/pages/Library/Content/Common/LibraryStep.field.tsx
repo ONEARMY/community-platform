@@ -18,7 +18,7 @@ import {
   STEP_DESCRIPTION_MAX_LENGTH,
   STEP_DESCRIPTION_MIN_LENGTH,
 } from '../../constants';
-import { buttons, errors, steps } from '../../labels';
+import { buttons, steps } from '../../labels';
 
 interface IProps {
   name: string;
@@ -71,15 +71,17 @@ export const LibraryStepField = ({
 
     if (stepValues.videoUrl) {
       if (hasImages) {
-        return errors.videoUrl.both;
+        return 'Add images or a video, not both.';
       }
 
       const ytRegex = new RegExp(/(youtu\.be\/|youtube\.com\/(watch\?v=|embed\/|v\/))/gi);
       const urlValid = ytRegex.test(stepValues.videoUrl);
-      return urlValid ? null : errors.videoUrl.invalidUrl;
+      return urlValid
+        ? null
+        : "That doesn't look like a YouTube link. Try one like youtube.com/watch?v=…";
     }
 
-    return hasImages ? null : errors.videoUrl.empty;
+    return hasImages ? null : 'Include either images or a video';
   };
 
   const { deleteButton } = buttons.steps;
@@ -157,7 +159,7 @@ export const LibraryStepField = ({
         <Flex sx={{ flexDirection: 'column', gap: '1rem' }}>
           <Flex sx={{ flexDirection: 'column' }}>
             <Label sx={_labelStyle} htmlFor={`${name}.title`}>
-              {`${steps.title.title} *`}
+              {steps.title.title} *
             </Label>
             <Field
               name={`${name}.title`}
@@ -183,7 +185,7 @@ export const LibraryStepField = ({
 
           <Flex sx={{ flexDirection: 'column' }}>
             <Label sx={_labelStyle} htmlFor={`${name}.text`}>
-              {`${steps.description.title} *`}
+              {steps.description.title} *
             </Label>
             <Field
               name={`${name}.description`}

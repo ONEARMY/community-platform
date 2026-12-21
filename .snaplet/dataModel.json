@@ -120,6 +120,113 @@
       ],
       "uniqueConstraints": []
     },
+    "audience_snapshots": {
+      "id": "public.audience_snapshots",
+      "schemaName": "public",
+      "tableName": "audience_snapshots",
+      "fields": [
+        {
+          "id": "public.audience_snapshots.id",
+          "name": "id",
+          "columnName": "id",
+          "type": "int8",
+          "isRequired": true,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": {
+            "identifier": "\"public\".\"audience_snapshots_id_seq\"",
+            "increment": 1,
+            "start": 1
+          },
+          "hasDefaultValue": false,
+          "isId": true,
+          "maxLength": null
+        },
+        {
+          "id": "public.audience_snapshots.snapshot_date",
+          "name": "snapshot_date",
+          "columnName": "snapshot_date",
+          "type": "date",
+          "isRequired": true,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.audience_snapshots.summary",
+          "name": "summary",
+          "columnName": "summary",
+          "type": "jsonb",
+          "isRequired": true,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.audience_snapshots.highlights",
+          "name": "highlights",
+          "columnName": "highlights",
+          "type": "jsonb",
+          "isRequired": true,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.audience_snapshots.tenant_id",
+          "name": "tenant_id",
+          "columnName": "tenant_id",
+          "type": "text",
+          "isRequired": true,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.audience_snapshots.created_at",
+          "name": "created_at",
+          "columnName": "created_at",
+          "type": "timestamptz",
+          "isRequired": true,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": true,
+          "isId": false,
+          "maxLength": null
+        }
+      ],
+      "uniqueConstraints": [
+        {
+          "name": "audience_snapshots_date_tenant_key",
+          "fields": ["snapshot_date", "tenant_id"],
+          "nullNotDistinct": false
+        },
+        {
+          "name": "audience_snapshots_pkey",
+          "fields": ["id"],
+          "nullNotDistinct": false
+        }
+      ]
+    },
     "audit_log_entries": {
       "id": "auth.audit_log_entries",
       "schemaName": "auth",
@@ -1474,6 +1581,34 @@
           "isGenerated": false,
           "sequence": false,
           "hasDefaultValue": true,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "auth.custom_oauth_providers.client_auth_method",
+          "name": "client_auth_method",
+          "columnName": "client_auth_method",
+          "type": "text",
+          "isRequired": true,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": true,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "auth.custom_oauth_providers.client_assertion_audience",
+          "name": "client_assertion_audience",
+          "columnName": "client_assertion_audience",
+          "type": "text",
+          "isRequired": false,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
           "isId": false,
           "maxLength": null
         }
@@ -6864,6 +6999,20 @@
           "maxLength": null
         },
         {
+          "id": "auth.one_time_tokens.link_token_hash",
+          "name": "link_token_hash",
+          "columnName": "link_token_hash",
+          "type": "text",
+          "isRequired": false,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
           "name": "users",
           "type": "users",
           "isRequired": true,
@@ -7473,6 +7622,20 @@
           "maxLength": null
         },
         {
+          "id": "public.profile_badges.is_disabled",
+          "name": "is_disabled",
+          "columnName": "is_disabled",
+          "type": "bool",
+          "isRequired": false,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": true,
+          "isId": false,
+          "maxLength": null
+        },
+        {
           "name": "profile_badges",
           "type": "profile_badges",
           "isRequired": false,
@@ -7534,6 +7697,20 @@
           "isRequired": false,
           "kind": "object",
           "relationName": "stripe_badge_productsToprofile_badges",
+          "relationFromFields": [],
+          "relationToFields": [],
+          "isList": true,
+          "isId": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false
+        },
+        {
+          "name": "stripe_subscriptions",
+          "type": "stripe_subscriptions",
+          "isRequired": false,
+          "kind": "object",
+          "relationName": "stripe_subscriptionsToprofile_badges",
           "relationFromFields": [],
           "relationToFields": [],
           "isList": true,
@@ -7677,6 +7854,11 @@
         {
           "name": "profile_badges_relations_pkey",
           "fields": ["id"],
+          "nullNotDistinct": false
+        },
+        {
+          "name": "profile_badges_relations_profile_id_badge_id_key",
+          "fields": ["profile_badge_id", "profile_id"],
           "nullNotDistinct": false
         }
       ]
@@ -8469,6 +8651,20 @@
           "isGenerated": false,
           "sequence": false,
           "hasDefaultValue": true,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.profiles.last_visited",
+          "name": "last_visited",
+          "columnName": "last_visited",
+          "type": "timestamptz",
+          "isRequired": false,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
           "isId": false,
           "maxLength": null
         },
@@ -11191,6 +11387,20 @@
           "maxLength": null
         },
         {
+          "id": "auth.saml_providers.dedicated_scope",
+          "name": "dedicated_scope",
+          "columnName": "dedicated_scope",
+          "type": "bool",
+          "isRequired": false,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
           "name": "sso_providers",
           "type": "sso_providers",
           "isRequired": true,
@@ -12798,6 +13008,211 @@
         }
       ]
     },
+    "stripe_subscriptions": {
+      "id": "public.stripe_subscriptions",
+      "schemaName": "public",
+      "tableName": "stripe_subscriptions",
+      "fields": [
+        {
+          "id": "public.stripe_subscriptions.id",
+          "name": "id",
+          "columnName": "id",
+          "type": "int8",
+          "isRequired": true,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": {
+            "identifier": "\"public\".\"stripe_subscriptions_id_seq\"",
+            "increment": 1,
+            "start": 1
+          },
+          "hasDefaultValue": false,
+          "isId": true,
+          "maxLength": null
+        },
+        {
+          "id": "public.stripe_subscriptions.auth_id",
+          "name": "auth_id",
+          "columnName": "auth_id",
+          "type": "uuid",
+          "isRequired": true,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.stripe_subscriptions.stripe_customer_id",
+          "name": "stripe_customer_id",
+          "columnName": "stripe_customer_id",
+          "type": "text",
+          "isRequired": true,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.stripe_subscriptions.stripe_subscription_id",
+          "name": "stripe_subscription_id",
+          "columnName": "stripe_subscription_id",
+          "type": "text",
+          "isRequired": true,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.stripe_subscriptions.status",
+          "name": "status",
+          "columnName": "status",
+          "type": "text",
+          "isRequired": true,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.stripe_subscriptions.pause_scheduled_at",
+          "name": "pause_scheduled_at",
+          "columnName": "pause_scheduled_at",
+          "type": "timestamptz",
+          "isRequired": false,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.stripe_subscriptions.cancel_at",
+          "name": "cancel_at",
+          "columnName": "cancel_at",
+          "type": "timestamptz",
+          "isRequired": false,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.stripe_subscriptions.tier_badge_id",
+          "name": "tier_badge_id",
+          "columnName": "tier_badge_id",
+          "type": "int8",
+          "isRequired": false,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.stripe_subscriptions.first_paid_at",
+          "name": "first_paid_at",
+          "columnName": "first_paid_at",
+          "type": "timestamptz",
+          "isRequired": false,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.stripe_subscriptions.updated_at",
+          "name": "updated_at",
+          "columnName": "updated_at",
+          "type": "timestamptz",
+          "isRequired": true,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": true,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.stripe_subscriptions.tenant_id",
+          "name": "tenant_id",
+          "columnName": "tenant_id",
+          "type": "text",
+          "isRequired": true,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "name": "users",
+          "type": "users",
+          "isRequired": true,
+          "kind": "object",
+          "relationName": "stripe_subscriptionsTousers",
+          "relationFromFields": ["auth_id"],
+          "relationToFields": ["id"],
+          "isList": false,
+          "isId": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false
+        },
+        {
+          "name": "profile_badges",
+          "type": "profile_badges",
+          "isRequired": false,
+          "kind": "object",
+          "relationName": "stripe_subscriptionsToprofile_badges",
+          "relationFromFields": ["tier_badge_id"],
+          "relationToFields": ["id"],
+          "isList": false,
+          "isId": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false
+        }
+      ],
+      "uniqueConstraints": [
+        {
+          "name": "stripe_subscriptions_pkey",
+          "fields": ["id"],
+          "nullNotDistinct": false
+        },
+        {
+          "name": "stripe_subscriptions_subscription_tenant_key",
+          "fields": ["stripe_subscription_id", "tenant_id"],
+          "nullNotDistinct": false
+        }
+      ]
+    },
     "stripe_tier_config": {
       "id": "public.stripe_tier_config",
       "schemaName": "public",
@@ -13599,6 +14014,20 @@
           "maxLength": null
         },
         {
+          "id": "public.tenant_settings.impact_metrics",
+          "name": "impact_metrics",
+          "columnName": "impact_metrics",
+          "type": "jsonb",
+          "isRequired": false,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
           "id": "public.tenant_settings.create_research_roles",
           "name": "create_research_roles",
           "columnName": "create_research_roles",
@@ -13770,6 +14199,48 @@
           "id": "public.tenant_settings.news_cta_help_link",
           "name": "news_cta_help_link",
           "columnName": "news_cta_help_link",
+          "type": "text",
+          "isRequired": false,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.tenant_settings.welcome_email_content",
+          "name": "welcome_email_content",
+          "columnName": "welcome_email_content",
+          "type": "jsonb",
+          "isRequired": false,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.tenant_settings.welcome_email_from_name",
+          "name": "welcome_email_from_name",
+          "columnName": "welcome_email_from_name",
+          "type": "text",
+          "isRequired": false,
+          "kind": "scalar",
+          "isList": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false,
+          "isId": false,
+          "maxLength": null
+        },
+        {
+          "id": "public.tenant_settings.welcome_email_subject",
+          "name": "welcome_email_subject",
+          "columnName": "welcome_email_subject",
           "type": "text",
           "isRequired": false,
           "kind": "scalar",
@@ -14943,6 +15414,20 @@
           "isRequired": false,
           "kind": "object",
           "relationName": "stripe_customersTousers",
+          "relationFromFields": [],
+          "relationToFields": [],
+          "isList": true,
+          "isId": false,
+          "isGenerated": false,
+          "sequence": false,
+          "hasDefaultValue": false
+        },
+        {
+          "name": "stripe_subscriptions",
+          "type": "stripe_subscriptions",
+          "isRequired": false,
+          "kind": "object",
+          "relationName": "stripe_subscriptionsTousers",
           "relationFromFields": [],
           "relationToFields": [],
           "isList": true,

@@ -40,6 +40,7 @@ export const ThankYouLoginForm = () => {
   return (
     <ThankYouLayout>
       <Card
+        data-cy="supporter-login-form"
         sx={{
           bg: 'white',
           border: '2px solid',
@@ -52,7 +53,7 @@ export const ThankYouLoginForm = () => {
       >
         <Flex sx={{ flexDirection: 'column', gap: '20px' }}>
           <Heading as="h2" sx={{ fontSize: '30px' }}>
-            Login to your account
+            Log in to your account
           </Heading>
 
           <Text sx={{ fontSize: '14px', color: 'grey' }}>
@@ -89,6 +90,7 @@ export const ThankYouLoginForm = () => {
                     Password
                   </Text>
                   <Input
+                    data-cy="supporter-login-password"
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -114,7 +116,7 @@ export const ThankYouLoginForm = () => {
 
                 <Text sx={{ fontSize: 1 }}>
                   <a href="/reset-password" style={{ color: 'blue' }}>
-                    Forgot your password?
+                    Forgotten your password?
                   </a>
                 </Text>
               </Flex>
@@ -122,16 +124,17 @@ export const ThankYouLoginForm = () => {
               {error && <Text sx={{ color: 'red', fontSize: 1 }}>{error}</Text>}
 
               <Button
+                data-cy="supporter-login-submit"
                 type="submit"
                 variant="primary"
                 disabled={isSubmitting || !password}
                 sx={{ justifyContent: 'center' }}
               >
-                {isSubmitting ? 'Logging in...' : 'Log in'}
+                {isSubmitting ? 'Logging in…' : 'Log in'}
               </Button>
 
               <Text sx={{ fontSize: '14px', color: 'grey' }}>
-                If something is not right, <a href="/contact">contact us</a>.
+                If something's not right, <a href="/contact">contact us</a>.
               </Text>
             </Flex>
           </Box>

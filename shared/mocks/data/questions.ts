@@ -29,6 +29,15 @@ export const questions = [
     title: 'Intro screenings question',
     total_views: 1,
   },
+  {
+    created_at: new Date().toUTCString(),
+    deleted: false,
+    comment_count: 0,
+    description: 'Only here so the admin delete journey has its own question.',
+    slug: 'question-for-admin-to-delete',
+    title: 'Question for an admin to delete',
+    total_views: 0,
+  },
 ];
 
 for (let i = 0; i < 20; i++) {

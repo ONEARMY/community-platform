@@ -75,7 +75,6 @@ describe('notifyMembershipEvent', () => {
       email: 'michael@example.com',
       name: 'Michael',
     });
-    vi.spyOn(StripeServiceServer, 'getPriceInterval').mockResolvedValue('month');
 
     vi.mocked(stripeService.getTierNameForProduct).mockResolvedValue('Boost');
     vi.mocked(stripeService.getProfileIdentityByStripeCustomerId).mockResolvedValue(null);
@@ -106,6 +105,12 @@ describe('notifyMembershipEvent', () => {
 
     it('stays quiet for a mid-cycle invoice from a tier change', async () => {
       await notify(invoiceEvent('invoice.payment_succeeded', 'subscription_update'));
+
+      expect(discordServiceServer.postWebhookRequest).not.toHaveBeenCalled();
+    });
+
+    it('stays quiet for a successful renewal', async () => {
+      await notify(invoiceEvent('invoice.payment_succeeded', 'subscription_cycle'));
 
       expect(discordServiceServer.postWebhookRequest).not.toHaveBeenCalled();
     });
@@ -178,28 +183,6 @@ describe('notifyMembershipEvent', () => {
     });
   });
 
-  describe('a renewal', () => {
-    it('reports the billing interval from the price', async () => {
-      await notify(invoiceEvent('invoice.payment_succeeded', 'subscription_cycle'));
-
-      expect(lastMessage()).toBe('🔄 Michael paid their monthly Boost membership (€10)');
-    });
-
-    it('drops the interval when the price is not a plain recurring one', async () => {
-      vi.spyOn(StripeServiceServer, 'getPriceInterval').mockResolvedValue(null);
-
-      await notify(invoiceEvent('invoice.payment_succeeded', 'subscription_cycle'));
-
-      expect(lastMessage()).toBe('🔄 Michael paid their Boost membership (€10)');
-    });
-
-    it('does not link anywhere', async () => {
-      await notify(invoiceEvent('invoice.payment_succeeded', 'subscription_cycle'));
-
-      expect(lastMessage()).not.toContain('<');
-    });
-  });
-
   describe('a failed renewal', () => {
     it('reports the amount due and links to Stripe', async () => {
       await notify(
@@ -263,6 +246,104 @@ describe('notifyMembershipEvent', () => {
       );
 
       expect(lastMessage()).toBe('💚 Michael changed their mind and resumed their support');
+    });
+
+    it('announces a paused membership', async () => {
+      await notify(
+        subscriptionEvent(
+          'customer.subscription.updated',
+          { status: 'paused' },
+          { status: 'active' },
+        ),
+      );
+
+      expect(lastMessage()).toBe('⏸️ Michael paused their support');
+    });
+
+    it('announces a membership resumed after a pause', async () => {
+      await notify(
+        subscriptionEvent(
+          'customer.subscription.updated',
+          { status: 'active' },
+          { status: 'paused' },
+        ),
+      );
+
+      expect(lastMessage()).toBe('▶️ Michael resumed their support after a pause');
+    });
+
+    it('announces a pause planned for the end of the paid period', async () => {
+      const getScheduledPauseAt = vi
+        .spyOn(StripeServiceServer, 'getScheduledPauseAt')
+        .mockResolvedValue(Date.UTC(2027, 0, 7) / 1000);
+
+      await notify(
+        subscriptionEvent(
+          'customer.subscription.updated',
+          { schedule: 'sub_sched_1' },
+          { schedule: null },
+        ),
+      );
+
+      expect(getScheduledPauseAt).toHaveBeenCalledWith('sub_sched_1');
+      expect(lastMessage()).toBe('🗓️ Michael will pause their support on 7 January 2027');
+    });
+
+    it('stays quiet about a schedule that is not a pause', async () => {
+      vi.spyOn(StripeServiceServer, 'getScheduledPauseAt').mockResolvedValue(null);
+
+      await notify(
+        subscriptionEvent(
+          'customer.subscription.updated',
+          { schedule: 'sub_sched_1' },
+          { schedule: null },
+        ),
+      );
+
+      expect(posted()).toHaveLength(0);
+    });
+
+    it('announces a planned pause that was canceled before it started', async () => {
+      const getScheduledPauseAt = vi
+        .spyOn(StripeServiceServer, 'getScheduledPauseAt')
+        .mockResolvedValue(Date.UTC(2027, 0, 7) / 1000);
+
+      await notify(
+        subscriptionEvent(
+          'customer.subscription.updated',
+          { schedule: null },
+          { schedule: 'sub_sched_1' },
+        ),
+      );
+
+      expect(getScheduledPauseAt).toHaveBeenCalledWith('sub_sched_1');
+      expect(lastMessage()).toBe('💚 Michael canceled their planned pause and kept their support');
+    });
+
+    it('stays quiet when a schedule that was not a pause is released', async () => {
+      vi.spyOn(StripeServiceServer, 'getScheduledPauseAt').mockResolvedValue(null);
+
+      await notify(
+        subscriptionEvent(
+          'customer.subscription.updated',
+          { schedule: null },
+          { schedule: 'sub_sched_1' },
+        ),
+      );
+
+      expect(posted()).toHaveLength(0);
+    });
+
+    it('announces the pause, not a canceled plan, when a planned pause starts', async () => {
+      await notify(
+        subscriptionEvent(
+          'customer.subscription.updated',
+          { status: 'paused', schedule: null },
+          { status: 'active', schedule: 'sub_sched_1' },
+        ),
+      );
+
+      expect(lastMessage()).toBe('⏸️ Michael paused their support');
     });
   });
 

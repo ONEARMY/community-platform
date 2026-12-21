@@ -1,4 +1,5 @@
 import { loadStripe, type Stripe as StripeType } from '@stripe/stripe-js';
+import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast as sonnerToast } from 'sonner';
@@ -18,6 +19,8 @@ import { ThankYouLoginForm } from './ThankYouLoginForm';
 
 import { TIER_CONFIG } from './tierConfig';
 
+const ALREADY_SUPPORTER = "You're already a supporter.";
+
 export const formatPrice = (minorUnits: number, currency: string) =>
   formatCurrency(minorUnits, currency, navigator.language);
 
@@ -31,12 +34,14 @@ export const SupporterPage = ({
   thankYouImageUrl,
   isAuthenticated,
   userEmail,
+  passwordPending,
 }: {
   prices: SupporterPrice[];
   tierConfig?: TierConfigMap;
   thankYouImageUrl?: string | null;
   isAuthenticated: boolean;
   userEmail: string;
+  passwordPending: boolean;
 }) => {
   const tenantContext = useContext(TenantContext);
   const siteImage = tenantContext?.siteImage;
@@ -181,7 +186,6 @@ export const SupporterPage = ({
       try {
         const result = await stripeService.createSupporterAccount({
           email: emailParam,
-          password: crypto.randomUUID(),
           name: nameParam || emailParam.split('@')[0],
           stripeCustomerId: customerParam,
         });
@@ -219,13 +223,13 @@ export const SupporterPage = ({
       setStripeCustomerId(result.stripeCustomerId);
       setAccountExists(result.accountExists);
       setPageState('checkout');
-    } else if (result.error.includes('active subscription')) {
+    } else if (result.error === FRIENDLY_MESSAGES['supporter/already-subscribed']) {
       if (isAuthenticated) {
         sonnerToast.custom(
           (toastId) => (
             // might not need a custom one, just didn't want to apply custom styling / nowrap without knowing what all will be impacted yet
             <CustomToast
-              message="You're already a supporter."
+              message={ALREADY_SUPPORTER}
               description="Manage your support"
               type="warning"
               actionLink={{
@@ -238,7 +242,7 @@ export const SupporterPage = ({
           { unstyled: true, style: { whiteSpace: 'nowrap' } },
         );
       } else {
-        toast.warning("You're already a supporter.", {
+        toast.warning(ALREADY_SUPPORTER, {
           actionLink: {
             href: `/sign-in?returnUrl=${encodeURIComponent('/settings')}`,
             label: 'Log in',
@@ -266,7 +270,6 @@ export const SupporterPage = ({
       try {
         const result = await stripeService.createSupporterAccount({
           email,
-          password: crypto.randomUUID(),
           name: name || email.split('@')[0],
           stripeCustomerId,
         });
@@ -308,7 +311,7 @@ export const SupporterPage = ({
     isLoading,
     error,
     accountExists,
-    accountCreated,
+    accountCreated: accountCreated || passwordPending,
     clientSecret,
     stripeInstance,
     stripeCustomerId,
@@ -324,7 +327,9 @@ export const SupporterPage = ({
 
   return (
     <SupporterProvider value={ctx}>
-      {pageState === 'thank-you' && effectiveIsAuthenticated ? (
+      {passwordPending ? (
+        <ThankYouAccountForm />
+      ) : pageState === 'thank-you' && effectiveIsAuthenticated ? (
         <ThankYouAuthenticatedView />
       ) : pageState === 'thank-you' && stripeCustomerId && accountExists ? (
         <ThankYouLoginForm />

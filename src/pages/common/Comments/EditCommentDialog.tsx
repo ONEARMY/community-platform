@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useState } from 'react';
+import { contentLabels } from 'src/pages/common/labels';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,7 +31,7 @@ export function EditCommentDialog({ isOpen, comment, isReply = false, onClose, o
     }
   }, [isOpen, comment]);
 
-  const title = isReply ? 'Edit Reply' : 'Edit Comment';
+  const title = isReply ? 'Edit reply' : 'Edit comment';
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -41,7 +42,7 @@ export function EditCommentDialog({ isOpen, comment, isReply = false, onClose, o
     if (response.ok) {
       onClose();
     } else {
-      setError(response.statusText || 'Could not save the comment');
+      setError(response.statusText || "We couldn't save the comment. Try again.");
     }
   };
 
@@ -65,7 +66,7 @@ export function EditCommentDialog({ isOpen, comment, isReply = false, onClose, o
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {contentLabels.cancel}
             </Button>
             <Button
               type="submit"

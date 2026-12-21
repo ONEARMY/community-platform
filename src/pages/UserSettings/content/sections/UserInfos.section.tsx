@@ -16,10 +16,12 @@ import { SettingsField } from '../elements';
 import { CoverImagesField } from '../fields/CoverImages.field';
 import { ProfileAvatarField } from '../fields/ProfileAvatar.field';
 
-const countryOptions = getCountryDataList().map((country) => ({
-  label: `${getEmojiFlag(country.iso2)} ${country.native}`,
-  value: country.iso2,
-}));
+const countryOptions = getCountryDataList()
+  .sort((a, b) => a.name.localeCompare(b.name))
+  .map((country) => ({
+    label: `${getEmojiFlag(country.iso2)} ${country.name}`,
+    value: country.iso2,
+  }));
 
 export const UserInfosSection = observer(() => {
   const { profile, isUserAuthorized } = useProfileStore();
@@ -49,7 +51,7 @@ export const UserInfosSection = observer(() => {
               name="displayName"
               component={TextInputField}
               variant="filled"
-              placeholder="Pick a name to display on your profile"
+              placeholder="Pick a name to show on your profile"
               validate={required}
               validateFields={[]}
             />
@@ -66,7 +68,7 @@ export const UserInfosSection = observer(() => {
               name="username"
               component={TextInputField}
               variant="filled"
-              placeholder="your username"
+              placeholder="Your username"
               disabled={isUsernameLocked}
               validate={composeValidators(required, noSpecialCharacters)}
               validateFields={[]}
@@ -80,7 +82,7 @@ export const UserInfosSection = observer(() => {
       <SettingsField label={country.title}>
         <Field data-cy="country-dropdown" name="country">
           {(field) => (
-            <SelectField options={countryOptions} placeholder="Select your country..." {...field} />
+            <SelectField options={countryOptions} placeholder={country.placeholder} {...field} />
           )}
         </Field>
       </SettingsField>

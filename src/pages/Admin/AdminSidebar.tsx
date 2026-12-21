@@ -2,6 +2,7 @@ import {
   BellIcon,
   ChevronRightIcon,
   FlaskConicalIcon,
+  HistoryIcon,
   LibraryIcon,
   MailIcon,
   MapPinIcon,
@@ -27,12 +28,15 @@ import {
   SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 
+const COMING_SOON = 'Coming soon';
+
 const ADMIN_NAV_ITEMS = [
   {
     label: 'Users',
     icon: UsersIcon,
     items: [
       { label: 'Overview', href: '/admin/users' },
+      { label: 'Audience', href: '/admin/audience' },
       { label: 'Supporters', href: '/admin/supporters' },
       { label: 'Organisations', href: '/admin/organisations' },
       { label: 'Welcome email', href: '/admin/settings/welcome-email' },
@@ -60,6 +64,7 @@ const ADMIN_NAV_ITEMS = [
   { label: 'Comments', href: '/admin/comments', icon: MessageSquareIcon },
   { label: 'Messages', href: '/admin/messages', icon: MailIcon },
   { label: 'Notifications', href: '/admin/notifications', icon: BellIcon },
+  { label: 'Audit log', href: '/admin/audit-log', icon: HistoryIcon },
   {
     label: 'Settings',
     icon: SettingsIcon,
@@ -70,6 +75,7 @@ const ADMIN_NAV_ITEMS = [
       { label: 'Banner', href: '/admin/banners' },
       { label: 'Badges', href: '/admin/badges' },
       { label: 'Colour theme', href: '/admin/settings/theme' },
+      { label: 'Impact', href: '/admin/settings/impact' },
     ],
   },
 ];
@@ -120,7 +126,7 @@ export function AdminSidebar() {
                               ) : (
                                 <SidebarMenuSubButton aria-disabled render={<span />}>
                                   <span>{subItem.label}</span>
-                                  <span className="ml-auto text-xs">Coming soon</span>
+                                  <span className="ml-auto text-xs">{COMING_SOON}</span>
                                 </SidebarMenuSubButton>
                               )}
                             </SidebarMenuSubItem>
@@ -145,7 +151,7 @@ export function AdminSidebar() {
                     <SidebarMenuButton disabled>
                       <item.icon />
                       <span>{item.label}</span>
-                      <span className="ml-auto text-xs">Coming soon</span>
+                      <span className="ml-auto text-xs">{COMING_SOON}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ),

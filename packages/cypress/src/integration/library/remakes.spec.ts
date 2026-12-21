@@ -8,7 +8,7 @@ describe('[Library.Remakes]', () => {
 
     cy.get('[data-cy=remakes-section]').scrollIntoView().should('be.visible');
     cy.get('[data-cy=remakes-count]').contains('Remakes');
-    cy.get('[data-cy=remakes-empty-state]').contains('Make this and share with us!');
+    cy.get('[data-cy=remakes-empty-state]').contains('Made this? Share it with us.');
     cy.get('[data-cy=upload-remake]').should('be.visible');
   });
 
@@ -35,7 +35,7 @@ describe('[Library.Remakes]', () => {
     cy.get('[data-cy=upload-remake]').click();
     cy.get('[data-cy=remake-form-modal]').should('be.visible');
     cy.get('[data-cy=remake-submit]').click();
-    cy.get('[data-cy=remake-images-error]').contains('Upload at least 1 image');
+    cy.get('[data-cy=remake-images-error]').contains('Add at least one image.');
     cy.get('[data-cy=errors-container]').should('be.visible');
 
     cy.step('Can publish a remake with an image and description');
@@ -74,19 +74,19 @@ describe('[Library.Remakes]', () => {
     cy.get('[data-cy=remake-edit]').click();
     cy.get('[data-cy=remake-description-input]').clear().type('Unsaved change');
     cy.get('[data-cy=remake-cancel]').click();
-    cy.contains('You have unsaved changes. Are you sure you want to leave?');
+    cy.contains('You have unsaved changes. Close anyway?');
     cy.get('[data-cy="Confirm.modal: Cancel"]').click();
 
     cy.step('Can delete their remake from the edit form');
     cy.get('[data-cy=remake-cancel]').click();
-    cy.contains('You have unsaved changes. Are you sure you want to leave?');
+    cy.contains('You have unsaved changes. Close anyway?');
     cy.get('[data-cy="Confirm.modal: Confirm"]').click();
 
     cy.get('[data-cy=remake-card]').first().click();
     cy.get('[data-cy="RemakeItem: actions button"]').click();
     cy.get('[data-cy=remake-edit]').click();
     cy.get('[data-cy=remake-form-delete]').click();
-    cy.contains('Are you sure you want to delete this remake?');
+    cy.contains("Delete this remake? This can't be undone.");
     cy.get('[data-cy="Confirm.modal: Confirm"]').click();
 
     cy.get('[data-cy=remakes-empty-state]').should('be.visible');

@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import MapIcon from '@/components/ui/icons/map.svg?react';
 import { cn } from '@/lib/utils';
-import { Impact } from '../impact/Impact';
+import { hasVisibleImpact, Impact } from '../impact/Impact';
+import { useImpactMetrics } from '../impact/useImpactMetrics';
 import { ProfileContact } from './ProfileContact';
 import { ProfileContributions } from './ProfileContributions';
 import { ProfileHeader } from './ProfileHeader';
@@ -28,6 +29,7 @@ export const UserProfile = ({ docs, isViewingOwnProfile, user }: IProps) => {
   const { coverImages, impact, type } = user;
   const { isComplete } = useProfileStore();
   const tenantContext = useContext(TenantContext);
+  const impactMetrics = useImpactMetrics();
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [pin, setPin] = useState<MapPin | undefined>(undefined);
 
@@ -44,11 +46,15 @@ export const UserProfile = ({ docs, isViewingOwnProfile, user }: IProps) => {
     !tenantContext?.noMessaging && (isViewingOwnProfile || isUserContactable(user));
 
   const showSupport = !isMember && !!user.donationsEnabled;
-  const showImpact = !!impact && !!tenantContext?.showImpact;
+  const canAddImpact =
+    isViewingOwnProfile && !isMember && !!tenantContext?.showImpact && impactMetrics.length > 0;
+  const showImpact =
+    canAddImpact || (hasVisibleImpact(impact, impactMetrics) && !!tenantContext?.showImpact);
   const hasContributions = !!(docs.projects.length || docs.research.length || docs.answers.length);
   const showEmptyProfileAlert = isViewingOwnProfile && isComplete === false;
   const location = pin && [pin.administrative, pin.country].filter(Boolean).join(', ');
 
+  console.log({ showImpact, impact, impactMetrics });
   return (
     <div
       data-cy={isMember ? 'MemberProfile' : 'SpaceProfile'}
@@ -70,7 +76,7 @@ export const UserProfile = ({ docs, isViewingOwnProfile, user }: IProps) => {
             {showEmptyProfileAlert && (
               <Alert variant="info" data-cy="emptyProfileMessage">
                 <AlertDescription>
-                  Oh hey! Your profile is looking SO empty. Fancy filling it in...?
+                  Your profile looks a bit empty. Add some details so people can get to know you.
                 </AlertDescription>
               </Alert>
             )}
@@ -103,15 +109,18 @@ export const UserProfile = ({ docs, isViewingOwnProfile, user }: IProps) => {
         </div>
       </Card>
 
-      {(hasContributions || showImpact) && (
+      {showImpact && (
+        <Card variant="outline">
+          <div className="px-4 sm:px-10">
+            <Impact impact={impact} canAddImpact={canAddImpact} />
+          </div>
+        </Card>
+      )}
+
+      {hasContributions && (
         <Card variant="outline">
           <div className="flex flex-col gap-10 px-4 sm:px-10">
             <ProfileContributions docs={docs} />
-            {showImpact && (
-              <section className="flex flex-col gap-4">
-                <Impact impact={impact} user={user} />
-              </section>
-            )}
           </div>
         </Card>
       )}

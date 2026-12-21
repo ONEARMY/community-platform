@@ -11,7 +11,6 @@ export { FieldSwitch } from './FieldSwitch/FieldSwitch';
 export { FieldTextarea } from './FieldTextarea/FieldTextarea';
 export { FollowIcon } from './FollowIcon/FollowIcon';
 export { GlobalStyles } from './GlobalStyles/GlobalStyles';
-export { Guidelines } from './Guidelines/Guidelines';
 export { HeroBanner } from './HeroBanner/HeroBanner';
 export { useImageLightbox } from './hooks/useImageLightbox';
 export { Icon } from './Icon/Icon';

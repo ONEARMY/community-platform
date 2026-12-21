@@ -3,7 +3,7 @@ import styled from '@emotion/styled';
 import { countries } from 'countries-list';
 import { countryToAlpha2 } from 'country-to-iso';
 import { observer } from 'mobx-react';
-import { Icon, MemberBadge, ReturnPathLink } from 'oa-components';
+import { Icon, ReturnPathLink } from 'oa-components';
 import { UserRole } from 'oa-shared';
 import { theme } from 'oa-themes';
 import type { ReactNode } from 'react';
@@ -13,6 +13,7 @@ import { NewMemberChecklistMenuItem } from 'src/pages/News/NewMemberChecklistMen
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Avatar, Box, Divider, Flex, Text } from 'theme-ui';
 import { FlagIcon } from '@/components/ui/flag-icon';
+import { MemberBadge } from '@/components/ui/member-badge';
 
 const rowStyles = ({ theme }: { theme: Theme }) => `
   display: flex;
@@ -150,7 +151,7 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
               sx={{ width: '32px', height: '32px', objectFit: 'cover' }}
             />
           ) : (
-            <MemberBadge profileType={profile?.type || undefined} size={32} useLowDetailVersion />
+            <MemberBadge profileType={profile?.type || undefined} size="sm" />
           )}
         </Box>
       </Flex>

@@ -1,10 +1,10 @@
 import styled from '@emotion/styled';
-import { MemberBadge } from 'oa-components';
 import type { ProfileType } from 'oa-shared';
 import React from 'react';
 import type { FieldRenderProps } from 'react-final-form';
 import { Field } from 'react-final-form';
 import { Flex, Input, Label, Text } from 'theme-ui';
+import { MemberBadge } from '@/components/ui/member-badge';
 
 interface IProps {
   value: ProfileType;
@@ -114,7 +114,7 @@ export const ProfileTypeRadioField = (props: IProps) => {
           padding: 2,
         }}
       >
-        <MemberBadge size={130} profileType={value} />
+        <MemberBadge size="xl" profileType={value} />
       </Flex>
       <Flex sx={{ flexDirection: 'column' }}>
         {textLabel && (

@@ -1,7 +1,7 @@
 import { users } from 'oa-shared/mocks/data';
 
 import { MOCK_DATA } from '../../data';
-import { generateAlphaNumeric, getTenantUser, generateNewUserDetails } from '../../utils/TestUtils';
+import { generateAlphaNumeric, getTenantUser } from '../../utils/TestUtils';
 
 describe('[News.Write]', () => {
   it('Create and update', () => {
@@ -147,10 +147,9 @@ describe('[News.Write]', () => {
     const path = `/news/important-update-for-pro-${initialRandomId}`;
     const content = 'PRO Badger update';
 
-    cy.step('Create a new (non-badge) user');
-    cy.visit('/news');
-    const user = generateNewUserDetails();
-    cy.signUpNewUser(user);
+    cy.step('A member without a badge has logged in before');
+    const user = getTenantUser(users.new_member);
+    cy.signIn(user.email, user.password);
 
     cy.step('Create a news item');
     cy.logout();

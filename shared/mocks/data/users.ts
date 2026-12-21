@@ -9,6 +9,7 @@ type Users = {
     profileType: string;
     appMetadata?: Record<string, unknown>;
     stripeCustomer?: boolean;
+    withoutProfile?: boolean;
   };
 };
 export const users: Users = {
@@ -319,5 +320,44 @@ export const users: Users = {
     about: '',
     profileType: 'member',
     stripeCustomer: true,
+  },
+  new_member: {
+    username: 'new_member',
+    email: 'delivered+new_member@resend.dev',
+    password: 'test1234',
+    profileType: 'member',
+    withoutProfile: true,
+  },
+  member_one: {
+    username: 'member_one',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    displayName: 'member_one',
+    email: 'delivered+member_one@resend.dev',
+    password: 'test1234',
+    roles: [],
+    about: 'member_one profile description.',
+    photo: {
+      id: 'string',
+      path: 'string',
+      fullPath: 'string',
+      publicUrl: 'string',
+    },
+    profileType: 'member',
+  },
+  member_two: {
+    username: 'member_two',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    displayName: 'member_two',
+    email: 'delivered+member_two@resend.dev',
+    password: 'test1234',
+    roles: [],
+    about: 'member_two profile description.',
+    photo: {
+      id: 'string',
+      path: 'string',
+      fullPath: 'string',
+      publicUrl: 'string',
+    },
+    profileType: 'member',
   },
 };

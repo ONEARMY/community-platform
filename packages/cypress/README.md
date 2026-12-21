@@ -68,6 +68,7 @@ it('[Admin can manage questions]', () => {
 - **No loops.** Instead of `forEach` over cases, write a small named function and call it once per case.
 - **Take seeded values from `MOCK_DATA`** rather than typing them into the spec.
 - **A member who posts or comments needs a complete profile** (about text and a photo), or the page asks them to complete it instead. `howto_creator` is complete; `subscriber` (`demo_user`) is not.
+- **Log in as a seeded account rather than signing up.** `new_member` is a fresh sign-up with no profile yet. `member_one` and `member_two` have complete profiles and no badges. Only specs about signing up use the form.
 
 #### Commands
 

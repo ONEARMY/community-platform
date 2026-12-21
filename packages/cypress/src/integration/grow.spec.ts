@@ -3,7 +3,7 @@ import { UserMenuItem } from '../support/commandsUi';
 import { getTenantUser } from '../utils/TestUtils';
 
 const subscriber = getTenantUser(MOCK_DATA.users.subscriber);
-const shareLinkPattern = /^https:\/\/community\.preciousplastic\.com\/\?ref=[\w-]{8}$/;
+const shareLinkPattern = /^https:\/\/community\.preciousplastic\.com\/\?ref=[A-Z]{1,8}-[A-Z2-9]{4}$/;
 const message =
   "I've joined a community of people who share projects, research and ideas. I think you'd love it. Come and have a look!";
 

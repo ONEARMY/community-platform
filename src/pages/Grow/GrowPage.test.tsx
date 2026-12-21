@@ -18,7 +18,7 @@ vi.mock('src/services/shareService', () => ({
 const renderPage = (shares: number, visits: number, isTracked = true) =>
   render(
     <GrowPage
-      link="https://community.example.com/?ref=abc12345"
+      link="https://community.example.com/?ref=DAVE-X4K2"
       message="Hi"
       photos={[]}
       shares={shares}

@@ -14,10 +14,10 @@ vi.mock('src/services/shareService.server', async (importOriginal) => ({
   ShareServiceServer: vi.fn(),
 }));
 
-const setup = (claims: object | null, shareMessage?: string, code: string | null = 'abc12345') => {
+const setup = (claims: object | null, shareMessage?: string, code: string | null = 'DAVE-X4K2') => {
   (ShareServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
     return {
-      getOrCreateCode: vi.fn().mockResolvedValue(code ? { id: 1, code } : null),
+      getOrCreateCode: vi.fn().mockResolvedValue(code ? { profile_id: 1, code } : null),
       getStats: vi.fn().mockResolvedValue({ shares: 3, visits: 1 }),
     };
   });
@@ -67,7 +67,7 @@ describe('grow page', () => {
     const res = (await load()) as any;
 
     expect(res.data).toEqual({
-      link: 'https://community.example.com/?ref=abc12345',
+      link: 'https://community.example.com/?ref=DAVE-X4K2',
       message: 'Come and see',
       photos: ['https://example.com/photo.jpg'],
       shares: 3,

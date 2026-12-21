@@ -22,7 +22,7 @@ vi.mock('src/services/shareService', () => ({
   shareService: { recordShare: mocks.recordShare },
 }));
 
-const LINK = 'https://community.example.com/?ref=abc12345';
+const LINK = 'https://community.example.com/?ref=DAVE-X4K2';
 const MESSAGE = 'Come and see what we make';
 
 const setNavigator = (key: 'share' | 'clipboard', value: unknown) =>
@@ -55,7 +55,7 @@ describe('ShareCard', () => {
   it("shows the member's own link without the protocol", () => {
     setup();
 
-    expect(screen.getByText('community.example.com/?ref=abc12345')).toBeInTheDocument();
+    expect(screen.getByText('community.example.com/?ref=DAVE-X4K2')).toBeInTheDocument();
   });
 
   it('opens the share sheet with the edited message and the link', async () => {

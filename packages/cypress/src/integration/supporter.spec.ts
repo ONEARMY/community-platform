@@ -33,6 +33,13 @@ describe('[Supporter]', () => {
       name: 'Test Supporter',
       email: supporter.email,
     });
+
+    cy.step('Checkout says who secures the payment');
+    cy.visit('/support?preview=checkout');
+    cy.contains('[data-cy=payment-security]', 'Your payment is secured by Stripe')
+      .contains('a', 'Stripe')
+      .should('have.attr', 'href', 'https://stripe.com/')
+      .and('have.attr', 'target', '_blank');
   });
 
   it('[New supporter returns from Stripe and sets up their account]', () => {

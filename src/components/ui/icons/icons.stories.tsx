@@ -15,6 +15,7 @@ import Edit from './edit.svg?react';
 import Eye from './eye.svg?react';
 import Impact from './impact.svg?react';
 import Information from './information.svg?react';
+import Lock from './lock.svg?react';
 import MapGlobe from './map.svg?react';
 import Notifications from './notifications.svg?react';
 import NotificationsActive from './notifications-active.svg?react';
@@ -43,6 +44,7 @@ const icons = {
   Update,
   Thunderbolt,
   Information,
+  Lock,
   Eye,
   StarActive,
   Website,

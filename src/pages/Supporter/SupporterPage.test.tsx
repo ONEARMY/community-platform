@@ -329,6 +329,18 @@ describe('SupporterPage', () => {
       expect(getStepParam(router)).toBeNull();
     });
 
+    it('links to Stripe in a new tab from the payment security line at checkout', async () => {
+      renderPage('/support?preview=checkout');
+
+      const link = await screen.findByRole('link', { name: supporterFormLabels.paymentProvider });
+
+      expect(link).toHaveAttribute('href', 'https://stripe.com/');
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link.parentElement).toHaveTextContent(
+        `${supporterFormLabels.paymentSecurity} ${supporterFormLabels.paymentProvider}`,
+      );
+    });
+
     it('does not treat old ?step=login as preview mode', async () => {
       const { router } = renderPage('/support?step=login');
 

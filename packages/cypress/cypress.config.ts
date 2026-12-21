@@ -153,6 +153,7 @@ export default defineConfig({
               'share_events',
               'academy_content',
               'banners',
+              'academy_pages',
               'profiles',
             ],
             tenantId,

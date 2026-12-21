@@ -4,7 +4,8 @@ import { getTenantUser } from '../../utils/TestUtils';
 const admin = getTenantUser(MOCK_DATA.users.admin);
 const supporter = MOCK_DATA.users.subscriber;
 const proBadge = MOCK_DATA.badges.find((badge) => badge.name === 'pro');
-const accounts = [...Object.values(MOCK_DATA.users), ...Object.values(MOCK_DATA.organisations)];
+const usersWithProfile = Object.values(MOCK_DATA.users).filter((user) => !user.withoutProfile);
+const accounts = [...usersWithProfile, ...Object.values(MOCK_DATA.organisations)];
 
 const expectProfileTypeCount = (name: string) => {
   const profileType = MOCK_DATA.profileTypes.find((type) => type.name === name);

@@ -1,6 +1,6 @@
 import { users } from 'oa-shared/mocks/data';
 import { MOCK_DATA } from '../../data';
-import { generateAlphaNumeric, generateNewUserDetails, getTenantUser } from '../../utils/TestUtils';
+import { generateAlphaNumeric, getTenantUser } from '../../utils/TestUtils';
 
 let initialRandomId;
 
@@ -25,8 +25,8 @@ describe('[Question]', () => {
       const updatedQuestionDescription = `${initialQuestionDescription} and super awesome goggles`;
 
       cy.visit('/questions');
-      const user = generateNewUserDetails();
-      cy.signUpNewUser(user);
+      const user = getTenantUser(users.new_member);
+      cy.signIn(user.email, user.password);
 
       cy.step("Can't add question with an incomplete profile");
       cy.visit('/questions');
@@ -176,9 +176,8 @@ describe('[Question]', () => {
       const description = 'This question will be deleted shortly after creation.';
 
       cy.visit('/questions');
-      const user = generateNewUserDetails();
-      cy.signUpNewUser(user);
-      cy.completeUserProfile(user.username);
+      const user = getTenantUser(users.member_one);
+      cy.signIn(user.email, user.password);
 
       cy.step('Create a question to delete');
       cy.visit('/questions/create');

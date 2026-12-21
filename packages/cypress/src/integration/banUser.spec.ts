@@ -1,7 +1,8 @@
 import { MOCK_DATA } from '../data';
-import { generateNewUserDetails, getTenantUser } from '../utils/TestUtils';
+import { getTenantUser } from '../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
+const regularUser = MOCK_DATA.users.member_one;
 
 describe('[Ban User]', () => {
   beforeEach(() => {
@@ -10,12 +11,6 @@ describe('[Ban User]', () => {
 
   describe('[By Admin]', () => {
     it('[Admin can ban a regular user]', () => {
-      cy.step('Create a regular user');
-      const regularUser = generateNewUserDetails();
-      cy.signUpNewUser(regularUser);
-      cy.setProfileUsername(regularUser.username);
-      cy.logout();
-
       cy.step('Admin logs in');
       cy.signIn(admin.email, admin.password);
 

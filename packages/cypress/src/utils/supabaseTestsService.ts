@@ -17,6 +17,7 @@ type SeedData = {
 };
 
 export class SupabaseTestsService {
+  private static seededAuthIds = new Set<string>();
   private client: SupabaseClient<any, 'public', 'public', any, any>;
   private adminClient: SupabaseClient<any, 'public', 'public', any, any>;
   private tenantId: string;
@@ -56,11 +57,15 @@ export class SupabaseTestsService {
     }
 
     const toDelete = new Set<string>(
-      [...profiles.data, ...applications.data].map((row) => row.auth_id).filter(Boolean),
+      [
+        ...SupabaseTestsService.seededAuthIds,
+        ...[...profiles.data, ...applications.data].map((row) => row.auth_id),
+      ].filter(Boolean),
     );
 
     console.log(`Deleting ${toDelete.size} auth users for tenant ${this.tenantId}`);
     await Promise.all([...toDelete].map((id) => this.adminClient.auth.admin.deleteUser(id)));
+    SupabaseTestsService.seededAuthIds.clear();
   }
 
   async countListedItems(table: 'projects' | 'questions' | 'research') {
@@ -581,7 +586,7 @@ export class SupabaseTestsService {
       password: user['password'],
     }));
 
-    const profiles: DBProfile[] = await Promise.all(
+    const profiles: (DBProfile | null)[] = await Promise.all(
       accounts.map((account) => {
         const profileType = profileTypes.find((t) => t.name === account.profileType) || profileTypes[0];
         return this.createAuthAndProfile(
@@ -594,7 +599,7 @@ export class SupabaseTestsService {
       }),
     );
 
-    return { profiles };
+    return { profiles: profiles.filter(Boolean) };
   }
 
   async createAuthAndProfile(user, profileBadgeId, profilTagIds, profileTypeId, profileImages) {
@@ -633,6 +638,12 @@ export class SupabaseTestsService {
       throw new Error(`Failed to create user ${user.email}: ${authUser.error.message}`);
     } else {
       authId = authUser.data.user.id;
+    }
+
+    SupabaseTestsService.seededAuthIds.add(authId);
+
+    if (user.withoutProfile) {
+      return null;
     }
 
     const profile = await this.createProfile(

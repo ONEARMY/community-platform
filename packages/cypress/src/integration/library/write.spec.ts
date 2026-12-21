@@ -2,7 +2,7 @@ import { faker } from '@faker-js/faker';
 import { DifficultyLevelRecord } from 'oa-shared';
 
 import { MOCK_DATA } from '../../data';
-import { generateAlphaNumeric, generateNewUserDetails, getTenantUser } from '../../utils/TestUtils';
+import { generateAlphaNumeric, getTenantUser } from '../../utils/TestUtils';
 
 import type { DifficultyLevel } from 'oa-shared';
 
@@ -277,8 +277,8 @@ describe('[Library]', () => {
     });
 
     it('[By Incomplete Profile User]', () => {
-      const user = generateNewUserDetails();
-      cy.signUpNewUser(user);
+      const user = getTenantUser(MOCK_DATA.users.new_member);
+      cy.signIn(user.email, user.password);
 
       cy.step("Can't add to library");
       cy.visit('/library');

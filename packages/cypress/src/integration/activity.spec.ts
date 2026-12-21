@@ -1,15 +1,15 @@
 import { MOCK_DATA } from '../data';
-import { generateNewUserDetails } from '../utils/TestUtils';
+import { getTenantUser } from '../utils/TestUtils';
 
 type ActivityDates = { last_active: string | null; last_visited: string | null };
 
 describe('[Activity]', () => {
   it('[Opening a page is a visit, posting a comment is activity]', () => {
-    const user = generateNewUserDetails();
+    const user = getTenantUser(MOCK_DATA.users.member_one);
     const question = MOCK_DATA.questions[0];
     let before: ActivityDates;
 
-    cy.signUpCompletedUser(user);
+    cy.signIn(user.email, user.password);
     cy.intercept({ method: 'GET', pathname: '/api/profile' }).as('profile');
     cy.visit(`/questions/${question.slug}`);
     cy.wait('@profile');

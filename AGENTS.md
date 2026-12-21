@@ -42,12 +42,15 @@ A PR that changes UI with no screenshot will be closed. "It should work" is not 
 
 ## Storybook (`src/components/ui/`)
 
-Storybook is the design reference for this library, not just a dev harness. Keep it in step with the code, in the **same PR**:
+Storybook is the design reference for this library, not just a dev harness. Keep it in step with the code, in the **same PR**. This applies to changes anywhere in the app, not only under `src/components/ui/`:
 
 - **New or changed component:** add or update its `*.stories.tsx`, following the [story checklist](./src/components/ui/README.md#story-checklist).
+- **Changed app code that a `Patterns/` or `Layouts/` story mirrors:** update that story to match. Each story's description names the code it mirrors, such as `Header` in `src/pages/common/Header`. Search the stories for the file or component name you changed.
+- **New UI in `src/pages/` built from `src/components/ui/`, shown in more than one place:** add a `Patterns/` story for it, following [Adding a pattern](./src/components/ui/patterns/introduction.mdx).
 - **Changed a token in `src/styles/ui-globals.css`:** update the matching page in `src/components/ui/docs/foundations/`.
 - **Added a tenant, or a new tenant colour:** add it to `.storybook/tenants.ts`.
 - **Changed a component used in a `Patterns/` or `Layouts/` story:** include that pattern or layout in your Storybook screenshot.
+- **Changed or added an email template or email component:** update its story in the `Emails/` group, and include a Storybook screenshot in the PR.
 
 `bun run test:unit` checks that every component has stories in a known sidebar group and that every colour token is documented. Fix the failure; do not add to the allowlist to get around it.
 

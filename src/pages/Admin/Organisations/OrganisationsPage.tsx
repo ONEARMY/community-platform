@@ -1,10 +1,20 @@
+import { EllipsisVerticalIcon } from 'lucide-react';
 import type { AdminOrganisation, Moderation } from 'oa-shared';
 import { MODERATIONS, ModerationRecord } from 'oa-shared';
 import { type FormEvent, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useRevalidator, useSearchParams } from 'react-router';
+import { useToast } from 'src/common/Toast/useToast';
+import { profileService } from 'src/services/profileService';
 import { MODERATION_BADGE_VARIANTS } from 'src/utils/moderation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ConfirmModal } from '@/components/ui/confirm-modal';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Pagination } from '@/components/ui/pagination';
@@ -27,6 +37,7 @@ import { usePageHref } from '@/hooks/use-page-href';
 import { ModerateOrganisationDialog } from './ModerateOrganisationDialog';
 
 const STATUS = 'Status';
+const CONVERT_TO_MEMBER = 'Convert to member';
 
 export type OrganisationStatusFilter = Moderation | 'all';
 
@@ -53,7 +64,24 @@ interface IProps {
 export function OrganisationsPage({ organisations, status, search, page, totalPages }: IProps) {
   const getPageHref = usePageHref();
   const [moderating, setModerating] = useState<AdminOrganisation | null>(null);
+  const [converting, setConverting] = useState<AdminOrganisation | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
+  const revalidator = useRevalidator();
+  const navigate = useNavigate();
+  const toast = useToast();
+
+  const handleConvert = (organisation: AdminOrganisation) => {
+    setConverting(null);
+
+    toast.promise(profileService.convertOrganisationToMember(organisation.id), {
+      loading: 'Converting…',
+      success: () => {
+        revalidator.revalidate();
+        return `${organisation.displayName} is now a member`;
+      },
+      error: (error) => error.message || 'Something went wrong',
+    });
+  };
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -164,14 +192,33 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
                 </TableCell>
                 <TableCell className="text-right">{organisation.id}</TableCell>
                 <TableCell>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    aria-label={`Moderate ${organisation.displayName}`}
-                    onClick={() => setModerating(organisation)}
-                  >
-                    Moderate
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      aria-label={`Moderate ${organisation.displayName}`}
+                      onClick={() => setModerating(organisation)}
+                    >
+                      Moderate
+                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={<Button type="button" variant="outline" size="icon-sm" />}
+                      >
+                        <EllipsisVerticalIcon aria-hidden="true" />
+                        <span className="sr-only">More actions for {organisation.displayName}</span>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem
+                          onClick={() => navigate(`/admin/audit-log?profile=${organisation.id}`)}
+                        >
+                          View audit log
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setConverting(organisation)}>
+                          {CONVERT_TO_MEMBER}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 </TableCell>
               </TableRow>
             ))
@@ -185,6 +232,19 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
         organisation={moderating}
         onOpenChange={(open) => !open && setModerating(null)}
       />
+
+      <ConfirmModal
+        isOpen={!!converting}
+        message={`Convert ${converting?.displayName} to a member?`}
+        confirmButtonText={CONVERT_TO_MEMBER}
+        handleCancel={() => setConverting(null)}
+        handleConfirm={() => converting && handleConvert(converting)}
+      >
+        <p>
+          Their profile stops being an organisation and leaves this list. Their map pin will show on
+          the map, unless it was rejected.
+        </p>
+      </ConfirmModal>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 
 import { defineConfig } from 'cypress';
+import jwt from 'jsonwebtoken';
 
 import { SupabaseTestsService } from './src/utils/supabaseTestsService';
 
@@ -58,6 +59,15 @@ export default defineConfig({
           return profile ?? null;
         },
 
+        async 'emailPreferencesCode'(username: string) {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          const profile = await supabaseService.getUserProfileByUsername(username);
+          return jwt.sign(
+            { profileId: profile.id, profileCreatedAt: profile.created_at },
+            config.env.TOKEN_SECRET,
+          );
+        },
+
         async 'countListedItems'(table: 'projects' | 'questions' | 'research') {
           const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
           return await supabaseService.countListedItems(table);
@@ -93,10 +103,11 @@ export default defineConfig({
           await Promise.all([
             supabaseService.seedMap(profiles),
             supabaseService.seedQuestions(profiles),
-            supabaseService.seedNews(profiles, tags),
+            supabaseService.seedNews(profiles, tags, profile_badges.data),
             supabaseService.seedResearch(profiles, tags),
             supabaseService.seedLibrary(profiles, tags),
             supabaseService.seedTenantSettings(),
+            supabaseService.seedTierConfig(profile_badges.data),
           ]);
 
           return null;
@@ -112,6 +123,7 @@ export default defineConfig({
 
           await supabaseService.clearDatabase(
             [
+              'messages',
               'comments',
               'questions',
               'news',
@@ -119,6 +131,10 @@ export default defineConfig({
               'projects',
               'categories',
               'tags',
+              'stripe_customers',
+              'stripe_subscriptions',
+              'stripe_badge_products',
+              'stripe_tier_config',
               'profile_badges',
               'profile_tags',
               'profile_types',

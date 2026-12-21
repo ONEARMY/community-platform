@@ -85,7 +85,7 @@ export const action = async ({ params, request }: ActionFunctionArgs) => {
       contentReachValue === 'all' || contentReachValue === 'important' ? contentReachValue : null;
     const preferences =
       formData.get('List-Unsubscribe') === 'One-Click'
-        ? { is_unsubscribed: true }
+        ? { ...(await savedPreferences(client, userId)), is_unsubscribed: true }
         : {
             comments: formData.get('comments') === 'true',
             content_reach,
@@ -114,6 +114,19 @@ export const action = async ({ params, request }: ActionFunctionArgs) => {
     return Response.json({ error }, { headers, status: 500 });
   }
 };
+
+async function savedPreferences(
+  client: ReturnType<typeof createSupabaseServerClient>['client'],
+  userId: number,
+) {
+  const { data } = await client
+    .from('notifications_preferences')
+    .select('comments,content_reach,replies,research_updates')
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  return data ?? {};
+}
 
 async function validateRequest(request: Request, userId: number) {
   if (!userId) {

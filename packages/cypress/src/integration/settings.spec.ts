@@ -18,6 +18,7 @@ const mapDetails = {
 };
 
 const settings_member_new = getTenantUser(MOCK_DATA.users.settings_member_new);
+const linkedSupporter = getTenantUser(MOCK_DATA.users.linked_supporter);
 
 describe('[Settings]', () => {
   beforeEach(() => {
@@ -28,8 +29,8 @@ describe('[Settings]', () => {
   it('[Cancel edit profile and get confirmation]', () => {
     cy.signIn(settings_member_new.email, settings_member_new.password);
 
-    cy.step('Go to User Settings');
-    cy.clickMenuItem(UserMenuItem.Settings);
+    cy.step('Go to Edit profile');
+    cy.clickMenuItem(UserMenuItem.EditProfile);
     cy.url().should('include', '/settings');
     cy.get('[data-cy=displayName').clear().type('Wrong user');
 
@@ -263,7 +264,7 @@ describe('[Precious Plastic]', () => {
     cy.contains(displayName);
     cy.contains(description);
     cy.contains(tag);
-    cy.get('[data-cy="ImpactPanel"]').should('not.exist');
+    cy.get('[data-cy="ImpactPanel"]').contains('a', 'Add impact data');
     cy.get(`[data-cy="MemberBadge-${profileType}"]`);
     cy.get('[data-cy="userImage"]').should('have.attr', 'src').and('include', userImage);
     cy.get('[data-cy="profile-cover-image"]').should('have.attr', 'src').and('include', coverImage);
@@ -278,11 +279,14 @@ describe('[Precious Plastic]', () => {
     cy.setSettingImpactData(2022, impactFields);
     cy.visit(`u/${user.username}`);
 
-    // From visibleImpactFields above
-    cy.contains('5 Kg of plastic recycled');
-    cy.contains('USD 10,003 revenue');
-    cy.contains('7 full time employees');
-    cy.contains('28 volunteers');
+    cy.get('[data-cy=ImpactPanel]').within(() => {
+      cy.get('[data-cy=ImpactTile-plastic]').contains('5 kg');
+      cy.get('[data-cy=ImpactTile-employees]').contains('7 people');
+      cy.get('[data-cy=ImpactTile-machines]').should('not.exist');
+      cy.contains('button', 'Per year').click();
+      cy.contains('td', '10,003 USD');
+      cy.contains('td', '28 people');
+    });
 
     cy.step('Can remove visitor policy');
     cy.visit('/settings');
@@ -329,5 +333,34 @@ describe('[Account subscription]', () => {
     cy.get('[data-cy=manage-subscription]')
       .should('contain', 'Manage subscription')
       .and('not.be.disabled');
+  });
+});
+
+describe('[Supporter membership]', () => {
+  it('[Supporter can plan a pause, keep their membership and manage it]', () => {
+    cy.signIn(linkedSupporter.email, linkedSupporter.password);
+    cy.visit('/settings/account');
+
+    cy.step('Their membership shows as active');
+    cy.contains('h2', 'Your supporter membership');
+    cy.contains('Active');
+
+    cy.step('Pausing asks first and then plans the pause for their renewal date');
+    cy.get('[data-cy=pause-membership]').click();
+    cy.contains('[data-slot=confirm-modal]', 'Pause your membership?')
+      .contains('button', 'Pause membership')
+      .click();
+    cy.contains('Pause planned. Thanks for your support so far.');
+    cy.contains('Pauses on');
+
+    cy.step('Keeping their membership cancels the planned pause');
+    cy.get('[data-cy=keep-membership]').click();
+    cy.contains('Pause cancelled. Your membership stays active.');
+    cy.contains('Active');
+    cy.get('[data-cy=pause-membership]').should('exist');
+
+    cy.step('Manage subscription opens the billing portal');
+    cy.get('[data-cy=manage-subscription]').click();
+    cy.location('pathname').should('eq', '/setup-email-preferences');
   });
 });

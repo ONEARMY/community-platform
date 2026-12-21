@@ -9,7 +9,6 @@ import {
   RouterProvider,
 } from 'react-router';
 import { ThemeProvider } from '@theme-ui/core';
-import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { theme } from 'oa-themes';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TenantContext } from 'src/pages/common/TenantContext';
@@ -191,7 +190,7 @@ const mockTenantSettings = {
 
 const renderPage = (
   initialUrl: string,
-  overrides: { isAuthenticated?: boolean; userEmail?: string } = {},
+  overrides: { isAuthenticated?: boolean; userEmail?: string; passwordPending?: boolean } = {},
 ) => {
   const router = createMemoryRouter(
     createRoutesFromElements(
@@ -204,6 +203,7 @@ const renderPage = (
               tierConfig={mockTierConfig}
               isAuthenticated={overrides.isAuthenticated ?? false}
               userEmail={overrides.userEmail ?? ''}
+              passwordPending={overrides.passwordPending ?? false}
             />
           </TenantContext.Provider>
         }
@@ -264,6 +264,13 @@ describe('SupporterPage', () => {
     });
   });
 
+  it('asks for a password when logged in without one', async () => {
+    renderPage('/support', { isAuthenticated: true, passwordPending: true });
+
+    expect(await screen.findByText('Set up your account')).toBeInTheDocument();
+    expect(screen.getByText('Set password')).toBeInTheDocument();
+  });
+
   describe('preview mode uses ?preview= param', () => {
     it('renders login form for ?preview=login and does not set step', async () => {
       const { router } = renderPage('/support?preview=login');
@@ -320,6 +327,18 @@ describe('SupporterPage', () => {
 
       expect(getPreviewParam(router)).toBe('checkout');
       expect(getStepParam(router)).toBeNull();
+    });
+
+    it('links to Stripe in a new tab from the payment security line at checkout', async () => {
+      renderPage('/support?preview=checkout');
+
+      const link = await screen.findByRole('link', { name: supporterFormLabels.paymentProvider });
+
+      expect(link).toHaveAttribute('href', 'https://stripe.com/');
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link.parentElement).toHaveTextContent(
+        `${supporterFormLabels.paymentSecurity} ${supporterFormLabels.paymentProvider}`,
+      );
     });
 
     it('does not treat old ?step=login as preview mode', async () => {

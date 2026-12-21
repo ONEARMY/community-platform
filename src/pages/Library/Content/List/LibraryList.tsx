@@ -95,17 +95,11 @@ export const LibraryList = () => {
       </Grid>
 
       {showLoadMore && (
-        <Flex
-          sx={{
-            justifyContent: 'center',
-          }}
-        >
-          <Pagination
-            totalPages={Math.ceil(total / ITEMS_PER_PAGE)}
-            getPageHref={getPageHref}
-            page={pageNumber}
-          />
-        </Flex>
+        <Pagination
+          totalPages={Math.ceil(total / ITEMS_PER_PAGE)}
+          getPageHref={getPageHref}
+          page={pageNumber}
+        />
       )}
 
       {(isFetching || isFetchingDrafts) && <Spinner />}

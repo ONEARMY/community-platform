@@ -2,6 +2,7 @@ import {
   BellIcon,
   ChevronRightIcon,
   FlaskConicalIcon,
+  HistoryIcon,
   LibraryIcon,
   MailIcon,
   MapPinIcon,
@@ -35,6 +36,7 @@ const ADMIN_NAV_ITEMS = [
     icon: UsersIcon,
     items: [
       { label: 'Overview', href: '/admin/users' },
+      { label: 'Audience', href: '/admin/audience' },
       { label: 'Supporters', href: '/admin/supporters' },
       { label: 'Organisations', href: '/admin/organisations' },
       { label: 'Welcome email', href: '/admin/settings/welcome-email' },
@@ -62,6 +64,7 @@ const ADMIN_NAV_ITEMS = [
   { label: 'Comments', href: '/admin/comments', icon: MessageSquareIcon },
   { label: 'Messages', href: '/admin/messages', icon: MailIcon },
   { label: 'Notifications', href: '/admin/notifications', icon: BellIcon },
+  { label: 'Audit log', href: '/admin/audit-log', icon: HistoryIcon },
   {
     label: 'Settings',
     icon: SettingsIcon,
@@ -72,6 +75,7 @@ const ADMIN_NAV_ITEMS = [
       { label: 'Banner', href: '/admin/banners' },
       { label: 'Badges', href: '/admin/badges' },
       { label: 'Colour theme', href: '/admin/settings/theme' },
+      { label: 'Impact', href: '/admin/settings/impact' },
     ],
   },
 ];

@@ -1,4 +1,8 @@
 import type { DBNews } from '../../models/news';
+import type { DBProfileBadge } from '../../models/profileBadge';
+import { badges } from './badges';
+
+const proBadge = badges.find((badge) => badge.name === 'pro') as DBProfileBadge;
 
 export const news: Partial<DBNews>[] = [
   {
@@ -101,5 +105,28 @@ export const news: Partial<DBNews>[] = [
     summary: 'Important deal info.',
     title: 'Intro screenings Update',
     total_views: 4,
+  },
+  {
+    body: 'Our plans for the year ahead, for PRO members.',
+    content: {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [{ type: 'text', text: 'Our plans for the year ahead, for PRO members.' }],
+        },
+      ],
+    },
+    category: null,
+    comment_count: 0,
+    created_at: '2025-01-15T10:00:00.000Z',
+    deleted: false,
+    modified_at: null,
+    previous_slugs: [],
+    slug: 'pro-members-plans',
+    summary: 'What PRO members can look forward to.',
+    title: 'Plans for PRO members',
+    total_views: 0,
+    profile_badges: [{ profile_badges: proBadge }],
   },
 ];

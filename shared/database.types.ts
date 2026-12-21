@@ -3,6 +3,41 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      ambassador_codes: {
+        Row: {
+          active: boolean;
+          code: string;
+          created_at: string;
+          id: number;
+          profile_id: number;
+          tenant_id: string;
+        };
+        Insert: {
+          active?: boolean;
+          code: string;
+          created_at?: string;
+          id?: number;
+          profile_id: number;
+          tenant_id: string;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          created_at?: string;
+          id?: number;
+          profile_id?: number;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ambassador_codes_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       audience_snapshots: {
         Row: {
           created_at: string;
@@ -26,6 +61,39 @@ export type Database = {
           id?: number;
           snapshot_date?: string;
           summary?: Json;
+          tenant_id?: string;
+        };
+        Relationships: [];
+      };
+      audit_log: {
+        Row: {
+          changed_by: string | null;
+          changed_via: string;
+          changes: Json;
+          created_at: string;
+          id: number;
+          record_id: number;
+          table_name: string;
+          tenant_id: string;
+        };
+        Insert: {
+          changed_by?: string | null;
+          changed_via: string;
+          changes: Json;
+          created_at?: string;
+          id?: number;
+          record_id: number;
+          table_name: string;
+          tenant_id: string;
+        };
+        Update: {
+          changed_by?: string | null;
+          changed_via?: string;
+          changes?: Json;
+          created_at?: string;
+          id?: number;
+          record_id?: number;
+          table_name?: string;
           tenant_id?: string;
         };
         Relationships: [];
@@ -1624,6 +1692,7 @@ export type Database = {
           ga_tracking_id: string | null;
           hidden_modules: string | null;
           id: number;
+          impact_metrics: Json | null;
           library_heading: string | null;
           membership_terms: string | null;
           message_sign_off: string | null;
@@ -1665,6 +1734,7 @@ export type Database = {
           ga_tracking_id?: string | null;
           hidden_modules?: string | null;
           id?: number;
+          impact_metrics?: Json | null;
           library_heading?: string | null;
           membership_terms?: string | null;
           message_sign_off?: string | null;
@@ -1706,6 +1776,7 @@ export type Database = {
           ga_tracking_id?: string | null;
           hidden_modules?: string | null;
           id?: number;
+          impact_metrics?: Json | null;
           library_heading?: string | null;
           membership_terms?: string | null;
           message_sign_off?: string | null;
@@ -2195,6 +2266,7 @@ export type Database = {
         }[];
       };
       is_poll_admin: { Args: never; Returns: boolean };
+      is_valid_impact_metrics: { Args: { metrics: Json }; Returns: boolean };
       is_username_available: {
         Args: { exclude_profile_id?: number; username: string };
         Returns: boolean;

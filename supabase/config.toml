@@ -50,6 +50,7 @@ sql_paths = ['./seed.sql']
 [db.migrations]
 schema_paths = [
   "./schemas/common.sql",
+  "./schemas/audit.sql",
   "./schemas/profiles.sql",
   "./schemas/*.sql",
 ]

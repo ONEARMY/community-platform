@@ -133,7 +133,7 @@ export function ProfileTypeFormDialog({ open, profileType, onOpenChange }: IProp
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="profile-type-name">Order</Label>
+              <Label htmlFor="profile-type-order">Order</Label>
               <Input
                 type="number"
                 id="profile-type-order"

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import Account from './account.svg?react';
 import ArrowFullDown from './arrow-full-down.svg?react';
+import Check from './check.svg?react';
 import ChevronDown from './chevron-down.svg?react';
 import ChevronLeft from './chevron-left.svg?react';
 import ChevronRight from './chevron-right.svg?react';
@@ -12,7 +13,9 @@ import Donate from './donate.svg?react';
 import Download from './download.svg?react';
 import Edit from './edit.svg?react';
 import Eye from './eye.svg?react';
+import Impact from './impact.svg?react';
 import Information from './information.svg?react';
+import Lock from './lock.svg?react';
 import MapGlobe from './map.svg?react';
 import Notifications from './notifications.svg?react';
 import NotificationsActive from './notifications-active.svg?react';
@@ -28,6 +31,7 @@ import Website from './website.svg?react';
 
 const icons = {
   Account,
+  Check,
   Close,
   ChevronDown,
   ChevronUp,
@@ -40,6 +44,7 @@ const icons = {
   Update,
   Thunderbolt,
   Information,
+  Lock,
   Eye,
   StarActive,
   Website,
@@ -53,6 +58,7 @@ const icons = {
   VisitorsOpen,
   VisitorsAppointment,
   VisitorsClosed,
+  Impact,
 };
 
 const meta: Meta = {

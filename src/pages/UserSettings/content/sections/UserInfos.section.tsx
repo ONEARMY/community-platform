@@ -16,10 +16,12 @@ import { SettingsField } from '../elements';
 import { CoverImagesField } from '../fields/CoverImages.field';
 import { ProfileAvatarField } from '../fields/ProfileAvatar.field';
 
-const countryOptions = getCountryDataList().map((country) => ({
-  label: `${getEmojiFlag(country.iso2)} ${country.native}`,
-  value: country.iso2,
-}));
+const countryOptions = getCountryDataList()
+  .sort((a, b) => a.name.localeCompare(b.name))
+  .map((country) => ({
+    label: `${getEmojiFlag(country.iso2)} ${country.name}`,
+    value: country.iso2,
+  }));
 
 export const UserInfosSection = observer(() => {
   const { profile, isUserAuthorized } = useProfileStore();

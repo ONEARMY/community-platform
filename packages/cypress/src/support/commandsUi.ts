@@ -4,7 +4,9 @@ import { generateNewUserDetails, IUserSignUpDetails } from '../utils/TestUtils';
 // import { visitorDisplayData } from 'oa-components'
 
 export enum UserMenuItem {
+  GetStarted = 'GetStarted',
   Profile = 'Profile',
+  EditProfile = 'EditProfile',
   Settings = 'Settings',
   LogOut = 'Logout',
 }
@@ -63,6 +65,11 @@ declare global {
       selectTag(tagName: string, selector?: string): Chainable<void>;
       selectCard(label: string, selector?: string): Chainable<void>;
       selectByValue(value: string, selector: string): Chainable<void>;
+      sendMessage(message: string): Chainable<void>;
+      openFocusChoices(): Chainable<void>;
+      expectFocusChoice(displayName: string): Chainable<void>;
+      expectThemeColour(variable: string, colour: string): Chainable<void>;
+      expectNewsMemberCta(text: string): Chainable<void>;
       setSettingVisitorPolicy(policyText: string, details?: string): Chainable<void>;
       clearSettingVisitorPolicy(): Chainable<void>;
       setSettingBasicUserInfo(info: IInfo): Chainable<void>;
@@ -272,6 +279,42 @@ Cypress.Commands.add('addComment', (newComment: string) => {
 
   cy.contains(newComment);
   cy.get('[data-cy=OwnCommentItem]').contains('less than a minute ago');
+});
+
+Cypress.Commands.add('sendMessage', (message: string) => {
+  Cypress.log({ displayName: 'sendMessage', message: `Send a message: ${message}` });
+
+  cy.get('[data-cy=SendMessageButton]', { log: false }).click({ log: false });
+  cy.get('[data-cy=message]', { log: false }).type(message, { delay: 0, log: false });
+  cy.get('[data-cy=contact-submit]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('openFocusChoices', () => {
+  Cypress.log({ displayName: 'openFocusChoices', message: 'Open the focus choices' });
+
+  cy.get('[data-cy=focus-change]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('expectFocusChoice', (displayName: string) => {
+  Cypress.log({ displayName: 'expectFocusChoice', message: `Expect focus choice: ${displayName}` });
+
+  cy.contains('[data-cy=FocusSection] label', displayName, { log: false }).should('be.visible');
+});
+
+Cypress.Commands.add('expectThemeColour', (variable: string, colour: string) => {
+  Cypress.log({ displayName: 'expectThemeColour', message: `Expect ${variable}: ${colour}` });
+
+  cy.document({ log: false }).should((doc) => {
+    const value = getComputedStyle(doc.documentElement).getPropertyValue(variable).trim();
+
+    expect(value, variable).to.equal(colour);
+  });
+});
+
+Cypress.Commands.add('expectNewsMemberCta', (text: string) => {
+  Cypress.log({ displayName: 'expectNewsMemberCta', message: `Expect the members-only call to action: ${text}` });
+
+  cy.get('[data-cy=news-member-cta]', { log: false }).should('contain', text);
 });
 
 Cypress.Commands.add('editDiscussionItem', (element, oldComment, updatedNewComment) => {

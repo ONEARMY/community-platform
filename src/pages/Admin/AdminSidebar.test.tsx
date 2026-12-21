@@ -40,6 +40,7 @@ describe('AdminSidebar', () => {
       'Comments',
       'Messages',
       'Notifications',
+      'Audit log',
       'Settings',
     ]);
   });
@@ -50,6 +51,15 @@ describe('AdminSidebar', () => {
     expect(screen.getByRole('link', { name: 'Remakes' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/admin/projects');
     expect(screen.queryByText('Coming soon')).not.toBeInTheDocument();
+  });
+
+  it('links Audience under Users', () => {
+    renderAt('/admin/audience');
+
+    expect(screen.getByRole('link', { name: 'Audience' })).toHaveAttribute(
+      'href',
+      '/admin/audience',
+    );
   });
 
   it('links Notifications to its admin page', () => {

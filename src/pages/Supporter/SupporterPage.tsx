@@ -1,4 +1,5 @@
 import { loadStripe, type Stripe as StripeType } from '@stripe/stripe-js';
+import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast as sonnerToast } from 'sonner';
@@ -33,12 +34,14 @@ export const SupporterPage = ({
   thankYouImageUrl,
   isAuthenticated,
   userEmail,
+  passwordPending,
 }: {
   prices: SupporterPrice[];
   tierConfig?: TierConfigMap;
   thankYouImageUrl?: string | null;
   isAuthenticated: boolean;
   userEmail: string;
+  passwordPending: boolean;
 }) => {
   const tenantContext = useContext(TenantContext);
   const siteImage = tenantContext?.siteImage;
@@ -183,7 +186,6 @@ export const SupporterPage = ({
       try {
         const result = await stripeService.createSupporterAccount({
           email: emailParam,
-          password: crypto.randomUUID(),
           name: nameParam || emailParam.split('@')[0],
           stripeCustomerId: customerParam,
         });
@@ -221,7 +223,7 @@ export const SupporterPage = ({
       setStripeCustomerId(result.stripeCustomerId);
       setAccountExists(result.accountExists);
       setPageState('checkout');
-    } else if (result.error.includes('active subscription')) {
+    } else if (result.error === FRIENDLY_MESSAGES['supporter/already-subscribed']) {
       if (isAuthenticated) {
         sonnerToast.custom(
           (toastId) => (
@@ -268,7 +270,6 @@ export const SupporterPage = ({
       try {
         const result = await stripeService.createSupporterAccount({
           email,
-          password: crypto.randomUUID(),
           name: name || email.split('@')[0],
           stripeCustomerId,
         });
@@ -310,7 +311,7 @@ export const SupporterPage = ({
     isLoading,
     error,
     accountExists,
-    accountCreated,
+    accountCreated: accountCreated || passwordPending,
     clientSecret,
     stripeInstance,
     stripeCustomerId,
@@ -326,7 +327,9 @@ export const SupporterPage = ({
 
   return (
     <SupporterProvider value={ctx}>
-      {pageState === 'thank-you' && effectiveIsAuthenticated ? (
+      {passwordPending ? (
+        <ThankYouAccountForm />
+      ) : pageState === 'thank-you' && effectiveIsAuthenticated ? (
         <ThankYouAuthenticatedView />
       ) : pageState === 'thank-you' && stripeCustomerId && accountExists ? (
         <ThankYouLoginForm />

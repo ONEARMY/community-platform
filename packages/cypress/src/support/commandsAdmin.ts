@@ -10,6 +10,9 @@ declare global {
       expectRowActionsDisabled(rowText: string): Chainable<void>;
       expectModerationStatus(rowText: string, status: string): Chainable<void>;
       expectTableRows(count: number): Chainable<void>;
+      expectStat(label: string, value: number): Chainable<void>;
+      selectMessage(message: string): Chainable<void>;
+      expectSelectedMessage(message: string): Chainable<void>;
       expectDeleteBlocked(name: string, reason: string): Chainable<void>;
       confirmDialog(): Chainable<void>;
       closeDialog(): Chainable<void>;
@@ -19,6 +22,12 @@ declare global {
       selectOption(label: string, option: string): Chainable<void>;
       selectDialogOption(label: string, option: string): Chainable<void>;
       typeInDialog(label: string, text: string): Chainable<void>;
+      typeInField(label: string, text: string): Chainable<void>;
+      fieldValue(label: string): Chainable<string>;
+      expectFieldValue(label: string, value: string): Chainable<void>;
+      typeInRichText(text: string): Chainable<void>;
+      expectRichText(text: string): Chainable<void>;
+      saveForm(): Chainable<void>;
     }
   }
 }
@@ -35,6 +44,10 @@ const SELECT_OPTIONS = '[data-slot=select-item]';
 const TOAST_MESSAGE = '[data-cy=toast-message]';
 const MODERATION_BADGE = '[data-slot=badge]';
 const TABLE_ROWS = '[data-slot=table-body] [data-slot=table-row]';
+const PAGE_SUBMIT_BUTTON = 'form button[type=submit]';
+const RICH_TEXT = '.ProseMirror';
+const STAT_LABELS = '[data-slot=card-content] span';
+const SELECTED_MESSAGE = '[aria-label="Selected message"]';
 
 const logStep = (displayName: string, message: string) => {
   Cypress.log({ displayName, message });
@@ -108,6 +121,28 @@ Cypress.Commands.add('expectTableRows', (count: number) => {
   cy.get(TABLE_ROWS, quiet).should('have.length', count);
 });
 
+Cypress.Commands.add('expectStat', (label: string, value: number) => {
+  logStep('expectStat', `Expect ${label}: ${value}`);
+
+  cy.get(STAT_LABELS, quiet)
+    .filter(hasText(label), quiet)
+    .should('have.length', 1)
+    .prev(quiet)
+    .should('have.text', String(value));
+});
+
+Cypress.Commands.add('selectMessage', (message: string) => {
+  logStep('selectMessage', `Select the message: ${message}`);
+
+  cy.contains(`${TABLE_ROWS} button`, message, quiet).click(quiet);
+});
+
+Cypress.Commands.add('expectSelectedMessage', (message: string) => {
+  logStep('expectSelectedMessage', `Expect the selected message to read: ${message}`);
+
+  cy.get(SELECTED_MESSAGE, quiet).should('contain.text', message);
+});
+
 Cypress.Commands.add('expectDeleteBlocked', (name: string, reason: string) => {
   logStep('expectDeleteBlocked', `Expect "${name}" can't be deleted: ${reason}`);
 
@@ -175,4 +210,43 @@ Cypress.Commands.add('typeInDialog', (label: string, text: string) => {
     .should('have.length', 1)
     .clear(quiet)
     .type(text, quiet);
+});
+
+const findPageInput = (label: string) =>
+  findInputFor(cy.get('label', quiet).not(DIALOG_LABELS).filter(hasText(label), quiet));
+
+Cypress.Commands.add('typeInField', (label: string, text: string) => {
+  logStep('typeInField', `Type in field "${label}": ${text}`);
+
+  findPageInput(label).clear(quiet).type(text, quiet);
+});
+
+Cypress.Commands.add('fieldValue', (label: string) => {
+  logStep('fieldValue', `Read field: ${label}`);
+
+  return findPageInput(label).invoke(quiet, 'val');
+});
+
+Cypress.Commands.add('expectFieldValue', (label: string, value: string) => {
+  logStep('expectFieldValue', `Expect field "${label}": ${value}`);
+
+  findPageInput(label).should('have.value', value);
+});
+
+Cypress.Commands.add('typeInRichText', (text: string) => {
+  logStep('typeInRichText', `Type in the rich text field: ${text}`);
+
+  cy.get(RICH_TEXT, quiet).should('have.length', 1).click(quiet).type(text, quiet);
+});
+
+Cypress.Commands.add('expectRichText', (text: string) => {
+  logStep('expectRichText', `Expect the rich text field to contain: ${text}`);
+
+  cy.contains(RICH_TEXT, text, quiet).should('be.visible');
+});
+
+Cypress.Commands.add('saveForm', () => {
+  logStep('saveForm', 'Save form');
+
+  clickOnly(cy.get(PAGE_SUBMIT_BUTTON, quiet).not(DIALOG_SUBMIT_BUTTON).filter(hasText('Save'), quiet));
 });

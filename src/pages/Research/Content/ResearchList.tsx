@@ -116,17 +116,11 @@ const ResearchList = () => {
       )}
 
       {!isFetching && researchItems && researchItems.length > 0 && (
-        <Flex
-          sx={{
-            justifyContent: 'center',
-          }}
-        >
-          <Pagination
-            totalPages={Math.ceil(total / ITEMS_PER_PAGE)}
-            getPageHref={getPageHref}
-            page={pageNumber || 1}
-          />
-        </Flex>
+        <Pagination
+          totalPages={Math.ceil(total / ITEMS_PER_PAGE)}
+          getPageHref={getPageHref}
+          page={pageNumber || 1}
+        />
       )}
 
       {(isFetching || isFetchingDrafts) && <Spinner />}

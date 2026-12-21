@@ -165,6 +165,7 @@ export class SupabaseTestsService {
       .from('profiles')
       .select()
       .eq('username', username)
+      .eq('tenant_id', this.tenantId)
       .maybeSingle();
 
     if (error || !data) {
@@ -297,6 +298,46 @@ export class SupabaseTestsService {
           color_accent: '#fee77b',
           color_accent_hover: '#ffde45',
           show_impact: true,
+          impact_metrics: [
+            {
+              id: 'plastic',
+              label: 'Plastic recycled',
+              question: 'How many kg of plastic did you recycle?',
+              unit: 'kg',
+              total: 'sum',
+              highlight: true,
+            },
+            {
+              id: 'machines',
+              label: 'Machines built',
+              question: 'How many machines did you build?',
+              unit: 'machines',
+              total: 'sum',
+              highlight: true,
+            },
+            {
+              id: 'employees',
+              label: 'Employees',
+              question: 'How many people did you employ, including you?',
+              unit: 'people',
+              total: 'latest',
+              highlight: true,
+            },
+            {
+              id: 'volunteers',
+              label: 'Volunteers',
+              question: 'How many volunteers did you work with?',
+              unit: 'people',
+              total: 'latest',
+            },
+            {
+              id: 'revenue',
+              label: 'Revenue',
+              question: 'What was your annual revenue in USD?',
+              unit: 'USD',
+              total: 'latest',
+            },
+          ],
           create_research_roles: undefined,
           ga_tracking_id: 'G-TEST123456',
           organisation_signup_description:
@@ -373,11 +414,11 @@ export class SupabaseTestsService {
     });
   }
 
-  async seedNews(profiles, tagsData) {
+  async seedNews(profiles, tagsData, profileBadges) {
     const { categories } = await this.seedCategories('news');
 
     const { news } = await this.seedDatabase({
-      news: MOCK_DATA.news.map((news) => ({
+      news: MOCK_DATA.news.map(({ profile_badges, ...news }) => ({
         ...news,
         created_by: profiles[0].id,
         tags: [tagsData.data[0].id, tagsData.data[1].id],
@@ -385,6 +426,16 @@ export class SupabaseTestsService {
         tenant_id: this.tenantId,
         published_at: news.created_at,
       })),
+    });
+
+    await this.seedDatabase({
+      news_badges_relations: MOCK_DATA.news.flatMap((item, i) =>
+        (item.profile_badges || []).map(({ profile_badges }) => ({
+          news_id: news.data[i].id,
+          profile_badge_id: profileBadges.find((badge) => badge.name === profile_badges.name).id,
+          tenant_id: this.tenantId,
+        })),
+      ),
     });
 
     const { comments } = await this.seedComment(profiles, news, 'news');
@@ -478,6 +529,29 @@ export class SupabaseTestsService {
     return response;
   }
 
+  async seedTierConfig(profileBadges) {
+    const proBadge = profileBadges.find((badge) => badge.name === 'pro');
+
+    return await this.seedDatabase({
+      stripe_tier_config: [
+        {
+          badge_id: proBadge.id,
+          description: 'You help us develop new features.',
+          color: '#BFDEBA',
+          tenant_id: this.tenantId,
+        },
+      ],
+      stripe_badge_products: [
+        {
+          stripe_product_id: `prod_test_${this.tenantId}`,
+          name: 'Test tier',
+          badge_id: proBadge.id,
+          tenant_id: this.tenantId,
+        },
+      ],
+    });
+  }
+
   async seedProfileImages(): Promise<{ id: string; path: string; fullPath: string }[]> {
     const { data: image1Data } = await this.client.storage
       .from(this.tenantId)
@@ -518,6 +592,7 @@ export class SupabaseTestsService {
       email: user.email,
       password: user.password,
       email_confirm: true,
+      app_metadata: user.appMetadata,
     });
 
     let authId: string;
@@ -550,7 +625,7 @@ export class SupabaseTestsService {
       authId = authUser.data.user.id;
     }
 
-    return await this.createProfile(
+    const profile = await this.createProfile(
       user,
       authId,
       profileBadgeId,
@@ -558,6 +633,19 @@ export class SupabaseTestsService {
       profileTypeId,
       profileImages,
     );
+
+    if (user.stripeCustomer) {
+      await this.seedDatabase({
+        stripe_customers: [
+          { auth_id: authId, stripe_customer_id: `cus_test_${user.email}`, tenant_id: this.tenantId },
+        ],
+        profile_badges_relations: [
+          { profile_id: profile.id, profile_badge_id: profileBadgeId, tenant_id: this.tenantId },
+        ],
+      });
+    }
+
+    return profile;
   }
 
   async createProfile(

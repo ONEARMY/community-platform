@@ -6,8 +6,15 @@ const SUFFIX_CHARACTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const SUFFIX_LENGTH = 4;
 const NAME_MAX_LENGTH = 8;
 const FALLBACK_NAME = 'MEMBER';
+const AMBASSADOR_CODE_PATTERN = new RegExp(
+  `^[A-Z]{1,${NAME_MAX_LENGTH}}-[${SUFFIX_CHARACTERS}]{${SUFFIX_LENGTH}}$`,
+  'i',
+);
 const MAX_ATTEMPTS = 5;
 const UNIQUE_VIOLATION = '23505';
+
+export const isAmbassadorCode = (code: string | null): code is string =>
+  !!code && AMBASSADOR_CODE_PATTERN.test(code);
 
 export const generateAmbassadorCode = (displayName: string | null | undefined) => {
   const name =

@@ -60,14 +60,14 @@ describe('homepage loader', () => {
   it('counts a visit from a shared link, then redirects without the code', async () => {
     const location = await homepageFor(
       { supportedModules: 'academy,news', hiddenModules: '' },
-      'http://localhost/?ref=abc12345',
+      'http://localhost/?ref=DAVE-X4K2',
     );
 
-    expect(recordVisit).toHaveBeenCalledWith('abc12345');
+    expect(recordVisit).toHaveBeenCalledWith('DAVE-X4K2');
     expect(location).toBe('/news');
   });
 
-  it('ignores a code that is not a share code', async () => {
+  it('ignores a code in the wrong format', async () => {
     await homepageFor(
       { supportedModules: 'academy,news', hiddenModules: '' },
       'http://localhost/?ref=<script>',

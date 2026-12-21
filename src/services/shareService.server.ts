@@ -1,15 +1,8 @@
-import { randomBytes } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from 'oa-shared';
 import { logger } from 'src/logger';
+import { AmbassadorServiceServer } from './ambassadorService.server';
 import type { ShareMethod } from './shareService';
-
-const SHARE_CODE_PATTERN = /^[\w-]{8}$/;
-
-const newCode = () => randomBytes(6).toString('base64url');
-
-export const isShareCode = (code: string | null): code is string =>
-  !!code && SHARE_CODE_PATTERN.test(code);
 
 export const shareLink = (siteUrl: string, code: string | null) => {
   if (!code) {
@@ -25,47 +18,36 @@ export class ShareServiceServer {
   constructor(private client: SupabaseClient<Database>) {}
 
   async getOrCreateCode(authId: string) {
-    const existing = await this.findCode(authId);
-    if (existing) {
-      return existing;
-    }
-
     const profileId = await this.findProfileId(authId);
     if (!profileId) {
       return null;
     }
 
-    const { data, error } = await this.client
-      .from('share_codes')
-      .insert({ profile_id: profileId, code: newCode(), tenant_id: process.env.TENANT_ID! })
-      .select('id, code')
-      .single();
-
-    if (error) {
+    try {
+      return await new AmbassadorServiceServer(this.client).getOrCreateAmbassador(profileId);
+    } catch (error) {
       logger.error(error);
-      return await this.findCode(authId);
+      return null;
     }
-
-    return data;
   }
 
-  async getStats(shareCodeId: number) {
+  async getStats(profileId: number) {
     const [shares, visits] = await Promise.all([
-      this.countEvents(shareCodeId, 'shared'),
-      this.countEvents(shareCodeId, 'visit'),
+      this.countEvents(profileId, 'shared'),
+      this.countEvents(profileId, 'visit'),
     ]);
 
     return { shares, visits };
   }
 
   async recordShare(authId: string, method: ShareMethod) {
-    const shareCode = await this.findCode(authId);
-    if (!shareCode) {
+    const profileId = await this.findProfileId(authId);
+    if (!profileId) {
       return false;
     }
 
     const { error } = await this.client.from('share_events').insert({
-      share_code_id: shareCode.id,
+      profile_id: profileId,
       event: 'shared',
       method,
       tenant_id: process.env.TENANT_ID!,
@@ -87,11 +69,11 @@ export class ShareServiceServer {
     }
   }
 
-  private async countEvents(shareCodeId: number, event: 'shared' | 'visit') {
+  private async countEvents(profileId: number, event: 'shared' | 'visit') {
     const { count, error } = await this.client
       .from('share_events')
       .select('id', { count: 'exact', head: true })
-      .eq('share_code_id', shareCodeId)
+      .eq('profile_id', profileId)
       .eq('event', event);
 
     if (error) {
@@ -105,20 +87,5 @@ export class ShareServiceServer {
     const { data } = await this.client.from('profiles').select('id').eq('auth_id', authId).single();
 
     return data?.id ?? null;
-  }
-
-  private async findCode(authId: string) {
-    const profileId = await this.findProfileId(authId);
-    if (!profileId) {
-      return null;
-    }
-
-    const { data } = await this.client
-      .from('share_codes')
-      .select('id, code')
-      .eq('profile_id', profileId)
-      .maybeSingle();
-
-    return data;
   }
 }

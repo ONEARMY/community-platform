@@ -62,7 +62,7 @@ describe('record a share', () => {
     expect(recordShare).toHaveBeenCalledWith('user-id', method);
   });
 
-  it('says so when the member has no share code', async () => {
+  it('says so when the member has no profile', async () => {
     setup({ sub: 'user-id' }, false);
 
     const res = await post({ method: 'copy_link' });

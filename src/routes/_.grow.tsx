@@ -19,7 +19,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     new TenantSettingsService(client).get(),
     authId ? shareService.getOrCreateCode(authId) : null,
   ]);
-  const stats = shareCode ? await shareService.getStats(shareCode.id) : { shares: 0, visits: 0 };
+  const stats = shareCode
+    ? await shareService.getStats(shareCode.profile_id)
+    : { shares: 0, visits: 0 };
 
   return data(
     {

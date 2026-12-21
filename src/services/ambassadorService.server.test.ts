@@ -1,6 +1,7 @@
 import {
   AmbassadorServiceServer,
   generateAmbassadorCode,
+  isAmbassadorCode,
 } from 'src/services/ambassadorService.server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -42,6 +43,22 @@ describe('generateAmbassadorCode', () => {
     expect(suffixes.join('')).not.toMatch(/[0O1IL]/);
     suffixes.forEach((suffix) => expect(suffix).toMatch(SUFFIX));
   });
+});
+
+describe('isAmbassadorCode', () => {
+  it.each(['DAVE-X4K2', 'dave-x4k2', generateAmbassadorCode('Dave'), generateAmbassadorCode(null)])(
+    'accepts %s',
+    (code) => {
+      expect(isAmbassadorCode(code)).toBe(true);
+    },
+  );
+
+  it.each([null, '', 'DAVE', 'DAVE-X4K', 'DAVE-X0K2', 'TOOLONGNAME-X4K2', '<script>'])(
+    'rejects %s',
+    (code) => {
+      expect(isAmbassadorCode(code)).toBe(false);
+    },
+  );
 });
 
 describe('AmbassadorServiceServer', () => {

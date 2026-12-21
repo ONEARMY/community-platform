@@ -1509,45 +1509,13 @@ export type Database = {
           },
         ];
       };
-      share_codes: {
-        Row: {
-          code: string;
-          created_at: string;
-          id: number;
-          profile_id: number;
-          tenant_id: string;
-        };
-        Insert: {
-          code: string;
-          created_at?: string;
-          id?: never;
-          profile_id: number;
-          tenant_id: string;
-        };
-        Update: {
-          code?: string;
-          created_at?: string;
-          id?: never;
-          profile_id?: number;
-          tenant_id?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'share_codes_profile_id_fkey';
-            columns: ['profile_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
       share_events: {
         Row: {
           created_at: string;
           event: string;
           id: number;
           method: string | null;
-          share_code_id: number;
+          profile_id: number;
           tenant_id: string;
         };
         Insert: {
@@ -1555,7 +1523,7 @@ export type Database = {
           event: string;
           id?: never;
           method?: string | null;
-          share_code_id: number;
+          profile_id: number;
           tenant_id: string;
         };
         Update: {
@@ -1563,15 +1531,15 @@ export type Database = {
           event?: string;
           id?: never;
           method?: string | null;
-          share_code_id?: number;
+          profile_id?: number;
           tenant_id?: string;
         };
         Relationships: [
           {
-            foreignKeyName: 'share_events_share_code_id_fkey';
-            columns: ['share_code_id'];
+            foreignKeyName: 'share_events_profile_id_fkey';
+            columns: ['profile_id'];
             isOneToOne: false;
-            referencedRelation: 'share_codes';
+            referencedRelation: 'profiles';
             referencedColumns: ['id'];
           },
         ];

@@ -27,7 +27,9 @@ const main = async () => {
         continue;
       }
 
-      await stripeAdmin.saveSubscription(await stripe.subscriptions.retrieve(id), authId, tenantId);
+      const readAt = new Date().toISOString();
+      const subscription = await stripe.subscriptions.retrieve(id);
+      await stripeAdmin.saveSubscription(subscription, authId, tenantId, readAt);
       saved += 1;
     } catch (error) {
       console.error(`Failed to save subscription ${id}:`, error);

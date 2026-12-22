@@ -52,8 +52,8 @@ If you add an API route where a user does something, call `updateUserActivity()`
 
 - `get_audience_segments()`: one row per profile on the current community, with its segment. Admins only.
 - `get_audience_summary()`: counts per segment, and the total.
-- Membership status comes from `stripe_subscriptions`, with one row per Stripe subscription. It isn't taken from badges, because paused members lose their tier badge.
-  - `StripeAdminService.syncSubscription()` reads the current state from Stripe and saves it. `api.stripe.webhook.ts` calls it when a subscription changes or a payment succeeds. `api.stripe.create-account.ts` and `api.stripe.link-account.ts` call it for people who paid before they had an account.
+- Membership status comes from `stripe_subscriptions`, with one row per membership. It isn't taken from badges, because paused members lose their tier badge.
+  - `StripeAdminService.syncSubscription()` reads the current state from Stripe and saves it. It skips subscriptions that aren't memberships and have no row yet, such as abandoned checkouts. `api.stripe.webhook.ts` calls it when a subscription changes or a payment succeeds. `api.stripe.create-account.ts` and `api.stripe.link-account.ts` call it for people who paid before they had an account.
   - `status` is Stripe's own status. `active`, `paused` and `past_due` count as Members. `past_due` is included so a failed card doesn't drop someone while Stripe retries it.
   - `scripts/backfill-stripe-subscriptions.ts` adds subscriptions from before the webhook saved them. Run it once per community with `bun scripts/backfill-stripe-subscriptions.ts`.
 

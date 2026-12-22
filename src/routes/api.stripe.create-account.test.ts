@@ -1,3 +1,4 @@
+import { signInSupporter } from 'src/services/supporterSignIn.server';
 import { StripeAdminService, StripeServiceServer } from 'src/services/stripeService.server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -30,11 +31,12 @@ vi.mock('src/services/supporterSignIn.server');
 
 describe('creating an account after paying', () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     vi.stubEnv('TENANT_ID', 'tenant-1');
   });
 
-  it('links the payment to the new account, then syncs the membership', async () => {
-    const admin = { linkCustomerToAuthUser: vi.fn(), syncSubscription: vi.fn() };
+  const createAccount = async (syncSubscription = vi.fn()) => {
+    const admin = { linkCustomerToAuthUser: vi.fn(), syncSubscription };
     (StripeAdminService as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
       return admin;
     });
@@ -54,7 +56,6 @@ describe('creating an account after paying', () => {
         method: 'POST',
         body: JSON.stringify({
           email: 'guest@example.com',
-          password: 'a-password',
           name: 'Guest',
           stripeCustomerId: 'cus_1',
         }),
@@ -64,8 +65,21 @@ describe('creating an account after paying', () => {
       // biome-ignore lint/suspicious/noExplicitAny: minimal args stub
     } as any)) as Response;
 
+    return { admin, res };
+  };
+
+  it('links the payment to the new account, then syncs the membership', async () => {
+    const { admin, res } = await createAccount();
+
     expect(res.status).toBe(200);
     expect(admin.syncSubscription).toHaveBeenCalledExactlyOnceWith('cus_1', 'user-1', 'tenant-1');
     expect(admin.linkCustomerToAuthUser).toHaveBeenCalledBefore(admin.syncSubscription);
+  });
+
+  it('still logs the supporter in when the membership cannot be saved', async () => {
+    const { res } = await createAccount(vi.fn().mockRejectedValue(new Error('Stripe down')));
+
+    expect(res.status).toBe(200);
+    expect(signInSupporter).toHaveBeenCalledWith(expect.any(Request), 'guest@example.com');
   });
 });

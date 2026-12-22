@@ -1,4 +1,4 @@
-import { Button, FieldInput } from 'oa-components';
+import { FieldInput } from 'oa-components';
 import { useState } from 'react';
 import { Form } from 'react-final-form';
 import { useNavigate } from 'react-router';
@@ -8,6 +8,7 @@ import { FormFieldWrapper } from 'src/pages/common/FormFields';
 import { accountLabels, buttons, fields } from 'src/pages/UserSettings/labels';
 import { Flex } from 'theme-ui';
 import { AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { accountService } from '../../services/account.service';
 
@@ -82,9 +83,7 @@ export const DeleteAccountForm = ({ hasSubscription }: IProps) => {
                     onClick={handleSubmit}
                     type="submit"
                     variant="destructive"
-                    sx={{
-                      alignSelf: 'flex-start',
-                    }}
+                    className="self-start"
                   >
                     {buttons.deleteAccount}
                   </Button>

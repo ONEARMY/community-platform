@@ -76,4 +76,11 @@ describe('DownloadAppModal', () => {
     expect(document.querySelector('img')).not.toBeInTheDocument();
     expect(screen.queryByText('Precious Plastic')).not.toBeInTheDocument();
   });
+
+  it('stacks above the header and mobile bottom nav', () => {
+    renderModal();
+
+    expect(screen.getByRole('dialog')).toHaveClass('z-above-header');
+    expect(document.querySelector('[data-slot="dialog-overlay"]')).toHaveClass('z-above-header');
+  });
 });

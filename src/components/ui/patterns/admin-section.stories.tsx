@@ -8,7 +8,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '../breadcrumb';
-import Lock from '../icons/lock.svg?react';
+import Eye from '../icons/eye.svg?react';
 import {
   Sidebar,
   SidebarContent,
@@ -63,7 +63,7 @@ export function AdminSection({
                               render={<span />}
                               className="ml-auto text-muted-foreground"
                             >
-                              <Lock role="img" aria-label="View only" />
+                              <Eye role="img" aria-label="View only" />
                             </TooltipTrigger>
                             <TooltipContent side="right">View only</TooltipContent>
                           </Tooltip>
@@ -126,7 +126,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The sidebar and breadcrumb around every admin page. The sidebar only lists the pages of the section the page belongs to. A lock with a View only tooltip marks the pages where nothing can be changed. A number counts what is waiting for a review. On small screens the sidebar opens from the button. Mirrors `AdminLayout` in `src/routes/_.admin.tsx` and `AdminSidebar` in `src/pages/Admin`. The sections and their pages come from `adminSections.ts`. The grey block stands in for the page.',
+          'The sidebar and breadcrumb around every admin page. The sidebar only lists the pages of the section the page belongs to. An eye with a View only tooltip marks the pages where nothing can be changed. A number counts what is waiting for a review. On small screens the sidebar opens from the button. Mirrors `AdminLayout` in `src/routes/_.admin.tsx` and `AdminSidebar` in `src/pages/Admin`. The sections and their pages come from `adminSections.ts`. The grey block stands in for the page.',
       },
     },
   },

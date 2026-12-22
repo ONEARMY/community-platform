@@ -9,12 +9,11 @@ import NavSettings from '@/components/ui/icons/nav-settings.svg?react';
 import { ADMIN_GUIDES, GUIDES_PATH, getGuideHref } from './Guides/guides';
 import { adminLabels } from './labels';
 
-export const ORGANISATIONS_PATH = '/admin/organisations';
-
 interface AdminPage {
   label: string;
   href: string;
   isViewOnly?: boolean;
+  hasReviewCount?: boolean;
 }
 
 interface AdminSection {
@@ -32,7 +31,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { label: 'Overview', href: '/admin/users', isViewOnly: true },
       { label: 'Segments', href: '/admin/audience', isViewOnly: true },
       { label: 'Supporters', href: '/admin/supporters', isViewOnly: true },
-      { label: 'Organisations', href: ORGANISATIONS_PATH },
+      { label: 'Organisations', href: '/admin/organisations', hasReviewCount: true },
       { label: 'Audit log', href: '/admin/audit-log', isViewOnly: true },
       { label: 'Profile types', href: '/admin/profile-types' },
       { label: 'Badges', href: '/admin/badges' },

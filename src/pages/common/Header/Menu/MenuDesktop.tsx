@@ -5,6 +5,7 @@ import { Flex } from 'theme-ui';
 import { NavDivider } from './NavDivider';
 import { NavDropdown } from './NavDropdown';
 import { NavItem } from './NavItem';
+import { useScrollToCurrentPage } from './useScrollToCurrentPage';
 
 interface IProps {
   navigation: INavMenuEntry[];
@@ -14,20 +15,24 @@ interface IProps {
 
 export const MenuDesktop = ({ navigation, label, compact }: IProps) => {
   const { pathname } = useLocation();
+  const navRef = useScrollToCurrentPage();
 
   return (
     <Flex
       as="nav"
+      ref={navRef}
       aria-label={label}
       sx={{
         alignItems: 'center',
         gap: '16px',
         display: ['none', 'none', 'flex'],
         ...(compact && {
-          flexWrap: 'wrap',
-          justifyContent: 'flex-end',
-          rowGap: 0,
-          columnGap: [0, 0, 0, '16px'],
+          gap: [0, 0, 0, '16px'],
+          position: 'relative',
+          minWidth: 0,
+          overflowX: 'auto',
+          scrollbarWidth: 'none',
+          '& > *': { flex: 'none' },
         }),
       }}
     >

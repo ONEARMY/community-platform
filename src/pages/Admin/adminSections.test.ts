@@ -30,8 +30,10 @@ describe('adminSections', () => {
     expect(new Set(pageHrefs).size).toBe(pageHrefs.length);
   });
 
-  it('puts a divider before the guides', () => {
+  it('starts the menu with Home and puts a divider before the guides', () => {
+    expect(ADMIN_NAVIGATION[0]).toMatchObject({ leaf: { title: 'Home', path: '/admin' } });
     expect(ADMIN_NAVIGATION.map(({ kind }) => kind)).toEqual([
+      'leaf',
       'leaf',
       'leaf',
       'leaf',
@@ -47,7 +49,7 @@ describe('findAdminPage', () => {
   it('finds the section a page belongs to', () => {
     const current = findAdminPage('/admin/settings/welcome-email');
 
-    expect(current?.section.label).toBe('Activity');
+    expect(current?.section.label).toBe('Settings');
     expect(current?.page.label).toBe('Welcome email');
   });
 

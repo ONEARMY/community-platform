@@ -1,16 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import navAcademy from 'packages/components/assets/icons/nav-academy.svg';
-import navActivity from 'packages/components/assets/icons/nav-activity.svg';
-import navAudience from 'packages/components/assets/icons/nav-audience.svg';
-import navContent from 'packages/components/assets/icons/nav-content.svg';
-import navGuides from 'packages/components/assets/icons/nav-guides.svg';
-import navLibrary from 'packages/components/assets/icons/nav-library.svg';
-import navMap from 'packages/components/assets/icons/nav-map.svg';
-import navProjects from 'packages/components/assets/icons/nav-projects.svg';
-import navQuestions from 'packages/components/assets/icons/nav-questions.svg';
-import navResearch from 'packages/components/assets/icons/nav-research.svg';
-import navSettings from 'packages/components/assets/icons/nav-settings.svg';
-import navUpdates from 'packages/components/assets/icons/nav-updates.svg';
+import navAcademy from '../icons/nav-academy.svg';
+import navActivity from '../icons/nav-activity.svg';
+import navAudience from '../icons/nav-audience.svg';
+import navContent from '../icons/nav-content.svg';
+import navGuides from '../icons/nav-guides.svg';
+import navHome from '../icons/nav-home.svg';
+import navLibrary from '../icons/nav-library.svg';
+import navMap from '../icons/nav-map.svg';
+import navProjects from '../icons/nav-projects.svg';
+import navQuestions from '../icons/nav-questions.svg';
+import navResearch from '../icons/nav-research.svg';
+import navSettings from '../icons/nav-settings.svg';
+import navUpdates from '../icons/nav-updates.svg';
 import { Fragment, type ReactNode } from 'react';
 import { Avatar, AvatarImage } from '../avatar';
 import { Button } from '../button';
@@ -36,6 +37,7 @@ const siteSections: Section[] = [
 ];
 
 const adminSections: Section[] = [
+  { id: 'home', label: 'Home', icon: navHome },
   { id: 'audience', label: 'Audience', icon: navAudience },
   { id: 'content', label: 'Content', icon: navContent },
   { id: 'academy', label: 'Academy', icon: navAcademy },
@@ -119,7 +121,7 @@ function MobileNav({ sections, label, active, compact }: NavProps) {
   return (
     <nav
       aria-label={label}
-      className={`flex border-t bg-background py-1.5 desktop-nav:hidden ${compact ? 'items-start justify-between px-1' : 'items-center justify-around px-2'}`}
+      className={`flex border-t bg-background py-1.5 desktop-nav:hidden ${compact ? 'no-scrollbar items-start justify-between gap-1 overflow-x-auto px-1' : 'items-center justify-around px-2'}`}
     >
       {sections.map((section) => (
         <Fragment key={section.id}>
@@ -129,7 +131,7 @@ function MobileNav({ sections, label, active, compact }: NavProps) {
           <a
             href={`#${section.id}`}
             aria-current={active === section.id ? 'page' : undefined}
-            className={`flex flex-col items-center rounded-md py-1.5 text-center font-nav text-xs ${compact ? 'px-0.5' : 'px-1.5'} ${
+            className={`flex flex-col items-center rounded-md py-1.5 text-center font-nav text-xs shrink-0 whitespace-nowrap px-1.5 ${
               active && active !== section.id ? 'text-muted-foreground' : 'text-foreground'
             } ${active === section.id ? activeItem : ''}`}
           >

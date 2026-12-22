@@ -1,5 +1,5 @@
-<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g stroke="black" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
 <path d="M49.6 15.3C50.2 17.4 50.3 19.6 50.2 21.7"></path>
 <path d="M50.3 43.4C50.5 45.3 50.5 47.2 50.4 49"></path>
 <path d="M50.4 70.6C50.6 75.7 50.5 80.8 50.1 85.8"></path>

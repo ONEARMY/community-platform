@@ -32,9 +32,10 @@ const setup = (settings: { supportedModules?: string; hiddenModules?: string }) 
 const homepageFor = async (
   settings: { supportedModules?: string; hiddenModules?: string },
   url = 'http://localhost/',
+  headers = {},
 ) => {
   setup(settings);
-  const response = (await loader({ request: new Request(url) } as never)) as Response;
+  const response = (await loader({ request: new Request(url, { headers }) } as never)) as Response;
   return response.headers.get('Location');
 };
 
@@ -64,6 +65,17 @@ describe('homepage loader', () => {
     );
 
     expect(recordVisit).toHaveBeenCalledWith('DAVE-X4K2');
+    expect(location).toBe('/news');
+  });
+
+  it('does not count a link preview as a visit', async () => {
+    const location = await homepageFor(
+      { supportedModules: 'academy,news', hiddenModules: '' },
+      'http://localhost/?ref=DAVE-X4K2',
+      { 'user-agent': 'WhatsApp/2.23.20.0' },
+    );
+
+    expect(recordVisit).not.toHaveBeenCalled();
     expect(location).toBe('/news');
   });
 

@@ -1,3 +1,4 @@
+import { isbot } from 'isbot';
 import { LoaderFunctionArgs, redirect } from 'react-router';
 import { getSupportedModules, MODULE } from 'src/modules';
 import { getAvailablePageList } from 'src/pages/PageList';
@@ -10,11 +11,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const { client, headers } = createSupabaseServerClient(request);
   const ref = new URL(request.url).searchParams.get('ref');
 
-  if (isAmbassadorCode(ref)) {
-    await new ShareServiceServer(client).recordVisit(ref);
-  }
+  const isVisit = isAmbassadorCode(ref) && !isbot(request.headers.get('user-agent'));
 
-  const { supportedModules, hiddenModules } = await new TenantSettingsService(client).get();
+  const [{ supportedModules, hiddenModules }] = await Promise.all([
+    new TenantSettingsService(client).get(),
+    isVisit ? new ShareServiceServer(client).recordVisit(ref) : null,
+  ]);
 
   const isNewsPublic = getAvailablePageList(
     getSupportedModules(supportedModules),

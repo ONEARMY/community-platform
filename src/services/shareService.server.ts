@@ -17,12 +17,7 @@ export const shareLink = (siteUrl: string, code: string | null) => {
 export class ShareServiceServer {
   constructor(private client: SupabaseClient<Database>) {}
 
-  async getOrCreateCode(authId: string) {
-    const profileId = await this.findProfileId(authId);
-    if (!profileId) {
-      return null;
-    }
-
+  async getOrCreateCode(profileId: number) {
     try {
       return await new AmbassadorServiceServer(this.client).getOrCreateAmbassador(profileId);
     } catch (error) {
@@ -40,12 +35,7 @@ export class ShareServiceServer {
     return { shares, visits };
   }
 
-  async recordShare(authId: string, method: ShareMethod) {
-    const profileId = await this.findProfileId(authId);
-    if (!profileId) {
-      return false;
-    }
-
+  async recordShare(profileId: number, method: ShareMethod) {
     const { error } = await this.client.from('share_events').insert({
       profile_id: profileId,
       event: 'shared',
@@ -81,11 +71,5 @@ export class ShareServiceServer {
     }
 
     return count ?? 0;
-  }
-
-  private async findProfileId(authId: string) {
-    const { data } = await this.client.from('profiles').select('id').eq('auth_id', authId).single();
-
-    return data?.id ?? null;
   }
 }

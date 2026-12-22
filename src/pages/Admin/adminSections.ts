@@ -1,4 +1,11 @@
-import { type INavMenuEntry, isUnderPath, type NavGlyph } from 'src/pages/PageList';
+import { type INavMenuEntry, isUnderPath, type NavIcon } from 'src/pages/PageList';
+import NavAcademy from '@/components/ui/icons/nav-academy.svg?react';
+import NavActivity from '@/components/ui/icons/nav-activity.svg?react';
+import NavAudience from '@/components/ui/icons/nav-audience.svg?react';
+import NavContent from '@/components/ui/icons/nav-content.svg?react';
+import NavGuides from '@/components/ui/icons/nav-guides.svg?react';
+import NavHome from '@/components/ui/icons/nav-home.svg?react';
+import NavSettings from '@/components/ui/icons/nav-settings.svg?react';
 import { ADMIN_GUIDES, GUIDES_PATH, getGuideHref } from './Guides/guides';
 import { adminLabels } from './labels';
 
@@ -9,7 +16,7 @@ interface AdminPage {
 
 interface AdminSection {
   label: string;
-  icon: NavGlyph;
+  icon: NavIcon;
   pages: AdminPage[];
   hasDividerBefore?: boolean;
 }
@@ -17,7 +24,7 @@ interface AdminSection {
 export const ADMIN_SECTIONS: AdminSection[] = [
   {
     label: 'Audience',
-    icon: 'nav-audience',
+    icon: NavAudience,
     pages: [
       { label: 'Overview', href: '/admin/users' },
       { label: 'Segments', href: '/admin/audience' },
@@ -31,10 +38,9 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   },
   {
     label: 'Content',
-    icon: 'nav-content',
+    icon: NavContent,
     pages: [
       { label: 'News', href: '/admin/news' },
-      { label: 'News CTA', href: '/admin/settings/news-cta' },
       { label: 'Projects', href: '/admin/projects' },
       { label: 'Remakes', href: '/admin/remakes' },
       { label: 'Research', href: '/admin/research' },
@@ -46,30 +52,31 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   },
   {
     label: 'Academy',
-    icon: 'nav-academy',
+    icon: NavAcademy,
     pages: [{ label: 'Academy page', href: '/admin/academy' }],
   },
   {
     label: 'Activity',
-    icon: 'nav-activity',
+    icon: NavActivity,
     pages: [
       { label: 'Comments', href: '/admin/comments' },
       { label: 'Messages', href: '/admin/messages' },
       { label: 'Notifications', href: '/admin/notifications' },
-      { label: 'Welcome email', href: '/admin/settings/welcome-email' },
     ],
   },
   {
     label: 'Settings',
-    icon: 'nav-settings',
+    icon: NavSettings,
     pages: [
       { label: 'Colour theme', href: '/admin/settings/theme' },
       { label: 'Banner', href: '/admin/banners' },
+      { label: 'News CTA', href: '/admin/settings/news-cta' },
+      { label: 'Welcome email', href: '/admin/settings/welcome-email' },
     ],
   },
   {
     label: adminLabels.guides,
-    icon: 'nav-guides',
+    icon: NavGuides,
     hasDividerBefore: true,
     pages: [
       { label: 'All guides', href: GUIDES_PATH },
@@ -78,7 +85,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   },
 ];
 
-export const ADMIN_NAVIGATION = ADMIN_SECTIONS.flatMap(
+const SECTION_LINKS = ADMIN_SECTIONS.flatMap(
   ({ label, icon, pages, hasDividerBefore }): INavMenuEntry[] => {
     const activePaths = pages.map(({ href }) => href);
     const leaf = { title: label, icon, path: activePaths[0], activePaths };
@@ -89,6 +96,11 @@ export const ADMIN_NAVIGATION = ADMIN_SECTIONS.flatMap(
     ];
   },
 );
+
+export const ADMIN_NAVIGATION: INavMenuEntry[] = [
+  { kind: 'leaf', leaf: { title: 'Home', icon: NavHome, path: '/admin', isExact: true } },
+  ...SECTION_LINKS,
+];
 
 export const findAdminPage = (pathname: string) =>
   ADMIN_SECTIONS.flatMap((section) => section.pages.map((page) => ({ section, page })))

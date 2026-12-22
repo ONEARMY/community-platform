@@ -115,7 +115,7 @@ describe('isNavEntryActive', () => {
       kind: 'leaf' as const,
       leaf: {
         title: 'Settings',
-        icon: 'nav-settings' as const,
+        icon: () => null,
         path: '/admin/settings/theme',
         activePaths: ['/admin/settings/theme', '/admin/banners'],
       },
@@ -123,6 +123,16 @@ describe('isNavEntryActive', () => {
 
     expect(isNavEntryActive(section, '/admin/banners')).toBe(true);
     expect(isNavEntryActive(section, '/admin/settings/impact')).toBe(false);
+  });
+
+  it('matches an exact link on its own page only', () => {
+    const home = {
+      kind: 'leaf' as const,
+      leaf: { title: 'Home', icon: () => null, path: '/admin', isExact: true },
+    };
+
+    expect(isNavEntryActive(home, '/admin')).toBe(true);
+    expect(isNavEntryActive(home, '/admin/tags')).toBe(false);
   });
 
   it('never matches a divider', () => {

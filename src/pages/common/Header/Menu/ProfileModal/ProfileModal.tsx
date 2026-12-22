@@ -10,9 +10,17 @@ import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { AuthWrapper } from 'src/common/AuthWrapper';
 import { NewMemberChecklistMenuItem } from 'src/pages/News/NewMemberChecklistMenuItem';
+import type { NavIcon } from 'src/pages/PageList';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Avatar, Box, Divider, Flex, Text } from 'theme-ui';
 import { FlagIcon } from '@/components/ui/flag-icon';
+import NavAdmin from '@/components/ui/icons/nav-admin.svg?react';
+import NavDesignGuide from '@/components/ui/icons/nav-design-guide.svg?react';
+import NavEditProfile from '@/components/ui/icons/nav-edit-profile.svg?react';
+import NavLogout from '@/components/ui/icons/nav-logout.svg?react';
+import NavProfile from '@/components/ui/icons/nav-profile.svg?react';
+import NavSettings from '@/components/ui/icons/nav-settings.svg?react';
+import NavSupporter from '@/components/ui/icons/nav-supporter.svg?react';
 import { MemberBadge } from '@/components/ui/member-badge';
 
 const rowStyles = ({ theme }: { theme: Theme }) => `
@@ -49,18 +57,9 @@ const RowReturnLink = styled(ReturnPathLink)`
   opacity: 0.55;
 `;
 
-type ProfileGlyph =
-  | 'nav-profile'
-  | 'nav-edit-profile'
-  | 'nav-supporter'
-  | 'nav-settings'
-  | 'nav-admin'
-  | 'nav-design-guide'
-  | 'nav-logout';
-
-const RowContent = ({ icon, children }: { icon: ProfileGlyph; children: ReactNode }) => (
+const RowContent = ({ icon: RowIcon, children }: { icon: NavIcon; children: ReactNode }) => (
   <>
-    <Icon glyph={icon} size={22} />
+    <RowIcon width={22} height={22} aria-hidden="true" />
     <span>{children}</span>
   </>
 );
@@ -160,24 +159,24 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
 
       <Flex sx={{ flexDirection: 'column', gap: '16px' }}>
         <RowLink to={profilePath} data-cy="menu-Profile">
-          <RowContent icon="nav-profile">Profile</RowContent>
+          <RowContent icon={NavProfile}>Profile</RowContent>
         </RowLink>
         <AuthWrapper>
           <RowLink to="/settings/profile" data-cy="menu-EditProfile">
-            <RowContent icon="nav-edit-profile">Edit profile</RowContent>
+            <RowContent icon={NavEditProfile}>Edit profile</RowContent>
           </RowLink>
           <RowLink to="/settings/account" data-cy="menu-Membership">
-            <RowContent icon="nav-supporter">Your membership</RowContent>
+            <RowContent icon={NavSupporter}>Your membership</RowContent>
           </RowLink>
           <RowLink to="/settings/notifications" data-cy="menu-Settings">
-            <RowContent icon="nav-settings">Settings</RowContent>
+            <RowContent icon={NavSettings}>Settings</RowContent>
           </RowLink>
         </AuthWrapper>
         <AuthWrapper roleRequired={[UserRole.ADMIN, UserRole.BETA_TESTER]}>
           <RowDivider />
           <AuthWrapper roleRequired={UserRole.ADMIN}>
             <RowLink to="/admin" data-cy="menu-Admin">
-              <RowContent icon="nav-admin">Admin</RowContent>
+              <RowContent icon={NavAdmin}>Admin</RowContent>
             </RowLink>
           </AuthWrapper>
           <RowExternalLink
@@ -186,7 +185,7 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
             rel="noopener noreferrer"
             data-cy="menu-DesignGuide"
           >
-            <RowContent icon="nav-design-guide">
+            <RowContent icon={NavDesignGuide}>
               Design guide <span className="sr-only">(opens in a new tab)</span>
             </RowContent>
             <Box as="span" aria-hidden="true" sx={{ display: 'flex', ml: 'auto' }}>
@@ -196,7 +195,7 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
         </AuthWrapper>
         <RowDivider />
         <RowReturnLink to="/logout" data-cy="menu-Logout">
-          <RowContent icon="nav-logout">Log out</RowContent>
+          <RowContent icon={NavLogout}>Log out</RowContent>
         </RowReturnLink>
       </Flex>
     </Box>

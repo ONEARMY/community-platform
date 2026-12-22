@@ -92,10 +92,11 @@ const Header = observer(({ isAdminArea = false }: IProps) => {
           position: 'relative',
           justifyContent: 'space-between',
           alignItems: 'center',
+          gap: '16px',
           minHeight: [HEADER_HEIGHT_MOBILE, HEADER_HEIGHT_MOBILE, HEADER_HEIGHT_DESKTOP],
         }}
       >
-        <Flex sx={{ alignItems: 'center' }}>
+        <Flex sx={{ alignItems: 'center', flex: 'none' }}>
           <Logo />
           {isLoggedIn && (
             <AuthWrapper roleRequired={UserRole.BETA_TESTER} borderLess>
@@ -119,7 +120,7 @@ const Header = observer(({ isAdminArea = false }: IProps) => {
 
         <Flex
           className="menu-desktop"
-          sx={{ alignItems: 'center', gap: '24px', position: 'relative' }}
+          sx={{ alignItems: 'center', gap: '24px', position: 'relative', minWidth: 0 }}
         >
           <MenuDesktop {...menu} />
           <Flex sx={{ alignItems: 'center', gap: '8px' }}>

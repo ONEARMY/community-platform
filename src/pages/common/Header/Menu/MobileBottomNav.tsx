@@ -6,6 +6,7 @@ import { MOBILE_NAV_HEIGHT } from '../navLayout';
 import { NavDivider } from './NavDivider';
 import { NavDropdown } from './NavDropdown';
 import { NavItem } from './NavItem';
+import { useScrollToCurrentPage } from './useScrollToCurrentPage';
 
 interface IProps {
   navigation: INavMenuEntry[];
@@ -15,11 +16,13 @@ interface IProps {
 
 export const MobileBottomNav = ({ navigation, label, compact }: IProps) => {
   const { pathname } = useLocation();
+  const navRef = useScrollToCurrentPage();
   const anyActive = navigation.some((entry) => isNavEntryActive(entry, pathname));
 
   return (
     <Flex
       as="nav"
+      ref={navRef}
       aria-label={label}
       data-cy="mobile-bottom-nav"
       sx={{
@@ -38,11 +41,11 @@ export const MobileBottomNav = ({ navigation, label, compact }: IProps) => {
         px: ['8px', '16px'],
         py: '8px',
         ...(compact && {
-          justifyContent: ['space-between', 'space-around'],
-          alignItems: 'flex-start',
-          px: '4px',
-          pt: '4px',
-          pb: 0,
+          justifyContent: 'space-between',
+          gap: '4px',
+          overflowX: 'auto',
+          scrollbarWidth: 'none',
+          '& > *': { flex: 'none' },
         }),
       }}
     >
@@ -63,7 +66,6 @@ export const MobileBottomNav = ({ navigation, label, compact }: IProps) => {
             title={entry.leaf.title}
             active={active}
             dimmed={dimmed}
-            compact={compact}
           />
         ) : (
           <NavDropdown

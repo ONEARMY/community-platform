@@ -1,4 +1,12 @@
+import type { FunctionComponent, SVGProps } from 'react';
 import { MODULE } from 'src/modules';
+import NavAcademy from '@/components/ui/icons/nav-academy.svg?react';
+import NavLibrary from '@/components/ui/icons/nav-library.svg?react';
+import NavMap from '@/components/ui/icons/nav-map.svg?react';
+import NavProjects from '@/components/ui/icons/nav-projects.svg?react';
+import NavQuestions from '@/components/ui/icons/nav-questions.svg?react';
+import NavResearch from '@/components/ui/icons/nav-research.svg?react';
+import NavUpdates from '@/components/ui/icons/nav-updates.svg?react';
 
 interface IPageNavigation {
   module: MODULE;
@@ -60,26 +68,15 @@ export const COMMUNITY_PAGES: IPageNavigation[] = [
   QuestionModule,
 ];
 
-export type NavGlyph =
-  | 'nav-updates'
-  | 'nav-academy'
-  | 'nav-projects'
-  | 'nav-map'
-  | 'nav-questions'
-  | 'nav-library'
-  | 'nav-research'
-  | 'nav-audience'
-  | 'nav-content'
-  | 'nav-activity'
-  | 'nav-settings'
-  | 'nav-guides';
+export type NavIcon = FunctionComponent<SVGProps<SVGSVGElement>>;
 
 export interface INavLink {
   path: string;
   title: string;
-  icon: NavGlyph;
+  icon: NavIcon;
   description?: string;
   activePaths?: string[];
+  isExact?: boolean;
 }
 
 export interface INavLeaf extends INavLink {
@@ -89,7 +86,7 @@ export interface INavLeaf extends INavLink {
 export interface INavGroup {
   id: string;
   title: string;
-  icon: NavGlyph;
+  icon: NavIcon;
   children: INavLeaf[];
 }
 
@@ -107,6 +104,9 @@ export const isNavEntryActive = (entry: INavMenuEntry, pathname: string) => {
   if (entry.kind === 'divider') {
     return false;
   }
+  if (entry.kind === 'leaf' && entry.leaf.isExact) {
+    return pathname === entry.leaf.path;
+  }
   const paths =
     entry.kind === 'leaf'
       ? (entry.leaf.activePaths ?? [entry.leaf.path])
@@ -118,31 +118,31 @@ export const isNavEntryActive = (entry: INavMenuEntry, pathname: string) => {
 const NAVIGATION: INavEntry[] = [
   {
     kind: 'leaf',
-    leaf: { module: MODULE.NEWS, path: '/news', title: 'Updates', icon: 'nav-updates' },
+    leaf: { module: MODULE.NEWS, path: '/news', title: 'Updates', icon: NavUpdates },
   },
   {
     kind: 'leaf',
-    leaf: { module: MODULE.ACADEMY, path: '/academy', title: 'Academy', icon: 'nav-academy' },
+    leaf: { module: MODULE.ACADEMY, path: '/academy', title: 'Academy', icon: NavAcademy },
   },
   {
     kind: 'group',
     group: {
       id: 'projects',
       title: 'Projects',
-      icon: 'nav-projects',
+      icon: NavProjects,
       children: [
         {
           module: MODULE.LIBRARY,
           path: '/library',
           title: 'Library',
-          icon: 'nav-library',
+          icon: NavLibrary,
           description: 'Finished community projects',
         },
         {
           module: MODULE.RESEARCH,
           path: '/research',
           title: 'Research',
-          icon: 'nav-research',
+          icon: NavResearch,
           description: 'Ongoing experiments',
         },
       ],
@@ -150,7 +150,7 @@ const NAVIGATION: INavEntry[] = [
   },
   {
     kind: 'leaf',
-    leaf: { module: MODULE.MAP, path: '/map', title: 'Map', icon: 'nav-map' },
+    leaf: { module: MODULE.MAP, path: '/map', title: 'Map', icon: NavMap },
   },
   {
     kind: 'leaf',
@@ -158,7 +158,7 @@ const NAVIGATION: INavEntry[] = [
       module: MODULE.QUESTIONS,
       path: '/questions',
       title: 'Questions',
-      icon: 'nav-questions',
+      icon: NavQuestions,
     },
   },
 ];

@@ -84,7 +84,7 @@ const meta = {
   excludeStories: ['AdminSection'],
   args: {
     section: 'Activity',
-    pages: ['Comments', 'Messages', 'Notifications', 'Welcome email'],
+    pages: ['Comments', 'Messages', 'Notifications'],
     page: 'Messages',
     children: <div className="h-40 rounded-card bg-muted" />,
   },

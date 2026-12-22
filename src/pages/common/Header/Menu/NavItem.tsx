@@ -2,7 +2,7 @@ import type { Theme } from '@emotion/react';
 import styled from '@emotion/styled';
 import { Icon } from 'oa-components';
 import { Link, useLocation } from 'react-router';
-import type { NavGlyph } from 'src/pages/PageList';
+import type { NavIcon } from 'src/pages/PageList';
 
 export type NavVariant = 'desktop' | 'tab';
 
@@ -22,6 +22,9 @@ const itemStyles = ({ theme }: { theme: Theme }) => `
   cursor: pointer;
   white-space: nowrap;
   transition: opacity 0.15s ease;
+  & svg {
+    flex: none;
+  }
   &:hover {
     background: ${theme.colors.background};
   }
@@ -37,12 +40,6 @@ const itemStyles = ({ theme }: { theme: Theme }) => `
     @media (max-width: ${theme.breakpoints[2]}) {
       padding: 8px 6px;
     }
-  }
-  &.tab.compact {
-    padding: 8px 3px;
-    font-size: clamp(11px, 3.4vw, 13px);
-    letter-spacing: 0;
-    white-space: normal;
   }
   &.dimmed {
     opacity: 0.54;
@@ -66,7 +63,7 @@ const NavButtonItem = styled.button`
 
 interface IProps {
   title: string;
-  icon: NavGlyph;
+  icon: NavIcon;
   variant?: NavVariant;
   to?: string;
   onClick?: () => void;
@@ -79,7 +76,7 @@ interface IProps {
 
 export const NavItem = ({
   title,
-  icon,
+  icon: ItemIcon,
   variant = 'desktop',
   to,
   onClick,
@@ -91,6 +88,7 @@ export const NavItem = ({
 }: IProps) => {
   const location = useLocation();
   const isTab = variant === 'tab';
+  const iconSize = isTab ? 32 : 22;
 
   const className =
     [isTab && 'tab', compact && 'compact', dimmed && 'dimmed', active && 'active']
@@ -99,7 +97,7 @@ export const NavItem = ({
 
   const content = (
     <>
-      <Icon glyph={icon} size={isTab ? 32 : 22} />
+      <ItemIcon width={iconSize} height={iconSize} aria-hidden="true" />
       <span>{title}</span>
       {showChevron && <Icon glyph="chevron-down" size={10} />}
     </>

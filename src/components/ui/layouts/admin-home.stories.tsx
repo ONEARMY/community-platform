@@ -12,7 +12,7 @@ function AdminHome({ organisationCount, projectCount }: AdminHomeProps) {
   const isNothingWaiting = organisationCount === 0 && projectCount === 0;
 
   return (
-    <SiteHeader isLoggedIn isAdminArea>
+    <SiteHeader isLoggedIn isAdminArea active="home">
       <main className="min-h-120 bg-muted">
         <div className="mx-auto flex w-full max-w-192 flex-col gap-6 px-4 py-6">
           <div className="flex flex-col gap-2">

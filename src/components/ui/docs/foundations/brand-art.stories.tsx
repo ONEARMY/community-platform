@@ -1,15 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import navAcademy from 'packages/components/assets/icons/nav-academy.svg';
-import navActivity from 'packages/components/assets/icons/nav-activity.svg';
-import navAudience from 'packages/components/assets/icons/nav-audience.svg';
-import navContent from 'packages/components/assets/icons/nav-content.svg';
-import navGuides from 'packages/components/assets/icons/nav-guides.svg';
-import navLibrary from 'packages/components/assets/icons/nav-library.svg';
-import navMap from 'packages/components/assets/icons/nav-map.svg';
-import navProjects from 'packages/components/assets/icons/nav-projects.svg';
-import navQuestions from 'packages/components/assets/icons/nav-questions.svg';
-import navResearch from 'packages/components/assets/icons/nav-research.svg';
-import navSettings from 'packages/components/assets/icons/nav-settings.svg';
+import navAcademy from '../../icons/nav-academy.svg';
+import navActivity from '../../icons/nav-activity.svg';
+import navAudience from '../../icons/nav-audience.svg';
+import navContent from '../../icons/nav-content.svg';
+import navGuides from '../../icons/nav-guides.svg';
+import navHome from '../../icons/nav-home.svg';
+import navLibrary from '../../icons/nav-library.svg';
+import navMap from '../../icons/nav-map.svg';
+import navProjects from '../../icons/nav-projects.svg';
+import navQuestions from '../../icons/nav-questions.svg';
+import navResearch from '../../icons/nav-research.svg';
+import navSettings from '../../icons/nav-settings.svg';
 import celebration from 'packages/components/assets/images/celebration.svg';
 import email from 'packages/components/assets/images/email.svg';
 import mapCluster from '@/assets/icons/map-cluster.svg';
@@ -154,6 +155,7 @@ export const NavigationIcons: Story = {
         { name: 'Library', src: navLibrary },
         { name: 'Academy', src: navAcademy },
         { name: 'Settings', src: navSettings },
+        { name: 'Home', src: navHome },
         { name: 'Audience', src: navAudience },
         { name: 'Content', src: navContent },
         { name: 'Activity', src: navActivity },

@@ -31,7 +31,7 @@ describe('AdminSidebar', () => {
   it('shows only the pages of the current section', () => {
     renderAt('/admin/comments');
 
-    expect(linksIn('Activity')).toEqual(['Comments', 'Messages', 'Notifications', 'Welcome email']);
+    expect(linksIn('Activity')).toEqual(['Comments', 'Messages', 'Notifications']);
     expect(screen.queryByRole('link', { name: 'Overview' })).not.toBeInTheDocument();
   });
 

@@ -24,8 +24,8 @@ describe('[Admin - Home]', () => {
     cy.contains('tr', toBeAccepted.displayName);
     cy.contains('tr', accepted.displayName).should('not.exist');
 
-    cy.step('The black strip leads back to the admin home page');
-    cy.get('[data-cy=admin-bar]').contains('a', 'admin').click();
+    cy.step('The menu leads back to the admin home page');
+    cy.contains('nav a:visible', 'Home').click();
     cy.location('pathname').should('eq', '/admin');
     cy.contains('h1', 'Welcome to admin');
 

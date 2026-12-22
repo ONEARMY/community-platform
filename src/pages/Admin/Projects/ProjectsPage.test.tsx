@@ -133,7 +133,7 @@ describe('ProjectsPage', () => {
   it("says projects can't be accepted here", () => {
     renderPage([project]);
 
-    expect(screen.getByRole('alert')).toHaveTextContent("You can't accept them here yet");
+    expect(screen.getByRole('note')).toHaveTextContent("You can't accept them here yet");
   });
 
   it('has no create, edit or delete controls', () => {

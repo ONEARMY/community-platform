@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ChevronLeftIcon, ChevronRightIcon, PencilIcon, PlusIcon, TrashIcon } from 'lucide-react';
 import { useState } from 'react';
+import { Alert, AlertDescription } from '../alert';
 import { Badge } from '../badge';
 import { Button } from '../button';
+import Information from '../icons/information.svg?react';
 import { Input } from '../input';
 import { Label } from '../label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../select';
@@ -110,6 +112,15 @@ function AdminListPage({ rows, page, totalPages, isViewOnly }: AdminListPageProp
         viewOnlyPages={viewOnlyPages}
       >
     <div className="flex w-full flex-col gap-4">
+      {isViewOnly && (
+        <Alert variant="muted" role="note" className="w-fit">
+          <Information />
+          <AlertDescription size="sm">
+            Projects from members stay hidden from the library until accepted. You can't accept them
+            here yet, so ask a developer.
+          </AlertDescription>
+        </Alert>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex max-w-160 flex-col gap-1">
           <h1 className="text-lg font-semibold">{title}</h1>
@@ -249,7 +260,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'An admin page that lists records in a table, with a line that says what the page is for, search, a status filter, a button to add one, row actions and pagination. A page where nothing can be changed says so, and has no buttons. Each status has a tooltip that says what it means. Every admin page sits in the Site header and Admin section patterns. Mirrors the admin pages under `/admin`, such as Categories (`CategoriesPage`), Organisations (`OrganisationsPage`) and Projects (`ProjectsPage`), and their `AdminPageHeader` and `ModerationBadge`. The thumbnail column is left out: `Thumbnail` lives in `src/pages/Admin`, not in this library.',
+          'An admin page that lists records in a table, with a line that says what the page is for, search, a status filter, a button to add one, row actions and pagination. A page where nothing can be changed says so, and has no buttons. A note above the title says what is not possible yet. Each status has a tooltip that says what it means. Every admin page sits in the Site header and Admin section patterns. Mirrors the admin pages under `/admin`, such as Categories (`CategoriesPage`), Organisations (`OrganisationsPage`) and Projects (`ProjectsPage`), and their `AdminPageHeader` and `ModerationBadge`. The thumbnail column is left out: `Thumbnail` lives in `src/pages/Admin`, not in this library.',
       },
     },
   },

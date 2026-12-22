@@ -38,6 +38,8 @@ If you changed anything under `src/pages/`, `src/components/`, `packages/compone
    - the same view at **mobile width** (375px),
    - for `src/components/ui/`, a screenshot from Storybook (`bun run storybook:ui`, port 6008), including one at the `mobile` viewport.
 
+The admin area (`src/pages/Admin/` and its stories) is the exception: take desktop screenshots only, even where the PR template asks for mobile.
+
 A PR that changes UI with no screenshot will be closed. "It should work" is not acceptable.
 
 ## Storybook (`src/components/ui/`)

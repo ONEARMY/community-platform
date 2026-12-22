@@ -59,6 +59,12 @@ describe('AudiencePage', () => {
     expect(screen.getByText(audienceLabels.chooseSegment)).toBeInTheDocument();
   });
 
+  it('says the numbers are samples', () => {
+    renderPage(summaryEverythingOn);
+
+    expect(screen.getByRole('note')).toHaveTextContent(audienceLabels.sampleNote);
+  });
+
   it('opens Active community first, with its rule', () => {
     renderPage(summaryEverythingOn);
 

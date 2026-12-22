@@ -62,7 +62,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Banners that sit across the top of every page, under the header. An announcement can be closed. Info banners tell people what to do next, and can link to it. Mirrors `Alerts` in `src/common/Alerts`: `AlertBanner`, `AlertOrganisationModeration` and `AlertIncompleteProfile`. Admin projects (`ProjectsPage`) shows an info banner above its table in the same way. The header is left out: it still comes from `oa-components`.',
+          'Banners that sit across the top of every page, under the header. An announcement can be closed. Info banners tell people what to do next, and can link to it. Mirrors `Alerts` in `src/common/Alerts`: `AlertBanner`, `AlertOrganisationModeration` and `AlertIncompleteProfile`. The header is left out: it still comes from `oa-components`.',
       },
     },
   },

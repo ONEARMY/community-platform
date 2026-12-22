@@ -3,6 +3,7 @@ import { AUDIENCE_ACTIVE_WINDOW_DAYS, type AudienceSegment } from 'oa-shared';
 export const audienceLabels = {
   title: 'Audience',
   intro: 'Every account sits in exactly one segment. Counts are worked out when the page loads.',
+  sampleNote: 'These are sample numbers, not your real accounts.',
   allAccounts: (total: string) => `All ${total} accounts`,
   coreNote: 'Core team is counted here but left out of every other view',
   chooseSegment: 'Choose a segment to see its details.',

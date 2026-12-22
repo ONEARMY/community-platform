@@ -82,7 +82,7 @@ Every screen has a line under its title that says what it's for. Hover over a mo
 | Screen | What it's for |
 | --- | --- |
 | **Overview** (`/admin/users`) | How many members there are of each profile type, and how many hold each supporter badge. |
-| **Segments** (`/admin/audience`) | Every account, sorted into core team, members, active community or casual community. See [Audience segments](./audience.md). |
+| **Segments** (`/admin/audience`) | Every account, sorted into core team, members, active community or casual community. The numbers are still samples, not real accounts. See [Audience segments](./audience.md). |
 | **Supporters** (`/admin/supporters`) | Paying members, with their email and tier. |
 | **Organisations** (`/admin/organisations`) | The organisation moderation queue (above). Searchable by name or username. |
 | **Audit log** (`/admin/audit-log`) | Every change to a profile's status, feedback, type and roles, with who made it. Newest first, and searchable. |
@@ -140,6 +140,6 @@ To add a guide, add it to `guides.ts` and write its content in `Guides/content`.
 1. Add a route `src/routes/_.admin.<name>.tsx`. It sits under `_.admin.tsx`, so it's already admin-only.
 2. Put the page in `src/pages/Admin/<Name>/` and use `Pagination` from `@/components/ui/pagination` for long tables.
 3. Add it to the section it belongs to in `src/pages/Admin/adminSections.ts`. The header menu, the sidebar and the breadcrumb all come from that list. Add it to the matching table above too. If nothing can be changed on the screen, set `isViewOnly`.
-4. Start the page with `AdminPageHeader`, and give it a one-line description.
+4. Start the page with `AdminPageHeader`, and give it a one-line description. If something isn't possible or finished yet, say so in its `note`.
 5. Any API route it writes to must gate itself with `requireRoleApi(UserRole.ADMIN)`. The page being admin-only doesn't protect the API.
 6. Add a Cypress test that signs in as an admin and checks the page loads.

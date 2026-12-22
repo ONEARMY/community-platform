@@ -27,6 +27,20 @@ describe('AdminPageHeader', () => {
     expect(screen.queryByText(`${adminLabels.viewOnly}.`)).not.toBeInTheDocument();
   });
 
+  it('shows a note above the title', () => {
+    render(
+      <MemoryRouter initialEntries={['/admin/tags']}>
+        <AdminPageHeader title="Projects" description="Every library project." note="Ask first." />
+      </MemoryRouter>,
+    );
+
+    const note = screen.getByRole('note');
+    const title = screen.getByRole('heading', { level: 1 });
+
+    expect(note).toHaveTextContent('Ask first.');
+    expect(note.compareDocumentPosition(title)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('marks a view-only page', () => {
     renderAt('/admin/audit-log');
 

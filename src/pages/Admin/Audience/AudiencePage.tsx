@@ -59,7 +59,11 @@ export function AudiencePage({ summary }: IProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <AdminPageHeader title={audienceLabels.title} description={audienceLabels.intro} />
+      <AdminPageHeader
+        title={audienceLabels.title}
+        description={audienceLabels.intro}
+        note={audienceLabels.sampleNote}
+      />
 
       <section className="flex flex-col gap-2 rounded-lg border p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

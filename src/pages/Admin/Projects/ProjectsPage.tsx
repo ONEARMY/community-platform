@@ -4,7 +4,6 @@ import { Link, useSearchParams } from 'react-router';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
 import { ModerationFilter, type ModerationStatusFilter } from 'src/pages/Admin/ModerationFilter';
-import { Banner } from '@/components/ui/banner';
 import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
@@ -39,6 +38,7 @@ export function ProjectsPage({ projects, status, page, totalPages, totalCount }:
         title="Projects"
         description="Every library project, with its moderation status and how it's doing."
         isChangedOnLiveSite
+        note="Projects from members stay hidden from the library until accepted. You can't accept them here yet, so ask a developer."
       >
         <span className="text-sm text-muted-foreground">Total: {totalCount}</span>
         <ModerationFilter
@@ -47,13 +47,6 @@ export function ProjectsPage({ projects, status, page, totalPages, totalCount }:
           onChange={(value) => setSearchParams({ status: value })}
         />
       </AdminPageHeader>
-
-      <Banner>
-        <span>
-          Projects from members stay hidden from the library until accepted. You can't accept them
-          here yet, so ask a developer.
-        </span>
-      </Banner>
 
       <Table>
         <TableHeader>

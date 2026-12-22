@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import Information from './icons/information.svg?react';
 import Update from './icons/update.svg?react';
 import { Alert, AlertDescription, AlertTitle } from './alert';
 
@@ -9,7 +10,7 @@ const meta: Meta<typeof Alert> = {
     docs: {
       description: {
         component:
-          'Use Alert for an inline status message inside the page content, next to the thing it is about: a form result, a moderation note, a warning before an action. Pick the variant by meaning (info, success, warning, destructive). For a short status label on an item, use Badge instead. For a question the user must answer before continuing, use ConfirmModal.',
+          'Use Alert for an inline status message inside the page content, next to the thing it is about: a form result, a moderation note, a warning before an action. Pick the variant by meaning (info, success, warning, destructive). Use muted for a quiet note that is always there, with an icon and `role="note"`. For a short status label on an item, use Badge instead. For a question the user must answer before continuing, use ConfirmModal.',
       },
     },
   },
@@ -54,6 +55,15 @@ export const Default: Story = {
   render: () => (
     <Alert>
       <AlertDescription>A neutral message</AlertDescription>
+    </Alert>
+  ),
+};
+
+export const Muted: Story = {
+  render: () => (
+    <Alert variant="muted" role="note" className="w-fit">
+      <Information />
+      <AlertDescription size="sm">A note that is always on the page</AlertDescription>
     </Alert>
   ),
 };
@@ -110,7 +120,7 @@ export const DestructiveLong: Story = {
 export const AllVariants: Story = {
   render: () => (
     <div className="grid gap-3">
-      {(['default', 'info', 'success', 'warning', 'destructive'] as const).map((variant) => (
+      {(['default', 'muted', 'info', 'success', 'warning', 'destructive'] as const).map((variant) => (
         <Alert key={variant} variant={variant}>
           <AlertDescription>A {variant} message</AlertDescription>
         </Alert>

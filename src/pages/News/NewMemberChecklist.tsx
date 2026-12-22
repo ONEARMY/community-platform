@@ -172,7 +172,7 @@ export const NewMemberChecklist = observer(({ className }: { className?: string 
       <DownloadAppModal
         open={isDownloadAppOpen}
         onOpenChange={setIsDownloadAppOpen}
-        siteName={tenant?.siteName ?? ''}
+        siteName={tenant?.siteNameShort || tenant?.siteName || ''}
         iconUrl={tenant?.pwaIcons?.[256] || undefined}
         defaultPlatform={getAppPlatform(navigator.userAgent)}
         onInstall={canInstallApp ? installAndCelebrate : undefined}

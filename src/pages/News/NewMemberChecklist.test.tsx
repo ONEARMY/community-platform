@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { fireEvent, render, waitFor } from '@testing-library/react';
+import { TenantContext, type TenantSettingsContext } from 'src/pages/common/TenantContext';
 import { FactoryUser } from 'src/test/factories/User';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -132,6 +133,24 @@ describe('NewMemberChecklist', () => {
 
     expect(mocks.service.complete).toHaveBeenCalledWith('download_app');
     await waitFor(() => expect(container).toBeEmptyDOMElement());
+  });
+
+  it('shows the short site name under the app icon', async () => {
+    const settings = {
+      siteName: 'Precious Plastic Community',
+      siteNameShort: 'Precious Plastic',
+      pwaIcons: { 256: '/icon-256.png' },
+    } as unknown as TenantSettingsContext;
+    const router = createMemoryRouter([{ path: '/', element: <NewMemberChecklist /> }]);
+    const { findByRole, findByText } = render(
+      <TenantContext.Provider value={settings}>
+        <RouterProvider router={router} />
+      </TenantContext.Provider>,
+    );
+
+    fireEvent.click(await findByRole('button', { name: new RegExp(checklist.actions.downloadApp) }));
+
+    expect(await findByText('Precious Plastic')).toBeInTheDocument();
   });
 
   it('saves the app download when opened as an installed app', async () => {

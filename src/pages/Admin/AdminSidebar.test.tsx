@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { SidebarProvider } from '@/components/ui/sidebar';
@@ -23,7 +24,8 @@ const renderAt = (path: string, organisationCount = 0) =>
     </MemoryRouter>,
   );
 
-const itemFor = (page: string) => within(screen.getByRole('link', { name: page }).closest('li')!);
+const itemFor = (page: string) =>
+  within(screen.getByRole('link', { name: new RegExp(`^${page}`) }).closest('li')!);
 
 const linksIn = (section: string) =>
   within(screen.getByRole('navigation', { name: section }))
@@ -47,8 +49,8 @@ describe('AdminSidebar', () => {
   it('marks only the current page', () => {
     renderAt('/admin/messages');
 
-    expect(screen.getByRole('link', { name: 'Messages' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Messages' })).toHaveAttribute('data-active');
+    expect(screen.getByRole('link', { name: /^Messages/ })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: /^Messages/ })).toHaveAttribute('data-active');
     expect(screen.getByRole('link', { name: 'Comments' })).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('link', { name: 'Comments' })).not.toHaveAttribute('data-active');
   });
@@ -63,9 +65,18 @@ describe('AdminSidebar', () => {
   it('marks the pages where nothing can be changed', () => {
     renderAt('/admin/comments');
 
-    expect(itemFor('Messages').getByText(adminLabels.viewOnly)).toBeInTheDocument();
-    expect(itemFor('Notifications').getByText(adminLabels.viewOnly)).toBeInTheDocument();
-    expect(itemFor('Comments').queryByText(adminLabels.viewOnly)).not.toBeInTheDocument();
+    expect(itemFor('Messages').getByRole('img', { name: adminLabels.viewOnly })).toBeInTheDocument();
+    expect(itemFor('Notifications').getByRole('img', { name: adminLabels.viewOnly })).toBeInTheDocument();
+    expect(itemFor('Comments').queryByRole('img', { name: adminLabels.viewOnly })).not.toBeInTheDocument();
+  });
+
+  it('explains the lock on hover', async () => {
+    const user = userEvent.setup();
+    renderAt('/admin/comments');
+
+    await user.hover(itemFor('Messages').getByRole('img', { name: adminLabels.viewOnly }));
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(adminLabels.viewOnly);
   });
 
   it('counts the organisations to review', () => {

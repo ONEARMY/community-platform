@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import navAcademy from 'packages/components/assets/icons/nav-academy.svg';
+import navActivity from 'packages/components/assets/icons/nav-activity.svg';
+import navAudience from 'packages/components/assets/icons/nav-audience.svg';
+import navContent from 'packages/components/assets/icons/nav-content.svg';
+import navGuides from 'packages/components/assets/icons/nav-guides.svg';
 import navLibrary from 'packages/components/assets/icons/nav-library.svg';
 import navMap from 'packages/components/assets/icons/nav-map.svg';
 import navProjects from 'packages/components/assets/icons/nav-projects.svg';
@@ -150,6 +154,10 @@ export const NavigationIcons: Story = {
         { name: 'Library', src: navLibrary },
         { name: 'Academy', src: navAcademy },
         { name: 'Settings', src: navSettings },
+        { name: 'Audience', src: navAudience },
+        { name: 'Content', src: navContent },
+        { name: 'Activity', src: navActivity },
+        { name: 'Guides', src: navGuides },
       ]}
     />
   ),

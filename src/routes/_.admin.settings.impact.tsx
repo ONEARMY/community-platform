@@ -4,8 +4,6 @@ import { ImpactSettingsPage } from 'src/pages/Admin/Settings/ImpactSettingsPage'
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 
-export const handle = { breadcrumb: 'Impact', breadcrumbParent: 'Settings' };
-
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client } = createSupabaseServerClient(request);
 

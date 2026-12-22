@@ -5,8 +5,6 @@ import { useLoaderData } from 'react-router';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { ProfileTypesPage } from '@/pages/Admin/ProfileTypes/ProfileTypesPage';
 
-export const handle = { breadcrumb: 'Profile Types' };
-
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client } = createSupabaseServerClient(request);
 

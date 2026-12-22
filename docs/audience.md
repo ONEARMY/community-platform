@@ -1,6 +1,6 @@
 # Audience segments
 
-This page is for two readers. People running a community need to know what the segments on **Users › Audience** mean. Developers need to know where the numbers come from.
+This page is for two readers. People running a community need to know what the segments on **Audience › Segments** mean. Developers need to know where the numbers come from.
 
 > Draft: this describes how it works once the #5127 tickets are done.
 

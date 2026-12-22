@@ -1,5 +1,5 @@
 import type { LoaderFunctionArgs } from 'react-router';
-import { data, Outlet, useLoaderData } from 'react-router';
+import { data, Outlet, useLoaderData, useMatches } from 'react-router';
 import { ClientOnly } from 'remix-utils/client-only';
 import { Toaster } from 'sonner';
 import { Alerts } from 'src/common/Alerts/Alerts';
@@ -44,9 +44,12 @@ export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
   );
 });
 
+const ADMIN_ROUTE_ID = 'routes/_.admin';
+
 // This is a Layout file, it will render for all routes that have _. prefix.
 export default function Index() {
   const { tenantSettings, claims } = useLoaderData<typeof loader>();
+  const isAdminArea = useMatches().some((match) => match.id === ADMIN_ROUTE_ID);
 
   return (
     <TenantContext.Provider value={tenantSettings}>
@@ -86,7 +89,7 @@ export default function Index() {
                 data-cy="page-container"
               >
                 <Analytics />
-                <Header />
+                <Header isAdminArea={isAdminArea} />
                 <Alerts />
 
                 <Outlet />

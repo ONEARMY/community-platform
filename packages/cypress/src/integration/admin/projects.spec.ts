@@ -21,6 +21,12 @@ describe('[Admin - Projects]', () => {
     cy.expectModerationStatus(project.title, 'accepted');
     cy.expectModerationStatus(projectNeedingImprovements.title, 'improvements-needed');
 
+    cy.step('The status filter shows projects in that status');
+    cy.selectOption('Status', 'Improvements Needed');
+    cy.contains('tr', projectNeedingImprovements.title);
+    cy.contains('tr', project.title).should('not.exist');
+    cy.selectOption('Status', 'All');
+
     cy.step('The title opens the project');
     cy.contains('a', project.title).click();
     cy.location('pathname').should('eq', `/library/${project.slug}`);

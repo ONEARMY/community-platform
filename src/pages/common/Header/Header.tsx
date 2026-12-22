@@ -2,24 +2,35 @@ import { observer } from 'mobx-react';
 import type { NotificationDisplay } from 'oa-shared';
 import { UserRole } from 'oa-shared';
 import { theme } from 'oa-themes';
-import { useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router';
 import { AuthWrapper } from 'src/common/AuthWrapper';
+import { getSupportedModules } from 'src/modules';
+import { AdminBar } from 'src/pages/Admin/AdminBar';
+import { ADMIN_NAVIGATION } from 'src/pages/Admin/adminSections';
 import Logo from 'src/pages/common/Header/Menu/Logo/Logo';
 import MenuDesktop from 'src/pages/common/Header/Menu/MenuDesktop';
 import MobileBottomNav from 'src/pages/common/Header/Menu/MobileBottomNav';
 import Profile from 'src/pages/common/Header/Menu/Profile/Profile';
+import { navLabels } from 'src/pages/common/labels';
+import { getNavigation } from 'src/pages/PageList';
 import { notificationSupabaseService } from 'src/services/notificationsSupabaseService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Flex, Text } from 'theme-ui';
 import { NotificationsContext } from '../NotificationsContext';
+import { TenantContext } from '../TenantContext';
 import { NotificationsSupabase } from './Menu/Notifications/Notifications';
 import { HEADER_HEIGHT_DESKTOP, HEADER_HEIGHT_MOBILE } from './navLayout';
 
 const HIDDEN_PATHS = ['/support'];
 
-const Header = observer(() => {
+interface IProps {
+  isAdminArea?: boolean;
+}
+
+const Header = observer(({ isAdminArea = false }: IProps) => {
   const { profile } = useProfileStore();
+  const tenantContext = useContext(TenantContext);
   const isLoggedIn = !!profile;
   const location = useLocation();
 
@@ -51,6 +62,16 @@ const Header = observer(() => {
     return null;
   }
 
+  const menu = isAdminArea
+    ? { navigation: ADMIN_NAVIGATION, label: navLabels.admin, compact: true }
+    : {
+        navigation: getNavigation(
+          getSupportedModules(tenantContext?.supportedModules || ''),
+          tenantContext?.hiddenModules,
+        ),
+        label: navLabels.main,
+      };
+
   return (
     <NotificationsContext.Provider
       value={{
@@ -59,6 +80,7 @@ const Header = observer(() => {
         updateNotifications,
       }}
     >
+      {isAdminArea && <AdminBar />}
       <Flex
         as="header"
         data-cy="header"
@@ -99,15 +121,15 @@ const Header = observer(() => {
           className="menu-desktop"
           sx={{ alignItems: 'center', gap: '24px', position: 'relative' }}
         >
-          <MenuDesktop />
+          <MenuDesktop {...menu} />
           <Flex sx={{ alignItems: 'center', gap: '8px' }}>
-            {isLoggedIn && <NotificationsSupabase device="desktop" />}
+            {isLoggedIn && !isAdminArea && <NotificationsSupabase device="desktop" />}
             <Profile />
           </Flex>
         </Flex>
       </Flex>
 
-      <MobileBottomNav />
+      <MobileBottomNav {...menu} />
     </NotificationsContext.Provider>
   );
 });

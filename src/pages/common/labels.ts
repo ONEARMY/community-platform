@@ -18,6 +18,7 @@ export const commentLabels = {
 
 export const navLabels = {
   main: 'Main',
+  admin: 'Admin sections',
 };
 
 export const postingGuidelinesLabels = {

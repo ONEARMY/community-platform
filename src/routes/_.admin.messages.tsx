@@ -4,8 +4,6 @@ import type { AdminMessage } from 'src/pages/Admin/Messages/MessagesPage';
 import { MessagesPage } from 'src/pages/Admin/Messages/MessagesPage';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
 
-export const handle = { breadcrumb: 'Messages' };
-
 const PAGE_SIZE = 25;
 
 const toProfile = (profile: { username: string | null; display_name: string | null } | null) =>

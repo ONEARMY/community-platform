@@ -5,8 +5,6 @@ import type { AdminNotification } from 'src/pages/Admin/Notifications/Notificati
 import { NotificationsPage } from 'src/pages/Admin/Notifications/NotificationsPage';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
 
-export const handle = { breadcrumb: 'Notifications' };
-
 const PAGE_SIZE = 25;
 const WEEKS = 12;
 

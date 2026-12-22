@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { MODULE } from 'src/modules';
 
-import { getAvailablePageList, getNavigation } from './PageList';
+import { getAvailablePageList, getNavigation, isNavEntryActive } from './PageList';
 
 describe('getAvailablePageList', () => {
   it('includes supported and not hidden modules', () => {
@@ -93,5 +93,39 @@ describe('getNavigation', () => {
 
     expect(titles(nav)).toEqual(['Updates', 'Academy', 'Library', 'Questions']);
     expect(nav.some((entry) => entry.kind === 'group')).toBe(false);
+  });
+});
+
+describe('isNavEntryActive', () => {
+  const [updates, , projects] = getNavigation(ALL_MODULES);
+
+  it('matches a page and everything under it', () => {
+    expect(isNavEntryActive(updates, '/news')).toBe(true);
+    expect(isNavEntryActive(updates, '/news/a-post')).toBe(true);
+    expect(isNavEntryActive(updates, '/newsletter')).toBe(false);
+  });
+
+  it('matches any page in a group', () => {
+    expect(isNavEntryActive(projects, '/research')).toBe(true);
+    expect(isNavEntryActive(projects, '/map')).toBe(false);
+  });
+
+  it('matches every active path of a section', () => {
+    const section = {
+      kind: 'leaf' as const,
+      leaf: {
+        title: 'Settings',
+        icon: 'nav-settings' as const,
+        path: '/admin/settings/theme',
+        activePaths: ['/admin/settings/theme', '/admin/banners'],
+      },
+    };
+
+    expect(isNavEntryActive(section, '/admin/banners')).toBe(true);
+    expect(isNavEntryActive(section, '/admin/settings/impact')).toBe(false);
+  });
+
+  it('never matches a divider', () => {
+    expect(isNavEntryActive({ kind: 'divider', id: 'line' }, '/admin')).toBe(false);
   });
 });

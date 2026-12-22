@@ -6,6 +6,8 @@ import { Button } from '../button';
 import { Input } from '../input';
 import { Label } from '../label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../select';
+import { AdminSection } from '../patterns/admin-section.stories';
+import { SiteHeader } from '../patterns/site-header.stories';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../table';
 
 type Status = 'accepted' | 'awaiting-moderation' | 'rejected';
@@ -63,6 +65,18 @@ const sampleRows: Row[] = [
   },
 ];
 
+const contentPages = [
+  'News',
+  'News CTA',
+  'Projects',
+  'Remakes',
+  'Research',
+  'Questions',
+  'Map pins',
+  'Categories',
+  'Tags',
+];
+
 type AdminListPageProps = {
   rows: Row[];
   page: number;
@@ -74,6 +88,8 @@ function AdminListPage({ rows, page, totalPages }: AdminListPageProps) {
   const visibleRows = status === 'all' ? rows : rows.filter((row) => row.status === status);
 
   return (
+    <SiteHeader isLoggedIn isAdminArea active="content">
+      <AdminSection section="Content" pages={contentPages} page="Categories">
     <div className="flex w-full flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-lg font-semibold">Categories</h1>
@@ -173,6 +189,8 @@ function AdminListPage({ rows, page, totalPages }: AdminListPageProps) {
         </div>
       )}
     </div>
+      </AdminSection>
+    </SiteHeader>
   );
 }
 
@@ -181,10 +199,11 @@ const meta = {
   component: AdminListPage,
   args: { rows: sampleRows, page: 1, totalPages: 3 },
   parameters: {
+    layout: 'fullscreen',
     docs: {
       description: {
         component:
-          'An admin page that lists records in a table, with search, a status filter, a button to add one, row actions and pagination. Mirrors the admin pages under `/admin`, such as Categories (`CategoriesPage`) and Organisations (`OrganisationsPage`). The thumbnail column is left out: `Thumbnail` lives in `src/pages/Admin`, not in this library.',
+          'An admin page that lists records in a table, with search, a status filter, a button to add one, row actions and pagination. Every admin page sits in the Site header and Admin section patterns. Mirrors the admin pages under `/admin`, such as Categories (`CategoriesPage`) and Organisations (`OrganisationsPage`). The thumbnail column is left out: `Thumbnail` lives in `src/pages/Admin`, not in this library.',
       },
     },
   },

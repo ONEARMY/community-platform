@@ -1,7 +1,7 @@
 import type { Theme } from '@emotion/react';
 import styled from '@emotion/styled';
 import { Icon } from 'oa-components';
-import { NavLink, useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import type { NavGlyph } from 'src/pages/PageList';
 
 export type NavVariant = 'desktop' | 'tab';
@@ -33,6 +33,17 @@ const itemStyles = ({ theme }: { theme: Theme }) => `
     letter-spacing: 0.02em;
     text-align: center;
   }
+  &.compact {
+    @media (max-width: ${theme.breakpoints[2]}) {
+      padding: 8px 6px;
+    }
+  }
+  &.tab.compact {
+    padding: 8px 3px;
+    font-size: clamp(11px, 3.4vw, 13px);
+    letter-spacing: 0;
+    white-space: normal;
+  }
   &.dimmed {
     opacity: 0.54;
   }
@@ -43,7 +54,7 @@ const itemStyles = ({ theme }: { theme: Theme }) => `
   }
 `;
 
-const NavLinkItem = styled(NavLink)`
+const NavLinkItem = styled(Link)`
   font-family: ${({ theme }) => theme.fonts.nav};
   ${itemStyles}
 `;
@@ -61,6 +72,7 @@ interface IProps {
   onClick?: () => void;
   active?: boolean;
   dimmed?: boolean;
+  compact?: boolean;
   showChevron?: boolean;
   expanded?: boolean;
 }
@@ -73,15 +85,17 @@ export const NavItem = ({
   onClick,
   active,
   dimmed,
+  compact,
   showChevron,
   expanded,
 }: IProps) => {
   const location = useLocation();
   const isTab = variant === 'tab';
 
-  const className = (withActive?: boolean) =>
-    [isTab && 'tab', dimmed && 'dimmed', withActive && 'active'].filter(Boolean).join(' ') ||
-    undefined;
+  const className =
+    [isTab && 'tab', compact && 'compact', dimmed && 'dimmed', active && 'active']
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   const content = (
     <>
@@ -95,7 +109,8 @@ export const NavItem = ({
     return (
       <NavLinkItem
         to={to}
-        className={className()}
+        className={className}
+        aria-current={active ? 'page' : undefined}
         data-cy="page-link"
         onClick={(e) => {
           if (location.pathname === to) {
@@ -112,7 +127,7 @@ export const NavItem = ({
   return (
     <NavButtonItem
       type="button"
-      className={className(active)}
+      className={className}
       data-cy="page-link"
       aria-expanded={expanded}
       onClick={onClick}

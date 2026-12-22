@@ -1,5 +1,5 @@
 import { EllipsisVerticalIcon } from 'lucide-react';
-import { Button, Icon, Modal } from 'oa-components';
+import { Button, Icon } from 'oa-components';
 import type { Remake } from 'oa-shared';
 import { UserRole } from 'oa-shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -15,6 +15,7 @@ import { contentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Box, Flex, Image, Text } from 'theme-ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { DisplayDate } from '@/components/ui/display-date';
 import { Username } from '@/components/ui/username';
 import { REMAKE_IMAGE_ASPECT_RATIO } from './constants';
@@ -40,10 +41,10 @@ export const RemakeViewModal = (props: IProps) => {
 
   const entersRemakeFromEndRef = useRef(false);
   const contentRef = useRef<HTMLDivElement>(null);
-  const [dialogContainer, setDialogContainer] = useState<HTMLDialogElement | null>(null);
+  const [dialogContainer, setDialogContainer] = useState<HTMLElement | null>(null);
   const setContentRef = useCallback((node: HTMLDivElement | null) => {
     contentRef.current = node;
-    setDialogContainer(node?.closest('dialog') ?? null);
+    setDialogContainer(node?.closest<HTMLElement>('[data-slot="dialog-content"]') ?? null);
   }, []);
 
   useEffect(() => {
@@ -87,9 +88,9 @@ export const RemakeViewModal = (props: IProps) => {
       }
     };
 
-    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('keydown', handleKeyDown, true);
 
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown, true);
   }, [imageIndex, imageCount, activeIndex, remakes.length, onChangeIndex, isNavDisabled]);
 
   const isEditable = useMemo(() => {
@@ -113,7 +114,7 @@ export const RemakeViewModal = (props: IProps) => {
   const hasNextRemake = activeIndex < remakes.length - 1;
 
   const overlayButtonSx = {
-    position: 'fixed' as const,
+    position: 'absolute' as const,
     width: '56px',
     height: '56px',
     padding: 0,
@@ -145,240 +146,247 @@ export const RemakeViewModal = (props: IProps) => {
   const stopModalDismiss = (event: React.MouseEvent) => event.stopPropagation();
 
   return (
-    <Modal
-      isOpen
-      onDismiss={onClose}
-      maxWidth="100vw"
-      maxHeight={['calc(100vh - 112px)', '95vh', '95vh']}
-      sx={{
-        padding: 0,
-        width: ['100vw', 'calc(100vw - 112px)', '1072px'],
-      }}
-    >
-      <Button
-        type="button"
-        variant="subtle"
-        icon="close"
-        iconFilter="brightness(0) invert(1)"
-        iconSize={18}
-        showIconOnly
-        data-cy="remake-modal-close"
-        onClick={(event) => {
-          stopModalDismiss(event);
-          onClose();
-        }}
-        sx={{
-          ...overlayButtonSx,
-          top: 1,
-          right: 1,
-          width: ['44px', '56px', '56px'],
-          height: ['44px', '56px', '56px'],
-        }}
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        variant="strong"
+        size="viewer"
+        backdrop="dim"
+        showCloseButton={false}
+        aria-label="Remake"
       >
-        {contentLabels.close}
-      </Button>
-      {hasPrevRemake && (
         <Button
           type="button"
           variant="subtle"
-          icon="chevron-left"
+          icon="close"
           iconFilter="brightness(0) invert(1)"
-          iconSize={36}
+          iconSize={18}
           showIconOnly
-          data-cy="remake-modal-prev"
+          data-cy="remake-modal-close"
           onClick={(event) => {
             stopModalDismiss(event);
-            onChangeIndex(activeIndex - 1);
+            onClose();
           }}
-          sx={{ ...navButtonSx, left: [0, 0, 1] }}
-        >
-          Previous remake
-        </Button>
-      )}
-      {hasNextRemake && (
-        <Button
-          type="button"
-          variant="subtle"
-          icon="chevron-right"
-          iconFilter="brightness(0) invert(1)"
-          iconSize={36}
-          showIconOnly
-          data-cy="remake-modal-next"
-          onClick={(event) => {
-            stopModalDismiss(event);
-            onChangeIndex(activeIndex + 1);
-          }}
-          sx={{ ...navButtonSx, right: [0, 0, 1] }}
-        >
-          Next remake
-        </Button>
-      )}
-
-      <Flex
-        ref={setContentRef}
-        tabIndex={-1}
-        data-cy="remake-view-modal"
-        sx={{
-          flexDirection: ['column-reverse', 'column-reverse', 'row'],
-          overflow: 'hidden',
-          outline: 'none',
-          borderRadius: '8px',
-        }}
-      >
-        <Flex
           sx={{
-            flex: 1,
-            minWidth: 0,
-            flexDirection: 'column',
-            gap: 2,
-            paddingTop: 2,
-            paddingLeft: [2, 3, 3],
-            paddingRight: [2, 4, 4],
-            paddingBottom: [8, 8, 4],
-            maxHeight: ['35vh', '40vh', '456px'],
-            overflowY: 'auto',
+            ...overlayButtonSx,
+            top: ['-48px', 0, 0],
+            right: [1, '-56px', '-56px'],
+            width: ['44px', '56px', '56px'],
+            height: ['44px', '56px', '56px'],
           }}
         >
-          <Flex sx={{ alignItems: 'center', gap: 2 }}>
-            <Avatar className="size-6 sm:size-10">
-              {remake.author?.photo && (
-                <AvatarImage
-                  src={remake.author.photo.publicUrl}
-                  alt={AVATAR_OF(remake.author.displayName || 'remake author')}
-                  loading="lazy"
-                />
-              )}
-              <AvatarFallback>
-                <img src={DefaultMemberImage} alt="" />
-              </AvatarFallback>
-            </Avatar>
-            {remake.author && <Username user={remake.author} />}
-            <Text sx={{ fontFamily: 'body', fontSize: 1, color: 'darkGrey', flex: 1 }}>
-              <DisplayDate createdAt={remake.createdAt} showLabel={false} />
-            </Text>
-            {isEditable && (
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <UiButton
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
-                      data-cy="RemakeItem: actions button"
-                    />
-                  }
-                >
-                  <EllipsisVerticalIcon aria-hidden="true" className="size-3" />
-                  <span className="sr-only">Show actions</span>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent container={dialogContainer} className="min-w-34">
-                  <DropdownMenuItem
-                    size="default"
-                    data-cy="remake-edit"
-                    onClick={() => onEdit(remake)}
-                  >
-                    <Icon aria-hidden="true" glyph="edit" size={18} />
-                    {contentLabels.edit}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    size="default"
-                    data-cy="remake-delete"
-                    onClick={() => onDelete(remake)}
-                  >
-                    <Icon aria-hidden="true" glyph="delete" size={18} />
-                    {contentLabels.delete}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-          </Flex>
-          {remake.description && (
-            <Text
-              data-cy="remake-description"
-              sx={{
-                fontFamily: 'body',
-                fontSize: 2,
-                lineHeight: 1.4,
-                whiteSpace: 'pre-wrap',
-                overflowWrap: 'anywhere',
-              }}
-            >
-              {remake.description}
-            </Text>
-          )}
-        </Flex>
+          {contentLabels.close}
+        </Button>
+        {hasPrevRemake && (
+          <Button
+            type="button"
+            variant="subtle"
+            icon="chevron-left"
+            iconFilter="brightness(0) invert(1)"
+            iconSize={36}
+            showIconOnly
+            data-cy="remake-modal-prev"
+            onClick={(event) => {
+              stopModalDismiss(event);
+              onChangeIndex(activeIndex - 1);
+            }}
+            sx={{ ...navButtonSx, left: '-56px' }}
+          >
+            Previous remake
+          </Button>
+        )}
+        {hasNextRemake && (
+          <Button
+            type="button"
+            variant="subtle"
+            icon="chevron-right"
+            iconFilter="brightness(0) invert(1)"
+            iconSize={36}
+            showIconOnly
+            data-cy="remake-modal-next"
+            onClick={(event) => {
+              stopModalDismiss(event);
+              onChangeIndex(activeIndex + 1);
+            }}
+            sx={{ ...navButtonSx, right: '-56px' }}
+          >
+            Next remake
+          </Button>
+        )}
 
         <Box
           sx={{
-            position: 'relative',
-            flex: [null, null, '0 0 61%'],
-            aspectRatio: REMAKE_IMAGE_ASPECT_RATIO,
+            maxHeight: ['calc(100vh - 112px)', '95vh', '95vh'],
+            overflowY: 'auto',
+            borderRadius: '8px',
           }}
         >
-          <Image
-            src={images[imageIndex]?.publicUrl}
-            alt={`Remake image ${imageIndex + 1} of ${images.length}`}
+          <Flex
+            ref={setContentRef}
+            tabIndex={-1}
+            data-cy="remake-view-modal"
             sx={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              display: 'block',
+              flexDirection: ['column-reverse', 'column-reverse', 'row'],
+              overflow: 'hidden',
+              outline: 'none',
+              borderRadius: '8px',
             }}
-          />
-          {images.length > 1 && (
-            <>
-              {imageIndex > 0 && (
-                <Button
-                  type="button"
-                  variant="subtle"
-                  icon="chevron-left"
-                  showIconOnly
-                  data-cy="remake-image-prev"
-                  onClick={() => setImageIndex((prev) => prev - 1)}
-                  sx={{ ...carouselButtonSx, left: 2 }}
-                >
-                  Previous image
-                </Button>
-              )}
-              {imageIndex < images.length - 1 && (
-                <Button
-                  type="button"
-                  variant="subtle"
-                  icon="chevron-right"
-                  showIconOnly
-                  data-cy="remake-image-next"
-                  onClick={() => setImageIndex((prev) => prev + 1)}
-                  sx={{ ...carouselButtonSx, right: 2 }}
-                >
-                  Next image
-                </Button>
-              )}
-              <Flex
-                sx={{
-                  position: 'absolute',
-                  bottom: 2,
-                  left: 0,
-                  right: 0,
-                  justifyContent: 'center',
-                  gap: 1,
-                }}
-              >
-                {images.map((image, index) => (
-                  <Box
-                    key={image.id}
-                    sx={{
-                      width: '5px',
-                      height: '5px',
-                      borderRadius: '50%',
-                      backgroundColor: index === imageIndex ? 'white' : 'lightgrey',
-                    }}
-                  />
-                ))}
+          >
+            <Flex
+              sx={{
+                flex: 1,
+                minWidth: 0,
+                flexDirection: 'column',
+                gap: 2,
+                paddingTop: 2,
+                paddingLeft: [2, 3, 3],
+                paddingRight: [2, 4, 4],
+                paddingBottom: [8, 8, 4],
+                maxHeight: ['35vh', '40vh', '456px'],
+                overflowY: 'auto',
+              }}
+            >
+              <Flex sx={{ alignItems: 'center', gap: 2 }}>
+                <Avatar className="size-6 sm:size-10">
+                  {remake.author?.photo && (
+                    <AvatarImage
+                      src={remake.author.photo.publicUrl}
+                      alt={AVATAR_OF(remake.author.displayName || 'remake author')}
+                      loading="lazy"
+                    />
+                  )}
+                  <AvatarFallback>
+                    <img src={DefaultMemberImage} alt="" />
+                  </AvatarFallback>
+                </Avatar>
+                {remake.author && <Username user={remake.author} />}
+                <Text sx={{ fontFamily: 'body', fontSize: 1, color: 'darkGrey', flex: 1 }}>
+                  <DisplayDate createdAt={remake.createdAt} showLabel={false} />
+                </Text>
+                {isEditable && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <UiButton
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          data-cy="RemakeItem: actions button"
+                        />
+                      }
+                    >
+                      <EllipsisVerticalIcon aria-hidden="true" className="size-3" />
+                      <span className="sr-only">Show actions</span>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent container={dialogContainer} className="min-w-34">
+                      <DropdownMenuItem
+                        size="default"
+                        data-cy="remake-edit"
+                        onClick={() => onEdit(remake)}
+                      >
+                        <Icon aria-hidden="true" glyph="edit" size={18} />
+                        {contentLabels.edit}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        size="default"
+                        data-cy="remake-delete"
+                        onClick={() => onDelete(remake)}
+                      >
+                        <Icon aria-hidden="true" glyph="delete" size={18} />
+                        {contentLabels.delete}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
               </Flex>
-            </>
-          )}
+              {remake.description && (
+                <Text
+                  data-cy="remake-description"
+                  sx={{
+                    fontFamily: 'body',
+                    fontSize: 2,
+                    lineHeight: 1.4,
+                    whiteSpace: 'pre-wrap',
+                    overflowWrap: 'anywhere',
+                  }}
+                >
+                  {remake.description}
+                </Text>
+              )}
+            </Flex>
+
+            <Box
+              sx={{
+                position: 'relative',
+                flex: [null, null, '0 0 61%'],
+                aspectRatio: REMAKE_IMAGE_ASPECT_RATIO,
+              }}
+            >
+              <Image
+                src={images[imageIndex]?.publicUrl}
+                alt={`Remake image ${imageIndex + 1} of ${images.length}`}
+                sx={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  display: 'block',
+                }}
+              />
+              {images.length > 1 && (
+                <>
+                  {imageIndex > 0 && (
+                    <Button
+                      type="button"
+                      variant="subtle"
+                      icon="chevron-left"
+                      showIconOnly
+                      data-cy="remake-image-prev"
+                      onClick={() => setImageIndex((prev) => prev - 1)}
+                      sx={{ ...carouselButtonSx, left: 2 }}
+                    >
+                      Previous image
+                    </Button>
+                  )}
+                  {imageIndex < images.length - 1 && (
+                    <Button
+                      type="button"
+                      variant="subtle"
+                      icon="chevron-right"
+                      showIconOnly
+                      data-cy="remake-image-next"
+                      onClick={() => setImageIndex((prev) => prev + 1)}
+                      sx={{ ...carouselButtonSx, right: 2 }}
+                    >
+                      Next image
+                    </Button>
+                  )}
+                  <Flex
+                    sx={{
+                      position: 'absolute',
+                      bottom: 2,
+                      left: 0,
+                      right: 0,
+                      justifyContent: 'center',
+                      gap: 1,
+                    }}
+                  >
+                    {images.map((image, index) => (
+                      <Box
+                        key={image.id}
+                        sx={{
+                          width: '5px',
+                          height: '5px',
+                          borderRadius: '50%',
+                          backgroundColor: index === imageIndex ? 'white' : 'lightgrey',
+                        }}
+                      />
+                    ))}
+                  </Flex>
+                </>
+              )}
+            </Box>
+          </Flex>
         </Box>
-      </Flex>
-    </Modal>
+      </DialogContent>
+    </Dialog>
   );
 };

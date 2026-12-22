@@ -91,6 +91,7 @@
   --spacing-useful-control: 2.75rem;
   --spacing-useful-icon: 1rem;
   --container-dialog: calc(100% - 2rem);
+  --container-viewer: min(calc(100% - 7rem), 67rem);
   --aspect-hero: 2 / 1;
   --breakpoint-desktop-nav: 52em;
   --shadow-sidebar-ring: 0 0 0 1px var(--sidebar-border);

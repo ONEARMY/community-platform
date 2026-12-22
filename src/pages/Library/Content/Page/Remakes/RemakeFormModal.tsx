@@ -1,4 +1,4 @@
-import { Button, Icon, ImageInputV2, Modal } from 'oa-components';
+import { Button, Icon, ImageInputV2 } from 'oa-components';
 import type { MediaWithPublicUrl, Project, Remake } from 'oa-shared';
 import { DBMedia, REMAKE_MAX_DESCRIPTION_LENGTH, REMAKE_MAX_IMAGES } from 'oa-shared';
 import { useMemo, useState } from 'react';
@@ -12,6 +12,7 @@ import { remakeService } from 'src/services/remakeService';
 import { storageService } from 'src/services/storageService';
 import { Box, Flex, Image, Spinner, Text, Textarea } from 'theme-ui';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Username } from '@/components/ui/username';
 
 const GENERIC_ERROR = 'Something went wrong. Try again.';
@@ -151,201 +152,212 @@ export const RemakeFormModal = (props: IProps) => {
   };
 
   return (
-    <Modal
-      isOpen
-      onDismiss={handleDismiss}
-      maxWidth="100vw"
-      sx={{ width: ['100vw', '586px', '586px'], paddingX: 3, paddingY: 4 }}
-    >
-      <Flex
-        data-cy="remake-form-modal"
-        sx={{ flexDirection: 'column', gap: 4, maxHeight: '85vh', overflowY: 'auto' }}
+    <Dialog open onOpenChange={(open) => !open && handleDismiss()}>
+      <DialogContent
+        variant="strong"
+        size="lg"
+        showCloseButton={false}
+        aria-label={isEditing ? 'Edit remake' : 'Add your remake'}
       >
-        <Flex sx={{ alignItems: 'center', gap: 3 }}>
-          <Text sx={{ fontFamily: 'title', fontSize: 5 }}>
-            {isEditing ? 'Edit remake' : 'Add your remake'}
-          </Text>
-          <Icon glyph="remake" size={24} />
-          <Button
-            type="button"
-            variant="subtle"
-            icon="close"
-            showIconOnly
-            data-cy="remake-form-close"
-            onClick={handleDismiss}
-            sx={{ marginLeft: 'auto', width: '44px', height: '44px', padding: 0 }}
-          >
-            {contentLabels.close}
-          </Button>
-        </Flex>
-
         <Flex
+          data-cy="remake-form-modal"
           sx={{
             flexDirection: 'column',
-            gap: 2,
-            backgroundColor: 'softblue',
-            borderRadius: 1,
-            padding: 3,
+            gap: 4,
+            maxHeight: '85vh',
+            overflowY: 'auto',
+            paddingX: 3,
+            paddingY: 4,
           }}
         >
-          <Text sx={{ fontFamily: 'title', fontSize: 2 }}>Source project</Text>
-          <Flex sx={{ gap: 2, alignItems: 'center' }}>
-            {project.coverImage?.publicUrl && (
-              <Image
-                src={project.coverImage.publicUrl}
-                alt={project.title}
-                sx={{
-                  width: '80px',
-                  height: '60px',
-                  objectFit: 'cover',
-                  borderRadius: 1,
-                  flexShrink: 0,
-                }}
-              />
-            )}
-            <Flex sx={{ flexDirection: 'column', gap: 1, minWidth: 0 }}>
-              <Text sx={{ fontFamily: 'title', fontSize: 3 }}>{project.title}</Text>
-              <Flex sx={{ gap: 1, alignItems: 'center' }}>
-                <Text sx={{ fontFamily: 'body', fontSize: 1, color: 'grey' }}>by</Text>
-                {project.author && <Username user={project.author} />}
+          <Flex sx={{ alignItems: 'center', gap: 3 }}>
+            <Text sx={{ fontFamily: 'title', fontSize: 5 }}>
+              {isEditing ? 'Edit remake' : 'Add your remake'}
+            </Text>
+            <Icon glyph="remake" size={24} />
+            <Button
+              type="button"
+              variant="subtle"
+              icon="close"
+              showIconOnly
+              data-cy="remake-form-close"
+              onClick={handleDismiss}
+              sx={{ marginLeft: 'auto', width: '44px', height: '44px', padding: 0 }}
+            >
+              {contentLabels.close}
+            </Button>
+          </Flex>
+
+          <Flex
+            sx={{
+              flexDirection: 'column',
+              gap: 2,
+              backgroundColor: 'softblue',
+              borderRadius: 1,
+              padding: 3,
+            }}
+          >
+            <Text sx={{ fontFamily: 'title', fontSize: 2 }}>Source project</Text>
+            <Flex sx={{ gap: 2, alignItems: 'center' }}>
+              {project.coverImage?.publicUrl && (
+                <Image
+                  src={project.coverImage.publicUrl}
+                  alt={project.title}
+                  sx={{
+                    width: '80px',
+                    height: '60px',
+                    objectFit: 'cover',
+                    borderRadius: 1,
+                    flexShrink: 0,
+                  }}
+                />
+              )}
+              <Flex sx={{ flexDirection: 'column', gap: 1, minWidth: 0 }}>
+                <Text sx={{ fontFamily: 'title', fontSize: 3 }}>{project.title}</Text>
+                <Flex sx={{ gap: 1, alignItems: 'center' }}>
+                  <Text sx={{ fontFamily: 'body', fontSize: 1, color: 'grey' }}>by</Text>
+                  {project.author && <Username user={project.author} />}
+                </Flex>
               </Flex>
             </Flex>
           </Flex>
-        </Flex>
 
-        <Flex sx={{ flexDirection: 'column', gap: 1 }}>
-          <Text sx={{ fontFamily: 'title', fontSize: 2 }}>Images</Text>
-          {imagesError ? (
-            <Text
-              data-cy="remake-images-error"
-              sx={{ fontFamily: 'body', fontSize: 2, color: 'red' }}
-            >
-              {imagesError}
-            </Text>
-          ) : (
-            <Text sx={{ fontFamily: 'body', fontSize: 2, color: 'darkGrey' }}>
-              You can upload up to {REMAKE_MAX_IMAGES} images.
-            </Text>
-          )}
-          <Flex sx={{ gap: 2, flexWrap: 'wrap' }}>
-            {images.map((image, index) => (
-              <ImageInputFieldWrapper key={image.id} data-cy={`remake-image-${index}`}>
-                <ImageInputV2
-                  image={image}
-                  deleteVariant="cornerIcon"
-                  onFilesChange={(file) => {
-                    if (!file) {
-                      removeImage(index);
-                    }
-                  }}
-                  onError={setImagesError}
-                />
-              </ImageInputFieldWrapper>
-            ))}
-            {images.length < REMAKE_MAX_IMAGES && (
-              <ImageInputFieldWrapper data-cy="remake-image-upload">
-                {isUploading ? (
-                  <Spinner size={20} sx={{ color: 'darkGrey' }} />
-                ) : (
+          <Flex sx={{ flexDirection: 'column', gap: 1 }}>
+            <Text sx={{ fontFamily: 'title', fontSize: 2 }}>Images</Text>
+            {imagesError ? (
+              <Text
+                data-cy="remake-images-error"
+                sx={{ fontFamily: 'body', fontSize: 2, color: 'red' }}
+              >
+                {imagesError}
+              </Text>
+            ) : (
+              <Text sx={{ fontFamily: 'body', fontSize: 2, color: 'darkGrey' }}>
+                You can upload up to {REMAKE_MAX_IMAGES} images.
+              </Text>
+            )}
+            <Flex sx={{ gap: 2, flexWrap: 'wrap' }}>
+              {images.map((image, index) => (
+                <ImageInputFieldWrapper key={image.id} data-cy={`remake-image-${index}`}>
                   <ImageInputV2
-                    onFilesChange={(file) => handleImageSelect(file)}
+                    image={image}
+                    deleteVariant="cornerIcon"
+                    onFilesChange={(file) => {
+                      if (!file) {
+                        removeImage(index);
+                      }
+                    }}
                     onError={setImagesError}
                   />
-                )}
-              </ImageInputFieldWrapper>
-            )}
+                </ImageInputFieldWrapper>
+              ))}
+              {images.length < REMAKE_MAX_IMAGES && (
+                <ImageInputFieldWrapper data-cy="remake-image-upload">
+                  {isUploading ? (
+                    <Spinner size={20} sx={{ color: 'darkGrey' }} />
+                  ) : (
+                    <ImageInputV2
+                      onFilesChange={(file) => handleImageSelect(file)}
+                      onError={setImagesError}
+                    />
+                  )}
+                </ImageInputFieldWrapper>
+              )}
+            </Flex>
           </Flex>
-        </Flex>
 
-        <Flex sx={{ flexDirection: 'column', gap: 1 }}>
-          <Text sx={{ fontFamily: 'title', fontSize: 2 }}>Description</Text>
-          <Text sx={{ fontFamily: 'body', fontSize: 2, color: 'darkGrey' }}>
-            Tell people about your challenges, the changes you've made and what you learned.
-          </Text>
-          <Textarea
-            data-cy="remake-description-input"
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            maxLength={REMAKE_MAX_DESCRIPTION_LENGTH}
-            placeholder="Tell us more about your remake"
-            rows={6}
-            sx={{
-              backgroundColor: 'background',
-              border: 'none',
-              borderRadius: 1,
-              fontFamily: 'body',
-              fontSize: 3,
-              lineHeight: 1.4,
-              resize: 'vertical',
-              flexShrink: 0,
-              minHeight: '147px',
-            }}
-          />
-          <Text sx={{ fontFamily: 'body', fontSize: 1, color: 'darkGrey', alignSelf: 'flex-end' }}>
-            {description.length}/{REMAKE_MAX_DESCRIPTION_LENGTH}
-          </Text>
-        </Flex>
+          <Flex sx={{ flexDirection: 'column', gap: 1 }}>
+            <Text sx={{ fontFamily: 'title', fontSize: 2 }}>Description</Text>
+            <Text sx={{ fontFamily: 'body', fontSize: 2, color: 'darkGrey' }}>
+              Tell people about your challenges, the changes you've made and what you learned.
+            </Text>
+            <Textarea
+              data-cy="remake-description-input"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              maxLength={REMAKE_MAX_DESCRIPTION_LENGTH}
+              placeholder="Tell us more about your remake"
+              rows={6}
+              sx={{
+                backgroundColor: 'background',
+                border: 'none',
+                borderRadius: 1,
+                fontFamily: 'body',
+                fontSize: 3,
+                lineHeight: 1.4,
+                resize: 'vertical',
+                flexShrink: 0,
+                minHeight: '147px',
+              }}
+            />
+            <Text
+              sx={{ fontFamily: 'body', fontSize: 1, color: 'darkGrey', alignSelf: 'flex-end' }}
+            >
+              {description.length}/{REMAKE_MAX_DESCRIPTION_LENGTH}
+            </Text>
+          </Flex>
 
-        <Flex sx={{ flexDirection: 'column', gap: 2 }}>
-          <Button
-            type="button"
-            variant="primary"
-            data-cy="remake-submit"
-            disabled={isSubmitting || isUploading}
-            onClick={handleSubmit}
-            sx={{ justifyContent: 'center', height: '56px', fontSize: 4, borderRadius: 2 }}
-          >
-            {isEditing ? 'Save' : 'Publish'}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            data-cy="remake-cancel"
-            onClick={handleDismiss}
-            sx={{ justifyContent: 'center' }}
-          >
-            {contentLabels.cancel}
-          </Button>
-          {isEditing && (
+          <Flex sx={{ flexDirection: 'column', gap: 2 }}>
             <Button
               type="button"
-              variant="destructive"
-              data-cy="remake-form-delete"
-              disabled={isSubmitting}
-              onClick={() => setShowDeleteConfirm(true)}
+              variant="primary"
+              data-cy="remake-submit"
+              disabled={isSubmitting || isUploading}
+              onClick={handleSubmit}
+              sx={{ justifyContent: 'center', height: '56px', fontSize: 4, borderRadius: 2 }}
+            >
+              {isEditing ? 'Save' : 'Publish'}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              data-cy="remake-cancel"
+              onClick={handleDismiss}
               sx={{ justifyContent: 'center' }}
             >
-              {contentLabels.delete}
+              {contentLabels.cancel}
             </Button>
+            {isEditing && (
+              <Button
+                type="button"
+                variant="destructive"
+                data-cy="remake-form-delete"
+                disabled={isSubmitting}
+                onClick={() => setShowDeleteConfirm(true)}
+                sx={{ justifyContent: 'center' }}
+              >
+                {contentLabels.delete}
+              </Button>
+            )}
+          </Flex>
+
+          {submitError && (
+            <Box sx={{ flexShrink: 0 }}>
+              <ErrorsContainer serverErrors={[submitError]} />
+            </Box>
           )}
         </Flex>
 
-        {submitError && (
-          <Box sx={{ flexShrink: 0 }}>
-            <ErrorsContainer serverErrors={[submitError]} />
-          </Box>
-        )}
-      </Flex>
-
-      <ConfirmModal
-        isOpen={showLeaveConfirm}
-        message="You have unsaved changes. Close anyway?"
-        confirmButtonText="Close"
-        handleCancel={() => setShowLeaveConfirm(false)}
-        handleConfirm={() => {
-          setShowLeaveConfirm(false);
-          onClose();
-        }}
-      />
-      <ConfirmModal
-        isOpen={showDeleteConfirm}
-        message={remakeLabels.deleteConfirm}
-        confirmButtonText={contentLabels.delete}
-        confirmVariant="destructive"
-        handleCancel={() => setShowDeleteConfirm(false)}
-        handleConfirm={handleDelete}
-      />
-      <UnsavedChangesDialog hasChanges={isDirty} />
-    </Modal>
+        <ConfirmModal
+          isOpen={showLeaveConfirm}
+          message="You have unsaved changes. Close anyway?"
+          confirmButtonText="Close"
+          handleCancel={() => setShowLeaveConfirm(false)}
+          handleConfirm={() => {
+            setShowLeaveConfirm(false);
+            onClose();
+          }}
+        />
+        <ConfirmModal
+          isOpen={showDeleteConfirm}
+          message={remakeLabels.deleteConfirm}
+          confirmButtonText={contentLabels.delete}
+          confirmVariant="destructive"
+          handleCancel={() => setShowDeleteConfirm(false)}
+          handleConfirm={handleDelete}
+        />
+        <UnsavedChangesDialog hasChanges={isDirty} />
+      </DialogContent>
+    </Dialog>
   );
 };

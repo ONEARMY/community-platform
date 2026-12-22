@@ -1,4 +1,4 @@
-import { Button, FieldInput, FieldTextarea, Modal } from 'oa-components';
+import { Button, FieldInput, FieldTextarea } from 'oa-components';
 import type { MediaWithPublicUrl } from 'oa-shared';
 import { useState } from 'react';
 import { Field } from 'react-final-form';
@@ -11,6 +11,7 @@ import {
   required,
 } from 'src/utils/validators';
 import { Card, Flex, Heading, Label, Text } from 'theme-ui';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import {
   LIBRARY_MIN_REQUIRED_STEPS,
   LIBRARY_TITLE_MAX_LENGTH,
@@ -133,27 +134,29 @@ export const LibraryStepField = ({
             />
           )}
 
-          <Modal onDismiss={() => toggleDeleteModal()} isOpen={!!showDeleteModal}>
-            <Text>{deleteButton.warning}</Text>
-            <Flex mt={3} p={0} mx={-1} sx={{ justifyContent: 'flex-end' }}>
-              <Flex px={1}>
-                <Button variant="outline" onClick={() => toggleDeleteModal()}>
-                  {deleteButton.cancel}
-                </Button>
+          <Dialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>
+            <DialogContent showCloseButton={false} aria-label={deleteButton.warning}>
+              <Text>{deleteButton.warning}</Text>
+              <Flex p={0} mx={-1} sx={{ justifyContent: 'flex-end' }}>
+                <Flex px={1}>
+                  <Button variant="outline" onClick={() => toggleDeleteModal()}>
+                    {deleteButton.cancel}
+                  </Button>
+                </Flex>
+                <Flex px={1}>
+                  <Button
+                    data-cy="confirm"
+                    data-testid="confirm"
+                    variant="outline"
+                    onClick={() => confirmDelete()}
+                    type="button"
+                  >
+                    {deleteButton.title}
+                  </Button>
+                </Flex>
               </Flex>
-              <Flex px={1}>
-                <Button
-                  data-cy="confirm"
-                  data-testid="confirm"
-                  variant="outline"
-                  onClick={() => confirmDelete()}
-                  type="button"
-                >
-                  {deleteButton.title}
-                </Button>
-              </Flex>
-            </Flex>
-          </Modal>
+            </DialogContent>
+          </Dialog>
         </Flex>
 
         <Flex sx={{ flexDirection: 'column', gap: '1rem' }}>

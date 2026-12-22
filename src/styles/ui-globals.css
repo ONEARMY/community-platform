@@ -50,6 +50,7 @@
   --color-blue: var(--blue);
   --color-grey: var(--grey);
   --color-offwhite: var(--offwhite);
+  --color-category: var(--category);
   --color-profile-tag: var(--profile-tag);
   --color-visitor-open: var(--visitor-open);
   --color-visitor-appointment: var(--visitor-appointment);
@@ -141,6 +142,7 @@
   --blue: #83ceeb;
   --grey: #61646b;
   --offwhite: #ececec;
+  --category: #d3d3d3;
   --profile-tag: #999999;
   --visitor-open: #116503;
   --visitor-appointment: #005471;

@@ -1,4 +1,3 @@
-import { HeroBanner } from 'oa-components';
 import { Field, Form } from 'react-final-form';
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import {
@@ -10,6 +9,7 @@ import {
   useNavigate,
   useNavigation,
 } from 'react-router';
+import celebration from 'src/assets/images/celebration.svg';
 import { TextInputField } from 'src/common/Form/TextInput.field';
 import Main from 'src/pages/common/Layout/Main';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
@@ -74,7 +74,7 @@ export default function Index() {
           return (
             <form data-cy="reset-password-form" method="post">
               <div className="mx-auto mt-10 mb-4 w-full max-w-124 px-2 md:mt-20">
-                <HeroBanner type="celebration" />
+                <img src={celebration} loading="lazy" alt="" />
                 <Card variant="outline">
                   <CardHeader>
                     <h1 className="text-2xl font-semibold">Reset password</h1>

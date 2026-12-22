@@ -3,10 +3,12 @@ import { Button } from './button';
 import ChevronLeft from './icons/chevron-left.svg?react';
 import ChevronRight from './icons/chevron-right.svg?react';
 import Search from './icons/search.svg?react';
+import Sliders from './icons/sliders.svg?react';
 
 const meta: Meta<typeof Button> = {
   title: 'Primitives/Button',
   component: Button,
+  parameters: { docs: { description: { component: 'Use Button for actions. Use the filter variant for mobile content filters.' } } },
   args: {
     children: 'Button',
   },
@@ -25,6 +27,15 @@ export const Secondary: Story = {
 
 export const Outline: Story = {
   args: { variant: 'outline' },
+};
+
+export const Filter: Story = {
+  args: { variant: 'filter', size: 'icon', 'aria-label': 'Filter', children: <Sliders /> },
+};
+
+export const MobileFilter: Story = {
+  ...Filter,
+  globals: { viewport: { value: 'mobile' } },
 };
 
 export const Soft: Story = {
@@ -55,6 +66,9 @@ export const AllVariants: Story = {
       <Button {...args} variant="outline">
         Outline
       </Button>
+      <Button {...args} variant="filter" size="icon" aria-label="Filter">
+        <Sliders />
+      </Button>
       <Button {...args} variant="soft">
         Soft
       </Button>
@@ -71,7 +85,7 @@ export const AllVariants: Story = {
   ),
 };
 
-const variants = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const;
+const variants = ['default', 'secondary', 'outline', 'filter', 'soft', 'ghost', 'destructive', 'link'] as const;
 
 const sizes = ['xs', 'sm', 'default', 'lg'] as const;
 

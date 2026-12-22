@@ -1,11 +1,15 @@
-import { Button, ReturnPathLink } from 'oa-components';
+import { Button } from 'oa-components';
+import { Link } from 'react-router';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { useReturnPath } from '@/hooks/use-return-path';
 
 interface Props {
   displayName: string;
 }
 
 export const UserContactNotLoggedIn = ({ displayName }: Props) => {
+  const signInPath = useReturnPath('/sign-in');
+  const signUpPath = useReturnPath('/sign-up');
   return (
     <>
       <Alert variant="info" data-cy="UserContactNotLoggedIn">
@@ -14,8 +18,8 @@ export const UserContactNotLoggedIn = ({ displayName }: Props) => {
         </AlertDescription>
       </Alert>
       <div className="flex items-center gap-2">
-        <ReturnPathLink
-          to="/sign-in"
+        <Link
+          to={signInPath}
           style={{
             textDecoration: 'underline',
             color: 'inherit',
@@ -24,10 +28,10 @@ export const UserContactNotLoggedIn = ({ displayName }: Props) => {
           <Button variant="secondary" type="button">
             Log in
           </Button>
-        </ReturnPathLink>
-        <ReturnPathLink to="/sign-up">
+        </Link>
+        <Link to={signUpPath}>
           <Button type="button">Sign up</Button>
-        </ReturnPathLink>
+        </Link>
       </div>
     </>
   );

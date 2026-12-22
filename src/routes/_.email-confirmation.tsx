@@ -1,8 +1,9 @@
-import { Button, FieldInput, HeroBanner } from 'oa-components';
+import { Button, FieldInput } from 'oa-components';
 import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { Field, Form } from 'react-final-form';
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import { data, redirect, useActionData, useLoaderData } from 'react-router';
+import emailIllustration from 'src/assets/images/email.svg';
 import Main from 'src/pages/common/Layout/Main';
 import { ORGANISATION_SIGNUP_STEPS } from 'src/pages/SignUp/constants';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
@@ -191,7 +192,7 @@ export default function Index() {
                 }}
               >
                 <Flex sx={{ flexDirection: 'column', width: '100%' }}>
-                  <HeroBanner type="email" />
+                  <img src={emailIllustration} loading="lazy" alt="" />
                   <Card sx={{ borderRadius: 3 }}>
                     <Flex
                       sx={{

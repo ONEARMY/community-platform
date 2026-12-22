@@ -1,4 +1,3 @@
-import { Category } from 'oa-components';
 import type { Question } from 'oa-shared';
 import { Link } from 'react-router';
 import CheckmarkSuccessIcon from 'src/assets/icons/checkmark-success.svg?react';
@@ -6,6 +5,7 @@ import DefaultMemberImage from 'src/assets/images/default_member.svg';
 import { Highlighter } from 'src/common/Highlighter';
 import { shortFormatNumber } from 'src/utils/helpers';
 import { Avatar, Box, Card, Flex, Heading, Text } from 'theme-ui';
+import { Badge } from '@/components/ui/badge';
 import { DisplayDate } from '@/components/ui/display-date';
 import CommentIcon from '@/components/ui/icons/comment.svg?react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -121,7 +121,9 @@ export const QuestionListItem = ({ question, query }: IProps) => {
             }}
           >
             {question.category ? (
-              <Category category={question.category} sx={{ fontSize: 1 }} />
+              <Badge variant="category" data-cy="category">
+                {question.category.name}
+              </Badge>
             ) : (
               <Box />
             )}

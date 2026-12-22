@@ -7,6 +7,8 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: 'bg-secondary text-secondary-foreground',
+        category:
+          'max-w-full shrink rounded-unit bg-category px-2 py-1 text-xs/normal font-normal break-words whitespace-normal text-foreground normal-case',
         softblue:
           'shrink whitespace-normal bg-softblue text-xs/normal text-caption font-normal normal-case rounded-unit px-1 py-1',
         success: 'bg-success/10 text-success-foreground dark:bg-success/20',
@@ -16,9 +18,14 @@ const badgeVariants = cva(
         outline: 'border border-input py-1 text-sm font-normal normal-case text-muted-foreground',
         muted: 'bg-muted py-1 text-sm font-normal normal-case text-muted-foreground',
       },
+      size: {
+        default: '',
+        lg: 'text-sm/normal',
+      },
     },
     defaultVariants: {
       variant: 'default',
+      size: 'default',
     },
   },
 );
@@ -26,10 +33,15 @@ const badgeVariants = cva(
 function Badge({
   className,
   variant = 'default',
+  size = 'default',
   ...props
 }: React.ComponentProps<'span'> & VariantProps<typeof badgeVariants>) {
   return (
-    <span data-slot="badge" className={cn(badgeVariants({ variant, className }))} {...props} />
+    <span
+      data-slot="badge"
+      className={cn(badgeVariants({ variant, size, className }))}
+      {...props}
+    />
   );
 }
 

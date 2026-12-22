@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '../avatar';
 import { DisplayDate } from '../display-date';
 import avatar from '../fixtures/avatar.svg';
+import ThunderboltIcon from '../icons/thunderbolt.svg?react';
 import { LinkifyText } from '../linkify-text';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../tooltip';
 import { UsefulButtonLite } from '../useful-button-lite';
 import { Username } from '../username';
 
@@ -14,6 +16,7 @@ type CommentProps = {
   author: Author;
   body: string;
   usefulCount: number;
+  following?: boolean;
 };
 
 function CommentAvatar({ author }: { author: Author }) {
@@ -27,7 +30,7 @@ function CommentAvatar({ author }: { author: Author }) {
   );
 }
 
-function Comment({ author, body, usefulCount }: CommentProps) {
+function Comment({ author, body, usefulCount, following = false }: CommentProps) {
   const [hasVoted, setHasVoted] = useState(false);
 
   return (
@@ -42,6 +45,18 @@ function Comment({ author, body, usefulCount }: CommentProps) {
           </div>
           <Username user={author} />
           <DisplayDate createdAt={hoursAgo(5)} showLabel={false} variant="muted" />
+          {following && (
+            <div className="ml-auto hidden sm:inline">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger render={<span role="img" aria-label="Following replies" tabIndex={0} />} className="inline-flex items-center">
+                    <ThunderboltIcon className="size-icon" aria-hidden="true" />
+                  </TooltipTrigger>
+                  <TooltipContent>Following replies</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+          )}
         </div>
         <p className="m-0 line-clamp-5 text-base leading-snug break-words whitespace-pre-wrap">
           <LinkifyText>{body}</LinkifyText>
@@ -86,6 +101,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const Following: Story = { args: { following: true } };
 
 export const WithoutPhoto: Story = {
   args: {

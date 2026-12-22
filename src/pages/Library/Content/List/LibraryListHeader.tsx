@@ -1,4 +1,4 @@
-import { ButtonIcon, ReturnPathLink, SearchField, Select } from 'oa-components';
+import { SearchField, Select } from 'oa-components';
 import type { Category } from 'oa-shared';
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -13,9 +13,13 @@ import { MobileSortModal } from 'src/pages/common/Layout/MobileSortModal';
 import { contentLabels } from 'src/pages/common/labels';
 import { TenantContext } from 'src/pages/common/TenantContext';
 import { categoryService } from 'src/services/categoryService';
-import { Box, Button, Flex } from 'theme-ui';
+import { Button, Flex } from 'theme-ui';
 import { useDebouncedCallback } from 'use-debounce';
+import { Button as UiButton } from '@/components/ui/button';
+import SearchIcon from '@/components/ui/icons/search.svg?react';
+import SlidersIcon from '@/components/ui/icons/sliders.svg?react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useReturnPath } from '@/hooks/use-return-path';
 import { listing } from '../../labels';
 import { LibrarySearchParams } from '../../library.service';
 import type { LibrarySortOption } from './LibrarySortOptions';
@@ -35,6 +39,7 @@ interface IProps {
 const DEFAULT_SORT: LibrarySortOption = 'MostUsefulLastWeek';
 
 export const LibraryListHeader = (props: IProps) => {
+  const signUpPath = useReturnPath('/sign-up');
   const { itemCount, draftCount, handleShowDrafts, showDrafts } = props;
   const [categories, setCategories] = useState<Category[]>([]);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -221,63 +226,44 @@ export const LibraryListHeader = (props: IProps) => {
         </Flex>
       }
       loggedOut={
-        <ReturnPathLink to="/sign-up">
+        <Link to={signUpPath}>
           <Button type="button" sx={{ width: '100%' }} variant="primary" data-cy="sign-up">
             {CREATE}
           </Button>
-        </ReturnPathLink>
+        </Link>
       }
     />
   );
 
   const mobileFilteringComponents = (
-    <Flex sx={{ display: ['flex', 'flex', 'none'], gap: '5px' }}>
-      <Flex sx={{ position: 'relative' }}>
-        <ButtonIcon
+    <div className="flex items-center gap-1 desktop-nav:hidden">
+      <div className="relative">
+        <UiButton
+          type="button"
+          variant="filter"
+          size="icon"
+          aria-label={contentLabels.filter}
+          aria-expanded={isSortModalOpen}
           onClick={handleOpenSortModal}
-          icon="sliders"
-          sx={{
-            borderRadius: 1,
-            padding: '9px',
-            '&:hover': {
-              backgroundColor: 'background',
-            },
-          }}
-        />
+        >
+          <SlidersIcon aria-hidden="true" />
+        </UiButton>
         {activeFilterCount > 0 && (
-          <Box
-            sx={{
-              position: 'absolute',
-              top: '-4px',
-              right: '-4px',
-              minWidth: '18px',
-              height: '18px',
-              borderRadius: '50%',
-              backgroundColor: 'red',
-              color: 'background',
-              fontSize: 0,
-              fontWeight: 'bold',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
+          <span className="pointer-events-none absolute -top-1 -right-1 flex size-3.5 items-center justify-center rounded-full bg-destructive text-xs font-bold text-background">
             {activeFilterCount}
-          </Box>
+          </span>
         )}
-      </Flex>
-      <ButtonIcon
+      </div>
+      <UiButton
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label={contentLabels.search}
         onClick={handleToggleSearchOpen}
-        icon="search"
-        sx={{
-          border: 'none',
-          background: 'transparent',
-          '&:hover': {
-            backgroundColor: 'background',
-          },
-        }}
-      />
-    </Flex>
+      >
+        <SearchIcon aria-hidden="true" />
+      </UiButton>
+    </div>
   );
 
   const mobileSearchBar = (

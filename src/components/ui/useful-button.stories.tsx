@@ -39,6 +39,7 @@ function InteractiveUsefulButton({
 
 export const LoggedOut: Story = {
   args: { isLoggedIn: false },
+  parameters: { docs: { description: { story: 'Selecting this button redirects to log in with the current page as the return path.' } } },
 };
 
 export const Unselected: Story = {

@@ -1,7 +1,8 @@
 import { LatLngBounds } from 'leaflet';
-import { Button, Modal } from 'oa-components';
+import { Button } from 'oa-components';
 import { useContext, useState } from 'react';
 import { Flex, Text } from 'theme-ui';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { MapCardList } from '@/components/ui/map-card-list';
 import { OsmGeocoding } from '@/components/ui/osm-geocoding';
 import { Spinner } from '@/components/ui/spinner';
@@ -43,13 +44,17 @@ export const MapWithListHeader = ({ viewport }: IProps) => {
 
   return (
     <>
-      <Modal
-        onDismiss={toggleFilterModal}
-        isOpen={showFilters}
-        sx={{ width: ['350px', '600px'], minWidth: '350px', padding: '0 !important' }}
-      >
-        {mapState?.allPins && <MapFilterList onClose={toggleFilterModal} />}
-      </Modal>
+      <Dialog open={showFilters} onOpenChange={setShowFilters}>
+        <DialogContent
+          variant="strong"
+          size="lg"
+          showCloseButton={false}
+          aria-label="Filter what you see"
+          className="max-h-11/12 overflow-y-auto"
+        >
+          {mapState?.allPins && <MapFilterList onClose={toggleFilterModal} />}
+        </DialogContent>
+      </Dialog>
 
       <Flex
         sx={{

@@ -2,6 +2,12 @@ export const notifications = {
   heading: 'Notifications',
 };
 
+export const notificationActionLabels = {
+  mute: 'Mute this thread',
+  unfollow: 'Unfollow',
+  settings: 'Notification settings',
+};
+
 export const draftToasts = {
   saving: 'Saving draft…',
   saved: 'Draft saved.',

@@ -1,13 +1,12 @@
 import { EllipsisVerticalIcon } from 'lucide-react';
 import type { AdminOrganisation } from 'oa-shared';
-import { ModerationRecord } from 'oa-shared';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate, useRevalidator, useSearchParams } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
 import { ModerationFilter, type ModerationStatusFilter } from 'src/pages/Admin/ModerationFilter';
 import { profileService } from 'src/services/profileService';
-import { MODERATION_BADGE_VARIANTS } from 'src/utils/moderation';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import {
@@ -74,27 +73,27 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold">Organisations</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <form role="search" onSubmit={handleSearch}>
-            <Input
-              key={search}
-              name="q"
-              type="search"
-              defaultValue={search ?? ''}
-              placeholder="Search name or username"
-              aria-label="Search organisations"
-              className="w-56"
-            />
-          </form>
-          <ModerationFilter
-            id="organisation-status"
-            status={status}
-            onChange={(value) => setSearchParams({ status: value, ...(search && { q: search }) })}
+      <AdminPageHeader
+        title="Organisations"
+        description="Organisations that want to join. They stay hidden until you accept them."
+      >
+        <form role="search" onSubmit={handleSearch}>
+          <Input
+            key={search}
+            name="q"
+            type="search"
+            defaultValue={search ?? ''}
+            placeholder="Search name or username"
+            aria-label="Search organisations"
+            className="w-56"
           />
-        </div>
-      </div>
+        </form>
+        <ModerationFilter
+          id="organisation-status"
+          status={status}
+          onChange={(value) => setSearchParams({ status: value, ...(search && { q: search }) })}
+        />
+      </AdminPageHeader>
 
       <Table>
         <TableHeader>
@@ -140,11 +139,7 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
                 </TableCell>
                 <TableCell>{organisation.typeName ?? '-'}</TableCell>
                 <TableCell>
-                  <div className="flex flex-col items-start gap-1">
-                    <Badge variant={MODERATION_BADGE_VARIANTS[organisation.moderation]}>
-                      {ModerationRecord[organisation.moderation]}
-                    </Badge>
-                  </div>
+                  <ModerationBadge status={organisation.moderation} />
                 </TableCell>
                 <TableCell truncate className="max-w-28" title={organisation.about ?? undefined}>
                   {organisation.about ?? '-'}

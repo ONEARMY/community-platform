@@ -53,7 +53,7 @@ describe('ProjectsPage', () => {
       'Maker One',
       'Furniture',
       'Very Hard',
-      'awaiting-moderation',
+      'Awaiting moderation',
       '20 Aug 2026',
       '7',
       '12',
@@ -128,6 +128,12 @@ describe('ProjectsPage', () => {
 
     expect(screen.getByLabelText('Status')).toHaveTextContent('Rejected');
     expect(screen.getByText('No projects with this status.')).toBeInTheDocument();
+  });
+
+  it("says projects can't be accepted here", () => {
+    renderPage([project]);
+
+    expect(screen.getByRole('alert')).toHaveTextContent("You can't accept them here yet");
   });
 
   it('has no create, edit or delete controls', () => {

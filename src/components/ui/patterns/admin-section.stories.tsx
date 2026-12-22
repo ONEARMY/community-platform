@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
+import { Badge } from '../badge';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,6 +16,7 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
@@ -25,10 +27,19 @@ type AdminSectionProps = {
   section: string;
   pages: string[];
   page: string;
+  viewOnlyPages?: string[];
+  counts?: Record<string, number>;
   children?: ReactNode;
 };
 
-export function AdminSection({ section, pages, page, children }: AdminSectionProps) {
+export function AdminSection({
+  section,
+  pages,
+  page,
+  viewOnlyPages = [],
+  counts = {},
+  children,
+}: AdminSectionProps) {
   return (
     <SidebarProvider className="min-h-160">
       <Sidebar collapsible="offcanvas">
@@ -45,6 +56,17 @@ export function AdminSection({ section, pages, page, children }: AdminSectionPro
                       <SidebarMenuButton isActive={label === page}>
                         <span>{label}</span>
                       </SidebarMenuButton>
+                      {viewOnlyPages.includes(label) && (
+                        <SidebarMenuBadge>View only</SidebarMenuBadge>
+                      )}
+                      {counts[label] > 0 && (
+                        <SidebarMenuBadge>
+                          <Badge variant="warning">
+                            {counts[label]}
+                            <span className="sr-only"> to review</span>
+                          </Badge>
+                        </SidebarMenuBadge>
+                      )}
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>
@@ -86,6 +108,7 @@ const meta = {
     section: 'Activity',
     pages: ['Comments', 'Messages', 'Notifications'],
     page: 'Messages',
+    viewOnlyPages: ['Messages', 'Notifications'],
     children: <div className="h-40 rounded-card bg-muted" />,
   },
   parameters: {
@@ -93,7 +116,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The sidebar and breadcrumb around every admin page. The sidebar only lists the pages of the section the page belongs to. On small screens the sidebar opens from the button. Mirrors `AdminLayout` in `src/routes/_.admin.tsx` and `AdminSidebar` in `src/pages/Admin`. The sections and their pages come from `adminSections.ts`. The grey block stands in for the page.',
+          'The sidebar and breadcrumb around every admin page. The sidebar only lists the pages of the section the page belongs to. It marks the pages where nothing can be changed as view only, and counts what is waiting for a review. On small screens the sidebar opens from the button. Mirrors `AdminLayout` in `src/routes/_.admin.tsx` and `AdminSidebar` in `src/pages/Admin`. The sections and their pages come from `adminSections.ts`. The grey block stands in for the page.',
       },
     },
   },
@@ -103,6 +126,16 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const WaitingForReview: Story = {
+  args: {
+    section: 'Audience',
+    pages: ['Overview', 'Segments', 'Supporters', 'Organisations', 'Audit log', 'Profile types'],
+    page: 'Organisations',
+    viewOnlyPages: ['Overview', 'Segments', 'Supporters', 'Audit log'],
+    counts: { Organisations: 3 },
+  },
+};
 
 export const Mobile: Story = {
   globals: { viewport: { value: 'mobile' } },

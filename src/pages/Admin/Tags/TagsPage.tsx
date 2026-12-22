@@ -1,6 +1,7 @@
 import { PencilIcon, PlusIcon } from 'lucide-react';
 import type { Tag } from 'oa-shared';
 import { useState } from 'react';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -21,14 +22,15 @@ export function TagsPage({ tags }: IProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Tags</h1>
-
+      <AdminPageHeader
+        title="Tags"
+        description="Words members can add to describe what they share."
+      >
         <Button size="sm" onClick={() => setEditingTag(null)}>
           <PlusIcon />
           New tag
         </Button>
-      </div>
+      </AdminPageHeader>
 
       <Table>
         <TableHeader>

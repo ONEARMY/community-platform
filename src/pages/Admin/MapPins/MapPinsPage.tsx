@@ -1,5 +1,7 @@
 import { ExternalLinkIcon } from 'lucide-react';
+import type { Moderation } from 'oa-shared';
 import { Link } from 'react-router';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
 import { Pagination } from '@/components/ui/pagination';
 import {
@@ -19,7 +21,7 @@ export interface AdminMapPinItem {
   countryCode?: string;
   administrative: string | null;
   postCode: string | null;
-  moderation: string;
+  moderation: Moderation;
   profileId: number;
   profile?: {
     id: number;
@@ -46,10 +48,12 @@ export function MapPinsPage({ mapPins, page, totalPages, totalCount }: MapPinsPa
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Map Pins</h1>
+      <AdminPageHeader
+        title="Map Pins"
+        description="Members' map pins go live straight away. An organisation's map pin appears once the organisation is accepted."
+      >
         <span className="text-sm text-muted-foreground">Total: {totalCount}</span>
-      </div>
+      </AdminPageHeader>
 
       <Table>
         <TableHeader>

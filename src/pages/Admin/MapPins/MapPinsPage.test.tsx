@@ -2,10 +2,10 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { MapPinsPage } from './MapPinsPage';
+import { type AdminMapPinItem, MapPinsPage } from './MapPinsPage';
 
 describe('MapPinsPage', () => {
-  const mockMapPins = [
+  const mockMapPins: AdminMapPinItem[] = [
     {
       id: 1,
       name: 'Precious Plastic Workshop',
@@ -66,8 +66,8 @@ describe('MapPinsPage', () => {
     expect(screen.getByText('Netherlands')).toBeInTheDocument();
     expect(screen.getByText('North Holland')).toBeInTheDocument();
     expect(screen.getByText('1012 JS')).toBeInTheDocument();
-    expect(screen.getByText('accepted')).toBeInTheDocument();
-    expect(screen.getByText('awaiting-moderation')).toBeInTheDocument();
+    expect(screen.getByText('Accepted')).toBeInTheDocument();
+    expect(screen.getByText('Awaiting moderation')).toBeInTheDocument();
   });
 
   it('links to owning profile live page', () => {

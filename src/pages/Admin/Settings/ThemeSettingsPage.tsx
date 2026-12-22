@@ -41,7 +41,9 @@ export function ThemeSettingsPage({ colors }: IProps) {
     <div className="flex flex-col gap-4">
       <h1 className="text-lg font-semibold">Colour theme</h1>
 
-      <p className="text-sm text-muted-foreground">Hex colours, like #fee77b.</p>
+      <p className="text-sm text-muted-foreground">
+        The colours of buttons and highlights across the site. Use hex colours, like #fee77b.
+      </p>
 
       <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-4">
         {FIELDS.map(({ name, label, description }) => (

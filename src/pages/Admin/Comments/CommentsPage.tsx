@@ -3,6 +3,7 @@ import type { AdminComment, DiscussionContentType } from 'oa-shared';
 import { useState } from 'react';
 import { Link, useRevalidator } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { EditCommentDialog } from 'src/pages/common/Comments/EditCommentDialog';
 import { commentService } from 'src/services/commentService';
 import { Button } from '@/components/ui/button';
@@ -72,9 +73,10 @@ export function CommentsPage({ comments, page, totalPages }: IProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Comments</h1>
-      </div>
+      <AdminPageHeader
+        title="Comments"
+        description="Every comment on the site. You can edit or delete them here."
+      />
 
       <Table>
         <TableHeader>
@@ -168,7 +170,9 @@ export function CommentsPage({ comments, page, totalPages }: IProps) {
         confirmVariant="destructive"
         handleCancel={() => setDeleting(null)}
         handleConfirm={() => handleDelete(deleting!)}
-      />
+      >
+        <p>Deleted comments stay here, greyed out, but disappear from the site.</p>
+      </ConfirmModal>
     </div>
   );
 }

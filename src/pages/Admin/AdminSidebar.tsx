@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { Badge } from '@/components/ui/badge';
 import {
   Sidebar,
   SidebarContent,
@@ -6,13 +7,17 @@ import {
   SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
-import type { findAdminPage } from './adminSections';
+import { type findAdminPage, ORGANISATIONS_PATH } from './adminSections';
+import { adminLabels } from './labels';
 
-export function AdminSidebar({ section, page }: NonNullable<ReturnType<typeof findAdminPage>>) {
+type IProps = NonNullable<ReturnType<typeof findAdminPage>> & { organisationCount: number };
+
+export function AdminSidebar({ section, page, organisationCount }: IProps) {
   const { setOpenMobile } = useSidebar();
 
   return (
@@ -25,7 +30,7 @@ export function AdminSidebar({ section, page }: NonNullable<ReturnType<typeof fi
           <SidebarGroupContent>
             <nav aria-label={section.label}>
               <SidebarMenu>
-                {section.pages.map(({ label, href }) => (
+                {section.pages.map(({ label, href, isViewOnly }) => (
                   <SidebarMenuItem key={href}>
                     <SidebarMenuButton
                       isActive={href === page.href}
@@ -39,6 +44,15 @@ export function AdminSidebar({ section, page }: NonNullable<ReturnType<typeof fi
                     >
                       <span>{label}</span>
                     </SidebarMenuButton>
+                    {isViewOnly && <SidebarMenuBadge>{adminLabels.viewOnly}</SidebarMenuBadge>}
+                    {href === ORGANISATIONS_PATH && organisationCount > 0 && (
+                      <SidebarMenuBadge>
+                        <Badge variant="warning">
+                          {organisationCount}
+                          <span className="sr-only"> to review</span>
+                        </Badge>
+                      </SidebarMenuBadge>
+                    )}
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>

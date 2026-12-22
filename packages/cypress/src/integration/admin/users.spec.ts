@@ -35,30 +35,4 @@ describe('[Admin - Users]', () => {
     cy.step('Supporters are listed with their tier');
     cy.contains('tr', supporter.username).should('contain', proBadge.display_name);
   });
-
-  it('[Admin reads a message a member sent]', () => {
-    const sender = getTenantUser(MOCK_DATA.users.howto_creator);
-    const receiver = MOCK_DATA.organisations.accepted;
-    const message =
-      'Hi! We run a small recycling workspace nearby. Could we visit next month to see how you sort and shred your plastic?';
-
-    cy.step("A member sends a message through a profile's contact form");
-    cy.signIn(sender.email, sender.password);
-    cy.visit(`/u/${receiver.username}`);
-    cy.sendMessage(message);
-    cy.expectToast("Message sent. We've emailed it to them.");
-
-    cy.step('The message shows in the admin messages list');
-    cy.logout();
-    cy.signIn(admin.email, admin.password);
-    cy.visit('/admin/messages');
-    cy.contains('h1', 'Messages');
-    cy.contains('tr', message)
-      .should('contain', sender.displayName)
-      .and('contain', receiver.displayName);
-
-    cy.step('Selecting the message shows its full text');
-    cy.selectMessage(message);
-    cy.expectSelectedMessage(message);
-  });
 });

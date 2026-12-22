@@ -1,6 +1,7 @@
-import type { AdminNews } from 'oa-shared';
+import type { AdminNews, Moderation } from 'oa-shared';
 import { Link } from 'react-router';
-import { Badge } from '@/components/ui/badge';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
 import {
   Table,
   TableBody,
@@ -19,27 +20,14 @@ interface IProps {
   news: AdminNews[];
 }
 
-function ModerationBadge({ status }: { status: string | null }) {
-  if (!status) {
-    return <span className="text-muted-foreground">—</span>;
-  }
-  const variant =
-    status === 'accepted'
-      ? 'success'
-      : status === 'awaiting-moderation'
-        ? 'warning'
-        : status === 'improvements-needed'
-          ? 'info'
-          : 'destructive';
-  return <Badge variant={variant}>{status}</Badge>;
-}
-
 export function NewsPage({ news }: IProps) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">News</h1>
-      </div>
+      <AdminPageHeader
+        title="News"
+        description="Every news post, with its status, views and poll."
+        isChangedOnLiveSite
+      />
       <Table>
         <TableHeader>
           <TableRow>
@@ -92,7 +80,11 @@ export function NewsPage({ news }: IProps) {
                   )}
                 </TableCell>
                 <TableCell>
-                  <ModerationBadge status={item.moderation} />
+                  {item.moderation ? (
+                    <ModerationBadge status={item.moderation as Moderation} />
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )}
                 </TableCell>
                 <TableCell>{item.isDraft ? 'Yes' : 'No'}</TableCell>
                 <TableCell variant="muted">

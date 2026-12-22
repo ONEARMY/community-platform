@@ -1,7 +1,7 @@
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { MODERATION_BADGE_VARIANTS } from 'src/utils/moderation';
-import { Badge } from '@/components/ui/badge';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
 import { Input } from '@/components/ui/input';
 import { Pagination } from '@/components/ui/pagination';
 import {
@@ -65,7 +65,7 @@ function ProfileName({ profile, fallback }: { profile: AuditProfile | null; fall
 
 function ChangeValue({ value, isOld }: { value: AuditValue; isOld?: boolean }) {
   if (value.status) {
-    return <Badge variant={MODERATION_BADGE_VARIANTS[value.status]}>{value.text}</Badge>;
+    return <ModerationBadge status={value.status} />;
   }
 
   if (!value.text) {
@@ -87,13 +87,10 @@ export function AuditLogPage({ entries, page, totalPages, search, filteredProfil
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-lg font-semibold">Audit log</h1>
-          <p className="text-sm text-muted-foreground">
-            Changes to profile status, feedback, type and roles. Newest first. Times are in UTC.
-          </p>
-        </div>
+      <AdminPageHeader
+        title="Audit log"
+        description="Changes to profile status, feedback, type and roles. Newest first. Times are in UTC."
+      >
         <form role="search" onSubmit={handleSearch}>
           <Input
             key={search}
@@ -105,7 +102,7 @@ export function AuditLogPage({ entries, page, totalPages, search, filteredProfil
             className="w-56"
           />
         </form>
-      </div>
+      </AdminPageHeader>
 
       {filteredProfile && (
         <p className="text-sm">

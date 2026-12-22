@@ -24,6 +24,7 @@ describe('[Ban User]', () => {
       cy.get('[data-cy=BanUserButton]').click();
       cy.get('[data-cy="Confirm.modal: Modal"]').should('be.visible');
       cy.contains('Ban this user?');
+      cy.contains("They'll be locked out of every community, not just this one.");
 
       cy.step('Confirm button should be disabled until checkbox is checked');
       cy.get('[data-cy="Confirm.modal: Confirm"]').should('be.disabled');

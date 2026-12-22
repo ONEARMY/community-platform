@@ -1,12 +1,14 @@
 import { UserRole } from 'oa-shared';
-import type { MiddlewareFunction } from 'react-router';
-import { Outlet, useLocation } from 'react-router';
+import type { LoaderFunctionArgs, MiddlewareFunction } from 'react-router';
+import { Outlet, useLoaderData, useLocation } from 'react-router';
 import { requireRole } from 'src/middleware/requireRole.server';
 import { sessionMiddleware } from 'src/middleware/session.server';
 import { AdminSidebar } from 'src/pages/Admin/AdminSidebar';
 import { findAdminPage } from 'src/pages/Admin/adminSections';
 import Main from 'src/pages/common/Layout/Main';
 import { ForbiddenPage } from 'src/pages/Forbidden/labels';
+import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { ProfileServiceServer } from 'src/services/profileService.server';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -21,7 +23,21 @@ export const middleware: MiddlewareFunction<Response>[] = [
   requireRole(UserRole.ADMIN, ForbiddenPage.ADMIN),
 ];
 
+export async function loader({ request }: LoaderFunctionArgs) {
+  const { client } = createSupabaseServerClient(request);
+
+  const { totalCount } = await new ProfileServiceServer(client).getOrganisationsForModeration({
+    moderation: 'awaiting-moderation',
+    search: null,
+    page: 1,
+    pageSize: 1,
+  });
+
+  return { organisationCount: totalCount };
+}
+
 export default function AdminLayout() {
+  const { organisationCount } = useLoaderData<typeof loader>();
   const { pathname } = useLocation();
   const current = findAdminPage(pathname);
 
@@ -36,7 +52,7 @@ export default function AdminLayout() {
   return (
     <Main style={{ flex: 1 }} ignoreMaxWidth>
       <SidebarProvider className="min-h-0 flex-1">
-        <AdminSidebar {...current} />
+        <AdminSidebar {...current} organisationCount={organisationCount} />
         <SidebarInset className="min-w-0">
           <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
             <SidebarTrigger />

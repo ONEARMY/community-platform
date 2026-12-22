@@ -1,4 +1,5 @@
 import type { Supporter } from 'oa-shared';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import {
   Table,
   TableBody,
@@ -15,9 +16,10 @@ interface IProps {
 export function SupportersPage({ supporters }: IProps) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Supporters</h1>
-      </div>
+      <AdminPageHeader
+        title="Supporters"
+        description="Everyone with a paid membership, with their email and tier."
+      />
 
       <Table>
         <TableHeader>

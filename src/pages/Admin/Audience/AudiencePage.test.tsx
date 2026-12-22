@@ -1,6 +1,8 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { AudienceSummary } from 'oa-shared';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import {
   summaryEverythingOn,
@@ -12,9 +14,16 @@ import { audienceLabels } from './labels';
 
 const { segmentRules } = audienceLabels;
 
+const renderPage = (summary: AudienceSummary) =>
+  render(
+    <MemoryRouter>
+      <AudiencePage summary={summary} />
+    </MemoryRouter>,
+  );
+
 describe('AudiencePage', () => {
   it('shows the segments biggest first, each with its count and share', () => {
-    render(<AudiencePage summary={summaryEverythingOn} />);
+    renderPage(summaryEverythingOn);
 
     const tabs = screen.getAllByRole('tab');
     expect(tabs).toHaveLength(4);
@@ -29,21 +38,17 @@ describe('AudiencePage', () => {
   });
 
   it('shows less than 0.1% for a tiny non-zero share', () => {
-    render(
-      <AudiencePage
-        summary={{
-          ...summaryEverythingOn,
-          total: 1000000,
-          segments: [{ segment: 'core', count: 24 }],
-        }}
-      />,
-    );
+    renderPage({
+      ...summaryEverythingOn,
+      total: 1000000,
+      segments: [{ segment: 'core', count: 24 }],
+    });
 
     expect(screen.getByRole('tab')).toHaveTextContent(audienceLabels.shareUnderTenthPercent);
   });
 
   it('shows the heading, intro and total number of accounts', () => {
-    render(<AudiencePage summary={summaryEverythingOn} />);
+    renderPage(summaryEverythingOn);
 
     expect(screen.getByRole('heading', { name: audienceLabels.title })).toBeInTheDocument();
     expect(screen.getByText(audienceLabels.intro)).toBeInTheDocument();
@@ -55,7 +60,7 @@ describe('AudiencePage', () => {
   });
 
   it('opens Active community first, with its rule', () => {
-    render(<AudiencePage summary={summaryEverythingOn} />);
+    renderPage(summaryEverythingOn);
 
     expect(screen.getByRole('tab', { name: /Active community/ })).toHaveAttribute(
       'aria-selected',
@@ -72,7 +77,7 @@ describe('AudiencePage', () => {
 
   it('numbers the rules in checking order, not tile order', async () => {
     const user = userEvent.setup();
-    render(<AudiencePage summary={summaryEverythingOn} />);
+    renderPage(summaryEverythingOn);
 
     await user.click(screen.getByRole('tab', { name: /Casual community/ }));
     expect(screen.getByText(audienceLabels.rule(4, 4))).toBeInTheDocument();
@@ -88,7 +93,7 @@ describe('AudiencePage', () => {
 
   it('moves between tabs with the arrow keys', async () => {
     const user = userEvent.setup();
-    render(<AudiencePage summary={summaryEverythingOn} />);
+    renderPage(summaryEverythingOn);
 
     screen.getAllByRole('tab')[0].focus();
     await user.keyboard('{ArrowRight}');
@@ -98,7 +103,7 @@ describe('AudiencePage', () => {
 
   it('hides Members, renumbers the rules and drops "Not paying" with no tiers', async () => {
     const user = userEvent.setup();
-    render(<AudiencePage summary={summaryNoMembers} />);
+    renderPage(summaryNoMembers);
 
     expect(screen.getAllByRole('tab')).toHaveLength(3);
     expect(screen.queryByRole('tab', { name: /Members/ })).not.toBeInTheDocument();
@@ -113,7 +118,7 @@ describe('AudiencePage', () => {
 
   it('uses the shorter rules when only the Member profile type exists', async () => {
     const user = userEvent.setup();
-    render(<AudiencePage summary={summarySingleProfileType} />);
+    renderPage(summarySingleProfileType);
 
     expect(
       screen.getByText(audienceLabels.notPaying + segmentRules.active.memberOnly, {
@@ -132,7 +137,7 @@ describe('AudiencePage', () => {
 
   it('uses the shortest rules with no members and one profile type', async () => {
     const user = userEvent.setup();
-    render(<AudiencePage summary={{ ...summaryNoMembers, has_profile_types: false }} />);
+    renderPage({ ...summaryNoMembers, has_profile_types: false });
 
     expect(screen.getByText(segmentRules.active.memberOnly)).toBeInTheDocument();
 
@@ -143,11 +148,7 @@ describe('AudiencePage', () => {
 
   it('shows the same order and rule numbers if the segments arrive unsorted', async () => {
     const user = userEvent.setup();
-    render(
-      <AudiencePage
-        summary={{ ...summaryEverythingOn, segments: [...summaryEverythingOn.segments].reverse() }}
-      />,
-    );
+    renderPage({ ...summaryEverythingOn, segments: [...summaryEverythingOn.segments].reverse() });
 
     expect(screen.getAllByRole('tab')[0]).toHaveTextContent(audienceLabels.segmentNames.casual);
 
@@ -157,7 +158,7 @@ describe('AudiencePage', () => {
   });
 
   it('still shows the heading and footer when there are no segments', () => {
-    render(<AudiencePage summary={{ ...summaryEverythingOn, total: 0, segments: [] }} />);
+    renderPage({ ...summaryEverythingOn, total: 0, segments: [] });
 
     expect(screen.getByRole('heading', { name: audienceLabels.title })).toBeInTheDocument();
     expect(screen.queryAllByRole('tab')).toHaveLength(0);
@@ -165,7 +166,7 @@ describe('AudiencePage', () => {
   });
 
   it('explains what counts as active', () => {
-    render(<AudiencePage summary={summaryEverythingOn} />);
+    renderPage(summaryEverythingOn);
 
     expect(screen.getByRole('heading', { name: audienceLabels.activeHeading })).toBeInTheDocument();
     for (const { title, items } of audienceLabels.activeGroups) {

@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
+import Lock from '@/components/ui/icons/lock.svg?react';
 import {
   Sidebar,
   SidebarContent,
@@ -12,6 +13,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { type findAdminPage, ORGANISATIONS_PATH } from './adminSections';
 import { adminLabels } from './labels';
 
@@ -43,8 +45,18 @@ export function AdminSidebar({ section, page, organisationCount }: IProps) {
                       }
                     >
                       <span>{label}</span>
+                      {isViewOnly && (
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={<span />}
+                            className="ml-auto text-muted-foreground"
+                          >
+                            <Lock role="img" aria-label={adminLabels.viewOnly} />
+                          </TooltipTrigger>
+                          <TooltipContent side="right">{adminLabels.viewOnly}</TooltipContent>
+                        </Tooltip>
+                      )}
                     </SidebarMenuButton>
-                    {isViewOnly && <SidebarMenuBadge>{adminLabels.viewOnly}</SidebarMenuBadge>}
                     {href === ORGANISATIONS_PATH && organisationCount > 0 && (
                       <SidebarMenuBadge>
                         <Badge variant="warning">

@@ -91,7 +91,7 @@ export default function EmailUnfollow() {
                   ? 'You will no longer get notifications for replies in this thread.'
                   : 'You will no longer get notifications for this item.'}
               </p>
-              <Link to="/" className="underline">
+              <Link to="/" reloadDocument className="underline">
                 Back to the community
               </Link>
             </>

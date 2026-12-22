@@ -179,7 +179,12 @@ describe('createNotificationsNewComment on news', () => {
 
   const comment = (parent_id: number | null) => new DBComment({
     id: 20,
+    created_at: '2026-01-01T00:00:00+00:00',
+    modified_at: null,
+    deleted: false,
+    comment: 'A news discussion comment',
     source_id: 99,
+    source_id_legacy: null,
     source_type: 'news',
     created_by: 1,
     parent_id,

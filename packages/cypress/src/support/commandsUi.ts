@@ -48,6 +48,7 @@ declare global {
       editDiscussionItem(element: string, oldComment: string, updatedNewComment: string): Chainable<void>;
       signIn(email: string, password: string): Chainable<void>;
       fillSignInForm(email: string, password: string): Chainable<void>;
+      submitLogInForm(email: string, password: string): Chainable<void>;
       logout(): Chainable<void>;
       fillSignupForm(email: string, password: string): Chainable<void>;
       fillIntroTitle(intro: string): Chainable<void>;
@@ -84,6 +85,9 @@ declare global {
       expectFocusChoice(displayName: string): Chainable<void>;
       expectThemeColour(variable: string, colour: string): Chainable<void>;
       expectNewsMemberCta(text: string): Chainable<void>;
+      expectNoNewsMemberCta(): Chainable<void>;
+      clickNewsCtaLogIn(): Chainable<void>;
+      expectCommentsInView(): Chainable<void>;
       setSettingVisitorPolicy(policyText: string, details?: string): Chainable<void>;
       clearSettingVisitorPolicy(): Chainable<void>;
       setSettingBasicUserInfo(info: IInfo): Chainable<void>;
@@ -197,10 +201,16 @@ Cypress.Commands.add('fillSignupForm', (email: string, password: string) => {
 Cypress.Commands.add('fillSignInForm', (email: string, password: string) => {
   cy.log('Fill in sign in form');
   cy.visit('/sign-in');
-  cy.get('input[name="cf-turnstile-token"]').should('not.have.value', '');
-  cy.get('[data-cy=email]').clear().type(email);
-  cy.get('[data-cy=password]').clear().type(password);
-  cy.get('[data-cy=submit]').should('be.enabled').click();
+  cy.submitLogInForm(email, password);
+});
+
+Cypress.Commands.add('submitLogInForm', (email: string, password: string) => {
+  Cypress.log({ displayName: 'submitLogInForm', message: `Log in as ${email}` });
+
+  cy.get('input[name="cf-turnstile-token"]', { log: false }).should('not.have.value', '');
+  cy.get('[data-cy=email]', { log: false }).clear({ log: false }).type(email, { log: false });
+  cy.get('[data-cy=password]', { log: false }).clear({ log: false }).type(password, { log: false });
+  cy.get('[data-cy=submit]', { log: false }).should('be.enabled').click({ log: false });
 });
 
 const signInLandingPaths = new Map<string, string>();
@@ -420,6 +430,30 @@ Cypress.Commands.add('expectNewsMemberCta', (text: string) => {
   Cypress.log({ displayName: 'expectNewsMemberCta', message: `Expect the members-only call to action: ${text}` });
 
   cy.get('[data-cy=news-member-cta]', { log: false }).should('contain', text);
+});
+
+Cypress.Commands.add('expectNoNewsMemberCta', () => {
+  Cypress.log({ displayName: 'expectNoNewsMemberCta', message: 'Expect no members-only call to action' });
+
+  cy.get('[data-cy=news-member-cta]', { log: false }).should('not.exist');
+});
+
+Cypress.Commands.add('clickNewsCtaLogIn', () => {
+  Cypress.log({ displayName: 'clickNewsCtaLogIn', message: 'Click log in on the call to action' });
+
+  cy.get('[data-cy=news-cta-log-in]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('expectCommentsInView', () => {
+  Cypress.log({ displayName: 'expectCommentsInView', message: 'Expect the page to be scrolled to the comments' });
+
+  cy.get('#discussion', { log: false }).should(($comments) => {
+    const { top, bottom } = $comments[0].getBoundingClientRect();
+    const { innerHeight } = $comments[0].ownerDocument.defaultView;
+
+    expect(top, 'top of the comments').to.be.lessThan(innerHeight);
+    expect(bottom, 'bottom of the comments').to.be.greaterThan(0);
+  });
 });
 
 Cypress.Commands.add('editDiscussionItem', (element, oldComment, updatedNewComment) => {

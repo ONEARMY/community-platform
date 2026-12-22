@@ -159,6 +159,8 @@ describe('News', () => {
         actionLabel: 'Become a member',
         actionUrl: '/support',
         helpLink: '/academy',
+        isLoggedIn: true,
+        isFromEmail: false,
       };
 
       let wrapper;

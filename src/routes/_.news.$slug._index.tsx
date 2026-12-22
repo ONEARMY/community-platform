@@ -62,7 +62,11 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   if (access?.cta_badge_id) {
     const news = await loadNews(client, lockNews(dbNews, access.cta_badge_id));
-    const cta = await getNewsCta(client, tenantSettings, access.cta_badge_id);
+    const cta: NewsCta = {
+      ...(await getCtaContent(client, tenantSettings, access.cta_badge_id)),
+      isLoggedIn: !!claims.data?.claims,
+      isFromEmail: isFromNotificationEmail(request),
+    };
     return data({ news, tenantSettings, cta }, { headers });
   }
 
@@ -85,11 +89,19 @@ function lockNews(dbNews: DBNews, ctaBadgeId: number): DBNews {
   };
 }
 
-async function getNewsCta(
+function isFromNotificationEmail(request: Request) {
+  const { searchParams } = new URL(request.url);
+
+  return (
+    searchParams.get('utm_source') === 'notification' && searchParams.get('utm_medium') === 'email'
+  );
+}
+
+async function getCtaContent(
   client: SupabaseClient<Database>,
   tenantSettings: TenantSettings,
   badgeId: number,
-): Promise<NewsCta> {
+): Promise<Omit<NewsCta, 'isLoggedIn' | 'isFromEmail'>> {
   const badges = await new ProfileBadgeServiceServer(client).getAll();
   const badge = badges.find((x) => x.id === badgeId);
 

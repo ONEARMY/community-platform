@@ -1,4 +1,4 @@
-import { Button, FieldInput } from 'oa-components';
+import { FieldInput } from 'oa-components';
 import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { Form } from 'react-final-form';
 import { PasswordField } from 'src/common/Form/PasswordField';
@@ -7,6 +7,7 @@ import { AccordionContent, AccordionItem, AccordionTrigger } from 'src/component
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
 import { buttons, fields } from 'src/pages/UserSettings/labels';
 import { Flex } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { accountService } from '../../services/account.service';
 
 interface IFormValues {
@@ -96,9 +97,7 @@ export const ChangePasswordForm = () => {
                     form={formId}
                     onClick={handleSubmit}
                     type="submit"
-                    sx={{
-                      alignSelf: 'flex-start',
-                    }}
+                    className="self-start"
                   >
                     {buttons.submitNewPassword}
                   </Button>

@@ -18,6 +18,9 @@ const mapDetails = {
 };
 
 const settings_member_new = getTenantUser(MOCK_DATA.users.settings_member_new);
+const linkedSupporter = getTenantUser(MOCK_DATA.users.linked_supporter);
+const newMember = getTenantUser(MOCK_DATA.users.new_member);
+const member = getTenantUser(MOCK_DATA.users.member_one);
 
 describe('[Settings]', () => {
   beforeEach(() => {
@@ -53,8 +56,7 @@ describe('[Settings]', () => {
     cy.step('Incomplete profile banner visible when logged out');
     cy.get('[data-cy=notificationBanner]').should('not.exist');
 
-    const user = generateNewUserDetails();
-    cy.signUpNewUser(user);
+    cy.signIn(newMember.email, newMember.password);
 
     cy.step('Without username, Profile menu directs to settings');
     cy.clickMenuItem(UserMenuItem.Profile);
@@ -79,7 +81,7 @@ describe('[Settings]', () => {
     cy.get('[data-cy=CompleteProfileHeader]').should('be.visible');
 
     cy.step('Can set the required fields');
-    cy.get('[data-cy=username]').clear().type(user.username);
+    cy.get('[data-cy=username]').clear().type(newMember.username);
     cy.setSettingBasicUserInfo({
       displayName,
       country,
@@ -108,9 +110,9 @@ describe('[Settings]', () => {
     cy.get('[data-cy="header-avatar"]').should('have.attr', 'src').and('include', userImage);
 
     cy.step('Updated settings display on profile');
-    cy.visit(`u/${user.username}`);
+    cy.visit(`u/${newMember.username}`);
     cy.get('[data-cy=emptyProfileMessage]').should('not.exist');
-    cy.contains(user.username);
+    cy.contains(newMember.username);
     cy.contains(displayName);
     cy.contains(description);
     cy.contains(tag[0]);
@@ -196,7 +198,7 @@ describe('[Settings]', () => {
 });
 
 it('Notifications', () => {
-  cy.signUpNewUser();
+  cy.signIn(member.email, member.password);
 
   cy.step('Notification setting not shown when messaging off');
   // TODO: mock no_messaging true
@@ -332,5 +334,34 @@ describe('[Account subscription]', () => {
     cy.get('[data-cy=manage-subscription]')
       .should('contain', 'Manage subscription')
       .and('not.be.disabled');
+  });
+});
+
+describe('[Supporter membership]', () => {
+  it('[Supporter can plan a pause, keep their membership and manage it]', () => {
+    cy.signIn(linkedSupporter.email, linkedSupporter.password);
+    cy.visit('/settings/account');
+
+    cy.step('Their membership shows as active');
+    cy.contains('h2', 'Your supporter membership');
+    cy.contains('Active');
+
+    cy.step('Pausing asks first and then plans the pause for their renewal date');
+    cy.get('[data-cy=pause-membership]').click();
+    cy.contains('[data-slot=confirm-modal]', 'Pause your membership?')
+      .contains('button', 'Pause membership')
+      .click();
+    cy.contains('Pause planned. Thanks for your support so far.');
+    cy.contains('Pauses on');
+
+    cy.step('Keeping their membership cancels the planned pause');
+    cy.get('[data-cy=keep-membership]').click();
+    cy.contains('Pause cancelled. Your membership stays active.');
+    cy.contains('Active');
+    cy.get('[data-cy=pause-membership]').should('exist');
+
+    cy.step('Manage subscription opens the billing portal');
+    cy.get('[data-cy=manage-subscription]').click();
+    cy.location('pathname').should('eq', '/setup-email-preferences');
   });
 });

@@ -68,6 +68,11 @@ export default defineConfig({
           );
         },
 
+        async 'passwordResetToken'(email: string) {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          return await supabaseService.getPasswordResetToken(email);
+        },
+
         async 'countListedItems'(table: 'projects' | 'questions' | 'research') {
           const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
           return await supabaseService.countListedItems(table);
@@ -131,6 +136,9 @@ export default defineConfig({
               'projects',
               'categories',
               'tags',
+              'stripe_customers',
+              'stripe_subscriptions',
+              'stripe_badge_products',
               'stripe_tier_config',
               'profile_badges',
               'profile_tags',
@@ -140,6 +148,7 @@ export default defineConfig({
               'poll_options',
               'polls',
               'organisation_applications',
+              'new_member_checklist',
               'profiles',
             ],
             tenantId,

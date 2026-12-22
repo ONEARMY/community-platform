@@ -1,4 +1,4 @@
-import { Button, Pagination } from 'oa-components';
+import { Button } from 'oa-components';
 import type { Project, Remake } from 'oa-shared';
 import { useContext, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -11,6 +11,7 @@ import { remakeService } from 'src/services/remakeService';
 import { buildStatisticsLabel } from 'src/utils/helpers';
 import { Box, Flex, Image, Text } from 'theme-ui';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
+import { Pagination } from '@/components/ui/pagination';
 import { REMAKES_PER_PAGE } from './constants';
 import { useRemakes } from './hooks/useRemakes';
 import { RemakeCard } from './RemakeCard';
@@ -211,9 +212,7 @@ export const RemakesSection = ({ project, onRemakeCountChange }: IProps) => {
       )}
 
       {showRemakesGrid && totalPages > 1 && (
-        <Flex sx={{ justifyContent: 'center' }}>
-          <Pagination page={currentPage} totalPages={totalPages} onPageChange={setPage} />
-        </Flex>
+        <Pagination page={currentPage} totalPages={totalPages} onPageChange={setPage} />
       )}
 
       {viewIndex !== null && (

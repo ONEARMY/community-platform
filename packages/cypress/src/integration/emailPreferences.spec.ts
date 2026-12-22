@@ -17,9 +17,10 @@ describe('[Email preferences]', () => {
     cy.contains("This link doesn't work. It may be broken or out of date.");
     cy.contains('Open the link in your email again. If the problem continues, contact us at');
 
-    cy.step('New members get comment, reply and research emails, but no news');
+    cy.step('New members get big news updates, and comment, reply and research emails');
     cy.get('@code').then((code) => cy.visit(`/email-preferences?code=${code}`));
-    cy.expectNotificationOff('News updates');
+    cy.expectNotificationOn('News updates');
+    cy.expectNewsFrequency('Big updates');
     cy.expectNotificationOn('New comments');
     cy.expectNotificationOn('New replies');
     cy.expectNotificationOn('Research updates');
@@ -27,8 +28,6 @@ describe('[Email preferences]', () => {
 
     cy.step('Member turns off replies and asks for every news email');
     cy.toggleNotification('New replies');
-    cy.toggleNotification('News updates');
-    cy.expectNewsFrequency('Big updates');
     cy.chooseNewsFrequency('Keep me close');
     cy.contains('button', 'Update preferences').click();
     cy.expectToast("Preferences saved. We'll email you based on these.");

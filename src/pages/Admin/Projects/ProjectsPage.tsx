@@ -1,8 +1,8 @@
 import type { AdminProject } from 'oa-shared';
 import { DifficultyLevelRecord } from 'oa-shared';
 import { Link } from 'react-router';
-import { AdminPagination } from 'src/pages/Admin/AdminPagination';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
   TableBody,
@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { usePageHref } from '@/hooks/use-page-href';
 
 const PUBLISHED_AT_FORMAT = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium',
@@ -25,6 +26,8 @@ interface IProps {
 }
 
 export function ProjectsPage({ projects, page, totalPages, totalCount }: IProps) {
+  const getPageHref = usePageHref();
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
@@ -99,7 +102,7 @@ export function ProjectsPage({ projects, page, totalPages, totalCount }: IProps)
         </TableBody>
       </Table>
 
-      <AdminPagination page={page} totalPages={totalPages} />
+      <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
     </div>
   );
 }

@@ -1,3 +1,8 @@
+import { MOCK_DATA } from '../data';
+import { getTenantUser } from '../utils/TestUtils';
+
+const badgeHolder = getTenantUser(MOCK_DATA.users.subscriber);
+
 describe('[Notifications]', () => {
   it('email preferences can be set', () => {
     cy.signUpCompletedUser();
@@ -29,5 +34,29 @@ describe('[Notifications]', () => {
     cy.get('[data-cy=messages-link]').contains('Start receiving messages');
   });
 
-  // To do: Set up test with a badger account to see/set the news notification setting 
+  it('a badge holder can change their news setting', () => {
+    cy.signIn(badgeHolder.email, badgeHolder.password);
+    cy.visit('/settings/notifications');
+
+    cy.step('Badge holder who never chose is on big updates');
+    cy.expectNotificationOn('News updates');
+    cy.expectNewsFrequency('Big updates');
+
+    cy.step('Badge holder asks for every news email');
+    cy.chooseNewsFrequency('Keep me close');
+    cy.get('[data-cy=save-notifications-preferences]').click();
+    cy.expectToast("Preferences saved. We'll email you based on these.");
+
+    cy.step('The setting is kept after a reload');
+    cy.reload();
+    cy.expectNotificationOn('News updates');
+    cy.expectNewsFrequency('Keep me close');
+
+    cy.step('Badge holder turns news emails off again');
+    cy.toggleNotification('News updates');
+    cy.get('[data-cy=save-notifications-preferences]').click();
+    cy.expectToast("Preferences saved. We'll email you based on these.");
+    cy.reload();
+    cy.expectNotificationOff('News updates');
+  });
 });

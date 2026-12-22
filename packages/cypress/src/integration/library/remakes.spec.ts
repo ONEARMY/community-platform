@@ -1,5 +1,5 @@
 import { MOCK_DATA } from '../../data';
-import { generateNewUserDetails } from '../../utils/TestUtils';
+import { getTenantUser } from '../../utils/TestUtils';
 
 describe('[Library.Remakes]', () => {
   it('shows the remakes empty state on a project page', () => {
@@ -21,14 +21,14 @@ describe('[Library.Remakes]', () => {
   });
 
   it('allows authenticated users to add, edit and delete a remake', () => {
-    const user = generateNewUserDetails();
+    const user = getTenantUser(MOCK_DATA.users.member_one);
     const project = MOCK_DATA.projects[2];
     const projectPath = `/library/${project.slug}`;
 
     const description = `Made this at our local workshop. ${user.username}`;
     const updatedDescription = `Made this at our local workshop, second attempt. ${user.username}`;
 
-    cy.signUpCompletedUser(user);
+    cy.signIn(user.email, user.password);
     cy.visit(projectPath);
 
     cy.step('Cannot publish a remake without an image');

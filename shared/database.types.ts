@@ -3,6 +3,41 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      ambassador_codes: {
+        Row: {
+          active: boolean;
+          code: string;
+          created_at: string;
+          id: number;
+          profile_id: number;
+          tenant_id: string;
+        };
+        Insert: {
+          active?: boolean;
+          code: string;
+          created_at?: string;
+          id?: number;
+          profile_id: number;
+          tenant_id: string;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          created_at?: string;
+          id?: number;
+          profile_id?: number;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ambassador_codes_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       audience_snapshots: {
         Row: {
           created_at: string;
@@ -321,6 +356,38 @@ export type Database = {
           {
             foreignKeyName: 'messages_sender_fkey';
             columns: ['sender_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      new_member_checklist: {
+        Row: {
+          created_at: string;
+          id: number;
+          profile_id: number;
+          step: string;
+          tenant_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: number;
+          profile_id: number;
+          step: string;
+          tenant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: number;
+          profile_id?: number;
+          step?: string;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'new_member_checklist_profile_id_fkey';
+            columns: ['profile_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -2262,7 +2329,7 @@ export type Database = {
       read_secret: { Args: { secret_name: string }; Returns: string };
     };
     Enums: {
-      content_reach: 'all' | 'important';
+      content_reach: 'all' | 'important' | 'none';
       content_types: 'questions' | 'projects' | 'research' | 'news' | 'comments';
       notification_action_types: 'newComment' | 'newContent' | 'newReply' | 'newNews';
       notification_content_types:
@@ -2411,7 +2478,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      content_reach: ['all', 'important'],
+      content_reach: ['all', 'important', 'none'],
       content_types: ['questions', 'projects', 'research', 'news', 'comments'],
       notification_action_types: ['newComment', 'newContent', 'newReply', 'newNews'],
       notification_content_types: [

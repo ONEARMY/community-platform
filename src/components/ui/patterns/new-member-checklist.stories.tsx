@@ -1,33 +1,57 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { useStorybookTenant } from '../../../../.storybook/tenants';
 import { Button } from '../button';
 import { Card, CardContent, CardHeader } from '../card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../collapsible';
+import { DownloadAppModal } from '../download-app-modal';
+import ArrowFullRight from '../icons/arrow-full-right.svg?react';
 import Check from '../icons/check.svg?react';
+import Checklist from '../icons/checklist.svg?react';
 import ChevronDown from '../icons/chevron-down.svg?react';
-import ChevronRight from '../icons/chevron-right.svg?react';
 import ChevronUp from '../icons/chevron-up.svg?react';
 
 type NewMemberChecklistProps = {
   isProfileComplete: boolean;
+  isAppDownloaded: boolean;
 };
 
 const rowClassName = 'flex items-center gap-3 py-2';
 const markerClassName =
   'flex size-6 shrink-0 items-center justify-center rounded-full bg-softblue text-xs';
 
-const getSteps = (isProfileComplete: boolean) => [
+const getSteps = ({ isProfileComplete, isAppDownloaded }: NewMemberChecklistProps) => [
   { label: 'Create your account', isComplete: true },
-  { label: 'Complete your profile', isComplete: isProfileComplete },
+  { label: 'Complete your profile', href: '#settings', isComplete: isProfileComplete },
+  { label: 'Download the app', isComplete: isAppDownloaded },
 ];
 
-function NewMemberChecklist({ isProfileComplete }: NewMemberChecklistProps) {
+function StepContent({ label, number }: { label: string; number: number }) {
+  return (
+    <>
+      <span className={markerClassName} aria-hidden="true">
+        {number}
+      </span>
+      <span className="flex-1">{label}</span>
+      <ArrowFullRight className="size-4 text-muted-foreground" aria-hidden="true" />
+    </>
+  );
+}
+
+function NewMemberChecklist(props: NewMemberChecklistProps) {
   const [isOpen, setIsOpen] = useState(true);
-  const steps = getSteps(isProfileComplete);
+  const [isDownloadAppOpen, setIsDownloadAppOpen] = useState(false);
+  const [isAppDownloaded, setIsAppDownloaded] = useState(props.isAppDownloaded);
+  const tenant = useStorybookTenant();
+  const steps = getSteps({ ...props, isAppDownloaded });
   const nextStep = steps.find((step) => !step.isComplete);
   const progress = Math.round(
     (steps.filter((step) => step.isComplete).length / steps.length) * 100,
   );
+
+  if (!nextStep) {
+    return null;
+  }
 
   return (
     <Card variant="outline" className="max-w-130 overflow-hidden">
@@ -64,18 +88,24 @@ function NewMemberChecklist({ isProfileComplete }: NewMemberChecklistProps) {
                   </li>
                 ) : (
                   <li key={step.label}>
-                    <a href="#settings" className={`${rowClassName} hover:underline`}>
-                      <span className={markerClassName} aria-hidden="true">
-                        {index + 1}
-                      </span>
-                      <span className="flex-1">{step.label}</span>
-                      <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
-                    </a>
+                    {step.href ? (
+                      <a href={step.href} className={`${rowClassName} hover:underline`}>
+                        <StepContent label={step.label} number={index + 1} />
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setIsDownloadAppOpen(true)}
+                        className={`${rowClassName} w-full cursor-pointer text-left hover:underline`}
+                      >
+                        <StepContent label={step.label} number={index + 1} />
+                      </button>
+                    )}
                   </li>
                 ),
               )}
             </ol>
-            {!nextStep && (
+            {props.isProfileComplete && (
               <Button variant="secondary" className="mt-2 w-full">
                 <Check />
                 I'm all set up
@@ -94,13 +124,25 @@ function NewMemberChecklist({ isProfileComplete }: NewMemberChecklistProps) {
           <div className="h-full bg-green" style={{ width: `${progress}%` }} />
         </div>
       </Collapsible>
+
+      <DownloadAppModal
+        open={isDownloadAppOpen}
+        onOpenChange={setIsDownloadAppOpen}
+        siteName={tenant.name}
+        iconUrl={tenant.appIcon}
+        onDone={() => setIsAppDownloaded(true)}
+      />
     </Card>
   );
 }
 
-function UserMenuEntry({ isProfileComplete }: NewMemberChecklistProps) {
-  const steps = getSteps(isProfileComplete);
+function UserMenuEntry(props: NewMemberChecklistProps) {
+  const steps = getSteps(props);
   const completedCount = steps.filter((step) => step.isComplete).length;
+
+  if (completedCount === steps.length) {
+    return null;
+  }
 
   return (
     <div className="w-70 rounded-lg border bg-white p-2 shadow-md">
@@ -110,7 +152,7 @@ function UserMenuEntry({ isProfileComplete }: NewMemberChecklistProps) {
       >
         <span className="flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 font-bold">
-            <Check className="size-5" aria-hidden="true" />
+            <Checklist className="size-5" aria-hidden="true" />
             Get started
           </span>
           <span className="text-xs text-muted-foreground">
@@ -131,12 +173,12 @@ function UserMenuEntry({ isProfileComplete }: NewMemberChecklistProps) {
 const meta = {
   title: 'Patterns/NewMemberChecklist',
   component: NewMemberChecklist,
-  args: { isProfileComplete: false },
+  args: { isProfileComplete: false, isAppDownloaded: false },
   parameters: {
     docs: {
       description: {
         component:
-          'Shows a new member what to do next, with their progress. It sits beside the news list, and above it on small screens. Its steps can be hidden, and once every step is done the member can dismiss it. The "Get started" entry at the top of the user menu shows the same progress and brings the checklist back. Mirrors `NewMemberChecklist` and `NewMemberChecklistMenuItem` in `src/pages/News`. Built from Card, Collapsible and Button. The rest of the user menu is left out: it still comes from `theme-ui` and `oa-components`.',
+          'Shows a new member what to do next, with their progress. It sits beside the news list, and above it on small screens. Its steps can be hidden. Some steps are optional: once the required ones are done the member can dismiss it, and once every step is done it goes away by itself. The "Get started" entry at the top of the user menu shows the same progress and links to the checklist, until it is dismissed or done. The download step opens DownloadAppModal, and ticks off when the member says they downloaded it. Mirrors `NewMemberChecklist` and `NewMemberChecklistMenuItem` in `src/pages/News`. Built from Card, Collapsible and Button. The rest of the user menu is left out: it still comes from `theme-ui` and `oa-components`.',
       },
     },
   },

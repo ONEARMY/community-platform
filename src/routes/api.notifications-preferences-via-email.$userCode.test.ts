@@ -143,14 +143,64 @@ describe('notifications preferences via email', () => {
       );
     });
 
-    it('unsubscribes in one click from a mail client', async () => {
+    it('unsubscribes in one click from a mail client, keeping the other settings', async () => {
+      const { notifications_preferences } = setup(profile, {
+        comments: false,
+        replies: false,
+        research_updates: true,
+        content_reach: 'all',
+      });
+
+      const res = await postPreferences(code, { 'List-Unsubscribe': 'One-Click' });
+
+      expect(res.status).toBe(200);
+      expect(notifications_preferences.upsert).toHaveBeenCalledWith(
+        {
+          comments: false,
+          replies: false,
+          research_updates: true,
+          content_reach: 'all',
+          is_unsubscribed: true,
+          user_id: profile.id,
+          tenant_id: 'test-tenant',
+        },
+        { onConflict: 'user_id' },
+      );
+    });
+
+    it('unsubscribes in one click with the defaults when nothing is saved yet', async () => {
       const { notifications_preferences } = setup(profile);
 
       const res = await postPreferences(code, { 'List-Unsubscribe': 'One-Click' });
 
       expect(res.status).toBe(200);
       expect(notifications_preferences.upsert).toHaveBeenCalledWith(
-        expect.objectContaining({ is_unsubscribed: true, user_id: profile.id }),
+        {
+          comments: true,
+          replies: true,
+          research_updates: true,
+          content_reach: null,
+          is_unsubscribed: true,
+          user_id: profile.id,
+          tenant_id: 'test-tenant',
+        },
+        { onConflict: 'user_id' },
+      );
+    });
+
+    it('saves No emails as none', async () => {
+      const { notifications_preferences } = setup(profile);
+
+      await postPreferences(code, {
+        comments: 'true',
+        replies: 'true',
+        researchUpdates: 'true',
+        isUnsubscribed: 'false',
+        contentReach: 'none',
+      });
+
+      expect(notifications_preferences.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({ content_reach: 'none' }),
         { onConflict: 'user_id' },
       );
     });

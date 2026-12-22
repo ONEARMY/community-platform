@@ -17,6 +17,7 @@ type SeedData = {
 };
 
 export class SupabaseTestsService {
+  private static seededAuthIds = new Set<string>();
   private client: SupabaseClient<any, 'public', 'public', any, any>;
   private adminClient: SupabaseClient<any, 'public', 'public', any, any>;
   private tenantId: string;
@@ -56,11 +57,15 @@ export class SupabaseTestsService {
     }
 
     const toDelete = new Set<string>(
-      [...profiles.data, ...applications.data].map((row) => row.auth_id).filter(Boolean),
+      [
+        ...SupabaseTestsService.seededAuthIds,
+        ...[...profiles.data, ...applications.data].map((row) => row.auth_id),
+      ].filter(Boolean),
     );
 
     console.log(`Deleting ${toDelete.size} auth users for tenant ${this.tenantId}`);
     await Promise.all([...toDelete].map((id) => this.adminClient.auth.admin.deleteUser(id)));
+    SupabaseTestsService.seededAuthIds.clear();
   }
 
   async countListedItems(table: 'projects' | 'questions' | 'research') {
@@ -173,6 +178,16 @@ export class SupabaseTestsService {
     }
 
     return data;
+  }
+
+  async getPasswordResetToken(email: string) {
+    const { data, error } = await this.adminClient.auth.admin.generateLink({
+      type: 'recovery',
+      email,
+    });
+    if (error) throw new Error(`Creating a password reset link failed: ${error.message}`);
+
+    return data.properties.hashed_token;
   }
 
   async seedResearch(profiles: DBProfile[], tagsData) {
@@ -541,6 +556,14 @@ export class SupabaseTestsService {
           tenant_id: this.tenantId,
         },
       ],
+      stripe_badge_products: [
+        {
+          stripe_product_id: `prod_test_${this.tenantId}`,
+          name: 'Test tier',
+          badge_id: proBadge.id,
+          tenant_id: this.tenantId,
+        },
+      ],
     });
   }
 
@@ -563,7 +586,7 @@ export class SupabaseTestsService {
       password: user['password'],
     }));
 
-    const profiles: DBProfile[] = await Promise.all(
+    const profiles: (DBProfile | null)[] = await Promise.all(
       accounts.map((account) => {
         const profileType = profileTypes.find((t) => t.name === account.profileType) || profileTypes[0];
         return this.createAuthAndProfile(
@@ -576,7 +599,7 @@ export class SupabaseTestsService {
       }),
     );
 
-    return { profiles };
+    return { profiles: profiles.filter(Boolean) };
   }
 
   async createAuthAndProfile(user, profileBadgeId, profilTagIds, profileTypeId, profileImages) {
@@ -584,6 +607,7 @@ export class SupabaseTestsService {
       email: user.email,
       password: user.password,
       email_confirm: true,
+      app_metadata: user.appMetadata,
     });
 
     let authId: string;
@@ -616,7 +640,13 @@ export class SupabaseTestsService {
       authId = authUser.data.user.id;
     }
 
-    return await this.createProfile(
+    SupabaseTestsService.seededAuthIds.add(authId);
+
+    if (user.withoutProfile) {
+      return null;
+    }
+
+    const profile = await this.createProfile(
       user,
       authId,
       profileBadgeId,
@@ -624,6 +654,19 @@ export class SupabaseTestsService {
       profileTypeId,
       profileImages,
     );
+
+    if (user.stripeCustomer) {
+      await this.seedDatabase({
+        stripe_customers: [
+          { auth_id: authId, stripe_customer_id: `cus_test_${user.email}`, tenant_id: this.tenantId },
+        ],
+        profile_badges_relations: [
+          { profile_id: profile.id, profile_badge_id: profileBadgeId, tenant_id: this.tenantId },
+        ],
+      });
+    }
+
+    return profile;
   }
 
   async createProfile(

@@ -1,16 +1,20 @@
 import '@testing-library/jest-dom/vitest';
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { FactoryUser } from 'src/test/factories/User';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { checklist } from './labels';
-import { NewMemberChecklist } from './NewMemberChecklist';
 import { NewMemberChecklistMenuItem } from './NewMemberChecklistMenuItem';
+import { resetNewMemberChecklist } from './useNewMemberChecklist';
 
 const mocks = vi.hoisted(() => ({
   profile: undefined as unknown,
   isComplete: false as boolean | null,
+  service: { get: vi.fn(), complete: vi.fn() },
+}));
+
+vi.mock('src/services/newMemberChecklistService', () => ({
+  newMemberChecklistService: mocks.service,
 }));
 
 vi.mock('src/stores/Profile/profile.store', () => ({
@@ -24,12 +28,7 @@ const renderMenuItem = (onClose = vi.fn()) => {
   const router = createMemoryRouter([
     {
       path: '*',
-      element: (
-        <>
-          <NewMemberChecklistMenuItem onClose={onClose} />
-          <NewMemberChecklist />
-        </>
-      ),
+      element: <NewMemberChecklistMenuItem onClose={onClose} />,
     },
   ]);
   return render(<RouterProvider router={router} />);
@@ -37,9 +36,15 @@ const renderMenuItem = (onClose = vi.fn()) => {
 
 describe('NewMemberChecklistMenuItem', () => {
   beforeEach(() => {
-    localStorage.clear();
+    vi.clearAllMocks();
+    resetNewMemberChecklist();
     mocks.profile = FactoryUser({ id: 7 });
     mocks.isComplete = false;
+    mocks.service.get.mockResolvedValue([]);
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: false })),
+    );
   });
 
   it('is hidden for logged out visitors', () => {
@@ -57,31 +62,45 @@ describe('NewMemberChecklistMenuItem', () => {
     expect(queryByText('Get started')).not.toBeInTheDocument();
   });
 
-  it('shows progress and links to the news page', () => {
-    const { getByRole, getByText } = renderMenuItem();
+  it('shows progress and links to the news page', async () => {
+    const { findByText, getByRole } = renderMenuItem();
 
-    expect(getByText('1 of 2 done')).toBeInTheDocument();
+    expect(await findByText('1 of 3 done')).toBeInTheDocument();
     expect(getByRole('link', { name: /Get started/ })).toHaveAttribute('href', '/news');
   });
 
-  it('shows all steps done once the profile is complete', () => {
+  it('counts the profile step once it is complete', async () => {
     mocks.isComplete = true;
-    const { getByText } = renderMenuItem();
+    const { findByText } = renderMenuItem();
 
-    expect(getByText('2 of 2 done')).toBeInTheDocument();
+    expect(await findByText('2 of 3 done')).toBeInTheDocument();
   });
 
-  it('brings back a dismissed checklist and closes the menu', () => {
-    localStorage.setItem('newMemberChecklistDismissed_7', 'true');
+  it('is hidden once every step is done', async () => {
+    mocks.isComplete = true;
+    mocks.service.get.mockResolvedValue(['download_app']);
+    const { queryByText } = renderMenuItem();
+
+    await waitFor(() => expect(mocks.service.get).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(queryByText('Get started')).not.toBeInTheDocument();
+  });
+
+  it('is hidden once the checklist is marked complete', async () => {
+    mocks.service.get.mockResolvedValue(['dismissed']);
+    const { queryByText } = renderMenuItem();
+
+    await waitFor(() => expect(mocks.service.get).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(queryByText('Get started')).not.toBeInTheDocument();
+  });
+
+  it('closes the menu when clicked', async () => {
     const onClose = vi.fn();
-    const { getByText, queryByText } = renderMenuItem(onClose);
+    const { findByText } = renderMenuItem(onClose);
 
-    expect(queryByText(checklist.title)).not.toBeInTheDocument();
+    fireEvent.click(await findByText('Get started'));
 
-    fireEvent.click(getByText('Get started'));
-
-    expect(getByText(checklist.title)).toBeInTheDocument();
-    expect(localStorage.getItem('newMemberChecklistDismissed_7')).toBeNull();
     expect(onClose).toHaveBeenCalled();
   });
 });

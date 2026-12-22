@@ -66,6 +66,15 @@ declare global {
       selectCard(label: string, selector?: string): Chainable<void>;
       selectByValue(value: string, selector: string): Chainable<void>;
       sendMessage(message: string): Chainable<void>;
+      visitWithUsefulVote(path: string): Chainable<void>;
+      clickUseful(): Chainable<void>;
+      clickUsefulLoggedOut(): Chainable<void>;
+      usefulCount(): Chainable<number>;
+      expectUsefulCount(count: number): Chainable<void>;
+      expectLoginWithReturnTo(path: string): Chainable<void>;
+      clickDelete(contentType: 'Project' | 'Research'): Chainable<void>;
+      cancelConfirmModal(): Chainable<void>;
+      fillNewPasswordForm(password: string, repeatPassword: string): Chainable<void>;
       openFocusChoices(): Chainable<void>;
       expectFocusChoice(displayName: string): Chainable<void>;
       expectThemeColour(variable: string, colour: string): Chainable<void>;
@@ -287,6 +296,68 @@ Cypress.Commands.add('sendMessage', (message: string) => {
   cy.get('[data-cy=SendMessageButton]', { log: false }).click({ log: false });
   cy.get('[data-cy=message]', { log: false }).type(message, { delay: 0, log: false });
   cy.get('[data-cy=contact-submit]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('visitWithUsefulVote', (path: string) => {
+  Cypress.log({ displayName: 'visitWithUsefulVote', message: `Visit ${path} and wait for my vote to load` });
+
+  cy.intercept({ method: 'GET', pathname: /^\/api\/useful\/(projects|research|questions)\/\d+\/voted$/ }).as('usefulVote');
+  cy.visit(path, { log: false });
+  cy.wait('@usefulVote', { log: false });
+});
+
+Cypress.Commands.add('clickUseful', () => {
+  Cypress.log({ displayName: 'clickUseful', message: 'Click the Useful button' });
+
+  cy.get('[data-cy=vote-useful]', { log: false }).first({ log: false }).click({ log: false });
+  cy.get('[data-cy=vote-useful]', { log: false }).first({ log: false }).should('be.enabled');
+});
+
+Cypress.Commands.add('clickUsefulLoggedOut', () => {
+  Cypress.log({ displayName: 'clickUsefulLoggedOut', message: 'Click the Useful button while logged out' });
+
+  cy.get('[data-cy=vote-useful-redirect]', { log: false }).first({ log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('usefulCount', () => {
+  Cypress.log({ displayName: 'usefulCount', message: 'Read the useful count' });
+
+  return cy.get('[data-cy=ContentStatistics-useful]', { log: false }).invoke({ log: false }, 'text').then(Number);
+});
+
+Cypress.Commands.add('expectUsefulCount', (count: number) => {
+  Cypress.log({ displayName: 'expectUsefulCount', message: `Expect a useful count of ${count}` });
+
+  cy.get('[data-cy=ContentStatistics-useful]', { log: false }).should('have.text', String(count));
+});
+
+Cypress.Commands.add('expectLoginWithReturnTo', (path: string) => {
+  Cypress.log({ displayName: 'expectLoginWithReturnTo', message: `Expect the log in page, returning to ${path}` });
+
+  cy.location('pathname', { log: false }).should('eq', '/sign-in');
+  cy.location('search', { log: false }).should('eq', `?returnUrl=${encodeURIComponent(path)}`);
+});
+
+Cypress.Commands.add('clickDelete', (contentType) => {
+  Cypress.log({ displayName: 'clickDelete', message: `Click delete on the ${contentType.toLowerCase()}` });
+
+  cy.get(`[data-cy="${contentType}: delete button"]`, { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('cancelConfirmModal', () => {
+  Cypress.log({ displayName: 'cancelConfirmModal', message: 'Cancel the confirmation' });
+
+  cy.get('[data-cy="Confirm.modal: Cancel"]', { log: false }).click({ log: false });
+  cy.get('[data-cy="Confirm.modal: Modal"]', { log: false }).should('not.exist');
+});
+
+Cypress.Commands.add('fillNewPasswordForm', (password: string, repeatPassword: string) => {
+  Cypress.log({ displayName: 'fillNewPasswordForm', message: 'Fill in and submit the new password' });
+
+  cy.get('html[data-hydrated]', { log: false });
+  cy.get('[data-cy=password]', { log: false }).clear({ log: false }).type(password, { log: false });
+  cy.get('[data-cy=passwordRepeat]', { log: false }).clear({ log: false }).type(repeatPassword, { log: false });
+  cy.get('[data-cy=submit]', { log: false }).click({ log: false });
 });
 
 Cypress.Commands.add('openFocusChoices', () => {

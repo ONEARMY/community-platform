@@ -1,11 +1,11 @@
 import type { NotificationStats } from 'oa-shared';
 import { Link } from 'react-router';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from 'recharts';
-import { AdminPagination } from 'src/pages/Admin/AdminPagination';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ChartConfig } from '@/components/ui/chart';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
   TableBody,
@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { usePageHref } from '@/hooks/use-page-href';
 import {
   actionLabel,
   contentLabel,
@@ -223,6 +224,7 @@ const PREFERENCE_SERIES: { key: string; label: string; colour: string }[] = [
   { key: 'disabled', label: 'Disabled', colour: 'var(--color-chart-1)' },
   { key: 'all', label: 'All', colour: 'var(--color-chart-3)' },
   { key: 'important', label: 'Important only', colour: 'var(--color-chart-4)' },
+  { key: 'none', label: 'No emails', colour: 'var(--color-chart-1)' },
   { key: 'unset', label: 'Not set', colour: 'var(--color-chart-5)' },
 ];
 
@@ -325,6 +327,7 @@ export function NotificationsPage({
   page,
   totalPages,
 }: NotificationsPageProps) {
+  const getPageHref = usePageHref();
   const read = stats.read.find((row) => row.is_read)?.total ?? 0;
   const unread = stats.read.find((row) => !row.is_read)?.total ?? 0;
 
@@ -426,7 +429,7 @@ export function NotificationsPage({
             )}
           </TableBody>
         </Table>
-        <AdminPagination page={page} totalPages={totalPages} />
+        <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
       </div>
     </div>
   );

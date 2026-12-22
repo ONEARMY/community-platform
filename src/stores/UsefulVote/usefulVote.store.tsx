@@ -4,7 +4,6 @@ import { createContext, useContext, useEffect } from 'react';
 import { trackEvent } from 'src/common/Analytics';
 import { logger } from 'src/logger';
 import { usefulService } from 'src/services/usefulService';
-import { useProfileStore } from '../Profile/profile.store';
 
 type UsefulVoteKey = `${UsefulContentType}-${number}`;
 
@@ -180,14 +179,7 @@ const usefulVoteStore = new UsefulVoteStore();
 const UsefulVoteStoreContext = createContext<UsefulVoteStore | null>(null);
 
 export const UsefulVoteStoreProvider = ({ children }: { children: React.ReactNode }) => {
-  const { profile } = useProfileStore();
-
-  useEffect(() => {
-    // Clear cache when user logs out
-    if (!profile) {
-      usefulVoteStore.clearCache();
-    }
-  }, [profile]);
+  useEffect(() => () => usefulVoteStore.clearCache(), []);
 
   return (
     <UsefulVoteStoreContext.Provider value={usefulVoteStore}>

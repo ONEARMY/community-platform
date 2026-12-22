@@ -2,28 +2,34 @@ import { Avatar as AvatarPrimitive } from '@base-ui/react/avatar';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
-const avatarVariants = cva(
-  'relative flex size-8 shrink-0 overflow-hidden bg-background select-none',
-  {
-    variants: {
-      shape: {
-        circle: 'rounded-full',
-        rounded: 'rounded-md',
-      },
-      ring: {
-        true: 'ring-2 ring-background',
-        false: '',
-      },
+const avatarVariants = cva('relative flex shrink-0 overflow-hidden bg-background select-none', {
+  variants: {
+    size: {
+      sm: 'size-6.5',
+      default: 'size-8',
+      md: 'size-12',
+      lg: 'size-18',
+      xl: 'size-26',
     },
-    defaultVariants: {
-      shape: 'circle',
-      ring: false,
+    shape: {
+      circle: 'rounded-full',
+      rounded: 'rounded-md',
+    },
+    ring: {
+      true: 'ring-2 ring-background',
+      false: '',
     },
   },
-);
+  defaultVariants: {
+    size: 'default',
+    shape: 'circle',
+    ring: false,
+  },
+});
 
 function Avatar({
   className,
+  size = 'default',
   shape = 'circle',
   ring = false,
   ...props
@@ -31,7 +37,7 @@ function Avatar({
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
-      className={cn(avatarVariants({ shape, ring, className }))}
+      className={cn(avatarVariants({ size, shape, ring, className }))}
       {...props}
     />
   );

@@ -50,6 +50,7 @@ Storybook is the design reference for this library, not just a dev harness. Keep
 - **Changed a token in `src/styles/ui-globals.css`:** update the matching page in `src/components/ui/docs/foundations/`.
 - **Added a tenant, or a new tenant colour:** add it to `.storybook/tenants.ts`.
 - **Changed a component used in a `Patterns/` or `Layouts/` story:** include that pattern or layout in your Storybook screenshot.
+- **Changed or added an email template or email component:** update its story in the `Emails/` group, and include a Storybook screenshot in the PR.
 
 `bun run test:unit` checks that every component has stories in a known sidebar group and that every colour token is documented. Fix the failure; do not add to the allowlist to get around it.
 
@@ -101,6 +102,13 @@ New work uses `src/components/ui/` (shadcn / Base UI, Tailwind v4). `packages/co
 - `packages/components` — legacy component library
 - `packages/cypress` — e2e tests
 - `shared` — shared types
+
+## Database changes
+
+Follow [Migrations](./docs/supabase.md#migrations) for every change to the database.
+
+- Change the schema file in `supabase/schemas` first, then generate the migration from it. Never write a migration without its schema change.
+- Regenerate `shared/database.types.ts` with `bun run db:types`. Do not edit it by hand.
 
 ## Security
 

@@ -298,7 +298,7 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
       </Flex>
 
       {news.isLocked ? (
-        cta?.title && <NewsMemberCta cta={cta} />
+        cta && <NewsMemberCta cta={cta} />
       ) : (
         <ClientOnly fallback={<></>}>
           {() => (

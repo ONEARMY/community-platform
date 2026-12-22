@@ -3,6 +3,7 @@ import type { DBProfileBadge } from '../../models/profileBadge';
 import { badges } from './badges';
 
 const proBadge = badges.find((badge) => badge.name === 'pro') as DBProfileBadge;
+const supporterBadge = badges.find((badge) => badge.name === 'supporter') as DBProfileBadge;
 
 export const news: Partial<DBNews>[] = [
   {
@@ -128,5 +129,28 @@ export const news: Partial<DBNews>[] = [
     title: 'Plans for PRO members',
     total_views: 0,
     profile_badges: [{ profile_badges: proBadge }],
+  },
+  {
+    body: 'Everything our supporters made possible.',
+    content: {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [{ type: 'text', text: 'Everything our supporters made possible.' }],
+        },
+      ],
+    },
+    category: null,
+    comment_count: 0,
+    created_at: '2025-01-10T10:00:00.000Z',
+    deleted: false,
+    modified_at: null,
+    previous_slugs: [],
+    slug: 'thank-you-supporters',
+    summary: 'A look back at the year.',
+    title: 'Thank you, supporters',
+    total_views: 0,
+    profile_badges: [{ profile_badges: supporterBadge }, { profile_badges: proBadge }],
   },
 ];

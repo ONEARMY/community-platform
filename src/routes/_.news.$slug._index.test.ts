@@ -108,11 +108,14 @@ const setup = (opts: {
   return { getAccess, signInRedirect, incrementViewCount };
 };
 
-const args = {
-  request: new Request('http://localhost/news/members-only'),
-  params: { slug: 'members-only' },
-  context: {},
-} as any;
+const argsWith = (search = '') =>
+  ({
+    request: new Request(`http://localhost/news/members-only${search}`),
+    params: { slug: 'members-only' },
+    context: {},
+  }) as any;
+
+const args = argsWith();
 
 const loadedNews = (result: any) => result?.data?.news;
 
@@ -165,7 +168,22 @@ describe('news page loader', () => {
       actionLabel: 'Become a member',
       actionUrl: '/support',
       helpLink: '/academy',
+      isLoggedIn: false,
+      isFromEmail: false,
     });
+  });
+
+  it.each([
+    ['?utm_source=notification&utm_medium=email', true],
+    ['?utm_source=notification', false],
+    ['?utm_medium=email', false],
+    ['?utm_source=service&utm_medium=email', false],
+  ])('checks whether %s comes from a notification email', async (search, isFromEmail) => {
+    setup({ badgeIds: [3], access: { is_readable: false, cta_badge_id: 3 } });
+
+    const result: any = await loader(argsWith(search));
+
+    expect(result.data.cta.isFromEmail).toBe(isFromEmail);
   });
 
   it('shows a locked preview to signed in viewers without the badge', async () => {
@@ -175,10 +193,22 @@ describe('news page loader', () => {
       access: { is_readable: false, cta_badge_id: 3 },
     });
 
-    const result = await loader(args);
+    const result: any = await loader(args);
 
     expect(loadedNews(result)?.isLocked).toBe(true);
+    expect(result.data.cta.isLoggedIn).toBe(true);
     expect(getAccess).toHaveBeenCalledWith(11, 7, false);
+  });
+
+  it('treats someone with a session but no profile as logged in', async () => {
+    setup({ badgeIds: [3], authed: true, access: { is_readable: false, cta_badge_id: 3 } });
+    (ProfileServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
+      return { getByAuthId: vi.fn().mockResolvedValue(null) };
+    });
+
+    const result: any = await loader(args);
+
+    expect(result.data.cta.isLoggedIn).toBe(true);
   });
 
   it('loads restricted news the viewer can read', async () => {

@@ -4,6 +4,7 @@ import {
   type AudienceSegment,
   type AudienceSummary,
 } from 'oa-shared';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { audienceLabels } from './labels';
 
@@ -58,10 +59,7 @@ export function AudiencePage({ summary }: IProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-lg font-semibold">{audienceLabels.title}</h1>
-        <p className="text-sm text-muted-foreground">{audienceLabels.intro}</p>
-      </div>
+      <AdminPageHeader title={audienceLabels.title} description={audienceLabels.intro} />
 
       <section className="flex flex-col gap-2 rounded-lg border p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

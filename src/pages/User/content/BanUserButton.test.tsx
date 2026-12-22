@@ -154,6 +154,9 @@ describe('BanUserButton', () => {
     await waitFor(() => {
       expect(screen.getByTestId('Confirm.modal: Modal')).toBeInTheDocument();
       expect(screen.getByText('Ban this user?')).toBeInTheDocument();
+      expect(
+        screen.getByText("They'll be locked out of every community, not just this one."),
+      ).toBeInTheDocument();
     });
   });
 

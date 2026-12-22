@@ -1,6 +1,7 @@
 import type { NotificationStats } from 'oa-shared';
 import { Link } from 'react-router';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from 'recharts';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ChartConfig } from '@/components/ui/chart';
@@ -333,10 +334,12 @@ export function NotificationsPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Notifications</h1>
+      <AdminPageHeader
+        title="Notifications"
+        description="What we told members about, and how much of it they read."
+      >
         <span className="text-sm text-muted-foreground">Total: {stats.total}</span>
-      </div>
+      </AdminPageHeader>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div className="min-w-0 md:col-span-2">
@@ -358,7 +361,7 @@ export function NotificationsPage({
         <div className="min-w-0">
           <PieCard
             title="Read and unread"
-            description="Every notification counted once."
+            description="Read means the member opened the notification or chose Mark all read. Opening an email doesn't count."
             total={stats.total}
             slices={[
               { key: 'read', label: 'Read', value: read },

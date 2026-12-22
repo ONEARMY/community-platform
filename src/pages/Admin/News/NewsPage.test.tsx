@@ -41,7 +41,7 @@ describe('NewsPage', () => {
     expect(screen.getByRole('link', { name: 'Jane Doe' })).toHaveAttribute('href', '/u/janedoe');
     expect(screen.getByText('Updates')).toBeInTheDocument();
     expect(screen.getByText('announcement, community')).toBeInTheDocument();
-    expect(screen.getByText('accepted')).toBeInTheDocument();
+    expect(screen.getByText('Accepted')).toBeInTheDocument();
     expect(screen.getByText('20 Aug 2026')).toBeInTheDocument();
     expect(screen.getByText('5')).toBeInTheDocument();
     expect(screen.getByText('120')).toBeInTheDocument();
@@ -90,9 +90,9 @@ describe('NewsPage', () => {
       FactoryAdminNews({ ...mockNews, id: 3, moderation: 'rejected' }),
       FactoryAdminNews({ ...mockNews, id: 4, moderation: null }),
     ]);
-    expect(screen.getByText('awaiting-moderation')).toBeInTheDocument();
-    expect(screen.getByText('improvements-needed')).toBeInTheDocument();
-    expect(screen.getByText('rejected')).toBeInTheDocument();
+    expect(screen.getByText('Awaiting moderation')).toBeInTheDocument();
+    expect(screen.getByText('Improvements needed')).toBeInTheDocument();
+    expect(screen.getByText('Rejected')).toBeInTheDocument();
   });
 
   it('renders draft state and date fallback', () => {

@@ -69,7 +69,9 @@ There's no admin control for library project moderation yet (see the `TODO: need
 
 Everything here is at `/admin` and needs the `admin` role. Most screens are tables for finding things, with links through to the live page.
 
-A black strip at the top shows that you're in the admin area. The community's name and **Home** both open the admin home page, and **Back to site** leaves. Below it, the header shows the admin sections instead of the site's pages. On a phone they're at the bottom of the screen, and they scroll sideways if they don't fit. The sidebar shows the pages of the section you're in.
+A black strip at the top shows that you're in the admin area. The community's name and **Home** both open the admin home page, and **Back to site** leaves. Below it, the header shows the admin sections instead of the site's pages. On a phone they're at the bottom of the screen, and they scroll sideways if they don't fit. The sidebar shows the pages of the section you're in. Pages where nothing can be changed are marked **View only**, and **Organisations** shows how many are waiting for a review.
+
+Every screen has a line under its title that says what it's for. Hover over a moderation status, or tab to it, to see what it means.
 
 ### Home
 
@@ -112,8 +114,8 @@ A black strip at the top shows that you're in the admin area. The community's na
 | Screen | What it's for |
 | --- | --- |
 | **Comments** (`/admin/comments`) | Every comment. You can delete a comment here. Deleted comments stay in the list, greyed out. |
-| **Messages** (`/admin/messages`) | Every member-to-member message, with sender and receiver. **These are private messages**: only open this to deal with a report of abuse or spam. |
-| **Notifications** (`/admin/notifications`) | How many notifications went out each week by type, and how many were read. |
+| **Messages** (`/admin/messages`) | Every member-to-member message, with sender and receiver. **These are private messages**, so they stay hidden until you choose **Show messages**. Only open them to deal with a report of abuse or spam. |
+| **Notifications** (`/admin/notifications`) | How many notifications went out each week by type, and how many were read. A notification is read once the member opens it or chooses **Mark all read**. |
 
 ### Settings
 
@@ -137,6 +139,7 @@ To add a guide, add it to `guides.ts` and write its content in `Guides/content`.
 
 1. Add a route `src/routes/_.admin.<name>.tsx`. It sits under `_.admin.tsx`, so it's already admin-only.
 2. Put the page in `src/pages/Admin/<Name>/` and use `Pagination` from `@/components/ui/pagination` for long tables.
-3. Add it to the section it belongs to in `src/pages/Admin/adminSections.ts`. The header menu, the sidebar and the breadcrumb all come from that list. Add it to the matching table above too.
-4. Any API route it writes to must gate itself with `requireRoleApi(UserRole.ADMIN)`. The page being admin-only doesn't protect the API.
-5. Add a Cypress test that signs in as an admin and checks the page loads.
+3. Add it to the section it belongs to in `src/pages/Admin/adminSections.ts`. The header menu, the sidebar and the breadcrumb all come from that list. Add it to the matching table above too. If nothing can be changed on the screen, set `isViewOnly`.
+4. Start the page with `AdminPageHeader`, and give it a one-line description.
+5. Any API route it writes to must gate itself with `requireRoleApi(UserRole.ADMIN)`. The page being admin-only doesn't protect the API.
+6. Add a Cypress test that signs in as an admin and checks the page loads.

@@ -18,8 +18,8 @@ function AdminHome({ organisationCount, projectCount }: AdminHomeProps) {
           <div className="flex flex-col gap-2">
             <h1 className="font-heading text-2xl">Welcome to admin</h1>
             <p className="text-muted-foreground">
-              Most screens here let you find and check things. Only a few let you change them. New to
-              this? Start with{' '}
+              Most screens here only let you find and check things. They're marked "View only". New
+              to this? Start with{' '}
               <a href="#guides" className="text-link underline">
                 Guides for Admins
               </a>

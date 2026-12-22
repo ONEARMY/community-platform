@@ -182,6 +182,9 @@ export function ProfileTypeFormDialog({ open, profileType, onOpenChange }: IProp
                   ))}
                 </SelectContent>
               </Select>
+              <p className="text-sm text-muted-foreground">
+                Profiles of this type go through organisation moderation before they appear.
+              </p>
             </div>
 
             <div className="flex flex-col gap-2">

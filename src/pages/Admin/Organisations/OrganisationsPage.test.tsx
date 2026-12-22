@@ -57,7 +57,7 @@ describe('OrganisationsPage', () => {
     expect(screen.getByRole('link', { name: 'Acme Lab' })).toHaveAttribute('href', '/u/acme-lab');
     expect(screen.getByText('@acme-lab')).toBeInTheDocument();
     expect(screen.getByText('Workspace')).toBeInTheDocument();
-    expect(screen.getAllByText('Improvements Needed').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Improvements needed').length).toBeGreaterThan(0);
     expect(screen.getByText('Add a cover photo')).toBeInTheDocument();
     expect(screen.getByText('12 Oct 2026')).toBeInTheDocument();
   });

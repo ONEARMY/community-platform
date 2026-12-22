@@ -15,7 +15,7 @@ export function ReviewingOrganisations() {
           for you.
         </li>
         <li>Choose the organisation's name to look at its profile.</li>
-        <li>Go back, open the menu at the end of its row and choose Moderate.</li>
+        <li>Go back and choose Moderate at the end of its row.</li>
         <li>Pick a status, add feedback if it's needed, and save.</li>
       </ol>
 

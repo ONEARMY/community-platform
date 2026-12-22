@@ -1,33 +1,25 @@
 import type { LoaderFunctionArgs } from 'react-router';
-import { useLoaderData } from 'react-router';
+import { useLoaderData, useRouteLoaderData } from 'react-router';
 import { HomePage } from 'src/pages/Admin/Home/HomePage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { LibraryServiceServer } from 'src/services/libraryService.server';
-import { ProfileServiceServer } from 'src/services/profileService.server';
-
-const AWAITING_MODERATION = 'awaiting-moderation';
+import type { loader as adminLoader } from './_.admin';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client } = createSupabaseServerClient(request);
 
-  const [organisations, projects] = await Promise.all([
-    new ProfileServiceServer(client).getOrganisationsForModeration({
-      moderation: AWAITING_MODERATION,
-      search: null,
-      page: 1,
-      pageSize: 1,
-    }),
-    new LibraryServiceServer(client).getAdminPage(1, 1, AWAITING_MODERATION),
-  ]);
+  const { totalCount } = await new LibraryServiceServer(client).getAdminPage(
+    1,
+    1,
+    'awaiting-moderation',
+  );
 
-  return {
-    organisationCount: organisations.totalCount,
-    projectCount: projects.totalCount,
-  };
+  return { projectCount: totalCount };
 }
 
 export default function Index() {
-  const { organisationCount, projectCount } = useLoaderData<typeof loader>();
+  const { projectCount } = useLoaderData<typeof loader>();
+  const admin = useRouteLoaderData<typeof adminLoader>('routes/_.admin');
 
-  return <HomePage organisationCount={organisationCount} projectCount={projectCount} />;
+  return <HomePage organisationCount={admin?.organisationCount ?? 0} projectCount={projectCount} />;
 }

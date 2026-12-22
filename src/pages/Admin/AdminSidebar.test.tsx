@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AdminSidebar } from './AdminSidebar';
 import { findAdminPage } from './adminSections';
+import { adminLabels } from './labels';
 
 beforeAll(() => {
   vi.stubGlobal(
@@ -13,14 +14,16 @@ beforeAll(() => {
   );
 });
 
-const renderAt = (path: string) =>
+const renderAt = (path: string, organisationCount = 0) =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <SidebarProvider>
-        <AdminSidebar {...findAdminPage(path)!} />
+        <AdminSidebar {...findAdminPage(path)!} organisationCount={organisationCount} />
       </SidebarProvider>
     </MemoryRouter>,
   );
+
+const itemFor = (page: string) => within(screen.getByRole('link', { name: page }).closest('li')!);
 
 const linksIn = (section: string) =>
   within(screen.getByRole('navigation', { name: section }))
@@ -55,5 +58,25 @@ describe('AdminSidebar', () => {
 
     expect(screen.getByRole('link', { name: 'Badges' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'All guides' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('marks the pages where nothing can be changed', () => {
+    renderAt('/admin/comments');
+
+    expect(itemFor('Messages').getByText(adminLabels.viewOnly)).toBeInTheDocument();
+    expect(itemFor('Notifications').getByText(adminLabels.viewOnly)).toBeInTheDocument();
+    expect(itemFor('Comments').queryByText(adminLabels.viewOnly)).not.toBeInTheDocument();
+  });
+
+  it('counts the organisations to review', () => {
+    renderAt('/admin/users', 3);
+
+    expect(itemFor('Organisations').getByText('3')).toHaveTextContent('3 to review');
+  });
+
+  it('leaves out the count when no organisations are waiting', () => {
+    renderAt('/admin/users');
+
+    expect(itemFor('Organisations').queryByText('to review')).not.toBeInTheDocument();
   });
 });

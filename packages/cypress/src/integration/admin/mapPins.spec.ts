@@ -21,10 +21,10 @@ describe('[Admin - Map pins]', () => {
     cy.expectTableRows(MOCK_DATA.mapPins.length);
 
     cy.step('Each pin shows its moderation status');
-    cy.expectModerationStatus(accepted.name!, 'accepted');
-    cy.expectModerationStatus(awaitingModeration.name!, 'awaiting-moderation');
-    cy.expectModerationStatus(improvementsNeeded.name!, 'improvements-needed');
-    cy.expectModerationStatus(rejected.name!, 'rejected');
+    cy.expectModerationStatus(accepted.name!, 'Accepted');
+    cy.expectModerationStatus(awaitingModeration.name!, 'Awaiting moderation');
+    cy.expectModerationStatus(improvementsNeeded.name!, 'Improvements needed');
+    cy.expectModerationStatus(rejected.name!, 'Rejected');
 
     cy.step('The profile link opens the profile of the pin owner');
     cy.contains('tr', accepted.name!).find('a[href^="/u/"]').click();

@@ -22,7 +22,7 @@ describe('[Admin - Settings]', () => {
     cy.step('A new primary colour changes the theme on public pages');
     cy.typeInField('Primary', newPrimary);
     cy.saveForm();
-    cy.expectToast('Settings saved');
+    cy.expectToast('Saved. It can take up to an hour to show everywhere.');
     cy.visit('/news');
     cy.expectThemeColour('--color-primary', newPrimary);
 
@@ -30,7 +30,7 @@ describe('[Admin - Settings]', () => {
     cy.visit('/admin/settings/theme');
     cy.get('@originalPrimary').then((colour) => cy.typeInField('Primary', String(colour)));
     cy.saveForm();
-    cy.expectToast('Settings saved');
+    cy.expectToast('Saved. It can take up to an hour to show everywhere.');
     cy.visit('/news');
     cy.get('@originalPrimary').then((colour) =>
       cy.expectThemeColour('--color-primary', String(colour)),
@@ -49,7 +49,7 @@ describe('[Admin - Settings]', () => {
     cy.typeInField('Title', title);
     cy.typeInField('Body', body);
     cy.saveForm();
-    cy.expectToast('Settings saved');
+    cy.expectToast('Saved. It can take up to an hour to show everywhere.');
 
     cy.step('Someone without the badge sees them on a members-only post');
     cy.logout();
@@ -78,7 +78,7 @@ describe('[Admin - Settings]', () => {
     cy.typeInField('Subject', subject);
     cy.typeInRichText(body);
     cy.saveForm();
-    cy.expectToast('Settings saved');
+    cy.expectToast('Saved. It can take up to an hour to show everywhere.');
 
     cy.step('The changes are kept after a reload');
     cy.reload();

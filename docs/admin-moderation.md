@@ -69,7 +69,7 @@ There's no admin control for library project moderation yet (see the `TODO: need
 
 Everything here is at `/admin` and needs the `admin` role. Most screens are tables for finding things, with links through to the live page.
 
-A black strip at the top shows that you're in the admin area. The community's name and **Home** both open the admin home page, and **Back to site** leaves. Below it, the header shows the admin sections instead of the site's pages. On a phone they're at the bottom of the screen, and they scroll sideways if they don't fit. The sidebar shows the pages of the section you're in. Pages where nothing can be changed have a lock there, and say **View only** under their title. **Organisations** shows how many are waiting for a review.
+A black strip at the top shows that you're in the admin area. The community's name and **Home** both open the admin home page, and **Back to site** leaves. Below it, the header shows the admin sections instead of the site's pages. On a phone they're at the bottom of the screen, and they scroll sideways if they don't fit. The sidebar shows the pages of the section you're in. Pages where nothing can be changed have an eye there, and say **View only** under their title. **Organisations** shows how many are waiting for a review.
 
 Every screen has a line under its title that says what it's for. Hover over a moderation status, or tab to it, to see what it means.
 
@@ -82,7 +82,7 @@ Every screen has a line under its title that says what it's for. Hover over a mo
 | Screen | What it's for |
 | --- | --- |
 | **Overview** (`/admin/users`) | How many members there are of each profile type, and how many hold each supporter badge. |
-| **Segments** (`/admin/audience`) | Every account, sorted into core team, members, active community or casual community. The numbers are still samples, not real accounts. See [Audience segments](./audience.md). |
+| **Segments** (`/admin/audience`) | Every account, sorted into core team, members, active community or casual community. It's still a demo, with made-up numbers. See [Audience segments](./audience.md). |
 | **Supporters** (`/admin/supporters`) | Paying members, with their email and tier. |
 | **Organisations** (`/admin/organisations`) | The organisation moderation queue (above). Searchable by name or username. |
 | **Audit log** (`/admin/audit-log`) | Every change to a profile's status, feedback, type and roles, with who made it. Newest first, and searchable. |

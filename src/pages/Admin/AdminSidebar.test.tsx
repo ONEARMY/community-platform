@@ -70,7 +70,7 @@ describe('AdminSidebar', () => {
     expect(itemFor('Comments').queryByRole('img', { name: adminLabels.viewOnly })).not.toBeInTheDocument();
   });
 
-  it('explains the lock on hover', async () => {
+  it('explains the eye on hover', async () => {
     const user = userEvent.setup();
     renderAt('/admin/comments');
 

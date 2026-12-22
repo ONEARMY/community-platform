@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
-import Lock from '@/components/ui/icons/lock.svg?react';
+import Eye from '@/components/ui/icons/eye.svg?react';
 import {
   Sidebar,
   SidebarContent,
@@ -14,7 +14,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { type findAdminPage, ORGANISATIONS_PATH } from './adminSections';
+import type { findAdminPage } from './adminSections';
 import { adminLabels } from './labels';
 
 type IProps = NonNullable<ReturnType<typeof findAdminPage>> & { organisationCount: number };
@@ -32,7 +32,7 @@ export function AdminSidebar({ section, page, organisationCount }: IProps) {
           <SidebarGroupContent>
             <nav aria-label={section.label}>
               <SidebarMenu>
-                {section.pages.map(({ label, href, isViewOnly }) => (
+                {section.pages.map(({ label, href, isViewOnly, hasReviewCount }) => (
                   <SidebarMenuItem key={href}>
                     <SidebarMenuButton
                       isActive={href === page.href}
@@ -51,13 +51,13 @@ export function AdminSidebar({ section, page, organisationCount }: IProps) {
                             render={<span />}
                             className="ml-auto text-muted-foreground"
                           >
-                            <Lock role="img" aria-label={adminLabels.viewOnly} />
+                            <Eye role="img" aria-label={adminLabels.viewOnly} />
                           </TooltipTrigger>
                           <TooltipContent side="right">{adminLabels.viewOnly}</TooltipContent>
                         </Tooltip>
                       )}
                     </SidebarMenuButton>
-                    {href === ORGANISATIONS_PATH && organisationCount > 0 && (
+                    {hasReviewCount && organisationCount > 0 && (
                       <SidebarMenuBadge>
                         <Badge variant="warning">
                           {organisationCount}

@@ -17,7 +17,7 @@ export function HomePage({ organisationCount, projectCount }: IProps) {
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-2xl">Welcome to admin</h1>
         <p className="text-muted-foreground">
-          Most screens here only let you find and check things. They have a lock in the menu. New to
+          Most screens here only let you find and check things. They have an eye in the menu. New to
           this? Start with{' '}
           <Link to={GUIDES_PATH} className="text-link underline">
             {adminLabels.guides}

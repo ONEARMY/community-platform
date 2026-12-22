@@ -62,7 +62,7 @@ export function AudiencePage({ summary }: IProps) {
       <AdminPageHeader
         title={audienceLabels.title}
         description={audienceLabels.intro}
-        note={audienceLabels.sampleNote}
+        note={audienceLabels.demoNote}
       />
 
       <section className="flex flex-col gap-2 rounded-lg border p-4">

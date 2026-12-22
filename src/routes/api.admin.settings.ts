@@ -3,6 +3,7 @@ import { HTTPException } from 'hono/http-exception';
 import type { ImpactMetric } from 'oa-shared';
 import { UserRole } from 'oa-shared';
 import type { ActionFunctionArgs, MiddlewareFunction } from 'react-router';
+import { MAX_GROW_PHOTOS } from 'src/config/growPhotos';
 import { logger } from 'src/logger';
 import { requireRoleApi } from 'src/middleware/requireRole.server';
 import { sessionMiddleware } from 'src/middleware/session.server';
@@ -19,7 +20,6 @@ export const middleware: MiddlewareFunction<Response>[] = [
 const HEX_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 const METRIC_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const METRIC_TOTALS = ['sum', 'latest'];
-const MAX_GROW_PHOTOS = 6;
 
 const toText = (value: unknown) =>
   value === undefined ? undefined : (value as string)?.trim() || null;

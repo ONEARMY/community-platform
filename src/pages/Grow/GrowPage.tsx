@@ -55,7 +55,7 @@ export const GrowPage = ({ link, message, photos, visits, isTracked, ...props }:
             />
           </div>
           <p className="text-sm text-muted-foreground lg:col-span-3 lg:col-start-3 lg:pl-1.5">
-            {card.sharingNote}
+            {isTracked ? card.sharingNote : card.signedOutSharingNote}
           </p>
         </div>
       </section>

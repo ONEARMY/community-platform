@@ -6,6 +6,8 @@ const subscriber = getTenantUser(MOCK_DATA.users.subscriber);
 const shareLinkPattern = /^https:\/\/community\.preciousplastic\.com\/\?ref=[A-Z]{1,8}-[A-Z2-9]{4}$/;
 const message =
   "I've joined a community of people who share projects, research and ideas. I think you'd love it. Come and have a look!";
+const friendUserAgent =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
 
 describe('[Grow]', () => {
   it('[Signed-out visitors can share the plain community link]', () => {
@@ -61,13 +63,13 @@ describe('[Grow]', () => {
     cy.step('A friend opening the link shows as a visit');
     cy.logout();
     cy.get<string>('@shareLink').then((shareLink) => {
-      cy.visit(`/${new URL(shareLink).search}`);
+      cy.visit(`/${new URL(shareLink).search}`, { headers: { 'user-agent': friendUserAgent } });
     });
     cy.location('search').should('eq', '');
 
     cy.visit('/sign-in');
     cy.signIn(subscriber.email, subscriber.password);
     cy.visit('/grow');
-    cy.contains("You've shared your link 3 times. 1 person has opened it.");
+    cy.contains("You've shared your link 3 times. Your link has been opened once.");
   });
 });

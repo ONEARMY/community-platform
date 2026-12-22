@@ -15,7 +15,7 @@ export const stats = {
   shares: (count: number) =>
     count === 1 ? "You've shared your link once." : `You've shared your link ${count} times.`,
   visits: (count: number) =>
-    count === 1 ? '1 person has opened it.' : `${count} people have opened it.`,
+    count === 1 ? 'Your link has been opened once.' : `Your link has been opened ${count} times.`,
 };
 
 export const card = {
@@ -26,6 +26,7 @@ export const card = {
   messageHint: 'Tap the message to change it.',
   to: 'To: someone you know',
   sharingNote: 'Sharing sends your message and your own link to the community.',
+  signedOutSharingNote: 'Sharing sends your message and a link to the community.',
 };
 
 export const buttons = {

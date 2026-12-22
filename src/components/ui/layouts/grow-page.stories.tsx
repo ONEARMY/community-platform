@@ -140,7 +140,9 @@ function GrowPage({ photos, copied, shares, visits }: GrowPageProps) {
                   ? "You've shared your link once."
                   : `You've shared your link ${shares} times.`}
                 {visits > 0 &&
-                  (visits === 1 ? ' 1 person has opened it.' : ` ${visits} people have opened it.`)}
+                  (visits === 1
+                    ? ' Your link has been opened once.'
+                    : ` Your link has been opened ${visits} times.`)}
               </p>
             )}
           </div>
@@ -169,7 +171,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The grow page, where members invite a friend to join. A hero in the brand colour with scattered photos, then the share card: an editable postcard with Share message and Copy link. Share message opens the share sheet where there is one, and otherwise copies the message and link and says "Copied, ready to paste". Copy link says "Copied". Both go back after two seconds. Both fire confetti. Each member has their own link, and the page shows how often they have shared it and how many people opened it. Signed-out visitors get the plain community link and no counts. On small screens the icon sits beside the heading, the postcard stacks and only the first three photos show. Mirrors `GrowPage`, `GrowHero` and `ShareCard` in `src/pages/Grow` (`/grow`). Built from Button, Label and Textarea. Admins choose the photos and the message at `/admin/settings/grow`; the grey frames stand in for the photos.',
+          'The grow page, where members invite a friend to join. A hero in the brand colour with scattered photos, then the share card: an editable postcard with Share message and Copy link. Share message opens the share sheet where there is one, and otherwise copies the message and link and says "Copied, ready to paste". Copy link says "Copied". Both go back after two seconds. Both fire confetti. Each member has their own link, and the page shows how often they have shared it and how often it was opened. Signed-out visitors get the plain community link and no counts. On small screens the icon sits beside the heading, the postcard stacks and only the first three photos show. Mirrors `GrowPage`, `GrowHero` and `ShareCard` in `src/pages/Grow` (`/grow`). Built from Button, Label and Textarea. Admins choose the photos and the message at `/admin/settings/grow`; the grey frames stand in for the photos.',
       },
     },
   },

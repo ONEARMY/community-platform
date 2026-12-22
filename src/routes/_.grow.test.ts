@@ -1,3 +1,5 @@
+import { RouterContextProvider } from 'react-router';
+import { sessionContext } from 'src/context';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { ShareServiceServer } from 'src/services/shareService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
@@ -14,16 +16,27 @@ vi.mock('src/services/shareService.server', async (importOriginal) => ({
   ShareServiceServer: vi.fn(),
 }));
 
-const setup = (claims: object | null, shareMessage?: string, code: string | null = 'DAVE-X4K2') => {
+const getOrCreateCode = vi.fn();
+
+const contextFor = (profileId: number | null) => {
+  const context = new RouterContextProvider();
+  context.set(
+    sessionContext,
+    profileId ? { authId: 'auth-id', profileId, username: 'dave', roles: [] } : null,
+  );
+  return context;
+};
+
+const setup = (shareMessage?: string, code: string | null = 'DAVE-X4K2') => {
   (ShareServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
     return {
-      getOrCreateCode: vi.fn().mockResolvedValue(code ? { profile_id: 1, code } : null),
+      getOrCreateCode: getOrCreateCode.mockResolvedValue(code ? { profile_id: 1, code } : null),
       getStats: vi.fn().mockResolvedValue({ shares: 3, visits: 1 }),
     };
   });
 
   (createSupabaseServerClient as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
-    client: { auth: { getClaims: vi.fn().mockResolvedValue({ data: { claims } }) } },
+    client: {},
     headers: new Headers(),
   });
 
@@ -38,20 +51,20 @@ const setup = (claims: object | null, shareMessage?: string, code: string | null
   });
 };
 
-const load = () =>
+const load = (profileId: number | null = 1) =>
   loader({
     request: new Request('http://localhost/grow'),
     params: {},
-    context: {},
+    context: contextFor(profileId),
   } as any);
 
 describe('grow page', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('gives signed-out visitors the plain community link, without tracking', async () => {
-    setup(null);
+    setup();
 
-    const res = (await load()) as any;
+    const res = (await load(null)) as any;
 
     expect(res.data).toMatchObject({
       link: 'https://community.example.com',
@@ -59,10 +72,11 @@ describe('grow page', () => {
       visits: 0,
       isTracked: false,
     });
+    expect(getOrCreateCode).not.toHaveBeenCalled();
   });
 
   it("gives members their own link, the message and photos", async () => {
-    setup({ sub: 'user-id' }, 'Come and see');
+    setup('Come and see');
 
     const res = (await load()) as any;
 
@@ -74,10 +88,11 @@ describe('grow page', () => {
       visits: 1,
       isTracked: true,
     });
+    expect(getOrCreateCode).toHaveBeenCalledWith(1);
   });
 
   it('falls back to the standard message when none is set', async () => {
-    setup({ sub: 'user-id' });
+    setup();
 
     const res = (await load()) as any;
 
@@ -85,7 +100,7 @@ describe('grow page', () => {
   });
 
   it('gives the plain community link when the member has no code', async () => {
-    setup({ sub: 'user-id' }, undefined, null);
+    setup(undefined, null);
 
     const res = (await load()) as any;
 

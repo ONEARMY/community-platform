@@ -1,12 +1,11 @@
 import { type FormEvent, useState } from 'react';
+import { MAX_GROW_PHOTOS } from 'src/config/growPhotos';
 import { ImagePickerDialog } from 'src/pages/common/ImagePicker/ImagePickerDialog';
 import { Button } from '@/components/ui/button';
 import CloseIcon from '@/components/ui/icons/close.svg?react';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useSaveSettings } from './useSaveSettings';
-
-export const MAX_GROW_PHOTOS = 6;
 
 interface IProps {
   growPhotos: string[];

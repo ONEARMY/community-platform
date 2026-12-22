@@ -46,6 +46,8 @@ Notification emails go to people subscribed to the content, minus:
 
 News emails go to badge holders and staff (all badge holders, or only those with the post's badges if it's restricted), filtered by each person's chosen reach: "important" posts go to people who chose important or all; "all" posts only to people who chose all.
 
+Comment, reply and research update emails include the source item, author, relevant update and a reason specific to the recipient. The mute and unfollow links carry a signed code scoped to the recipient, tenant and subscription. They open a confirmation page and only remove the subscription when the recipient submits the form. Research comment emails unfollow the update that triggered the email; new research update emails unfollow the research. Author notifications link to email preferences.
+
 Every notification and news email carries `List-Unsubscribe` headers. The link contains a code signed with `TOKEN_SECRET`, so people can unsubscribe in one click without signing in. **Changing `TOKEN_SECRET` breaks those links in every email already sent.**
 
 Large sends go out in batches of 100, 200 ms apart, to stay under Resend's rate limit. They aren't awaited, so a failure is logged but doesn't fail the request that triggered it.

@@ -1,9 +1,10 @@
 import { EllipsisVerticalIcon } from 'lucide-react';
-import type { AdminOrganisation, Moderation } from 'oa-shared';
-import { MODERATIONS, ModerationRecord } from 'oa-shared';
+import type { AdminOrganisation } from 'oa-shared';
+import { ModerationRecord } from 'oa-shared';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate, useRevalidator, useSearchParams } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
+import { ModerationFilter, type ModerationStatusFilter } from 'src/pages/Admin/ModerationFilter';
 import { profileService } from 'src/services/profileService';
 import { MODERATION_BADGE_VARIANTS } from 'src/utils/moderation';
 import { Badge } from '@/components/ui/badge';
@@ -16,15 +17,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Pagination } from '@/components/ui/pagination';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import {
   Table,
   TableBody,
@@ -36,17 +29,7 @@ import {
 import { usePageHref } from '@/hooks/use-page-href';
 import { ModerateOrganisationDialog } from './ModerateOrganisationDialog';
 
-const STATUS = 'Status';
 const CONVERT_TO_MEMBER = 'Convert to member';
-
-export type OrganisationStatusFilter = Moderation | 'all';
-
-export const STATUS_FILTERS: OrganisationStatusFilter[] = [...MODERATIONS, 'all'];
-
-const STATUS_FILTER_OPTIONS = STATUS_FILTERS.map((value) => ({
-  value,
-  label: value === 'all' ? 'All' : ModerationRecord[value],
-}));
 
 const CREATED_AT_FORMAT = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium',
@@ -55,7 +38,7 @@ const CREATED_AT_FORMAT = new Intl.DateTimeFormat('en-GB', {
 
 interface IProps {
   organisations: AdminOrganisation[];
-  status: OrganisationStatusFilter;
+  status: ModerationStatusFilter;
   search: string | null;
   page: number;
   totalPages: number;
@@ -105,25 +88,11 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
               className="w-56"
             />
           </form>
-          <Label htmlFor="organisation-status">{STATUS}</Label>
-          <Select
-            items={STATUS_FILTER_OPTIONS}
-            value={status}
-            onValueChange={(value) =>
-              setSearchParams({ status: value as string, ...(search && { q: search }) })
-            }
-          >
-            <SelectTrigger id="organisation-status" className="w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {STATUS_FILTER_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ModerationFilter
+            id="organisation-status"
+            status={status}
+            onChange={(value) => setSearchParams({ status: value, ...(search && { q: search }) })}
+          />
         </div>
       </div>
 
@@ -132,7 +101,7 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
           <TableRow>
             <TableHead>Organisation</TableHead>
             <TableHead>Type</TableHead>
-            <TableHead>{STATUS}</TableHead>
+            <TableHead>Status</TableHead>
             <TableHead>About</TableHead>
             <TableHead>Feedback</TableHead>
             <TableHead>Created</TableHead>

@@ -5,8 +5,6 @@ import { useLoaderData } from 'react-router';
 import { CategoriesPage } from 'src/pages/Admin/Categories/CategoriesPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 
-export const handle = { breadcrumb: 'Categories' };
-
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client } = createSupabaseServerClient(request);
 

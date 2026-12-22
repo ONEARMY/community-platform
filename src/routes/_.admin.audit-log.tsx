@@ -7,8 +7,6 @@ import { formatAuditChanges, profileTypeIds } from 'src/pages/Admin/AuditLog/aud
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
 import { escapeFilterValue } from 'src/utils/helpers';
 
-export const handle = { breadcrumb: 'Audit log' };
-
 const PAGE_SIZE = 25;
 const MAX_MATCHING_PROFILES = 100;
 

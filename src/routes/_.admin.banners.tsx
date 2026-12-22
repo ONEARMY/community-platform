@@ -5,8 +5,6 @@ import { useLoaderData } from 'react-router';
 import { BannersPage } from 'src/pages/Admin/Banners/BannersPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 
-export const handle = { breadcrumb: 'Banner' };
-
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client } = createSupabaseServerClient(request);
 

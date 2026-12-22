@@ -1,7 +1,8 @@
 import type { AdminProject } from 'oa-shared';
 import { DifficultyLevelRecord } from 'oa-shared';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
+import { ModerationFilter, type ModerationStatusFilter } from 'src/pages/Admin/ModerationFilter';
 import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
@@ -20,19 +21,28 @@ const PUBLISHED_AT_FORMAT = new Intl.DateTimeFormat('en-GB', {
 
 interface IProps {
   projects: AdminProject[];
+  status: ModerationStatusFilter;
   page: number;
   totalPages: number;
   totalCount: number;
 }
 
-export function ProjectsPage({ projects, page, totalPages, totalCount }: IProps) {
+export function ProjectsPage({ projects, status, page, totalPages, totalCount }: IProps) {
   const getPageHref = usePageHref();
+  const [, setSearchParams] = useSearchParams();
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-lg font-semibold">Projects</h1>
-        <span className="text-sm text-muted-foreground">Total: {totalCount}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm text-muted-foreground">Total: {totalCount}</span>
+          <ModerationFilter
+            id="project-status"
+            status={status}
+            onChange={(value) => setSearchParams({ status: value })}
+          />
+        </div>
       </div>
 
       <Table>
@@ -54,7 +64,7 @@ export function ProjectsPage({ projects, page, totalPages, totalCount }: IProps)
           {projects.length === 0 ? (
             <TableRow>
               <TableCell colSpan={10} variant="muted" className="h-24 text-center">
-                No projects yet.
+                {status === 'all' ? 'No projects yet.' : 'No projects with this status.'}
               </TableCell>
             </TableRow>
           ) : (

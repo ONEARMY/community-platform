@@ -67,14 +67,23 @@ export type NavGlyph =
   | 'nav-map'
   | 'nav-questions'
   | 'nav-library'
-  | 'nav-research';
+  | 'nav-research'
+  | 'nav-audience'
+  | 'nav-content'
+  | 'nav-activity'
+  | 'nav-settings'
+  | 'nav-guides';
 
-export interface INavLeaf {
-  module: MODULE;
+export interface INavLink {
   path: string;
   title: string;
   icon: NavGlyph;
   description?: string;
+  activePaths?: string[];
+}
+
+export interface INavLeaf extends INavLink {
+  module: MODULE;
 }
 
 export interface INavGroup {
@@ -85,6 +94,26 @@ export interface INavGroup {
 }
 
 export type INavEntry = { kind: 'leaf'; leaf: INavLeaf } | { kind: 'group'; group: INavGroup };
+
+export type INavMenuEntry =
+  | INavEntry
+  | { kind: 'leaf'; leaf: INavLink }
+  | { kind: 'divider'; id: string };
+
+export const isUnderPath = (pathname: string, path: string) =>
+  pathname === path || pathname.startsWith(`${path}/`);
+
+export const isNavEntryActive = (entry: INavMenuEntry, pathname: string) => {
+  if (entry.kind === 'divider') {
+    return false;
+  }
+  const paths =
+    entry.kind === 'leaf'
+      ? (entry.leaf.activePaths ?? [entry.leaf.path])
+      : entry.group.children.map((child) => child.path);
+
+  return paths.some((path) => isUnderPath(pathname, path));
+};
 
 const NAVIGATION: INavEntry[] = [
   {

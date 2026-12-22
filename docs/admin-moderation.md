@@ -69,48 +69,73 @@ There's no admin control for library project moderation yet (see the `TODO: need
 
 Everything here is at `/admin` and needs the `admin` role. Most screens are tables for finding things, with links through to the live page.
 
-### Users
+A black strip at the top shows that you're in the admin area. The community's name opens Home, and **Back to site** leaves. Below it, the header shows the admin sections instead of the site's pages. On a phone they're at the bottom of the screen. The sidebar shows the pages of the section you're in.
+
+### Home
+
+`/admin` counts what needs attention: organisations to review, and library projects awaiting moderation. Each count opens the list it counts.
+
+### Audience
 
 | Screen | What it's for |
 | --- | --- |
 | **Overview** (`/admin/users`) | How many members there are of each profile type, and how many hold each supporter badge. |
-| **Audience** (`/admin/audience`) | Every account, sorted into core team, members, active community or casual community. See [Audience segments](./audience.md). |
+| **Segments** (`/admin/audience`) | Every account, sorted into core team, members, active community or casual community. See [Audience segments](./audience.md). |
 | **Supporters** (`/admin/supporters`) | Paying members, with their email and tier. |
 | **Organisations** (`/admin/organisations`) | The organisation moderation queue (above). Searchable by name or username. |
-| **Welcome email** (`/admin/settings/welcome-email`) | The email new paying members get. Use `{name}` for their name. "Send preview" sends it to you. See [Email](./email.md). |
+| **Audit log** (`/admin/audit-log`) | Every change to a profile's status, feedback, type and roles, with who made it. Newest first, and searchable. |
+| **Profile types** (`/admin/profile-types`) | The kinds of profile members can choose (e.g. workspace, member). A type marked as a space goes through organisation moderation. |
+| **Badges** (`/admin/badges`) | Profile badges and who they're for. See [Badges](./badges.md) before changing these. |
+| **Impact** (`/admin/settings/impact`) | The yearly figures spaces can report about their work, their order, and which ones are highlighted. |
 
 ### Content
 
 | Screen | What it's for |
 | --- | --- |
-| **News → Posts** (`/admin/news`) | Every post with its author, status, views, comments and poll. |
-| **News → CTA** (`/admin/settings/news-cta`) | The box shown to non-members on members-only news: title, body, image and a "How does it work?" link. |
-| **Library → Projects** (`/admin/projects`) | Every project with its moderation status, views, remakes and comments. |
-| **Library → Remakes** (`/admin/remakes`) | Every remake and the project it's of. |
+| **News** (`/admin/news`) | Every post with its author, status, views, comments and poll. |
+| **News CTA** (`/admin/settings/news-cta`) | The box shown to non-members on members-only news: title, body, image and a "How does it work?" link. |
+| **Projects** (`/admin/projects`) | Every project with its moderation status, views, remakes and comments. Choosing a status leaves out drafts and deleted projects. |
+| **Remakes** (`/admin/remakes`) | Every remake and the project it's of. |
 | **Research** (`/admin/research`) | Every research, including drafts and deleted ones, with updates, collaborators and useful votes. |
 | **Questions** (`/admin/questions`) | Every question with its status and views. |
-| **Map** (`/admin/map-pins`) | Every pin with its location, profile type and moderation status. |
+| **Map pins** (`/admin/map-pins`) | Every pin with its location, profile type and moderation status. |
+| **Categories** (`/admin/categories`) | Categories for each content type. |
+| **Tags** (`/admin/tags`) | Tags members can add. |
+
+### Academy
+
+| Screen | What it's for |
+| --- | --- |
+| **Academy page** (`/admin/academy`) | Nothing yet. It holds the place for managing the Academy. |
+
+### Activity
+
+| Screen | What it's for |
+| --- | --- |
 | **Comments** (`/admin/comments`) | Every comment. You can delete a comment here. Deleted comments stay in the list, greyed out. |
 | **Messages** (`/admin/messages`) | Every member-to-member message, with sender and receiver. **These are private messages**: only open this to deal with a report of abuse or spam. |
 | **Notifications** (`/admin/notifications`) | How many notifications went out each week by type, and how many were read. |
+| **Welcome email** (`/admin/settings/welcome-email`) | The email new paying members get. Use `{name}` for their name. "Send test email to me" sends it to you. See [Email](./email.md). |
 
 ### Settings
 
 | Screen | What it's for |
 | --- | --- |
-| **Profile types** (`/admin/profile-types`) | The kinds of profile members can choose (e.g. workspace, member). A type marked as a space goes through organisation moderation. |
-| **Categories** (`/admin/categories`) | Categories for each content type. |
-| **Tags** (`/admin/tags`) | Tags members can add. |
-| **Banner** (`/admin/banners`) | A message across the top of every page, with an optional link. |
-| **Badges** (`/admin/badges`) | Profile badges and who they're for. See [Badges](./badges.md) before changing these. |
 | **Colour theme** (`/admin/settings/theme`) | The site's primary, accent and secondary colours. |
+| **Banner** (`/admin/banners`) | A message across the top of every page, with an optional link. |
 
-Settings are cached for up to an hour per server in production. Saving from these screens clears the cache on the server you're using, so another server may show the old value for a while.
+Settings are cached for up to an hour per server in production. Saving from an admin screen clears the cache on the server you're using, so another server may show the old value for a while.
+
+### Guides for Admins
+
+Short pages at `/admin/guides` for admins who aren't developers. They're the same for every community and live in the code, in `src/pages/Admin/Guides`. When you change how something works, check whether its guide needs to change too.
+
+To add a guide, add it to `guides.ts` and write its content in `Guides/content`. The menu, the sidebar and the list of guides pick it up.
 
 ## Adding an admin screen
 
 1. Add a route `src/routes/_.admin.<name>.tsx`. It sits under `_.admin.tsx`, so it's already admin-only.
 2. Put the page in `src/pages/Admin/<Name>/` and use `Pagination` from `@/components/ui/pagination` for long tables.
-3. Add it to `AdminSidebar.tsx`.
+3. Add it to the section it belongs to in `src/pages/Admin/adminSections.ts`. The header menu, the sidebar and the breadcrumb all come from that list.
 4. Any API route it writes to must gate itself with `requireRoleApi(UserRole.ADMIN)`. The page being admin-only doesn't protect the API.
 5. Add a Cypress test that signs in as an admin and checks the page loads.

@@ -5,8 +5,6 @@ import { useLoaderData } from 'react-router';
 import { NewsPage } from 'src/pages/Admin/News/NewsPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 
-export const handle = { breadcrumb: 'News' };
-
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client } = createSupabaseServerClient(request);
   const [newsResult, tagsResult] = await Promise.all([

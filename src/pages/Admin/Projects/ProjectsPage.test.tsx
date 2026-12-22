@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen, within } from '@testing-library/react';
 import type { AdminProject } from 'oa-shared';
 import { MemoryRouter } from 'react-router';
+import type { ModerationStatusFilter } from 'src/pages/Admin/ModerationFilter';
 import { FactoryAdminProject } from 'src/test/factories/Library';
 import { describe, expect, it } from 'vitest';
 import { ProjectsPage } from './ProjectsPage';
@@ -20,11 +21,17 @@ const project = FactoryAdminProject({
   remakeCount: 2,
 });
 
-const renderPage = (projects: AdminProject[], page = 1, totalPages = 1) =>
+const renderPage = (
+  projects: AdminProject[],
+  page = 1,
+  totalPages = 1,
+  status: ModerationStatusFilter = 'all',
+) =>
   render(
     <MemoryRouter>
       <ProjectsPage
         projects={projects}
+        status={status}
         page={page}
         totalPages={totalPages}
         totalCount={projects.length}
@@ -114,6 +121,13 @@ describe('ProjectsPage', () => {
     renderPage([]);
 
     expect(screen.getByText('No projects yet.')).toBeInTheDocument();
+  });
+
+  it('says so when no projects have the chosen status', () => {
+    renderPage([], 1, 1, 'rejected');
+
+    expect(screen.getByLabelText('Status')).toHaveTextContent('Rejected');
+    expect(screen.getByText('No projects with this status.')).toBeInTheDocument();
   });
 
   it('has no create, edit or delete controls', () => {

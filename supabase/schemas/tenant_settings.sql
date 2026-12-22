@@ -63,6 +63,8 @@ CREATE TABLE IF NOT EXISTS "public"."tenant_settings" (
     "welcome_email_from_name" "text",
     "welcome_email_subject" "text",
     "welcome_email_content" "jsonb",
+    "academy_menu" "jsonb" DEFAULT '[]'::"jsonb" NOT NULL,
+    CONSTRAINT "check_academy_menu_schema" CHECK ("public"."is_valid_academy_menu"("academy_menu")),
     CONSTRAINT "check_impact_metrics_schema" CHECK (
         "impact_metrics" IS NULL OR "public"."is_valid_impact_metrics"("impact_metrics")
     ),

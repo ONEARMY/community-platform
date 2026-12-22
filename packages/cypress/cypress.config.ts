@@ -149,6 +149,7 @@ export default defineConfig({
               'polls',
               'organisation_applications',
               'new_member_checklist',
+              'academy_pages',
               'profiles',
             ],
             tenantId,

@@ -1,0 +1,96 @@
+import { UserRole } from 'oa-shared';
+import { RouterContextProvider } from 'react-router';
+import { sessionContext } from 'src/context';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { loader } from './_.academy-v2.$';
+
+const getPublishedMenu = vi.hoisted(() => vi.fn());
+const getPage = vi.hoisted(() => vi.fn());
+const getPageBySlug = vi.hoisted(() => vi.fn());
+
+vi.mock('src/repository/supabase.server', () => ({
+  createSupabaseServerClient: () => ({ client: {}, headers: new Headers() }),
+}));
+vi.mock('src/services/academyService.server', () => ({
+  AcademyServiceServer: class {
+    getPublishedMenu = getPublishedMenu;
+    getPage = getPage;
+    getPageBySlug = getPageBySlug;
+  },
+}));
+vi.mock('src/pages/Academy/NativeAcademyPage', () => ({ NativeAcademyPage: () => null }));
+vi.mock('src/pages/NotFound/NotFound', () => ({ NotFoundPage: () => null }));
+
+const page = { id: 1, title: 'Welcome', content: null, isDraft: false };
+
+const menu = [{ page_id: 1, level: 1, name: 'Welcome', slug: 'welcome' }];
+
+const load = async (roles?: UserRole[], slug = '') => {
+  const context = new RouterContextProvider();
+  context.set(
+    sessionContext,
+    roles ? { authId: 'auth-id', profileId: 1, username: 'user', roles } : null,
+  );
+
+  const { data, init } = await loader({
+    request: new Request('http://localhost/academy-v2'),
+    context,
+    params: { '*': slug },
+  } as unknown as Parameters<typeof loader>[0]);
+
+  return { academy: data.academy, status: init?.status ?? 200 };
+};
+
+describe('_.academy-v2.$ loader', () => {
+  beforeEach(() => {
+    getPublishedMenu.mockReset().mockResolvedValue(menu);
+    getPage.mockReset().mockResolvedValue(page);
+  });
+
+  it('is a 404 for logged-out visitors, without loading the content', async () => {
+    expect(await load()).toEqual({ academy: null, status: 404 });
+    expect(getPublishedMenu).not.toHaveBeenCalled();
+  });
+
+  it('is a 404 for members who are not beta testers, without loading the content', async () => {
+    expect(await load([UserRole.SUBSCRIBER])).toEqual({ academy: null, status: 404 });
+    expect(getPublishedMenu).not.toHaveBeenCalled();
+  });
+
+  it.each([UserRole.BETA_TESTER, UserRole.ADMIN])('opens for the %s role', async (role) => {
+    expect(await load([role])).toEqual({
+      academy: { menu, page: { id: 1, title: 'Welcome', bodyHtml: '', isDraft: false } },
+      status: 200,
+    });
+    expect(getPage).toHaveBeenCalledWith(1);
+  });
+
+  it('opens without a page when the menu is empty', async () => {
+    getPublishedMenu.mockResolvedValue([]);
+
+    expect(await load([UserRole.ADMIN])).toEqual({
+      academy: { menu: [], page: null },
+      status: 200,
+    });
+  });
+
+  it('opens a page from its address, slashes included', async () => {
+    getPageBySlug.mockResolvedValue({ ...page, title: 'Guide' });
+
+    expect((await load([UserRole.BETA_TESTER], 'guides/platform')).academy?.page?.title).toBe('Guide');
+    expect(getPageBySlug).toHaveBeenCalledWith('guides/platform');
+  });
+
+  it('is a 404 for an address with no page', async () => {
+    getPageBySlug.mockResolvedValue(null);
+
+    expect((await load([UserRole.ADMIN], 'missing')).status).toBe(404);
+  });
+
+  it('opens a draft for admins only', async () => {
+    getPageBySlug.mockResolvedValue({ ...page, isDraft: true });
+
+    expect((await load([UserRole.ADMIN], 'draft')).academy?.page?.isDraft).toBe(true);
+    expect((await load([UserRole.BETA_TESTER], 'draft')).status).toBe(404);
+  });
+});

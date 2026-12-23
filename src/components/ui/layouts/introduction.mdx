@@ -1,4 +1,6 @@
 import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as AcademyPageStories from './academy-page.stories';
+import * as AdminAcademyPageStories from './admin-academy-page.stories';
 import * as AdminGuideStories from './admin-guide.stories';
 import * as AdminHomeStories from './admin-home.stories';
 import * as AdminListPageStories from './admin-list-page.stories';
@@ -15,13 +17,19 @@ A layout is a whole page. It shows how components and [patterns](?path=/docs/pat
 
 Layouts use only components and patterns from this library. Where a page still uses a piece from `oa-components` or `theme-ui`, the layout leaves it out and its description says so.
 
+- [Academy page](?path=/docs/layouts-academypage--docs) mirrors a page of the Academy, with its menu. Built from Button, Badge and the Site header pattern.
 - [Admin home](?path=/docs/layouts-adminhome--docs) mirrors the first page admins see. Built from Card, Button and the Site header pattern.
 - [Admin list page](?path=/docs/layouts-adminlistpage--docs) mirrors the admin pages, such as Categories. Built from Table, Input, Select, Alert, Badge, Tooltip, Button and the Site header and Admin section patterns.
+- [Admin Academy page](?path=/docs/layouts-adminacademypage--docs) mirrors the page where admins arrange and write Academy pages. Built from Button, DropdownMenu, Badge, Input, Label and the Site header pattern.
 - [Admin guide](?path=/docs/layouts-adminguide--docs) mirrors a page in Guides for Admins. Built from the Site header and Admin section patterns.
 - [Admin settings page](?path=/docs/layouts-adminsettingspage--docs) mirrors the admin settings pages, such as Grow. Built from Label, Textarea and Button.
 - [Content list page](?path=/docs/layouts-contentlistpage--docs) mirrors the research, questions and library lists. Built from ToggleGroup, Select, Input, Button and the Content list item pattern.
 - [Settings page](?path=/docs/layouts-settingspage--docs) mirrors profile settings. Built from Tabs, Card, Input, Button and the Settings toggle section pattern.
 - [Grow page](?path=/docs/layouts-growpage--docs) mirrors the page where members invite a friend, with its share card. Built from Button, Label and Textarea.
+
+## Academy page
+
+<Canvas of={AcademyPageStories.Default} />
 
 ## Admin home
 
@@ -30,6 +38,10 @@ Layouts use only components and patterns from this library. Where a page still u
 ## Admin list page
 
 <Canvas of={AdminListPageStories.Default} />
+
+## Admin Academy page
+
+<Canvas of={AdminAcademyPageStories.Default} />
 
 ## Admin guide
 

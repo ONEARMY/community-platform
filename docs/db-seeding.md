@@ -28,3 +28,9 @@ bunx @snaplet/seed sync
 bunx tsx seed.ts > seed.sql
 bun run format
 ```
+
+## Academy pages
+
+`.snaplet/academy.json` holds nine pages from the [Precious Plastic Academy](https://onearmy.github.io/academy/), licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Tables became lists, because the editor has no tables. Images load from the old Academy.
+
+`level` is the page's place in the menu, from 1 to 4. Leave it as `null` to keep a page out of the menu.

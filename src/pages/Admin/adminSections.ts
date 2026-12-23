@@ -158,7 +158,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   {
     label: 'Academy',
     icon: NavAcademy,
-    pages: [{ label: 'Academy page', href: '/admin/academy', icon: NavAcademy }],
+    pages: [{ label: 'Academy pages', href: '/admin/academy', icon: NavAcademy }],
   },
   {
     label: 'Activity',

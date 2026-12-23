@@ -1,11 +1,20 @@
 export {};
 
+type AcademyPageAction =
+  | 'Add subpage'
+  | 'Move up a level'
+  | 'Move down a level'
+  | 'Take out of the menu'
+  | 'Add to the menu'
+  | 'Delete page';
+
 type AdminAction = 'Archive' | 'Edit' | 'Delete' | 'Disable' | 'Enable' | 'Moderate';
 
 declare global {
   namespace Cypress {
     interface Chainable {
       adminAction(action: AdminAction, name: string): Chainable<void>;
+      academyPageAction(name: string, action: AcademyPageAction): Chainable<void>;
       adminRowAction(action: AdminAction, rowText: string): Chainable<void>;
       expectRowActionsDisabled(rowText: string): Chainable<void>;
       expectModerationStatus(rowText: string, status: string): Chainable<void>;
@@ -58,6 +67,7 @@ const DIALOG_FIELDS = inDialog(':is(input, textarea, select)');
 const DIALOG_FILE_INPUT = inDialog('input[type=file]');
 const CONFIRM_MODAL_BUTTONS = '[data-slot=confirm-modal] button';
 const SELECT_OPTIONS = '[data-slot=select-item]';
+const MENU_ITEMS = '[data-slot=dropdown-menu-item]';
 const TOAST_MESSAGE = '[data-cy=toast-message]';
 const MODERATION_BADGE = '[data-slot=tooltip-trigger] [data-slot=badge]';
 const TABLE_ROWS = '[data-slot=table-body] [data-slot=table-row]';
@@ -115,6 +125,12 @@ Cypress.Commands.add('adminAction', (action: AdminAction, name: string) => {
   logStep('adminAction', `Click "${action}" on: ${name}`);
 
   clickOnly(findByLabel(`${action} ${name}`));
+});
+
+Cypress.Commands.add('academyPageAction', (name: string, action: AcademyPageAction) => {
+  logStep(action, name);
+  clickOnly(findByLabel(`Actions for ${name}`));
+  clickOnly(cy.get(MENU_ITEMS, quiet).filter(hasText(action), quiet));
 });
 
 Cypress.Commands.add('adminRowAction', (action: AdminAction, rowText: string) => {

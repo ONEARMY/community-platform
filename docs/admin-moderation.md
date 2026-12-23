@@ -66,7 +66,7 @@ There's no admin control for library project moderation yet (see the `TODO: need
 
 Everything here is at `/admin` and needs the `admin` role. Most screens are tables for finding things, with links through to the live page.
 
-A black strip at the top shows that you're in the admin area. The community's name and **Home** both open the admin home page, and **Back to site** leaves. Below it, the header shows the admin sections instead of the site's pages. On a phone they're at the bottom of the screen, and they scroll sideways if they don't fit. The sidebar shows the pages of the section you're in. Pages where nothing can be changed have an eye there, and say **View only** under their title. **Organisations** shows how many are waiting for a review.
+A black strip at the top shows that you're in the admin area. The community's name and **Home** both open the admin home page, and **Back to site** leaves. Below it, the header shows the admin sections instead of the site's pages. On a phone they're at the bottom of the screen, and they scroll sideways if they don't fit. The sidebar shows the pages of the section you're in. Academy has only one page, so it has no sidebar. Pages where nothing can be changed have an eye there, and say **View only** under their title. **Organisations** shows how many are waiting for a review.
 
 **Content**, **Activity** and **Settings** open on their own **Overview**, with a card for each page. A card says what the page is for and shows one useful fact. The section name in the breadcrumb leads back to it.
 
@@ -128,7 +128,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 
 | Screen | What it's for |
 | --- | --- |
-| **Academy page** (`/admin/academy`) | The title and content of the new Academy page, which only beta testers and admins can see. |
+| **Academy pages** (`/admin/academy`) | Every page in the new Academy, and the menu that holds them. Drag a page to move it, or use its actions menu. Moves are saved straight away and can be undone. Pages under the short dash aren't in the menu. Save a page as a draft until it's ready, then publish it. **Unpublish** turns a published page back into a draft. Only admins see drafts. Only beta testers and admins see published pages. |
 
 ### Activity
 
@@ -166,7 +166,7 @@ To add a guide, add it to `guides.ts` and write its content in `Guides/content`.
 
 1. Add a route `src/routes/_.admin.<name>.tsx`. It sits under `_.admin.tsx`, so it's already admin-only. In the loader, check every Supabase result for an `error`, including each result from `Promise.all`. Throw the error before using the data. Export `AdminLoadError` as the route `ErrorBoundary`. Only show an empty state when the request succeeds.
 2. Put the page in `src/pages/Admin/<Name>/` and use `Pagination` from `@/components/ui/pagination` for long tables. In the loader, use `getAdminPagination` from `src/utils/adminPagination` to read the page, calculate the query range and count total pages. Use `usePageHref` to retain filters in pagination links.
-3. Add it to the section it belongs to in `src/pages/Admin/adminSections.ts`. The header menu, the sidebar, the breadcrumb and the tab title all come from that list. Add it to the matching table above too. If nothing can be changed on the screen, set `isViewOnly`. In Content, Activity and Settings, also give it a `description` and add its fact to the section's index page, such as `ContentIndexPage`.
+3. Add it to the section it belongs to in `src/pages/Admin/adminSections.ts`. The header menu, the sidebar, the breadcrumb and the tab title all come from that list. A section with a single page has no sidebar or breadcrumb. Add it to the matching table above too. If nothing can be changed on the screen, set `isViewOnly`. In Content, Activity and Settings, also give it a `description` and add its fact to the section's index page, such as `ContentIndexPage`.
 4. Use `ConfirmModal` from `@/components/ui/confirm-modal` for destructive actions, with `confirmVariant="destructive"`. Keep the actions disabled while the delete request runs with `isSubmitting`.
 5. Start the page with `AdminPageHeader`, and give it a one-line description. If something isn't possible or finished yet, say so in its `note`.
 6. Any API route it writes to must gate itself with `requireRoleApi(UserRole.ADMIN)`. The page being admin-only doesn't protect the API.

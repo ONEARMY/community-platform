@@ -1466,6 +1466,15 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "soubhagya-behera",
+      "name": "Soubhagya Kumar Behera",
+      "avatar_url": "https://avatars.githubusercontent.com/u/228096594?v=4",
+      "profile": "https://soubhagya-dev.vercel.app",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "projectName": "community-platform",

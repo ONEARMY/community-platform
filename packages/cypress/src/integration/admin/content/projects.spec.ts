@@ -1,5 +1,5 @@
-import { MOCK_DATA } from '../../data';
-import { getTenantUser } from '../../utils/TestUtils';
+import { MOCK_DATA } from '../../../data';
+import { getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
 const project = MOCK_DATA.projects[0];
@@ -7,7 +7,7 @@ const projectNeedingImprovements = MOCK_DATA.projects.find(
   ({ moderation }) => moderation === 'improvements-needed',
 )!;
 
-describe('[Admin - Projects]', () => {
+describe('[Admin - Content - Projects]', () => {
   it('[Admin reviews the projects overview]', () => {
     cy.signIn(admin.email, admin.password);
     cy.visit('/admin/projects');

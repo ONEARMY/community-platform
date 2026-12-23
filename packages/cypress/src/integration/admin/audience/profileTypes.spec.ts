@@ -1,5 +1,5 @@
-import { MOCK_DATA } from '../../data';
-import { getTenantUser } from '../../utils/TestUtils';
+import { MOCK_DATA } from '../../../data';
+import { getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
 const spaceProfile = getTenantUser(MOCK_DATA.users.settings_workplace_new);
@@ -12,7 +12,7 @@ const newType = {
   description: 'Labs that turn plastic waste into new products.',
 };
 
-describe('[Admin - Profile Types]', () => {
+describe('[Admin - Audience - Profile Types]', () => {
   beforeEach(() => {
     cy.stubMapTiles();
     cy.interceptMapPins();

@@ -1,12 +1,12 @@
-import { MOCK_DATA } from '../../data';
-import { getTenantUser } from '../../utils/TestUtils';
+import { MOCK_DATA } from '../../../data';
+import { getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
 const member = getTenantUser(MOCK_DATA.users.howto_creator);
 const question = MOCK_DATA.questions[2];
 const news = MOCK_DATA.news[1];
 
-describe('[Admin - Comments]', () => {
+describe('[Admin - Activity - Comments]', () => {
   it('[Admin edits and deletes comments, and the live pages follow]', () => {
     const questionComment = 'Call me on 07700 900123 to talk shredders.';
     const fixedQuestionComment = 'Send me a message to talk shredders.';

@@ -1,5 +1,5 @@
-import { MOCK_DATA } from '../../data';
-import { getTenantUser } from '../../utils/TestUtils';
+import { MOCK_DATA } from '../../../data';
+import { getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
 
@@ -11,7 +11,7 @@ const awaitingModeration = pinWithStatus('awaiting-moderation');
 const improvementsNeeded = pinWithStatus('improvements-needed');
 const rejected = pinWithStatus('rejected');
 
-describe('[Admin - Map pins]', () => {
+describe('[Admin - Content - Map pins]', () => {
   it('[Admin reviews every map pin, including ones not on the public map]', () => {
     cy.signIn(admin.email, admin.password);
     cy.visit('/admin/map-pins');

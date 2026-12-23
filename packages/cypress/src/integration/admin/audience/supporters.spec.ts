@@ -1,10 +1,10 @@
-import { MOCK_DATA } from '../../data';
-import { getTenantUser } from '../../utils/TestUtils';
+import { MOCK_DATA } from '../../../data';
+import { getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
 const linkedSupporter = getTenantUser(MOCK_DATA.users.linked_supporter);
 
-describe('[Admin - Supporters]', () => {
+describe('[Admin - Audience - Supporters]', () => {
   it('[Admin can see who supports the community]', () => {
     cy.signIn(admin.email, admin.password);
     cy.visit('/admin/supporters');

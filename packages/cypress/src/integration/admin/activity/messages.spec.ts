@@ -1,9 +1,9 @@
-import { MOCK_DATA } from '../../data';
-import { getTenantUser } from '../../utils/TestUtils';
+import { MOCK_DATA } from '../../../data';
+import { getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
 
-describe('[Admin - Messages]', () => {
+describe('[Admin - Activity - Messages]', () => {
   it('[Admin reads a message a member sent]', () => {
     const sender = getTenantUser(MOCK_DATA.users.howto_creator);
     const receiver = MOCK_DATA.organisations.accepted;

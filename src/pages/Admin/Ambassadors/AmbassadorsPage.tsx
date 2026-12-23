@@ -1,12 +1,9 @@
 import type { AmbassadorStats } from 'oa-shared';
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { MemberName } from 'src/pages/Admin/MemberName';
-import { weekLabel, weekRange } from 'src/pages/Admin/Notifications/notificationStats';
 import { StatCard } from 'src/pages/Admin/StatCard';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { WeeklyCard } from 'src/pages/Admin/WeeklyCard';
 import type { ChartConfig } from '@/components/ui/chart';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
@@ -28,53 +25,6 @@ interface IProps {
   stats: AmbassadorStats;
   page: number;
   totalPages: number;
-}
-
-function WeeklyCard({ weekly }: { weekly: AmbassadorStats['weekly'] }) {
-  const data = weekly.map((week) => ({
-    ...week,
-    label: weekLabel(week.week_start, false),
-    range: weekRange(week.week_start),
-  }));
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>New codes per week</CardTitle>
-        <CardDescription>
-          Weeks run Monday to Sunday (UTC). The latest week is still in progress.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ChartContainer config={WEEKLY_CONFIG} className="h-64 w-full">
-          <BarChart data={data} accessibilityLayer>
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="label"
-              tickLine={false}
-              axisLine={false}
-              interval="preserveEnd"
-              minTickGap={12}
-            />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={40} />
-            <ChartTooltip
-              content={
-                <ChartTooltipContent
-                  labelFormatter={(_label, payload) => payload?.[0]?.payload.range}
-                />
-              }
-            />
-            <Bar
-              isAnimationActive={false}
-              dataKey="total"
-              fill="var(--color-total)"
-              radius={[4, 4, 0, 0]}
-            />
-          </BarChart>
-        </ChartContainer>
-      </CardContent>
-    </Card>
-  );
 }
 
 export function AmbassadorsPage({ stats, page, totalPages }: IProps) {
@@ -106,7 +56,7 @@ export function AmbassadorsPage({ stats, page, totalPages }: IProps) {
         />
       </div>
 
-      <WeeklyCard weekly={stats.weekly} />
+      <WeeklyCard title="New codes per week" weekly={stats.weekly} config={WEEKLY_CONFIG} />
 
       <div className="flex flex-col gap-4">
         <h2 className="text-base font-semibold">All codes</h2>

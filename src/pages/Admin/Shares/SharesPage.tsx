@@ -1,19 +1,12 @@
 import type { ShareStats } from 'oa-shared';
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { MemberName } from 'src/pages/Admin/MemberName';
-import { formatShare, weekLabel, weekRange } from 'src/pages/Admin/Notifications/notificationStats';
+import { formatShare } from 'src/pages/Admin/Notifications/notificationStats';
 import { StatCard } from 'src/pages/Admin/StatCard';
+import { WeeklyCard } from 'src/pages/Admin/WeeklyCard';
 import type { ShareMethod } from 'src/services/shareService';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ChartConfig } from '@/components/ui/chart';
-import {
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
-} from '@/components/ui/chart';
 import {
   Table,
   TableBody,
@@ -37,60 +30,6 @@ const WEEKLY_CONFIG: ChartConfig = {
 };
 
 const formatCount = (count: number) => count.toLocaleString('en-GB');
-
-function WeeklyCard({ weekly }: { weekly: ShareStats['weekly'] }) {
-  const data = weekly.map((week) => ({
-    ...week,
-    label: weekLabel(week.week_start, false),
-    range: weekRange(week.week_start),
-  }));
-
-  return (
-    <Card className="h-full">
-      <CardHeader>
-        <CardTitle>Shares and visits per week</CardTitle>
-        <CardDescription>
-          Weeks run Monday to Sunday (UTC). The latest week is still in progress.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ChartContainer config={WEEKLY_CONFIG} className="h-64 w-full">
-          <BarChart data={data} accessibilityLayer barGap={2}>
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="label"
-              tickLine={false}
-              axisLine={false}
-              interval="preserveEnd"
-              minTickGap={12}
-            />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={40} />
-            <ChartTooltip
-              content={
-                <ChartTooltipContent
-                  labelFormatter={(_label, payload) => payload?.[0]?.payload.range}
-                />
-              }
-            />
-            <ChartLegend content={<ChartLegendContent />} />
-            <Bar
-              isAnimationActive={false}
-              dataKey="shares"
-              fill="var(--color-shares)"
-              radius={[4, 4, 0, 0]}
-            />
-            <Bar
-              isAnimationActive={false}
-              dataKey="visits"
-              fill="var(--color-visits)"
-              radius={[4, 4, 0, 0]}
-            />
-          </BarChart>
-        </ChartContainer>
-      </CardContent>
-    </Card>
-  );
-}
 
 function MethodsCard({ methods, total }: { methods: ShareStats['methods']; total: number }) {
   return (
@@ -144,7 +83,11 @@ export function SharesPage({ stats }: { stats: ShareStats }) {
           detail="Times a link was opened. One person can count more than once."
         />
         <div className="min-w-0 md:col-span-2">
-          <WeeklyCard weekly={stats.weekly} />
+          <WeeklyCard
+            title="Shares and visits per week"
+            weekly={stats.weekly}
+            config={WEEKLY_CONFIG}
+          />
         </div>
         <div className="min-w-0">
           <MethodsCard methods={stats.methods} total={stats.shares} />

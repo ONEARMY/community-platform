@@ -1,7 +1,8 @@
 import { Check } from 'lucide-react';
-import { type KeyboardEvent, useEffect, useRef } from 'react';
-import { Box, Flex, Input, Text } from 'theme-ui';
+import { type KeyboardEvent, useEffect, useId, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 import { referralLabels } from './labels';
 import { useSupporterContext } from './SupporterContext';
 
@@ -19,6 +20,7 @@ export const ReferralCodeField = () => {
 
   const inputRef = useRef<HTMLInputElement>(null);
   const wasOpenRef = useRef(false);
+  const errorId = useId();
   const isChecking = referralStatus === 'checking';
   const isLocked = isChecking || isLoading;
 
@@ -41,7 +43,7 @@ export const ReferralCodeField = () => {
 
   if (referralStatus === 'closed') {
     return (
-      <Box sx={{ width: '100%', border: '1px dashed rgba(0, 0, 0, 0.25)', borderRadius: '5px' }}>
+      <div className="w-full rounded-unit border border-dashed border-input">
         <Button
           type="button"
           variant="ghost"
@@ -53,33 +55,22 @@ export const ReferralCodeField = () => {
         >
           {referralLabels.toggle}
         </Button>
-      </Box>
+      </div>
     );
   }
 
   if (referralStatus === 'applied' && appliedReferral) {
     return (
-      <Flex
+      <div
         data-cy="referral-applied"
-        sx={{
-          flexDirection: 'column',
-          gap: '4px',
-          width: '100%',
-          px: '15px',
-          py: '12px',
-          bg: 'background',
-          border: '1px solid rgba(0, 0, 0, 0.2)',
-          borderRadius: '5px',
-        }}
+        className="flex w-full flex-col gap-1 rounded-unit border border-input bg-muted px-3 py-2.5"
       >
-        <Flex sx={{ alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-          <Flex sx={{ alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-            <Text sx={{ fontSize: '15px', fontWeight: 600, color: 'black' }}>
-              {referralLabels.applied}
-            </Text>
-            <Check size={16} aria-hidden="true" />
-            <Text sx={{ fontSize: '14px', color: 'darkGrey' }}>{appliedReferral.code}</Text>
-          </Flex>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-sm font-semibold text-foreground">{referralLabels.applied}</span>
+            <Check className="size-4 shrink-0" aria-hidden="true" />
+            <span className="text-sm text-muted-foreground">{appliedReferral.code}</span>
+          </div>
           <Button
             type="button"
             variant="link"
@@ -90,36 +81,34 @@ export const ReferralCodeField = () => {
           >
             {referralLabels.remove}
           </Button>
-        </Flex>
+        </div>
         {appliedReferral.displayName && (
-          <Text sx={{ fontSize: '14px', color: 'darkGrey' }}>
+          <span className="text-sm text-muted-foreground">
             {referralLabels.referredBy(appliedReferral.displayName)}
-          </Text>
+          </span>
         )}
-      </Flex>
+      </div>
     );
   }
 
   const isNotFound = referralStatus === 'not-found';
   const isUnavailable = referralStatus === 'unavailable';
+  const hasError = isNotFound || isUnavailable;
   const canApply = !!referralInput.trim() && !isLocked;
 
   return (
-    <Flex
+    <div
       data-cy="referral-open"
-      sx={{
-        flexDirection: 'column',
-        gap: '8px',
-        width: '100%',
-        p: '10px',
-        border: '1px dashed',
-        borderColor: isNotFound ? 'error' : 'rgba(0, 0, 0, 0.35)',
-        borderRadius: '5px',
-      }}
+      className={cn(
+        'flex w-full flex-col gap-1.5 rounded-unit border border-dashed p-2',
+        isNotFound ? 'border-destructive' : 'border-input',
+      )}
     >
-      <Flex sx={{ gap: '8px', alignItems: 'center', width: '100%' }}>
+      <div className="flex w-full items-center gap-1.5">
         <Input
           ref={inputRef}
+          variant="filled"
+          className="flex-1"
           data-cy="referral-input"
           aria-label={referralLabels.placeholder}
           placeholder={referralLabels.placeholder}
@@ -128,20 +117,7 @@ export const ReferralCodeField = () => {
           onKeyDown={handleKeyDown}
           disabled={isLocked}
           aria-invalid={isNotFound}
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            height: '44px',
-            px: '12px',
-            bg: 'background',
-            border: 'none',
-            borderRadius: '5px',
-            fontSize: '15px',
-            '&:focus': {
-              outline: '2px solid',
-              outlineColor: 'black',
-            },
-          }}
+          aria-describedby={hasError ? errorId : undefined}
         />
         <Button
           type="button"
@@ -153,12 +129,12 @@ export const ReferralCodeField = () => {
         >
           {isChecking ? referralLabels.checking : referralLabels.apply}
         </Button>
-      </Flex>
-      {(isNotFound || isUnavailable) && (
-        <Text data-cy="referral-error" sx={{ fontSize: '14px', color: 'error' }}>
+      </div>
+      {hasError && (
+        <p id={errorId} role="status" data-cy="referral-error" className="text-sm text-destructive">
           {isNotFound ? referralLabels.notFound : referralLabels.unavailable}
-        </Text>
+        </p>
       )}
-    </Flex>
+    </div>
   );
 };

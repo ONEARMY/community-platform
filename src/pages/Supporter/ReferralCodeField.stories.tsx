@@ -1,6 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ThemeProvider } from '@theme-ui/core';
-import { theme } from 'oa-themes';
 import { useState } from 'react';
 import { ReferralCodeField } from './ReferralCodeField';
 import { type AppliedReferral, type ReferralStatus, SupporterProvider, type SupporterState } from './SupporterContext';
@@ -73,13 +71,11 @@ function ReferralPreview({ initialStatus, initialInput = '', isLoading = false }
   };
 
   return (
-    <ThemeProvider theme={theme}>
-      <SupporterProvider value={context}>
-        <div className="w-full max-w-96">
-          <ReferralCodeField />
-        </div>
-      </SupporterProvider>
-    </ThemeProvider>
+    <SupporterProvider value={context}>
+      <div className="w-full max-w-96">
+        <ReferralCodeField />
+      </div>
+    </SupporterProvider>
   );
 }
 

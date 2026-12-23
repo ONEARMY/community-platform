@@ -1,4 +1,5 @@
 import type {
+  academy_pagesScalars,
   categoriesChildInputs,
   categoriesScalars,
   map_pinsChildInputs,
@@ -23,6 +24,7 @@ import type {
 } from '@snaplet/seed';
 import { createSeedClient } from '@snaplet/seed';
 import { Client } from 'pg';
+import academyJson from './.snaplet/academy.json';
 import libraryJson from './.snaplet/library.json';
 import questionsJson from './.snaplet/questions.json';
 import { profilesSeed } from './seed/profilesSeed';
@@ -454,6 +456,20 @@ const seedProjectSteps = (projects: projectsScalars[]): project_stepsChildInputs
   return steps;
 };
 
+const seedAcademyPages = (): Partial<academy_pagesScalars>[] =>
+  academyJson.map(({ level, content, ...page }) => ({
+    ...page,
+    tenant_id,
+    content: content as academy_pagesScalars['content'],
+  }));
+
+const getAcademyMenu = (pages: academy_pagesScalars[]) =>
+  academyJson.flatMap(({ slug, level }) => {
+    const page = pages.find((candidate) => candidate.slug === slug);
+
+    return page && level ? [{ page_id: page.id, level }] : [];
+  });
+
 const baseResearch: Partial<researchScalars> = {
   status: 'in-progress',
   previous_slugs: [],
@@ -603,6 +619,8 @@ const main = async () => {
 
   await seedBuckets();
 
+  const { academy_pages } = await seed.academy_pages(seedAcademyPages());
+
   await seed.tenant_settings([
     {
       site_name: 'Local Development Community',
@@ -617,6 +635,7 @@ const main = async () => {
       site_favicon:
         'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/precious-plastic/pp-logo.png',
       academy_resource: 'https://onearmy.github.io/academy/',
+      academy_menu: getAcademyMenu(academy_pages),
       no_messaging: false,
       library_heading: 'The largest open source library of plastic recycling tools',
       profile_guidelines: 'https://community.preciousplastic.com/academy/guides/platform',

@@ -3,30 +3,39 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
-      academy_content: {
+      academy_pages: {
         Row: {
           content: Json | null;
           created_at: string;
           id: number;
+          is_draft: boolean;
+          menu_title: string | null;
+          modified_at: string;
+          slug: string;
           tenant_id: string;
           title: string;
-          updated_at: string;
         };
         Insert: {
           content?: Json | null;
           created_at?: string;
           id?: number;
+          is_draft?: boolean;
+          menu_title?: string | null;
+          modified_at?: string;
+          slug: string;
           tenant_id: string;
-          title?: string;
-          updated_at?: string;
+          title: string;
         };
         Update: {
           content?: Json | null;
           created_at?: string;
           id?: number;
+          is_draft?: boolean;
+          menu_title?: string | null;
+          modified_at?: string;
+          slug?: string;
           tenant_id?: string;
           title?: string;
-          updated_at?: string;
         };
         Relationships: [];
       };
@@ -1773,6 +1782,8 @@ export type Database = {
       };
       tenant_settings: {
         Row: {
+          academy_menu: Json;
+          academy_menu_modified_at: string;
           academy_resource: string | null;
           color_accent: string | null;
           color_accent_hover: string | null;
@@ -1817,6 +1828,8 @@ export type Database = {
           welcome_email_subject: string | null;
         };
         Insert: {
+          academy_menu?: Json;
+          academy_menu_modified_at?: string;
           academy_resource?: string | null;
           color_accent?: string | null;
           color_accent_hover?: string | null;
@@ -1861,6 +1874,8 @@ export type Database = {
           welcome_email_subject?: string | null;
         };
         Update: {
+          academy_menu?: Json;
+          academy_menu_modified_at?: string;
           academy_resource?: string | null;
           color_accent?: string | null;
           color_accent_hover?: string | null;
@@ -1967,6 +1982,21 @@ export type Database = {
         Args: { source_id_input: number };
         Returns: string[];
       };
+      create_academy_page: {
+        Args: {
+          p_content?: Json;
+          p_is_draft: boolean;
+          p_menu_index?: number;
+          p_menu_level?: number;
+          p_menu_modified_at?: string;
+          p_menu_title?: string;
+          p_slug: string;
+          p_tenant_id: string;
+          p_title: string;
+        };
+        Returns: number;
+      };
+      delete_academy_page: { Args: { p_id: number }; Returns: boolean };
       get_admin_comments: {
         Args: { p_limit: number; p_offset: number };
         Returns: {
@@ -2370,6 +2400,7 @@ export type Database = {
         Args: { exclude_profile_id?: number; username: string };
         Returns: boolean;
       };
+      is_valid_academy_menu: { Args: { menu: Json }; Returns: boolean };
       is_valid_impact_metrics: { Args: { metrics: Json }; Returns: boolean };
       news_search_fields: {
         Args: { '': Database['public']['Tables']['news']['Row'] };

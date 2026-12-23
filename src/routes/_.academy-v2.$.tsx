@@ -1,4 +1,4 @@
-import { processStandaloneYouTubeUrls, processYouTubeLinks } from 'oa-shared';
+import { processStandaloneYouTubeUrls, processYouTubeLinks, UserRole } from 'oa-shared';
 import type { LoaderFunctionArgs, MiddlewareFunction } from 'react-router';
 import { data, useLoaderData } from 'react-router';
 import { sessionContext } from 'src/context';
@@ -13,26 +13,45 @@ import { pageMeta } from 'src/utils/seo.utils';
 
 export const middleware: MiddlewareFunction<Response>[] = [sessionMiddleware];
 
-export async function loader({ request, context }: LoaderFunctionArgs) {
+export async function loader({ request, context, params }: LoaderFunctionArgs) {
   const { client, headers } = createSupabaseServerClient(request);
   const session = context.get(sessionContext);
+  const notFound = () => data({ academy: null }, { headers, status: 404 });
 
   if (!ACADEMY_BETA_ROLES.some((role) => session?.roles.includes(role))) {
-    return data({ academy: null }, { headers, status: 404 });
+    return notFound();
   }
 
-  const content = await new AcademyServiceServer(client).get();
-  const html = content?.content ? renderTiptapHtml(content.content) : '';
+  const slug = params['*'];
+  const academyService = new AcademyServiceServer(client);
+  const menu = await academyService.getPublishedMenu();
+  const page = slug
+    ? await academyService.getPageBySlug(slug)
+    : menu.length > 0 && (await academyService.getPage(menu[0].page_id));
+
+  if ((slug && !page) || (page && page.isDraft && !session?.roles.includes(UserRole.ADMIN))) {
+    return notFound();
+  }
+
   const academy = {
-    title: content?.title ?? null,
-    bodyHtml: processStandaloneYouTubeUrls(processYouTubeLinks(html)),
+    menu,
+    page: page
+      ? {
+          id: page.id,
+          title: page.title,
+          bodyHtml: page.content
+            ? processStandaloneYouTubeUrls(processYouTubeLinks(renderTiptapHtml(page.content)))
+            : '',
+          isDraft: page.isDraft,
+        }
+      : null,
   };
 
   return data({ academy }, { headers });
 }
 
 export const meta = pageMeta<typeof loader>(({ loaderData }) =>
-  loaderData?.academy ? { title: 'Academy' } : null,
+  loaderData?.academy ? { title: loaderData.academy.page?.title || 'Academy' } : null,
 );
 
 export default function Index() {

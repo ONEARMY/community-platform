@@ -1,110 +1,205 @@
-import type { JSONContent } from '@tiptap/core';
-import { type FormEvent, useState } from 'react';
-import { useRevalidator } from 'react-router';
+import type {
+  AcademyMenu,
+  AcademyMenuItem,
+  AcademyMenuPosition,
+  AcademyPageSummary,
+} from 'oa-shared';
+import { useRef, useState } from 'react';
+import { useNavigate, useRevalidator } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
-import { FieldRichText } from 'src/pages/News/FormFields/FieldRichText/FieldRichText';
 import { academyService } from 'src/services/academyService';
-import { imagePickerService } from 'src/services/imagePickerService';
+import type { AcademyPage } from 'src/services/academyService.server';
+import { findPageIndex, getAncestorIds } from 'src/utils/academyMenuTree';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { AcademyMenuPanel } from './AcademyMenuPanel';
+import { AcademyPageEditor } from './AcademyPageEditor';
+import { DeleteAcademyPageDialog } from './DeleteAcademyPageDialog';
+import { academyLabels, getPageName } from './labels';
+import { getNewPagePosition, getSubpageIds } from './menuMoves';
 
 interface IProps {
-  title: string | null;
-  content: JSONContent | null;
+  menu: AcademyMenu;
+  pages: AcademyPageSummary[];
+  page: AcademyPage | null;
 }
 
-export function AdminAcademyPage(props: IProps) {
-  const [form, setForm] = useState({
-    title: props.title ?? '',
-    content: props.content,
-  });
-  const [titleError, setTitleError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+const UNDO_DURATION = 10000;
+
+const getPagePath = (id: number) => `/admin/academy?page=${id}`;
+
+export function AdminAcademyPage({ menu, pages, page }: IProps) {
+  const [unsavedItems, setUnsavedItems] = useState<AcademyMenuItem[] | null>(null);
+  const [isAdding, setIsAdding] = useState(false);
+  const [pageToDelete, setPageToDelete] = useState<AcademyPageSummary | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const undoToastId = useRef<string | number | undefined>(undefined);
+  const navigate = useNavigate();
   const revalidator = useRevalidator();
   const toast = useToast();
 
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
+  const items = unsavedItems ?? menu.items;
+  const isBusy = unsavedItems !== null || isAdding || deletingId !== null;
+  const selectedId = page?.id ?? null;
 
-    const trimmedTitle = form.title.trim();
-    if (!trimmedTitle) {
-      setTitleError('Title is required');
+  const getPagesById = (ids: number[]) =>
+    ids.flatMap((id) => pages.find((candidate) => candidate.id === id) ?? []);
+
+  const dismissUndo = () => {
+    if (undoToastId.current !== undefined) {
+      toast.dismiss(undoToastId.current);
+      undoToastId.current = undefined;
+    }
+  };
+
+  const showError = (error: unknown) =>
+    toast.error((error as Error).message || 'Something went wrong');
+
+  const saveMenu = async (nextItems: AcademyMenuItem[], modifiedAt: string) => {
+    dismissUndo();
+    setUnsavedItems(nextItems);
+
+    try {
+      return await academyService.saveMenu(nextItems, modifiedAt);
+    } catch (error) {
+      showError(error);
+      return null;
+    } finally {
+      await revalidator.revalidate();
+      setUnsavedItems(null);
+    }
+  };
+
+  const changeMenu = async (nextItems: AcademyMenuItem[], message: string) => {
+    const previousItems = items;
+    const saved = await saveMenu(nextItems, menu.modifiedAt);
+
+    if (saved) {
+      undoToastId.current = toast.success(message, {
+        duration: UNDO_DURATION,
+        actionButton: {
+          label: 'Undo',
+          callback: async () => {
+            if (await saveMenu(previousItems, saved.modifiedAt)) {
+              toast.success('Undone');
+            }
+          },
+        },
+      });
+    }
+  };
+
+  const addPage = async (position: AcademyMenuPosition | null) => {
+    dismissUndo();
+    setIsAdding(true);
+
+    try {
+      const { id } = await academyService.addDraft(position, menu.modifiedAt);
+      await revalidator.revalidate();
+      await navigate(getPagePath(id));
+      toast.success(position ? 'Draft added' : "Draft added. Add it to the menu when it's ready.");
+    } catch (error) {
+      showError(error);
+      await revalidator.revalidate();
+    } finally {
+      setIsAdding(false);
+    }
+  };
+
+  const deletePage = async () => {
+    if (!pageToDelete) {
       return;
     }
 
-    setTitleError(null);
-    setSubmitting(true);
+    const { id } = pageToDelete;
+    const index = findPageIndex(items, id);
+    const neighbour = items[index - 1] ?? items[index + 1];
 
-    const promise = academyService
-      .update({
-        title: trimmedTitle,
-        content: form.content,
-      })
-      .finally(() => setSubmitting(false));
+    dismissUndo();
+    setPageToDelete(null);
+    setDeletingId(id);
 
-    toast.promise(promise, {
-      loading: 'Saving Academy content...',
-      success: () => {
-        revalidator.revalidate();
-        return 'Academy content saved';
-      },
-      error: (error) => error.message || 'Something went wrong',
-    });
+    try {
+      await academyService.deletePage(id);
+      toast.success(`${getPageName(pageToDelete)} deleted.`);
+
+      if (id === selectedId) {
+        await navigate(neighbour ? getPagePath(neighbour.page_id) : '/admin/academy', {
+          replace: true,
+        });
+      } else {
+        await revalidator.revalidate();
+      }
+    } catch (error) {
+      showError(error);
+      await revalidator.revalidate();
+    } finally {
+      setDeletingId(null);
+    }
   };
 
-  return (
-    <div className="flex flex-col gap-4">
-      <AdminPageHeader
-        title="Academy page"
-        description="Edit the new Academy page. Only beta testers and admins can see it."
-      />
+  const isInMenu = selectedId !== null && findPageIndex(items, selectedId) !== -1;
+  const trail = isInMenu
+    ? getPagesById(getAncestorIds(items, selectedId)).map(getPageName)
+    : ['Not in the menu'];
 
-      <form onSubmit={handleSubmit} className="flex max-w-3xl flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="academy-title">Title</Label>
-          <Input
-            id="academy-title"
-            value={form.title}
-            placeholder="Welcome to the Academy"
-            aria-invalid={Boolean(titleError)}
-            aria-describedby={titleError ? 'academy-title-error' : undefined}
-            onChange={(event) => {
-              setTitleError(null);
-              setForm((f) => ({ ...f, title: event.target.value }));
-            }}
-          />
-          {titleError && (
-            <p id="academy-title-error" className="text-sm text-destructive">
-              {titleError}
-            </p>
+  return (
+    <div className="flex flex-1 flex-col">
+      <div className="border-b bg-softblue px-4 py-6">
+        <AdminPageHeader
+          title={academyLabels.pages}
+          description="Write the pages of the new Academy and arrange its menu. Only beta testers and admins can see it."
+        />
+      </div>
+
+      <div className="flex flex-1 flex-col xl:flex-row">
+        <div className="flex shrink-0 flex-col gap-4 border-b p-4 xl:w-80 xl:border-r xl:border-b-0">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-semibold">Menu</h2>
+            <Button
+              variant="outline"
+              disabled={isBusy}
+              onClick={() => addPage(getNewPagePosition(items, selectedId))}
+            >
+              {academyLabels.addPage}
+            </Button>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {page
+              ? 'Drag pages to put them in order, up to 4 levels deep.'
+              : 'No pages yet. Add the first one!'}
+          </p>
+          {page && (
+            <AcademyMenuPanel
+              items={items}
+              pages={pages}
+              selectedId={selectedId}
+              isBusy={isBusy}
+              onSelect={(id) => navigate(getPagePath(id))}
+              onAdd={addPage}
+              onChange={changeMenu}
+              onDelete={setPageToDelete}
+            />
           )}
         </div>
-
-        <div className="flex flex-col gap-2">
-          <Label id="academy-content-label">Content</Label>
-          <FieldRichText
-            aria-labelledby="academy-content-label"
-            input={{
-              name: 'content',
-              value: form.content,
-              onChange: (content: JSONContent) => setForm((f) => ({ ...f, content })),
-              onBlur: () => {},
-              onFocus: () => {},
-            }}
-            meta={{}}
-            imageUploadHandler={(file: File) => imagePickerService.upload('academy', file)}
-            placeholder="Write your Academy content..."
+        {page && (
+          <AcademyPageEditor
+            key={page.id}
+            page={page}
+            trail={['Academy', ...trail].join(' › ')}
+            isInMenu={isInMenu}
+            subpageCount={getSubpageIds(items, page.id).length}
+            isBeingDeleted={deletingId === page.id}
           />
-        </div>
+        )}
+      </div>
 
-        <div className="flex gap-2">
-          <Button type="submit" disabled={submitting}>
-            Save
-          </Button>
-        </div>
-      </form>
+      <DeleteAcademyPageDialog
+        page={pageToDelete}
+        subpages={pageToDelete ? getPagesById(getSubpageIds(items, pageToDelete.id)) : []}
+        onCancel={() => setPageToDelete(null)}
+        onConfirm={deletePage}
+      />
     </div>
   );
 }

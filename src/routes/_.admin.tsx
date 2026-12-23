@@ -41,7 +41,7 @@ export default function AdminLayout() {
   const { pathname } = useLocation();
   const current = findAdminPage(pathname);
 
-  if (!current) {
+  if (!current || current.section.pages.length === 1) {
     return (
       <Main style={{ flex: 1 }} ignoreMaxWidth>
         <Outlet />

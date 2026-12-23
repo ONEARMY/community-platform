@@ -127,6 +127,21 @@ describe('admin settings', () => {
   });
 
   it.each([
+    [' People sharing ideas ', 'People sharing ideas'],
+    ['', null],
+    ['   ', null],
+  ])('saves the link preview description %o as %o', async (socialSiteDescription, expected) => {
+    const { update } = setup();
+
+    const res = await put({ socialSiteDescription });
+
+    expect(res.status).toBe(200);
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({ socialSiteDescription: expected }),
+    );
+  });
+
+  it.each([
     ['more than six', Array(7).fill('https://example.com/photo.jpg')],
     ['a photo that is not a url', ['photo.jpg']],
     ['a photo that is not text', [42]],

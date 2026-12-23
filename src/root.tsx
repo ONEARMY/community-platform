@@ -6,11 +6,12 @@ import { useContext, useEffect, useRef } from 'react';
 import type { LinksFunction, LoaderFunctionArgs, MetaFunction } from 'react-router';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLoaderData } from 'react-router';
 import { isProductionEnvironment } from './config/config';
+import { getHomepagePath } from './pages/PageList';
 import { createSupabaseServerClient } from './repository/supabase.server';
 import { TenantSettingsService } from './services/tenantSettingsService.server';
 import { ClientStyleContext, ServerStyleContext } from './styles/context';
 import './styles/ui-globals.css';
-import { FALLBACK_SITE_NAME, generateTags } from './utils/seo.utils';
+import { siteMeta } from './utils/seo.utils';
 
 interface DocumentProps {
   children: React.ReactNode;
@@ -27,8 +28,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
     colorAccentHover: settings.colorAccentHover,
     colorSecondary: settings.colorSecondary,
     siteName: settings.siteName,
+    siteUrl: settings.siteUrl,
     siteDescription: settings.siteDescription,
+    socialSiteDescription: settings.socialSiteDescription,
     siteImage: settings.siteImage,
+    growPhoto: settings.growPhotos.at(0),
+    imageBucket: process.env.TENANT_ID,
+    homepagePath: getHomepagePath(settings),
   };
 }
 
@@ -114,13 +120,8 @@ export const links: LinksFunction = () => {
   ];
 };
 
-export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
-  const tags = generateTags(
-    loaderData?.siteName || FALLBACK_SITE_NAME,
-    loaderData?.siteDescription || undefined,
-    loaderData?.siteImage,
-    { siteName: loaderData?.siteName },
-  );
+export const meta: MetaFunction<typeof loader> = ({ loaderData, location }) => {
+  const tags = siteMeta(loaderData, location.pathname);
 
   tags.push({
     name: 'theme-color',

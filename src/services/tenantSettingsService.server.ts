@@ -25,6 +25,7 @@ export interface TenantSettingsInput {
   newsCtaHelpLink?: string | null;
   growPhotos?: string[];
   shareMessage?: string | null;
+  socialSiteDescription?: string | null;
   welcomeEmailFromName?: string | null;
   welcomeEmailSubject?: string | null;
   welcomeEmailContent?: JSONContent | null;
@@ -92,6 +93,7 @@ export class TenantSettingsService {
       newsCtaHelpLink: data?.news_cta_help_link ?? undefined,
       growPhotos: data?.grow_photos ?? [],
       shareMessage: data?.share_message ?? undefined,
+      socialSiteDescription: data?.social_site_description ?? undefined,
     });
 
     cache.set('tenant-settings', settings);
@@ -116,6 +118,7 @@ export class TenantSettingsService {
         news_cta_help_link: input.newsCtaHelpLink,
         grow_photos: input.growPhotos,
         share_message: input.shareMessage,
+        social_site_description: input.socialSiteDescription,
         welcome_email_from_name: input.welcomeEmailFromName,
         welcome_email_subject: input.welcomeEmailSubject,
         welcome_email_content: input.welcomeEmailContent as Json | null | undefined,
@@ -179,7 +182,8 @@ export class TenantSettingsService {
         news_cta_image,
         news_cta_help_link,
         grow_photos,
-        share_message`,
+        share_message,
+        social_site_description`,
       )
       .eq('tenant_id', process.env.TENANT_ID!)
       .single();

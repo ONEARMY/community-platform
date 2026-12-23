@@ -19,7 +19,8 @@ function AdminSettingsPage({ photos }: AdminSettingsPageProps) {
         <div className="flex flex-col gap-2">
           <h2 className="text-sm font-medium">Photos</h2>
           <p className="text-sm text-muted-foreground">
-            Scattered across the top of the page. Add up to 6. Phones show the first 3.
+            Scattered across the top of the page. Add up to 6. Phones show the first 3. The first
+            photo is also the picture people see when a link is shared.
           </p>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {photoNumbers.map((number) => (
@@ -76,7 +77,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'An admin settings page: a heading, then groups of fields with a short hint each, and one Save button for the page. Mirrors `GrowSettingsPage` (`/admin/settings/grow`); `NewsCtaSettingsPage` and `ThemeSettingsPage` work the same way. Built from Button, Label and Textarea. Images are chosen in the image picker dialog, which is left out, and the grey frames stand in for them. The admin sidebar is left out too.',
+          'An admin settings page: a heading, then groups of fields with a short hint each, and one Save button for the page. Mirrors `GrowSettingsPage` (`/admin/settings/grow`); `LinkPreviewSettingsPage`, `NewsCtaSettingsPage` and `ThemeSettingsPage` work the same way. Built from Button, Label and Textarea. Images are chosen in the image picker dialog, which is left out, and the grey frames stand in for them. The admin sidebar is left out too.',
       },
     },
   },

@@ -34,7 +34,7 @@ export function GrowSettingsPage(props: IProps) {
           <h2 className="text-sm font-medium">Photos</h2>
           <p className="text-sm text-muted-foreground">
             Scattered across the top of the page. Add up to {MAX_GROW_PHOTOS}. Phones show the first
-            3.
+            3. The first photo is also the picture people see when a link is shared.
           </p>
 
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">

@@ -9,16 +9,16 @@ const callMeta = (pathname: string) =>
 
 describe('settings route meta', () => {
   it.each([
-    ['/settings/profile', 'Profile - Settings - Test Site'],
-    ['/settings/map', 'Map - Settings - Test Site'],
-    ['/settings/notifications', 'Notifications - Settings - Test Site'],
-    ['/settings/account', 'Account - Settings - Test Site'],
-    ['/settings/account/', 'Account - Settings - Test Site'],
-  ])('sets the title for %s', (pathname, expected) => {
+    ['/settings/profile', 'Profile'],
+    ['/settings/map', 'Map'],
+    ['/settings/notifications', 'Notifications'],
+    ['/settings/account', 'Account'],
+    ['/settings/account/', 'Account'],
+  ])('sets the title for %s', (pathname, tab) => {
     const tags = callMeta(pathname);
 
-    expect(tags.find((tag) => 'title' in tag)?.title).toBe(expected);
-    expect(tags.find((tag) => tag.property === 'og:title')?.content).toBe(expected);
-    expect(tags.find((tag) => tag.name === 'twitter:title')?.content).toBe(expected);
+    expect(tags.find((tag) => 'title' in tag)?.title).toBe(`${tab} - Settings - Test Site`);
+    expect(tags.find((tag) => tag.property === 'og:title')?.content).toBe(tab);
+    expect(tags.find((tag) => tag.name === 'twitter:title')?.content).toBe(tab);
   });
 });

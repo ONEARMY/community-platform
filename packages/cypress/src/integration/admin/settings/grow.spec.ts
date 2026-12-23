@@ -27,6 +27,10 @@ describe('[Admin - Settings - Grow]', () => {
     cy.get('[aria-labelledby=grow-hero-heading] img').should('have.length', 1);
     cy.get('textarea').should('have.value', newMessage);
 
+    cy.step('The photo is the picture people see when a link is shared');
+    cy.visit('/news');
+    cy.get('meta[property="og:image"]').should('have.attr', 'content').and('include', 'howto-intro');
+
     cy.step('Admin removes the photo');
     cy.visit('/admin/settings/grow');
     cy.get('button[aria-label="Remove photo 1"]').click();

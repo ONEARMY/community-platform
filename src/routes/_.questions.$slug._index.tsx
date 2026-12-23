@@ -64,7 +64,8 @@ export const meta = pageMeta<typeof loader>(({ loaderData }) => {
   }
 
   return {
-    title: `${question.title} - Question`,
+    title: question.title,
+    section: 'Question',
     description: question.description,
     imageUrl: question.images?.at(0)?.publicUrl,
   };

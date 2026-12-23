@@ -180,6 +180,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       newsCtaHelpLink: toLink(body.newsCtaHelpLink, 'newsCtaHelpLink'),
       growPhotos: toGrowPhotos(body.growPhotos),
       shareMessage: toText(body.shareMessage),
+      socialSiteDescription: toText(body.socialSiteDescription),
       welcomeEmailFromName: toText(body.welcomeEmailFromName),
       welcomeEmailSubject,
       welcomeEmailContent,

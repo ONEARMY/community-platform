@@ -51,11 +51,11 @@ describe('[Questions]', () => {
       cy.get('meta[name="description"]').should('have.attr', 'content', description);
 
       // OpenGraph (facebook)
-      cy.get('meta[property="og:title"]').should('have.attr', 'content', pageTitle);
+      cy.get('meta[property="og:title"]').should('have.attr', 'content', title);
       cy.get('meta[property="og:description"]').should('have.attr', 'content', description);
 
       // Twitter
-      cy.get('meta[name="twitter:title"]').should('have.attr', 'content', pageTitle);
+      cy.get('meta[name="twitter:title"]').should('have.attr', 'content', title);
       cy.get('meta[name="twitter:description"]').should('have.attr', 'content', description);
       cy.step('Website is clickable');
       cy.contains('a', 'https://www.onearmy.earth/');

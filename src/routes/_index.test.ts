@@ -68,11 +68,37 @@ describe('homepage loader', () => {
     expect(location).toBe('/news');
   });
 
-  it('does not count a link preview as a visit', async () => {
+  it.each([
+    [
+      'WhatsApp on Android',
+      'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',
+    ],
+    [
+      'Facebook on iPhone',
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/470.0.0.40.109;FBBV/613000000;FBDV/iPhone15,2;FBMD/iPhone;FBSN/iOS;FBSV/17.5;FBSS/3;FBID/phone;FBLC/en_GB;FBOP/5]',
+    ],
+    [
+      'Facebook on Android',
+      'Mozilla/5.0 (Linux; Android 14; SM-S918B; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/470.0.0.40.109;]',
+    ],
+  ])('counts opening a link from %s as a visit', async (_, userAgent) => {
+    await homepageFor(
+      { supportedModules: 'academy,news', hiddenModules: '' },
+      'http://localhost/?ref=DAVE-X4K2',
+      { 'user-agent': userAgent },
+    );
+
+    expect(recordVisit).toHaveBeenCalledWith('DAVE-X4K2');
+  });
+
+  it.each([
+    'WhatsApp/2.23.20.0',
+    'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
+  ])('does not count a link preview by %s as a visit', async (userAgent) => {
     const location = await homepageFor(
       { supportedModules: 'academy,news', hiddenModules: '' },
       'http://localhost/?ref=DAVE-X4K2',
-      { 'user-agent': 'WhatsApp/2.23.20.0' },
+      { 'user-agent': userAgent },
     );
 
     expect(recordVisit).not.toHaveBeenCalled();

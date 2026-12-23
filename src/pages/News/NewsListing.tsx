@@ -71,11 +71,11 @@ export const NewsListing = () => {
 
   const newsList = showDrafts ? drafts : news;
 
-  const filteredNewsList =
+  const filteredNewsList: News[] =
     newsFilter === 'Members'
-      ? newsList.filter((item) => item.profileBadges!.length > 0)
+      ? newsList.filter((item: News) => item.profileBadges!.length > 0)
       : newsFilter === 'Public'
-        ? newsList.filter((item) => item.profileBadges!.length === 0)
+        ? newsList.filter((item: News) => item.profileBadges!.length === 0)
         : [];
 
   return (

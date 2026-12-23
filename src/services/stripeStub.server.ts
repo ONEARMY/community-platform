@@ -1,51 +1,69 @@
-import { isTestEnvironment } from 'src/config/config';
 import type Stripe from 'stripe';
 
 const CUSTOMER_PREFIX = 'cus_test_';
+const SUBSCRIPTION_PREFIX = 'sub_test_';
 const SCHEDULE_PREFIX = 'sched_test_';
 const PERIOD_SECONDS = 30 * 24 * 60 * 60;
 
 const plannedPauses = new Map<string, number>();
 
-export const isStubCustomer = (customerId: string) =>
-  isTestEnvironment() && customerId.startsWith(CUSTOMER_PREFIX);
+const getCustomer = async (customerId: string) => {
+  if (!customerId.startsWith(CUSTOMER_PREFIX)) {
+    throw new Error(`No such customer: ${customerId}`);
+  }
 
-export const isStubSchedule = (scheduleId: string) =>
-  isTestEnvironment() && scheduleId.startsWith(SCHEDULE_PREFIX);
+  return { id: customerId, email: customerId.slice(CUSTOMER_PREFIX.length), name: null };
+};
 
-export const getStubProductId = () => `prod_test_${process.env.TENANT_ID}`;
-
-export const getStubCustomer = (customerId: string) => ({
-  id: customerId,
-  email: customerId.slice(CUSTOMER_PREFIX.length),
-  name: null,
+const getSubscription = (customerId: string) => ({
+  id: `${SUBSCRIPTION_PREFIX}${customerId}`,
+  status: 'active',
+  customer: customerId,
+  cancel_at: null,
+  cancel_at_period_end: false,
+  schedule: plannedPauses.has(customerId) ? `${SCHEDULE_PREFIX}${customerId}` : null,
+  items: {
+    data: [
+      {
+        price: { product: `prod_test_${process.env.TENANT_ID}` },
+        current_period_end: Math.floor(Date.now() / 1000) + PERIOD_SECONDS,
+      },
+    ],
+  },
 });
 
-export const getStubSubscription = (customerId: string) =>
-  ({
-    id: `sub_test_${customerId}`,
-    status: 'active',
-    customer: customerId,
-    cancel_at: null,
-    cancel_at_period_end: false,
-    schedule: plannedPauses.has(customerId) ? `${SCHEDULE_PREFIX}${customerId}` : null,
-    items: {
-      data: [
-        {
-          price: { product: getStubProductId() },
-          current_period_end: Math.floor(Date.now() / 1000) + PERIOD_SECONDS,
-        },
-      ],
+export const stripeStub = {
+  customers: { retrieve: getCustomer, update: getCustomer },
+  subscriptions: {
+    list: async ({ customer, status }: { customer: string; status?: string }) => ({
+      data:
+        customer.startsWith(CUSTOMER_PREFIX) && status !== 'incomplete'
+          ? [getSubscription(customer)]
+          : [],
+    }),
+    cancel: async () => ({}),
+  },
+  subscriptionSchedules: {
+    create: async (params: {
+      from_subscription: string;
+      pause_schedules: { pause: { pause_at: { timestamp: number } } }[];
+    }) => {
+      plannedPauses.set(
+        params.from_subscription.slice(SUBSCRIPTION_PREFIX.length),
+        params.pause_schedules[0].pause.pause_at.timestamp,
+      );
     },
-  }) as unknown as Stripe.Subscription;
-
-export const planStubPause = (subscription: Stripe.Subscription) => {
-  plannedPauses.set(subscription.customer as string, subscription.items.data[0].current_period_end);
-};
-
-export const getStubPauseAt = (scheduleId: string) =>
-  plannedPauses.get(scheduleId.slice(SCHEDULE_PREFIX.length)) ?? null;
-
-export const cancelStubPause = (scheduleId: string) => {
-  plannedPauses.delete(scheduleId.slice(SCHEDULE_PREFIX.length));
-};
+    release: async (scheduleId: string) => {
+      plannedPauses.delete(scheduleId.slice(SCHEDULE_PREFIX.length));
+    },
+    retrieve: async (scheduleId: string) => ({
+      pause_schedules: [
+        { pause: { pause_at: plannedPauses.get(scheduleId.slice(SCHEDULE_PREFIX.length)) } },
+      ],
+    }),
+  },
+  invoices: { list: () => ({ autoPagingToArray: async () => [] }) },
+  billingPortal: {
+    sessions: { create: async ({ return_url }: { return_url: string }) => ({ url: return_url }) },
+  },
+} as unknown as Stripe;

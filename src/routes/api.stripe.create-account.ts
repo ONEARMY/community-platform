@@ -67,7 +67,14 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     await stripeAdmin.linkCustomerToAuthUser(stripeCustomerId, newUser.user.id, tenantId);
 
-    await stripeAdmin.assignBadgeForActiveSubscription(subscription, newUser.user.id, tenantId);
+    try {
+      await stripeAdmin.syncSubscription(stripeCustomerId, newUser.user.id, tenantId);
+    } catch (error) {
+      logger.error(
+        `Account ${newUser.user.id} was created, but the membership of Stripe customer ${stripeCustomerId} was not saved. Resend their latest subscription event from Stripe.`,
+        error,
+      );
+    }
 
     const headers = await signInSupporter(request, email);
     new ProfileServiceServer(adminClient).updateUserActivity(newUser.user.id);

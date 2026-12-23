@@ -5,6 +5,18 @@ export const supporterFormLabels = {
   processing: 'Processing…',
 };
 
+export const referralLabels = {
+  toggle: 'Do you have a referral code?',
+  placeholder: 'Referral code',
+  apply: 'Apply',
+  checking: 'Checking…',
+  applied: 'Applied',
+  referredBy: (displayName: string) => `Referred by ${displayName}`,
+  remove: 'Remove',
+  notFound: 'We could not find that code. Check it or continue without one.',
+  unavailable: 'We could not check your code. Try again or continue without one.',
+};
+
 export const thankYouLabels = {
   image: 'Thank you for your support',
 };

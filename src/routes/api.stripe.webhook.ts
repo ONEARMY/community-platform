@@ -2,6 +2,7 @@ import type { ActionFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
 import { notifyMembershipEvent } from 'src/services/membershipNotifier.server';
+import { recordReferralEvent } from 'src/services/referralService.server';
 import { getSecret } from 'src/services/secretsService.server';
 import { StripeAdminService, StripeServiceServer } from 'src/services/stripeService.server';
 import { sendMembershipWelcomeEmail } from 'src/services/welcomeEmailService.server';
@@ -129,6 +130,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     const siteUrl = new URL(request.url).origin.replace('http:', 'https:');
 
+    await recordReferralEvent(event, stripeService, client, tenantId);
     await notifyMembershipEvent(event, stripeService, tenantId, siteUrl);
     await sendMembershipWelcomeEmail(event, stripeService, client, tenantId, siteUrl);
 

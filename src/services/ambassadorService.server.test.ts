@@ -13,7 +13,8 @@ const query: any = {
   single,
   maybeSingle,
 };
-const mockClient: any = { from: vi.fn(() => query) };
+const rpc = vi.fn();
+const mockClient: any = { from: vi.fn(() => query), rpc };
 
 const SUFFIX = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$/;
 const uniqueViolation = { code: '23505', message: 'duplicate key value' };
@@ -61,6 +62,13 @@ describe('AmbassadorServiceServer', () => {
 
     expect(result.code).toBe('DAVE-X4K2');
     expect(query.insert).not.toHaveBeenCalled();
+  });
+
+  it('propagates lookup failures instead of treating a code as unknown', async () => {
+    const error = { message: 'Database unavailable' };
+    maybeSingle.mockResolvedValueOnce({ data: null, error });
+
+    await expect(service().lookupActiveCode('DAVE-X4K2', 'tenant-a')).rejects.toBe(error);
   });
 
   it('creates a code from the display name on first visit', async () => {
@@ -147,5 +155,58 @@ describe('AmbassadorServiceServer', () => {
 
     expect(query.eq).toHaveBeenCalledWith('code', 'DAVE-X4K2');
     expect(result?.profile_id).toBe(7);
+  });
+
+  it('rejects self-referral when paying user authId matches the ambassador', async () => {
+    maybeSingle.mockResolvedValueOnce({
+      data: {
+        profile_id: 7,
+        code: 'DAVE-X4K2',
+        profiles: { auth_id: 'auth-dave', display_name: 'Dave' },
+      },
+    });
+
+    const result = await service().resolveValidReferralCode('DAVE-X4K2', 'tenant-a', {
+      authId: 'auth-dave',
+    });
+
+    expect(result).toBeNull();
+  });
+
+  it('rejects self-referral when paying user email matches the ambassador', async () => {
+    maybeSingle.mockResolvedValueOnce({
+      data: {
+        profile_id: 7,
+        code: 'DAVE-X4K2',
+        profiles: { auth_id: 'auth-dave', display_name: 'Dave' },
+      },
+    });
+    rpc.mockResolvedValueOnce({ data: [{ id: 'auth-dave' }] });
+
+    const result = await service().resolveValidReferralCode('DAVE-X4K2', 'tenant-a', {
+      authId: null,
+      email: 'dave@example.com',
+    });
+
+    expect(rpc).toHaveBeenCalledWith('get_user_id_by_email', { email: 'dave@example.com' });
+    expect(result).toBeNull();
+  });
+
+  it('returns the normalized code and profileId for a valid non-self referral', async () => {
+    maybeSingle.mockResolvedValueOnce({
+      data: {
+        profile_id: 7,
+        code: 'DAVE-X4K2',
+        profiles: { auth_id: 'auth-dave', display_name: 'Dave' },
+      },
+    });
+    rpc.mockResolvedValueOnce({ data: [{ id: 'auth-friend' }] });
+
+    const result = await service().resolveValidReferralCode('  dave-x4k2 ', 'tenant-a', {
+      authId: null,
+      email: 'friend@example.com',
+    });
+
+    expect(result).toEqual({ code: 'DAVE-X4K2', profileId: 7 });
   });
 });

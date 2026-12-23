@@ -11,7 +11,12 @@ import { stripeService } from 'src/services/stripeService';
 import type { SupporterPrice, TierConfigMap } from 'src/services/stripeService.server';
 import { currencySymbol, formatCurrency } from 'src/utils/currency';
 import { CheckoutView } from './CheckoutView';
-import { type Interval, SupporterProvider } from './SupporterContext';
+import {
+  type AppliedReferral,
+  type Interval,
+  type ReferralStatus,
+  SupporterProvider,
+} from './SupporterContext';
 import { SupporterForm } from './SupporterForm';
 import { ThankYouAccountForm } from './ThankYouAccountForm';
 import { ThankYouAuthenticatedView } from './ThankYouAuthenticatedView';
@@ -78,6 +83,13 @@ export const SupporterPage = ({
     const tier = searchParams.get('tier');
     return tier ? parseInt(tier, 10) : null;
   });
+
+  const [initialRef] = useState(() => searchParams.get('ref')?.trim() || '');
+  const [referralStatus, setReferralStatus] = useState<ReferralStatus>(
+    initialRef && !previewMode ? 'checking' : 'closed',
+  );
+  const [referralInput, setReferralInput] = useState(initialRef);
+  const [appliedReferral, setAppliedReferral] = useState<AppliedReferral | null>(null);
 
   const [pageState, setPageState] = useState<PageState>(
     previewMode === 'checkout'
@@ -202,8 +214,70 @@ export const SupporterPage = ({
     setSearchParams({ step: 'thank-you' }, { replace: true });
   }, [isAuthenticated, previewMode, searchParams]);
 
+  useEffect(() => {
+    if (previewMode || !initialRef) {
+      return;
+    }
+
+    let cancelled = false;
+    setReferralStatus('checking');
+
+    stripeService.lookupReferralCode(initialRef).then((result) => {
+      if (cancelled) {
+        return;
+      }
+      if (result.ok) {
+        setAppliedReferral({ code: result.code, displayName: result.displayName });
+        setReferralStatus('applied');
+      } else {
+        setAppliedReferral(null);
+        setReferralStatus(result.reason === 'unavailable' ? 'unavailable' : 'not-found');
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialRef, previewMode]);
+
+  const handleOpenReferral = () => {
+    setReferralStatus('open');
+  };
+
+  const handleReferralInputChange = (value: string) => {
+    setReferralInput(value);
+    if (referralStatus === 'not-found' || referralStatus === 'unavailable') {
+      setReferralStatus('open');
+    }
+  };
+
+  const handleApplyReferral = async () => {
+    const code = referralInput.trim();
+    if (!code || referralStatus === 'checking') {
+      return;
+    }
+
+    setReferralStatus('checking');
+    const result = await stripeService.lookupReferralCode(code);
+
+    if (result.ok) {
+      setAppliedReferral({ code: result.code, displayName: result.displayName });
+      setReferralInput(result.code);
+      setReferralStatus('applied');
+    } else {
+      setAppliedReferral(null);
+      setReferralStatus(result.reason === 'unavailable' ? 'unavailable' : 'not-found');
+    }
+  };
+
+  const handleRemoveReferral = () => {
+    setAppliedReferral(null);
+    setReferralInput('');
+    setReferralStatus('closed');
+  };
+
   const handleSupport = async () => {
-    if (previewMode) {
+    if (previewMode || referralStatus === 'checking' || isLoading) {
       return;
     }
 
@@ -215,6 +289,7 @@ export const SupporterPage = ({
       currency,
       name,
       email,
+      ...(appliedReferral && { referralCode: appliedReferral.code }),
     });
 
     if (result.ok) {
@@ -323,6 +398,13 @@ export const SupporterPage = ({
     onSupport: handleSupport,
     onPaymentSuccess: handlePaymentSuccess,
     onBack: handleBack,
+    referralStatus,
+    referralInput,
+    setReferralInput: handleReferralInputChange,
+    appliedReferral,
+    onOpenReferral: handleOpenReferral,
+    onApplyReferral: handleApplyReferral,
+    onRemoveReferral: handleRemoveReferral,
   };
 
   return (

@@ -1,4 +1,4 @@
-import { supporterFormLabels } from 'src/pages/Supporter/labels';
+import { referralLabels, supporterFormLabels } from 'src/pages/Supporter/labels';
 import '@testing-library/jest-dom/vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -17,6 +17,7 @@ import type { SupporterPrice } from 'src/services/stripeService.server';
 
 const mockCreateElementsSubscription = vi.fn();
 const mockCreateSupporterAccount = vi.fn();
+const mockLookupReferralCode = vi.fn();
 
 vi.mock('src/services/stripeService', () => ({
   stripeService: {
@@ -24,6 +25,8 @@ vi.mock('src/services/stripeService', () => ({
       mockCreateElementsSubscription(...args),
     createSupporterAccount: (...args: unknown[]) =>
       mockCreateSupporterAccount(...args),
+    lookupReferralCode: (...args: unknown[]) =>
+      mockLookupReferralCode(...args),
     linkExistingAccount: vi.fn(),
     setPassword: vi.fn(),
     getSubscriptionStatus: vi.fn(),
@@ -580,6 +583,140 @@ describe('SupporterPage', () => {
 
       await waitFor(() => {
         expect(getStepParam(router)).toBe('thank-you');
+      });
+    });
+  });
+
+  describe('referral code', () => {
+    it('starts closed and expands with focus on click, keeping Apply disabled until typed', async () => {
+      renderPage('/support');
+
+      const toggle = await screen.findByRole('button', { name: referralLabels.toggle });
+      await userEvent.click(toggle);
+
+      const input = screen.getByPlaceholderText(referralLabels.placeholder);
+      expect(input).toHaveFocus();
+      expect(screen.getByRole('button', { name: referralLabels.apply })).toBeDisabled();
+
+      await userEvent.type(input, 'MARIO-2345');
+      expect(screen.getByRole('button', { name: referralLabels.apply })).toBeEnabled();
+    });
+
+    it('applies a valid code and lets the user remove it', async () => {
+      mockLookupReferralCode.mockResolvedValue({
+        ok: true,
+        code: 'MARIO-2345',
+        displayName: 'Mario',
+      });
+
+      renderPage('/support');
+
+      await userEvent.click(await screen.findByRole('button', { name: referralLabels.toggle }));
+      await userEvent.type(screen.getByPlaceholderText(referralLabels.placeholder), 'mario-2345');
+      await userEvent.click(screen.getByRole('button', { name: referralLabels.apply }));
+
+      expect(await screen.findByText(referralLabels.applied)).toBeInTheDocument();
+      expect(screen.getByText(referralLabels.referredBy('Mario'))).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: referralLabels.remove }));
+      expect(screen.getByRole('button', { name: referralLabels.toggle })).toBeInTheDocument();
+    });
+
+    it('shows not found message for an unknown code and still allows checkout', async () => {
+      mockLookupReferralCode.mockResolvedValue({ ok: false, reason: 'not-found' });
+      mockCreateElementsSubscription.mockResolvedValue({
+        ok: true,
+        clientSecret: 'cs_test_123',
+        publishableKey: 'pk_test_123',
+        stripeCustomerId: 'cus_123',
+        accountExists: false,
+      });
+
+      renderPage('/support', { isAuthenticated: true, userEmail: 'test@test.com' });
+
+      await userEvent.click(await screen.findByRole('button', { name: referralLabels.toggle }));
+      await userEvent.type(screen.getByPlaceholderText(referralLabels.placeholder), 'NOPE-1234');
+      await userEvent.click(screen.getByRole('button', { name: referralLabels.apply }));
+
+      expect(await screen.findByText(referralLabels.notFound)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: /Support/ }));
+      await waitFor(() => {
+        expect(mockCreateElementsSubscription).toHaveBeenCalledWith(
+          expect.not.objectContaining({ referralCode: expect.anything() }),
+        );
+      });
+    });
+
+    it.each(['/support', '/support?ref=MARIO-2345'])('blocks checkout during referral validation on %s', async (url) => {
+      const lookup = Promise.withResolvers<{ ok: true; code: string; displayName: string }>();
+      mockLookupReferralCode.mockReturnValue(lookup.promise);
+      mockCreateElementsSubscription.mockResolvedValue({
+        ok: true,
+        clientSecret: 'cs_test_123',
+        publishableKey: 'pk_test_123',
+        stripeCustomerId: 'cus_123',
+        accountExists: false,
+      });
+      renderPage(url, { isAuthenticated: true, userEmail: 'test@test.com' });
+
+      if (url === '/support') {
+        await userEvent.click(screen.getByRole('button', { name: referralLabels.toggle }));
+        await userEvent.type(screen.getByPlaceholderText(referralLabels.placeholder), 'MARIO-2345');
+        await userEvent.click(screen.getByRole('button', { name: referralLabels.apply }));
+      }
+
+      const submit = screen.getByRole('button', { name: /Support/ });
+      expect(submit).toBeDisabled();
+      await userEvent.click(submit);
+      expect(mockCreateElementsSubscription).not.toHaveBeenCalled();
+
+      lookup.resolve({ ok: true, code: 'MARIO-2345', displayName: 'Mario' });
+      await screen.findByText(referralLabels.applied);
+      expect(submit).toBeEnabled();
+      await userEvent.click(submit);
+      await waitFor(() => expect(mockCreateElementsSubscription).toHaveBeenCalledWith(
+        expect.objectContaining({ referralCode: 'MARIO-2345' }),
+      ));
+    });
+
+    it('shows a retry message when the lookup is unavailable and allows checkout', async () => {
+      mockLookupReferralCode.mockResolvedValue({ ok: false, reason: 'unavailable' });
+      renderPage('/support?ref=MARIO-2345', { isAuthenticated: true, userEmail: 'test@test.com' });
+
+      expect(await screen.findByText(referralLabels.unavailable)).toBeInTheDocument();
+      expect(screen.queryByText(referralLabels.notFound)).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Support/ })).toBeEnabled();
+      expect(screen.getByRole('button', { name: referralLabels.apply })).toBeEnabled();
+    });
+
+    it('lands in Applied state from ?ref=CODE and sends referralCode on submit', async () => {
+      mockLookupReferralCode.mockResolvedValue({
+        ok: true,
+        code: 'MARIO-2345',
+        displayName: 'Mario',
+      });
+      mockCreateElementsSubscription.mockResolvedValue({
+        ok: true,
+        clientSecret: 'cs_test_123',
+        publishableKey: 'pk_test_123',
+        stripeCustomerId: 'cus_123',
+        accountExists: false,
+      });
+
+      renderPage('/support?ref=MARIO-2345', {
+        isAuthenticated: true,
+        userEmail: 'test@test.com',
+      });
+
+      expect(await screen.findByText(referralLabels.applied)).toBeInTheDocument();
+      expect(screen.getByText(referralLabels.referredBy('Mario'))).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: /Support/ }));
+      await waitFor(() => {
+        expect(mockCreateElementsSubscription).toHaveBeenCalledWith(
+          expect.objectContaining({ referralCode: 'MARIO-2345' }),
+        );
       });
     });
   });

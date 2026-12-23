@@ -1,10 +1,13 @@
 import { StripeAdminService, StripeServiceServer } from 'src/services/stripeService.server';
+import { recordReferralEvent } from 'src/services/referralService.server';
+import { notifyMembershipEvent } from 'src/services/membershipNotifier.server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { action } from './api.stripe.webhook';
 
 vi.mock('src/repository/supabaseAdmin.server');
 vi.mock('src/services/membershipNotifier.server');
+vi.mock('src/services/referralService.server');
 vi.mock('src/services/secretsService.server');
 vi.mock('src/services/stripeService.server');
 
@@ -64,6 +67,21 @@ describe('membership badge webhook', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.stubEnv('TENANT_ID', 'tenant-1');
+  });
+
+  it('returns a retryable response when referral recording fails', async () => {
+    setup({
+      type: 'invoice.payment_succeeded',
+      subscription: { billing_reason: 'subscription_create' },
+      currentSubscription: null,
+    });
+    vi.mocked(recordReferralEvent).mockRejectedValueOnce(new Error('Database unavailable'));
+
+    expect((await deliver()).status).toBe(500);
+    expect(notifyMembershipEvent).not.toHaveBeenCalled();
+
+    expect((await deliver()).status).toBe(200);
+    expect(notifyMembershipEvent).toHaveBeenCalledTimes(1);
   });
 
   it('removes the tier badge when a membership is paused', async () => {

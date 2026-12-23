@@ -61,7 +61,7 @@ export default function AdminLayout() {
   const { organisationCount } = useLoaderData<typeof loader>();
   const current = findAdminPage(useTargetPathname());
 
-  if (!current) {
+  if (!current || current.section.pages.length === 1) {
     return (
       <Main style={{ flex: 1 }} ignoreMaxWidth>
         <AdminPageArea className="flex w-full flex-1 flex-col">

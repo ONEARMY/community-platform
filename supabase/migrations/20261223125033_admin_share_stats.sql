@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION public.get_admin_share_stats(p_tenant_id text, p_weeks integer DEFAULT 12, p_top integer DEFAULT 10)
+CREATE OR REPLACE FUNCTION public.get_admin_share_stats(p_tenant_id text)
  RETURNS jsonb
  LANGUAGE sql
  STABLE SECURITY DEFINER
@@ -12,7 +12,7 @@ AS $function$
       SELECT jsonb_agg(jsonb_build_object('week_start', w.week_start, 'shares', COALESCE(c.shares, 0), 'visits', COALESCE(c.visits, 0)) ORDER BY w.week_start)
       FROM (
         SELECT generate_series(
-          date_trunc('week', now() AT TIME ZONE 'utc') - make_interval(weeks => GREATEST(p_weeks, 1) - 1),
+          date_trunc('week', now() AT TIME ZONE 'utc') - interval '11 weeks',
           date_trunc('week', now() AT TIME ZONE 'utc'),
           interval '1 week'
         )::date AS week_start
@@ -50,12 +50,12 @@ AS $function$
         WHERE e.tenant_id = p_tenant_id
         GROUP BY p.id
         ORDER BY visits DESC, shares DESC, p.id
-        LIMIT GREATEST(p_top, 1)
+        LIMIT 10
       ) t
     ), '[]'::jsonb)
   );
 $function$
 ;
 
-REVOKE EXECUTE ON FUNCTION "public"."get_admin_share_stats"("text", integer, integer) FROM PUBLIC, "anon", "authenticated";
-GRANT EXECUTE ON FUNCTION "public"."get_admin_share_stats"("text", integer, integer) TO "service_role";
+REVOKE EXECUTE ON FUNCTION "public"."get_admin_share_stats"("text") FROM PUBLIC, "anon", "authenticated";
+GRANT EXECUTE ON FUNCTION "public"."get_admin_share_stats"("text") TO "service_role";

@@ -40,9 +40,7 @@ REVOKE EXECUTE ON FUNCTION "public"."record_share_visit"("text") FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION "public"."record_share_visit"("text") TO "anon", "authenticated", "service_role";
 
 CREATE OR REPLACE FUNCTION "public"."get_admin_share_stats"(
-  "p_tenant_id" "text",
-  "p_weeks" integer DEFAULT 12,
-  "p_top" integer DEFAULT 10
+  "p_tenant_id" "text"
 )
     RETURNS jsonb
     LANGUAGE "sql"
@@ -58,7 +56,7 @@ CREATE OR REPLACE FUNCTION "public"."get_admin_share_stats"(
       SELECT jsonb_agg(jsonb_build_object('week_start', w.week_start, 'shares', COALESCE(c.shares, 0), 'visits', COALESCE(c.visits, 0)) ORDER BY w.week_start)
       FROM (
         SELECT generate_series(
-          date_trunc('week', now() AT TIME ZONE 'utc') - make_interval(weeks => GREATEST(p_weeks, 1) - 1),
+          date_trunc('week', now() AT TIME ZONE 'utc') - interval '11 weeks',
           date_trunc('week', now() AT TIME ZONE 'utc'),
           interval '1 week'
         )::date AS week_start
@@ -96,14 +94,14 @@ CREATE OR REPLACE FUNCTION "public"."get_admin_share_stats"(
         WHERE e.tenant_id = p_tenant_id
         GROUP BY p.id
         ORDER BY visits DESC, shares DESC, p.id
-        LIMIT GREATEST(p_top, 1)
+        LIMIT 10
       ) t
     ), '[]'::jsonb)
   );
 $$;
 
-REVOKE EXECUTE ON FUNCTION "public"."get_admin_share_stats"("text", integer, integer) FROM PUBLIC, "anon", "authenticated";
-GRANT EXECUTE ON FUNCTION "public"."get_admin_share_stats"("text", integer, integer) TO "service_role";
+REVOKE EXECUTE ON FUNCTION "public"."get_admin_share_stats"("text") FROM PUBLIC, "anon", "authenticated";
+GRANT EXECUTE ON FUNCTION "public"."get_admin_share_stats"("text") TO "service_role";
 
 CREATE OR REPLACE FUNCTION "public"."complete_share_step"()
     RETURNS trigger
@@ -127,7 +125,6 @@ FOR EACH ROW EXECUTE FUNCTION "public"."complete_share_step"();
 
 CREATE OR REPLACE FUNCTION "public"."get_admin_ambassador_stats"(
   "p_tenant_id" "text",
-  "p_weeks" integer DEFAULT 12,
   "p_limit" integer DEFAULT 25,
   "p_offset" integer DEFAULT 0
 )
@@ -167,7 +164,7 @@ CREATE OR REPLACE FUNCTION "public"."get_admin_ambassador_stats"(
       SELECT jsonb_agg(jsonb_build_object('week_start', w.week_start, 'total', COALESCE(c.total, 0)) ORDER BY w.week_start)
       FROM (
         SELECT generate_series(
-          date_trunc('week', now() AT TIME ZONE 'utc') - make_interval(weeks => GREATEST(p_weeks, 1) - 1),
+          date_trunc('week', now() AT TIME ZONE 'utc') - interval '11 weeks',
           date_trunc('week', now() AT TIME ZONE 'utc'),
           interval '1 week'
         )::date AS week_start
@@ -189,5 +186,5 @@ CREATE OR REPLACE FUNCTION "public"."get_admin_ambassador_stats"(
   );
 $$;
 
-REVOKE EXECUTE ON FUNCTION "public"."get_admin_ambassador_stats"("text", integer, integer, integer) FROM PUBLIC, "anon", "authenticated";
-GRANT EXECUTE ON FUNCTION "public"."get_admin_ambassador_stats"("text", integer, integer, integer) TO "service_role";
+REVOKE EXECUTE ON FUNCTION "public"."get_admin_ambassador_stats"("text", integer, integer) FROM PUBLIC, "anon", "authenticated";
+GRANT EXECUTE ON FUNCTION "public"."get_admin_ambassador_stats"("text", integer, integer) TO "service_role";

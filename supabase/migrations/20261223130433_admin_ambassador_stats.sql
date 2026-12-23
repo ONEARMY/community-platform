@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION public.get_admin_ambassador_stats(p_tenant_id text, p_weeks integer DEFAULT 12, p_limit integer DEFAULT 25, p_offset integer DEFAULT 0)
+CREATE OR REPLACE FUNCTION public.get_admin_ambassador_stats(p_tenant_id text, p_limit integer DEFAULT 25, p_offset integer DEFAULT 0)
  RETURNS jsonb
  LANGUAGE sql
  STABLE SECURITY DEFINER
@@ -34,7 +34,7 @@ AS $function$
       SELECT jsonb_agg(jsonb_build_object('week_start', w.week_start, 'total', COALESCE(c.total, 0)) ORDER BY w.week_start)
       FROM (
         SELECT generate_series(
-          date_trunc('week', now() AT TIME ZONE 'utc') - make_interval(weeks => GREATEST(p_weeks, 1) - 1),
+          date_trunc('week', now() AT TIME ZONE 'utc') - interval '11 weeks',
           date_trunc('week', now() AT TIME ZONE 'utc'),
           interval '1 week'
         )::date AS week_start
@@ -57,5 +57,5 @@ AS $function$
 $function$
 ;
 
-REVOKE EXECUTE ON FUNCTION "public"."get_admin_ambassador_stats"("text", integer, integer, integer) FROM PUBLIC, "anon", "authenticated";
-GRANT EXECUTE ON FUNCTION "public"."get_admin_ambassador_stats"("text", integer, integer, integer) TO "service_role";
+REVOKE EXECUTE ON FUNCTION "public"."get_admin_ambassador_stats"("text", integer, integer) FROM PUBLIC, "anon", "authenticated";
+GRANT EXECUTE ON FUNCTION "public"."get_admin_ambassador_stats"("text", integer, integer) TO "service_role";

@@ -14,8 +14,8 @@ const stats: ShareStats = {
     { week_start: '2026-12-21', shares: 1, visits: 0 },
   ],
   methods: [
-    { method: 'copy_link', total: 900 },
-    { method: 'share_sheet', total: 300 },
+    { method: 'copy_link', total: 1080 },
+    { method: 'share_sheet', total: 120 },
   ],
   top_members: [
     { profile_id: 1, username: 'maker', display_name: 'Maker One', shares: 4, visits: 20 },
@@ -44,9 +44,9 @@ describe('SharesPage', () => {
   it('lists how members share, with counts and percentages', () => {
     renderPage();
 
-    expect(screen.getByText('Copied the link').closest('li')).toHaveTextContent('900 (75%)');
+    expect(screen.getByText('Copied the link').closest('li')).toHaveTextContent('1,080 (90%)');
     expect(screen.getByText('Sent from the share menu').closest('li')).toHaveTextContent(
-      '300 (25%)',
+      '120 (10%)',
     );
   });
 

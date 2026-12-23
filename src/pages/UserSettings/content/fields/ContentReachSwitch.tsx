@@ -17,5 +17,12 @@ export const ContentReachSwitch = () => {
     }
   };
 
-  return <Switch variant="highlight" checked={isEnabled} onCheckedChange={handleSwitchToggle} />;
+  return (
+    <Switch
+      variant="highlight"
+      className="mr-2"
+      checked={isEnabled}
+      onCheckedChange={handleSwitchToggle}
+    />
+  );
 };

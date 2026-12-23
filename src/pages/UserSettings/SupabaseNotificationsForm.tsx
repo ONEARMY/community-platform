@@ -18,7 +18,13 @@ const SERVICE_REQUIRED = "We have to send these, so you can't turn them off.";
 const formId = 'SupabaseNotifications';
 
 const NotificationSwitch = ({ input, meta: _, ...rest }: FieldRenderProps<boolean>) => (
-  <Switch {...rest} variant="highlight" checked={!!input.value} onCheckedChange={input.onChange} />
+  <Switch
+    {...rest}
+    variant="highlight"
+    className="mr-2"
+    checked={!!input.value}
+    onCheckedChange={input.onChange}
+  />
 );
 
 interface IProps {

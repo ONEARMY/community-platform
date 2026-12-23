@@ -19,7 +19,7 @@ describe('[Admin - Grow]', () => {
     cy.step('Admin changes the message and saves');
     cy.typeInField('Message', newMessage);
     cy.contains('button', 'Save').click();
-    cy.expectToast('Settings saved');
+    cy.expectToast('Saved. It can take up to an hour to show everywhere.');
 
     cy.step('The grow page shows the photo and the new message');
     cy.visit('/grow');
@@ -31,7 +31,7 @@ describe('[Admin - Grow]', () => {
     cy.visit('/admin/settings/grow');
     cy.get('button[aria-label="Remove photo 1"]').click();
     cy.contains('button', 'Save').click();
-    cy.expectToast('Settings saved');
+    cy.expectToast('Saved. It can take up to an hour to show everywhere.');
     cy.visit('/grow');
     cy.contains('h1', 'Good things grow together');
     cy.get('[aria-labelledby=grow-hero-heading] img').should('not.exist');

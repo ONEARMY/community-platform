@@ -97,51 +97,6 @@ const baseNotification = {
   tags: undefined,
 };
 
-export const commentNotification = {
-  ...baseNotification,
-  contentType: 'comments',
-  body: 'Have you tried a finer mesh on the shredder? It stopped the jams for us.',
-  title: 'left a comment on Shredder v5',
-  triggeredBy: 'jasmine_makes',
-  email: {
-    body: 'Have you tried a finer mesh on the shredder? It stopped the jams for us.',
-    content: null,
-    buttonLabel: 'See the full discussion',
-    displayDate: undefined,
-    preview: 'jasmine_makes has left a new comment',
-    subject: 'New comment on Shredder v5',
-    heroImage: undefined,
-  },
-} as unknown as NotificationDisplay;
-
-export const replyNotification = {
-  ...commentNotification,
-  title: 'left a reply',
-  email: {
-    ...commentNotification.email,
-    preview: 'jasmine_makes has left a new reply',
-    subject: 'You have a new comment reply!',
-  },
-} as unknown as NotificationDisplay;
-
-export const researchUpdateNotification = {
-  ...baseNotification,
-  contentType: 'research_updates',
-  link: '/redirect?id=1&ct=research_updates',
-  body: 'Testing the new mould',
-  title: 'published a new update on Brick press research',
-  triggeredBy: 'kamp_builder',
-  email: {
-    body: 'Testing the new mould:\n\nWe pressed 40 bricks with the new mould. Most came out clean.',
-    content: null,
-    buttonLabel: 'Join the discussion',
-    displayDate: undefined,
-    preview: 'New research update on Brick press research',
-    subject: 'New update on Brick press research',
-    heroImage: undefined,
-  },
-} as unknown as NotificationDisplay;
-
 export const newsNotification = (): NotificationDisplay =>
   ({
     ...baseNotification,

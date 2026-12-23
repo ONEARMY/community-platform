@@ -2,6 +2,12 @@ export const notifications = {
   heading: 'Notifications',
 };
 
+export const notificationActionLabels = {
+  mute: 'Mute this thread',
+  unfollow: 'Unfollow',
+  settings: 'Notification settings',
+};
+
 export const draftToasts = {
   saving: 'Saving draft…',
   saved: 'Draft saved.',
@@ -18,6 +24,7 @@ export const commentLabels = {
 
 export const navLabels = {
   main: 'Main',
+  admin: 'Admin sections',
 };
 
 export const postingGuidelinesLabels = {

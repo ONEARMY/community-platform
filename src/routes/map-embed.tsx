@@ -9,7 +9,7 @@ import { filterPins } from 'src/pages/Maps/utils/pinUtils';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { MapPinsServiceServer } from 'src/services/mapPinsService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import '../styles/leaflet.css';
 import type { LatLngBounds, Map as LeafletMap } from 'leaflet';
 import { logger } from 'src/logger';
@@ -59,9 +59,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   }
 }
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
-  return generateTags(`Map - ${loaderData?.tenantSettings?.siteName}`);
-});
+export const meta = pageMeta(() => ({ title: 'Map' }));
 
 function MapEmbed() {
   const loaderData = useLoaderData<typeof loader>();

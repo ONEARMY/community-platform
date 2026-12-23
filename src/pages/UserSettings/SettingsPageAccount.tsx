@@ -1,11 +1,12 @@
 import { observer } from 'mobx-react';
-import { Button, Icon } from 'oa-components';
+import { Icon } from 'oa-components';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { type SubscriptionStatus, stripeService } from 'src/services/stripeService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Flex, Heading, Text } from 'theme-ui';
 import { Accordion } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
 import { ChangeEmailForm } from './content/sections/ChangeEmail.form';
 import { ChangePasswordForm } from './content/sections/ChangePassword.form';
 import { DeleteAccountForm } from './content/sections/DeleteAccount.form';
@@ -84,9 +85,7 @@ export const SettingsPageAccount = observer(() => {
             </Flex>
           </Flex>
           <Link to="/support">
-            <Button type="button" variant="primary">
-              Support us
-            </Button>
+            <Button type="button">Support us</Button>
           </Link>
         </Flex>
       )}

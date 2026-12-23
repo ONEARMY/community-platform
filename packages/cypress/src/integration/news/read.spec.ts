@@ -1,6 +1,9 @@
 import { MOCK_DATA } from '../../data';
+import { getTenantUser } from '../../utils/TestUtils';
 
 const news = MOCK_DATA.news[0];
+const supportersNews = MOCK_DATA.news.find((item) => item.slug === 'thank-you-supporters');
+const badgeHolder = getTenantUser(MOCK_DATA.users.subscriber);
 
 describe('[News.Read]', () => {
   describe('[List news]', () => {
@@ -76,6 +79,30 @@ describe('[News.Read]', () => {
       // Close lightbox
       cy.get('button[title="Close"]').click();
       cy.get('.pswp').should('not.exist');
+    });
+
+    it('[By a logged out member, from a news email]', () => {
+      const path = `/news/${supportersNews.slug}`;
+
+      cy.step('The comment button in the email opens a locked post');
+      cy.visit(`${path}?utm_source=notification&utm_medium=email#discussion`);
+      cy.contains('h1', supportersNews.title);
+      cy.contains(supportersNews.body).should('not.exist');
+      cy.expectNewsMemberCta('Good to see you again!');
+      cy.expectNewsMemberCta('Log in to read this post and join the conversation.');
+
+      cy.step('Log in remembers the post and the comments');
+      cy.clickNewsCtaLogIn();
+      cy.expectLoginWithReturnTo(`${path}#discussion`);
+      cy.submitLogInForm(badgeHolder.email, badgeHolder.password);
+
+      cy.step('The member lands on the comments, with the post unlocked');
+      cy.location('pathname').should('eq', path);
+      cy.location('search').should('eq', '');
+      cy.location('hash').should('eq', '#discussion');
+      cy.contains(supportersNews.body);
+      cy.expectNoNewsMemberCta();
+      cy.expectCommentsInView();
     });
   });
 });

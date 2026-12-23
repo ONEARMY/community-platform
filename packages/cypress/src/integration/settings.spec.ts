@@ -19,6 +19,8 @@ const mapDetails = {
 
 const settings_member_new = getTenantUser(MOCK_DATA.users.settings_member_new);
 const linkedSupporter = getTenantUser(MOCK_DATA.users.linked_supporter);
+const newMember = getTenantUser(MOCK_DATA.users.new_member);
+const member = getTenantUser(MOCK_DATA.users.member_one);
 
 describe('[Settings]', () => {
   beforeEach(() => {
@@ -54,8 +56,7 @@ describe('[Settings]', () => {
     cy.step('Incomplete profile banner visible when logged out');
     cy.get('[data-cy=notificationBanner]').should('not.exist');
 
-    const user = generateNewUserDetails();
-    cy.signUpNewUser(user);
+    cy.signIn(newMember.email, newMember.password);
 
     cy.step('Without username, Profile menu directs to settings');
     cy.clickMenuItem(UserMenuItem.Profile);
@@ -80,7 +81,7 @@ describe('[Settings]', () => {
     cy.get('[data-cy=CompleteProfileHeader]').should('be.visible');
 
     cy.step('Can set the required fields');
-    cy.get('[data-cy=username]').clear().type(user.username);
+    cy.get('[data-cy=username]').clear().type(newMember.username);
     cy.setSettingBasicUserInfo({
       displayName,
       country,
@@ -109,9 +110,9 @@ describe('[Settings]', () => {
     cy.get('[data-cy="header-avatar"]').should('have.attr', 'src').and('include', userImage);
 
     cy.step('Updated settings display on profile');
-    cy.visit(`u/${user.username}`);
+    cy.visit(`u/${newMember.username}`);
     cy.get('[data-cy=emptyProfileMessage]').should('not.exist');
-    cy.contains(user.username);
+    cy.contains(newMember.username);
     cy.contains(displayName);
     cy.contains(description);
     cy.contains(tag[0]);
@@ -197,7 +198,7 @@ describe('[Settings]', () => {
 });
 
 it('Notifications', () => {
-  cy.signUpNewUser();
+  cy.signIn(member.email, member.password);
 
   cy.step('Notification setting not shown when messaging off');
   // TODO: mock no_messaging true

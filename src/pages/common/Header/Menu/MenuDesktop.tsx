@@ -1,46 +1,61 @@
-import { useContext } from 'react';
 import { useLocation } from 'react-router';
-import { getSupportedModules } from 'src/modules';
-import { navLabels } from 'src/pages/common/labels';
-import { getNavigation } from 'src/pages/PageList';
+import { type INavMenuEntry, isNavEntryActive } from 'src/pages/PageList';
 import { Flex } from 'theme-ui';
 
-import { TenantContext } from '../../TenantContext';
+import { NavDivider } from './NavDivider';
 import { NavDropdown } from './NavDropdown';
 import { NavItem } from './NavItem';
+import { useScrollToCurrentPage } from './useScrollToCurrentPage';
 
-export const MenuDesktop = () => {
-  const tenantContext = useContext(TenantContext);
+interface IProps {
+  navigation: INavMenuEntry[];
+  label: string;
+  compact?: boolean;
+}
+
+export const MenuDesktop = ({ navigation, label, compact }: IProps) => {
   const { pathname } = useLocation();
-  const navigation = getNavigation(
-    getSupportedModules(tenantContext?.supportedModules || ''),
-    tenantContext?.hiddenModules,
-  );
-
-  const matchesPath = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
+  const navRef = useScrollToCurrentPage();
 
   return (
     <Flex
       as="nav"
-      aria-label={navLabels.main}
-      sx={{ alignItems: 'center', gap: '16px', display: ['none', 'none', 'flex'] }}
+      ref={navRef}
+      aria-label={label}
+      sx={{
+        alignItems: 'center',
+        gap: '16px',
+        display: ['none', 'none', 'flex'],
+        ...(compact && {
+          gap: [0, 0, 0, '16px'],
+          position: 'relative',
+          minWidth: 0,
+          overflowX: 'auto',
+          scrollbarWidth: 'none',
+          '& > *': { flex: 'none' },
+        }),
+      }}
     >
-      {navigation.map((entry) =>
-        entry.kind === 'leaf' ? (
+      {navigation.map((entry) => {
+        if (entry.kind === 'divider') {
+          return <NavDivider key={entry.id} />;
+        }
+
+        const active = isNavEntryActive(entry, pathname);
+
+        return entry.kind === 'leaf' ? (
           <NavItem
             key={entry.leaf.path}
             to={entry.leaf.path}
             icon={entry.leaf.icon}
             title={entry.leaf.title}
+            active={active}
+            compact={compact}
           />
         ) : (
-          <NavDropdown
-            key={entry.group.id}
-            group={entry.group}
-            active={entry.group.children.some((child) => matchesPath(child.path))}
-          />
-        ),
-      )}
+          <NavDropdown key={entry.group.id} group={entry.group} active={active} />
+        );
+      })}
     </Flex>
   );
 };

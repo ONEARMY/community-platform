@@ -4,8 +4,6 @@ import type { AdminMapPinItem } from 'src/pages/Admin/MapPins/MapPinsPage';
 import { MapPinsPage } from 'src/pages/Admin/MapPins/MapPinsPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 
-export const handle = { breadcrumb: 'Map Pins' };
-
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const pageParam = Number(url.searchParams.get('page')) || 1;

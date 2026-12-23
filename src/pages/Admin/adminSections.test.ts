@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { ADMIN_NAVIGATION, ADMIN_SECTIONS, findAdminPage } from './adminSections';
+import { adminLabels } from './labels';
+
+const ROUTES_WITHOUT_A_PAGE = ['/admin/_index', '/admin/guides/_index', '/admin/guides/$slug'];
+
+const routePaths = Object.keys(import.meta.glob('/src/routes/_.admin.*.tsx'))
+  .map((file) => file.replace('/src/routes/_.', '/').replace('.tsx', '').replaceAll('.', '/'))
+  .filter((path) => !ROUTES_WITHOUT_A_PAGE.includes(path));
+
+const pageHrefs = ADMIN_SECTIONS.flatMap(({ pages }) => pages.map(({ href }) => href));
+
+describe('adminSections', () => {
+  it('has the sections in order', () => {
+    expect(ADMIN_SECTIONS.map(({ label }) => label)).toEqual([
+      'Audience',
+      'Content',
+      'Academy',
+      'Activity',
+      'Settings',
+      adminLabels.guides,
+    ]);
+  });
+
+  it.each(routePaths)('puts %s in a section', (path) => {
+    expect(pageHrefs).toContain(path);
+  });
+
+  it('lists each page once', () => {
+    expect(new Set(pageHrefs).size).toBe(pageHrefs.length);
+  });
+
+  it('starts the menu with Home and puts a divider before the guides', () => {
+    expect(ADMIN_NAVIGATION[0]).toMatchObject({ leaf: { title: 'Home', path: '/admin' } });
+    expect(ADMIN_NAVIGATION.map(({ kind }) => kind)).toEqual([
+      'leaf',
+      'leaf',
+      'leaf',
+      'leaf',
+      'leaf',
+      'leaf',
+      'divider',
+      'leaf',
+    ]);
+  });
+});
+
+describe('findAdminPage', () => {
+  it('finds the section a page belongs to', () => {
+    const current = findAdminPage('/admin/settings/welcome-email');
+
+    expect(current?.section.label).toBe('Settings');
+    expect(current?.page.label).toBe('Welcome email');
+  });
+
+  it('prefers a guide over the list of guides', () => {
+    expect(findAdminPage('/admin/guides/badges')?.page.label).toBe('Badges');
+    expect(findAdminPage('/admin/guides')?.page.label).toBe('All guides');
+  });
+
+  it('finds nothing for the admin home page', () => {
+    expect(findAdminPage('/admin')).toBeUndefined();
+  });
+});

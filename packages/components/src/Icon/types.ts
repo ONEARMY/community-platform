@@ -88,20 +88,6 @@ export type availableGlyphs =
   | 'success'
   | 'error'
   | 'warning'
-  | 'nav-academy'
-  | 'nav-admin'
-  | 'nav-design-guide'
-  | 'nav-edit-profile'
-  | 'nav-library'
-  | 'nav-logout'
-  | 'nav-map'
-  | 'nav-profile'
-  | 'nav-projects'
-  | 'nav-questions'
-  | 'nav-research'
-  | 'nav-settings'
-  | 'nav-supporter'
-  | 'nav-updates'
   | 'info';
 
 export type IGlyphs = { [k in availableGlyphs]: JSX.Element };

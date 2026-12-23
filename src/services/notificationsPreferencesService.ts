@@ -21,9 +21,7 @@ const setPreferences = async (data: NotificationsPreferencesFormData) => {
   body.append('researchUpdates', data.researchUpdates.toString());
   body.append('isUnsubscribed', 'false');
 
-  if (data.contentReach?.value) {
-    body.append('contentReach', data.contentReach.value.toString());
-  }
+  body.append('contentReach', data.contentReach?.value || 'none');
 
   const response = await fetch('/api/notifications-preferences', {
     method: 'POST',
@@ -47,6 +45,7 @@ const unsubscribe = async () => {
   body.append('replies', 'false');
   body.append('researchUpdates', 'false');
   body.append('isUnsubscribed', 'true');
+  body.append('contentReach', 'none');
 
   return fetch('/api/notifications-preferences', {
     method: 'POST',

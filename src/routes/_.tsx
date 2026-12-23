@@ -1,5 +1,5 @@
 import type { LoaderFunctionArgs } from 'react-router';
-import { data, Outlet, useLoaderData } from 'react-router';
+import { data, Outlet, useLoaderData, useMatches } from 'react-router';
 import { ClientOnly } from 'remix-utils/client-only';
 import { Toaster } from 'sonner';
 import { Alerts } from 'src/common/Alerts/Alerts';
@@ -19,7 +19,7 @@ import { TenantSettingsService } from 'src/services/tenantSettingsService.server
 import { ProfileStoreProvider } from 'src/stores/Profile/profile.store';
 import { SubscriptionStoreProvider } from 'src/stores/Subscription/subscription.store';
 import { UsefulVoteStoreProvider } from 'src/stores/UsefulVote/usefulVote.store';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { FALLBACK_SITE_NAME, generateTags, mergeMeta } from 'src/utils/seo.utils';
 import { Flex } from 'theme-ui';
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -39,14 +39,17 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
   return generateTags(
-    loaderData?.tenantSettings.siteName || 'Community Platform',
+    loaderData?.tenantSettings.siteName || FALLBACK_SITE_NAME,
     loaderData?.tenantSettings.siteDescription,
   );
 });
 
+const ADMIN_ROUTE_ID = 'routes/_.admin';
+
 // This is a Layout file, it will render for all routes that have _. prefix.
 export default function Index() {
   const { tenantSettings, claims } = useLoaderData<typeof loader>();
+  const isAdminArea = useMatches().some((match) => match.id === ADMIN_ROUTE_ID);
 
   return (
     <TenantContext.Provider value={tenantSettings}>
@@ -86,7 +89,7 @@ export default function Index() {
                 data-cy="page-container"
               >
                 <Analytics />
-                <Header />
+                <Header isAdminArea={isAdminArea} />
                 <Alerts />
 
                 <Outlet />

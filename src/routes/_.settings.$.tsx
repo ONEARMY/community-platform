@@ -9,7 +9,7 @@ import { OrganisationApplicationsServiceServer } from 'src/services/organisation
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import { redirectServiceServer } from 'src/services/redirectService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 
 const incompletePathname = (pathname) => {
   const incompletePathnameList = ['/settings', '/settings/', '/settings.data'];
@@ -56,14 +56,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
   return data(tenantSettings, { headers });
 }
 
-export const meta = mergeMeta<typeof loader>(({ loaderData, location }) => {
-  const siteName = loaderData?.siteName ?? 'Community Platform';
+export const meta = pageMeta<typeof loader>(({ location }) => {
   const normalizedPath = location.pathname.replace(/\/$/, '');
   const tab = SETTINGS_TABS.find((t) => t.route === normalizedPath);
   const page = tab ? tab.title : 'Profile';
 
-  const title = `${page} - Settings - ${siteName}`;
-  return generateTags(title);
+  return { title: `${page} - Settings` };
 });
 
 export default function Index() {

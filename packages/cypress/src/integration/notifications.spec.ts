@@ -38,9 +38,11 @@ describe('[Notifications]', () => {
     cy.signIn(badgeHolder.email, badgeHolder.password);
     cy.visit('/settings/notifications');
 
-    cy.step('Badge holder asks for every news email');
-    cy.toggleNotification('News updates');
+    cy.step('Badge holder who never chose is on big updates');
+    cy.expectNotificationOn('News updates');
     cy.expectNewsFrequency('Big updates');
+
+    cy.step('Badge holder asks for every news email');
     cy.chooseNewsFrequency('Keep me close');
     cy.get('[data-cy=save-notifications-preferences]').click();
     cy.expectToast("Preferences saved. We'll email you based on these.");

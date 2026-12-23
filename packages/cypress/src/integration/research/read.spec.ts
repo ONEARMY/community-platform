@@ -3,6 +3,7 @@ import { MOCK_DATA } from '../../data';
 import { getTenantUser } from '../../utils/TestUtils';
 
 const article = Object.values(MOCK_DATA.research)[0];
+const member = getTenantUser(users.howto_creator);
 
 describe('[Research]', () => {
   const { description, slug, title } = article;
@@ -127,6 +128,41 @@ describe('[Research]', () => {
             cy.contains(article.title);
           });
         });
+      });
+    });
+  });
+
+  describe('[Useful votes]', () => {
+    it('[Logged-out visitor is asked to log in to mark research as useful]', () => {
+      cy.visit(researchArticleUrl);
+      cy.clickUsefulLoggedOut();
+      cy.expectLoginWithReturnTo(researchArticleUrl);
+    });
+
+    it('[Member marks research as useful]', () => {
+      cy.signIn(member.email, member.password);
+      cy.visitWithUsefulVote(researchArticleUrl);
+
+      cy.usefulCount().then((count) => {
+        cy.step('Marking it as useful adds one to the count');
+        cy.clickUseful();
+        cy.contains('button', 'Marked as useful');
+        cy.expectUsefulCount(count + 1);
+
+        cy.step('The vote is still there on the next visit');
+        cy.visitWithUsefulVote(researchArticleUrl);
+        cy.contains('button', 'Marked as useful');
+        cy.expectUsefulCount(count + 1);
+
+        cy.step('Clicking again takes it back');
+        cy.clickUseful();
+        cy.contains('button', 'Mark as useful');
+        cy.expectUsefulCount(count);
+
+        cy.step('The vote is still gone on the next visit');
+        cy.visitWithUsefulVote(researchArticleUrl);
+        cy.contains('button', 'Mark as useful');
+        cy.expectUsefulCount(count);
       });
     });
   });

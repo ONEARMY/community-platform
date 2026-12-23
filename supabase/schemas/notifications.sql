@@ -189,7 +189,7 @@ CREATE OR REPLACE FUNCTION "public"."get_admin_notification_stats"(
         'comments', jsonb_build_object('enabled', COUNT(*) FILTER (WHERE comments), 'disabled', COUNT(*) FILTER (WHERE NOT comments)),
         'replies', jsonb_build_object('enabled', COUNT(*) FILTER (WHERE replies), 'disabled', COUNT(*) FILTER (WHERE NOT replies)),
         'research_updates', jsonb_build_object('enabled', COUNT(*) FILTER (WHERE research_updates), 'disabled', COUNT(*) FILTER (WHERE NOT research_updates)),
-        'content_reach', jsonb_build_object('all', COUNT(*) FILTER (WHERE content_reach = 'all'), 'important', COUNT(*) FILTER (WHERE content_reach = 'important'), 'unset', COUNT(*) FILTER (WHERE content_reach IS NULL))
+        'content_reach', jsonb_build_object('all', COUNT(*) FILTER (WHERE content_reach = 'all'), 'important', COUNT(*) FILTER (WHERE content_reach = 'important'), 'none', COUNT(*) FILTER (WHERE content_reach = 'none'), 'unset', COUNT(*) FILTER (WHERE content_reach IS NULL))
       )
       FROM notifications_preferences
       WHERE tenant_id = p_tenant_id

@@ -12,7 +12,7 @@ import { ProfileTypesServiceServer } from 'src/services/profileTypesService.serv
 import { getSecret } from 'src/services/secretsService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { getSiteUrl } from 'src/utils/redirect.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import { required } from 'src/utils/validators';
 import { bool, object, ref, string } from 'yup';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -57,11 +57,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   );
 };
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
-  const title = `Create an organisation account - ${loaderData?.siteName}`;
-
-  return generateTags(title);
-});
+export const meta = pageMeta(() => ({ title: 'Create an organisation account' }));
 
 export const action = async ({ request }: ActionFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);

@@ -1,5 +1,6 @@
 import { ChevronLeftIcon, ChevronRightIcon, UsersIcon } from 'lucide-react';
 import { Link } from 'react-router';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -78,10 +79,13 @@ export function ResearchPage({ research, page, totalPages, totalCount }: Researc
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Research</h1>
+      <AdminPageHeader
+        title="Research"
+        description="Every research, including drafts and deleted ones."
+        isChangedOnLiveSite
+      >
         <span className="text-sm text-muted-foreground">Total: {totalCount}</span>
-      </div>
+      </AdminPageHeader>
 
       <Table>
         <TableHeader>

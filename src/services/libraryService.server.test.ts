@@ -66,6 +66,25 @@ describe('LibraryServiceServer.getAdminPage', () => {
     );
   });
 
+  it('only requests published projects with the given status', async () => {
+    const { client, requests } = buildClient();
+
+    await new LibraryServiceServer(client).getAdminPage(1, 20, 'awaiting-moderation');
+
+    expect(requests[0].searchParams.get('moderation')).toBe('eq.awaiting-moderation');
+    expect(requests[0].searchParams.get('is_draft')).toBe('not.is.true');
+    expect(requests[0].searchParams.get('deleted')).toBe('not.is.true');
+  });
+
+  it('requests every project when no status is given', async () => {
+    const { client, requests } = buildClient();
+
+    await new LibraryServiceServer(client).getAdminPage(1, 20);
+
+    expect(requests[0].searchParams.has('moderation')).toBe(false);
+    expect(requests[0].searchParams.has('is_draft')).toBe(false);
+  });
+
   it('maps each row and returns the total count', async () => {
     const { client } = buildClient();
 

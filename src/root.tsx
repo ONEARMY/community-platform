@@ -10,7 +10,7 @@ import { createSupabaseServerClient } from './repository/supabase.server';
 import { TenantSettingsService } from './services/tenantSettingsService.server';
 import { ClientStyleContext, ServerStyleContext } from './styles/context';
 import './styles/ui-globals.css';
-import { generateTags } from './utils/seo.utils';
+import { FALLBACK_SITE_NAME, generateTags } from './utils/seo.utils';
 
 interface DocumentProps {
   children: React.ReactNode;
@@ -116,7 +116,7 @@ export const links: LinksFunction = () => {
 
 export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
   const tags = generateTags(
-    loaderData?.siteName || '',
+    loaderData?.siteName || FALLBACK_SITE_NAME,
     loaderData?.siteDescription || undefined,
     loaderData?.siteImage,
     { siteName: loaderData?.siteName },

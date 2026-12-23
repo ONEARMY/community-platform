@@ -188,6 +188,23 @@ describe('notifications preferences via email', () => {
       );
     });
 
+    it('saves No emails as none', async () => {
+      const { notifications_preferences } = setup(profile);
+
+      await postPreferences(code, {
+        comments: 'true',
+        replies: 'true',
+        researchUpdates: 'true',
+        isUnsubscribed: 'false',
+        contentReach: 'none',
+      });
+
+      expect(notifications_preferences.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({ content_reach: 'none' }),
+        { onConflict: 'user_id' },
+      );
+    });
+
     it('saves nothing for a profile that no longer matches', async () => {
       const { notifications_preferences } = setup(null);
 

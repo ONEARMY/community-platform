@@ -38,6 +38,8 @@ If you changed anything under `src/pages/`, `src/components/`, `packages/compone
    - the same view at **mobile width** (375px),
    - for `src/components/ui/`, a screenshot from Storybook (`bun run storybook:ui`, port 6008), including one at the `mobile` viewport.
 
+The admin area (`src/pages/Admin/` and its stories) is the exception: take desktop screenshots only, even where the PR template asks for mobile.
+
 A PR that changes UI with no screenshot will be closed. "It should work" is not acceptable.
 
 ## Storybook (`src/components/ui/`)
@@ -47,6 +49,7 @@ Storybook is the design reference for this library, not just a dev harness. Keep
 - **New or changed component:** add or update its `*.stories.tsx`, following the [story checklist](./src/components/ui/README.md#story-checklist).
 - **Changed app code that a `Patterns/` or `Layouts/` story mirrors:** update that story to match. Each story's description names the code it mirrors, such as `Header` in `src/pages/common/Header`. Search the stories for the file or component name you changed.
 - **New UI in `src/pages/` built from `src/components/ui/`, shown in more than one place:** add a `Patterns/` story for it, following [Adding a pattern](./src/components/ui/patterns/introduction.mdx).
+- **New page built from `src/components/ui/`, including a new admin or settings page:** add a `Layouts/` story for it, following [Adding a layout](./src/components/ui/layouts/introduction.mdx). This applies even when the page is used in only one place.
 - **Changed a token in `src/styles/ui-globals.css`:** update the matching page in `src/components/ui/docs/foundations/`.
 - **Added a tenant, or a new tenant colour:** add it to `.storybook/tenants.ts`.
 - **Changed a component used in a `Patterns/` or `Layouts/` story:** include that pattern or layout in your Storybook screenshot.
@@ -102,6 +105,17 @@ New work uses `src/components/ui/` (shadcn / Base UI, Tailwind v4). `packages/co
 - `packages/components` — legacy component library
 - `packages/cypress` — e2e tests
 - `shared` — shared types
+
+## Admin pages
+
+Follow [Adding an admin screen](./docs/admin-moderation.md#adding-an-admin-screen). Add each page to the section it belongs to in `src/pages/Admin/adminSections.ts`. Pages that change the whole site, such as Colour theme and Grow, go in **Settings**.
+
+## Database changes
+
+Follow [Migrations](./docs/supabase.md#migrations) for every change to the database.
+
+- Change the schema file in `supabase/schemas` first, then generate the migration from it. Never write a migration without its schema change.
+- Regenerate `shared/database.types.ts` with `bun run db:types`. Do not edit it by hand.
 
 ## Security
 

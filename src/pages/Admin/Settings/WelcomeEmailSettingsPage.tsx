@@ -61,7 +61,8 @@ export function WelcomeEmailSettingsPage(props: IProps) {
 
       <p className="text-sm text-muted-foreground">
         Sent to new members once their first membership payment goes through. Leave the body empty
-        to stop sending it. Use {'{name}'} in the subject or body for the member's name.
+        to stop sending it. Use {'{name}'} for their name. "Send test email to me" sends it only to
+        you.
       </p>
 
       <form onSubmit={handleSubmit} className="flex max-w-3xl flex-col gap-4">

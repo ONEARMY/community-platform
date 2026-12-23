@@ -17,7 +17,7 @@ describe('[Admin - Organisations]', () => {
     cy.contains('tr', accepted.displayName).should('not.exist');
 
     cy.step('The status filter shows organisations in that status');
-    cy.selectOption('Status', 'Improvements Needed');
+    cy.selectOption('Status', 'Improvements needed');
     cy.contains('tr', improvementsNeeded.displayName);
     cy.contains('tr', toBeAccepted.displayName).should('not.exist');
     cy.selectOption('Status', 'Rejected');
@@ -74,6 +74,7 @@ describe('[Admin - Organisations]', () => {
     cy.visit('/admin/organisations');
     cy.adminAction('Moderate', toBeRejected.displayName);
     cy.selectDialogOption('Status', 'Rejected');
+    cy.contains("They'll see this feedback and get an email.").should('be.visible');
     cy.saveDialog();
     cy.expectFieldError('Feedback (required)');
 
@@ -101,7 +102,8 @@ describe('[Admin - Organisations]', () => {
     cy.signIn(admin.email, admin.password);
     cy.visit('/admin/organisations');
     cy.adminAction('Moderate', toBeImproved.displayName);
-    cy.selectDialogOption('Status', 'Improvements Needed');
+    cy.selectDialogOption('Status', 'Improvements needed');
+    cy.contains("They'll see this feedback and get an email.").should('be.visible');
     cy.saveDialog();
     cy.expectFieldError('Feedback (required)');
 
@@ -125,6 +127,6 @@ describe('[Admin - Organisations]', () => {
     cy.logout();
     cy.signIn(admin.email, admin.password);
     cy.visit('/admin/organisations');
-    cy.contains('tr', toBeImproved.displayName).should('contain', 'Awaiting Moderation');
+    cy.contains('tr', toBeImproved.displayName).should('contain', 'Awaiting moderation');
   });
 });

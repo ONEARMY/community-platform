@@ -33,11 +33,29 @@ const renderPage = (messages: AdminMessage[], page = 1, totalPages = 1) =>
     </MemoryRouter>,
   );
 
+const renderShown = (...args: Parameters<typeof renderPage>) => {
+  renderPage(...args);
+  fireEvent.click(screen.getByRole('button', { name: 'Show messages' }));
+};
+
 const detail = () => screen.getByLabelText('Selected message');
 
 describe('MessagesPage', () => {
-  it('lists each message with sender, receiver, preview and sent date', () => {
+  it('hides the messages until someone chooses to see them', () => {
     renderPage([first]);
+
+    expect(screen.getByText(/These are private messages between members/)).toBeInTheDocument();
+    expect(screen.queryByText(first.message)).not.toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show messages' }));
+
+    expect(screen.getAllByText(first.message).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Show messages' })).not.toBeInTheDocument();
+  });
+
+  it('lists each message with sender, receiver, preview and sent date', () => {
+    renderShown([first]);
 
     expect(screen.getByRole('heading', { name: 'Messages' })).toBeInTheDocument();
 
@@ -51,7 +69,7 @@ describe('MessagesPage', () => {
   });
 
   it('shows the first message in full by default', () => {
-    renderPage([first, second]);
+    renderShown([first, second]);
 
     expect(within(detail()).getByText(first.message)).toBeInTheDocument();
     expect(within(detail()).getByText('20 Aug 2026, 10:30')).toBeInTheDocument();
@@ -62,7 +80,7 @@ describe('MessagesPage', () => {
   });
 
   it('shows the full message of the clicked row', () => {
-    renderPage([first, second]);
+    renderShown([first, second]);
 
     fireEvent.click(screen.getByRole('button', { name: second.message }));
 
@@ -78,27 +96,27 @@ describe('MessagesPage', () => {
   });
 
   it('renders a profile without a username as plain text', () => {
-    renderPage([{ ...first, sender: { username: null, displayName: 'Maker One' } }]);
+    renderShown([{ ...first, sender: { username: null, displayName: 'Maker One' } }]);
 
     expect(screen.queryByRole('link', { name: 'Maker One' })).not.toBeInTheDocument();
     expect(screen.getAllByText('Maker One').length).toBeGreaterThan(0);
   });
 
   it('has no create, edit or delete controls', () => {
-    renderPage([first]);
+    renderShown([first]);
 
     expect(screen.queryByRole('button', { name: /create|edit|delete/i })).not.toBeInTheDocument();
   });
 
   it('shows an empty state without a detail pane', () => {
-    renderPage([]);
+    renderShown([]);
 
     expect(screen.getByText('No messages found.')).toBeInTheDocument();
     expect(screen.queryByLabelText('Selected message')).not.toBeInTheDocument();
   });
 
   it('links to the neighbouring pages', () => {
-    renderPage([first], 2, 3);
+    renderShown([first], 2, 3);
 
     expect(screen.getByLabelText('Go to page 2')).toHaveAttribute('aria-current', 'page');
     expect(screen.getByLabelText('Go to previous page')).toHaveAttribute('href', '/?page=1');

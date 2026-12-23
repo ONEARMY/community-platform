@@ -4,8 +4,6 @@ import { CommentsPage } from 'src/pages/Admin/Comments/CommentsPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { CommentServiceServer } from 'src/services/commentService.server';
 
-export const handle = { breadcrumb: 'Comments' };
-
 const PAGE_SIZE = 20;
 
 export async function loader({ request }: LoaderFunctionArgs) {

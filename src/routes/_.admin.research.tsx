@@ -4,8 +4,6 @@ import type { AdminResearchItem } from 'src/pages/Admin/Research/ResearchPage';
 import { ResearchPage } from 'src/pages/Admin/Research/ResearchPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 
-export const handle = { breadcrumb: 'Research' };
-
 const PAGE_SIZE = 25;
 
 export async function loader({ request }: LoaderFunctionArgs) {

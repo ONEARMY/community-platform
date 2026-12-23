@@ -4,7 +4,8 @@ import { getTenantUser } from '../../utils/TestUtils';
 const admin = getTenantUser(MOCK_DATA.users.admin);
 const supporter = MOCK_DATA.users.subscriber;
 const proBadge = MOCK_DATA.badges.find((badge) => badge.name === 'pro');
-const accounts = [...Object.values(MOCK_DATA.users), ...Object.values(MOCK_DATA.organisations)];
+const usersWithProfile = Object.values(MOCK_DATA.users).filter((user) => !user.withoutProfile);
+const accounts = [...usersWithProfile, ...Object.values(MOCK_DATA.organisations)];
 
 const expectProfileTypeCount = (name: string) => {
   const profileType = MOCK_DATA.profileTypes.find((type) => type.name === name);
@@ -33,31 +34,5 @@ describe('[Admin - Users]', () => {
 
     cy.step('Supporters are listed with their tier');
     cy.contains('tr', supporter.username).should('contain', proBadge.display_name);
-  });
-
-  it('[Admin reads a message a member sent]', () => {
-    const sender = getTenantUser(MOCK_DATA.users.howto_creator);
-    const receiver = MOCK_DATA.organisations.accepted;
-    const message =
-      'Hi! We run a small recycling workspace nearby. Could we visit next month to see how you sort and shred your plastic?';
-
-    cy.step("A member sends a message through a profile's contact form");
-    cy.signIn(sender.email, sender.password);
-    cy.visit(`/u/${receiver.username}`);
-    cy.sendMessage(message);
-    cy.expectToast("Message sent. We've emailed it to them.");
-
-    cy.step('The message shows in the admin messages list');
-    cy.logout();
-    cy.signIn(admin.email, admin.password);
-    cy.visit('/admin/messages');
-    cy.contains('h1', 'Messages');
-    cy.contains('tr', message)
-      .should('contain', sender.displayName)
-      .and('contain', receiver.displayName);
-
-    cy.step('Selecting the message shows its full text');
-    cy.selectMessage(message);
-    cy.expectSelectedMessage(message);
   });
 });

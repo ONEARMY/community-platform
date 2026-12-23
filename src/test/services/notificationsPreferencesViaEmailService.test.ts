@@ -155,4 +155,28 @@ describe('notificationsPreferencesViaEmailService', () => {
       expect(result).toBe(mockResponse);
     });
   });
+
+  it('sends no reach as none', async () => {
+    global.fetch = vi.fn().mockResolvedValue(createFetchResponse({ success: true }));
+
+    await notificationsPreferencesViaEmailService.setPreferences({
+      comments: true,
+      replies: true,
+      researchUpdates: true,
+      userCode: 'user123',
+      isContactable: true,
+      contentReach: null,
+      isUnsubscribed: false,
+    });
+
+    expect((fetch as any).mock.calls[0][1].body.get('contentReach')).toBe('none');
+  });
+
+  it('turns news off when unsubscribing', async () => {
+    global.fetch = vi.fn().mockResolvedValue(createFetchResponse({ success: true }));
+
+    await notificationsPreferencesViaEmailService.unsubscribe('user123');
+
+    expect((fetch as any).mock.calls[0][1].body.get('contentReach')).toBe('none');
+  });
 });

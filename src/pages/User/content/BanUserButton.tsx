@@ -122,7 +122,7 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
         checkboxLabel="I understand this can't be undone"
         width={500}
       >
-        <p>They won't be able to log in again.</p>
+        <p>They'll be locked out of every community, not just this one.</p>
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 font-bold">Also delete their:</legend>
           {DELETE_OPTIONS.map(({ value, label }) => (

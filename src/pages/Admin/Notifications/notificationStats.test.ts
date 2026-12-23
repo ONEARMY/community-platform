@@ -35,7 +35,7 @@ describe('notificationStats', () => {
       comments: { enabled: 3, disabled: 1 },
       replies: { enabled: 4, disabled: 0 },
       research_updates: { enabled: 2, disabled: 2 },
-      content_reach: { all: 1, important: 2, unset: 1 },
+      content_reach: { all: 1, important: 2, none: 1, unset: 1 },
     });
 
     expect(rows.map((row) => row.label)).toEqual([
@@ -44,6 +44,6 @@ describe('notificationStats', () => {
       'Research updates',
       'Content reach',
     ]);
-    expect(rows[3].values).toEqual({ all: 1, important: 2, unset: 1 });
+    expect(rows[3].values).toEqual({ all: 1, important: 2, none: 1, unset: 1 });
   });
 });

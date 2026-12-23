@@ -1,34 +1,29 @@
 import { theme } from 'oa-themes';
-import { useContext } from 'react';
 import { useLocation } from 'react-router';
-import { getSupportedModules } from 'src/modules';
-import { navLabels } from 'src/pages/common/labels';
-import { getNavigation, type INavEntry } from 'src/pages/PageList';
+import { type INavMenuEntry, isNavEntryActive } from 'src/pages/PageList';
 import { Flex } from 'theme-ui';
-import { TenantContext } from '../../TenantContext';
 import { MOBILE_NAV_HEIGHT } from '../navLayout';
+import { NavDivider } from './NavDivider';
 import { NavDropdown } from './NavDropdown';
 import { NavItem } from './NavItem';
+import { useScrollToCurrentPage } from './useScrollToCurrentPage';
 
-export const MobileBottomNav = () => {
-  const tenantContext = useContext(TenantContext);
+interface IProps {
+  navigation: INavMenuEntry[];
+  label: string;
+  compact?: boolean;
+}
+
+export const MobileBottomNav = ({ navigation, label, compact }: IProps) => {
   const { pathname } = useLocation();
-  const navigation = getNavigation(
-    getSupportedModules(tenantContext?.supportedModules || ''),
-    tenantContext?.hiddenModules,
-  );
-
-  const matchesPath = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
-  const isEntryActive = (entry: INavEntry) =>
-    entry.kind === 'leaf'
-      ? matchesPath(entry.leaf.path)
-      : entry.group.children.some((child) => matchesPath(child.path));
-  const anyActive = navigation.some(isEntryActive);
+  const navRef = useScrollToCurrentPage();
+  const anyActive = navigation.some((entry) => isNavEntryActive(entry, pathname));
 
   return (
     <Flex
       as="nav"
-      aria-label={navLabels.main}
+      ref={navRef}
+      aria-label={label}
       data-cy="mobile-bottom-nav"
       sx={{
         display: ['flex', 'flex', 'none'],
@@ -45,10 +40,23 @@ export const MobileBottomNav = () => {
         alignItems: 'center',
         px: ['8px', '16px'],
         py: '8px',
+        ...(compact && {
+          justifyContent: 'space-between',
+          gap: '4px',
+          overflowX: 'auto',
+          scrollbarWidth: 'none',
+          '& > *': { flex: 'none' },
+        }),
       }}
     >
       {navigation.map((entry) => {
-        const dimmed = anyActive && !isEntryActive(entry);
+        if (entry.kind === 'divider') {
+          return <NavDivider key={entry.id} variant="tab" />;
+        }
+
+        const active = isNavEntryActive(entry, pathname);
+        const dimmed = anyActive && !active;
+
         return entry.kind === 'leaf' ? (
           <NavItem
             key={entry.leaf.path}
@@ -56,6 +64,7 @@ export const MobileBottomNav = () => {
             to={entry.leaf.path}
             icon={entry.leaf.icon}
             title={entry.leaf.title}
+            active={active}
             dimmed={dimmed}
           />
         ) : (
@@ -63,7 +72,7 @@ export const MobileBottomNav = () => {
             key={entry.group.id}
             variant="tab"
             group={entry.group}
-            active={isEntryActive(entry)}
+            active={active}
             dimmed={dimmed}
           />
         );

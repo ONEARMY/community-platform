@@ -1,8 +1,8 @@
 import {
-  ContentReach,
   DBNotificationsPreferences,
   NotificationsPreferences,
   NotificationsPreferencesDefaults,
+  toContentReach,
 } from 'oa-shared';
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
@@ -80,9 +80,7 @@ export const action = async ({ params, request }: ActionFunctionArgs) => {
     await validateRequest(request, userId);
 
     const formData = await request.formData();
-    const contentReachValue = formData.get('contentReach');
-    const content_reach: ContentReach =
-      contentReachValue === 'all' || contentReachValue === 'important' ? contentReachValue : null;
+    const content_reach = toContentReach(formData.get('contentReach'));
     const preferences =
       formData.get('List-Unsubscribe') === 'One-Click'
         ? { ...(await savedPreferences(client, userId)), is_unsubscribed: true }

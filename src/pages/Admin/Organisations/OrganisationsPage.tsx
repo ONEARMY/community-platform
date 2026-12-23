@@ -1,12 +1,12 @@
 import { EllipsisVerticalIcon } from 'lucide-react';
-import type { AdminOrganisation, Moderation } from 'oa-shared';
-import { MODERATIONS, ModerationRecord } from 'oa-shared';
+import type { AdminOrganisation } from 'oa-shared';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate, useRevalidator, useSearchParams } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
+import { ModerationFilter, type ModerationStatusFilter } from 'src/pages/Admin/ModerationFilter';
 import { profileService } from 'src/services/profileService';
-import { MODERATION_BADGE_VARIANTS } from 'src/utils/moderation';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import {
@@ -16,15 +16,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Pagination } from '@/components/ui/pagination';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import {
   Table,
   TableBody,
@@ -36,17 +28,7 @@ import {
 import { usePageHref } from '@/hooks/use-page-href';
 import { ModerateOrganisationDialog } from './ModerateOrganisationDialog';
 
-const STATUS = 'Status';
 const CONVERT_TO_MEMBER = 'Convert to member';
-
-export type OrganisationStatusFilter = Moderation | 'all';
-
-export const STATUS_FILTERS: OrganisationStatusFilter[] = [...MODERATIONS, 'all'];
-
-const STATUS_FILTER_OPTIONS = STATUS_FILTERS.map((value) => ({
-  value,
-  label: value === 'all' ? 'All' : ModerationRecord[value],
-}));
 
 const CREATED_AT_FORMAT = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium',
@@ -55,7 +37,7 @@ const CREATED_AT_FORMAT = new Intl.DateTimeFormat('en-GB', {
 
 interface IProps {
   organisations: AdminOrganisation[];
-  status: OrganisationStatusFilter;
+  status: ModerationStatusFilter;
   search: string | null;
   page: number;
   totalPages: number;
@@ -91,48 +73,34 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold">Organisations</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <form role="search" onSubmit={handleSearch}>
-            <Input
-              key={search}
-              name="q"
-              type="search"
-              defaultValue={search ?? ''}
-              placeholder="Search name or username"
-              aria-label="Search organisations"
-              className="w-56"
-            />
-          </form>
-          <Label htmlFor="organisation-status">{STATUS}</Label>
-          <Select
-            items={STATUS_FILTER_OPTIONS}
-            value={status}
-            onValueChange={(value) =>
-              setSearchParams({ status: value as string, ...(search && { q: search }) })
-            }
-          >
-            <SelectTrigger id="organisation-status" className="w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {STATUS_FILTER_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <AdminPageHeader
+        title="Organisations"
+        description="Organisations that want to join. They stay hidden until you accept them."
+      >
+        <form role="search" onSubmit={handleSearch}>
+          <Input
+            key={search}
+            name="q"
+            type="search"
+            defaultValue={search ?? ''}
+            placeholder="Search name or username"
+            aria-label="Search organisations"
+            className="w-56"
+          />
+        </form>
+        <ModerationFilter
+          id="organisation-status"
+          status={status}
+          onChange={(value) => setSearchParams({ status: value, ...(search && { q: search }) })}
+        />
+      </AdminPageHeader>
 
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead>Organisation</TableHead>
             <TableHead>Type</TableHead>
-            <TableHead>{STATUS}</TableHead>
+            <TableHead>Status</TableHead>
             <TableHead>About</TableHead>
             <TableHead>Feedback</TableHead>
             <TableHead>Created</TableHead>
@@ -171,11 +139,7 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
                 </TableCell>
                 <TableCell>{organisation.typeName ?? '-'}</TableCell>
                 <TableCell>
-                  <div className="flex flex-col items-start gap-1">
-                    <Badge variant={MODERATION_BADGE_VARIANTS[organisation.moderation]}>
-                      {ModerationRecord[organisation.moderation]}
-                    </Badge>
-                  </div>
+                  <ModerationBadge status={organisation.moderation} />
                 </TableCell>
                 <TableCell truncate className="max-w-28" title={organisation.about ?? undefined}>
                   {organisation.about ?? '-'}

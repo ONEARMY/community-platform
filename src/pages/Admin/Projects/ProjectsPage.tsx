@@ -1,7 +1,9 @@
 import type { AdminProject } from 'oa-shared';
 import { DifficultyLevelRecord } from 'oa-shared';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
+import { ModerationFilter, type ModerationStatusFilter } from 'src/pages/Admin/ModerationFilter';
 import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
@@ -20,20 +22,31 @@ const PUBLISHED_AT_FORMAT = new Intl.DateTimeFormat('en-GB', {
 
 interface IProps {
   projects: AdminProject[];
+  status: ModerationStatusFilter;
   page: number;
   totalPages: number;
   totalCount: number;
 }
 
-export function ProjectsPage({ projects, page, totalPages, totalCount }: IProps) {
+export function ProjectsPage({ projects, status, page, totalPages, totalCount }: IProps) {
   const getPageHref = usePageHref();
+  const [, setSearchParams] = useSearchParams();
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Projects</h1>
+      <AdminPageHeader
+        title="Projects"
+        description="Every library project, with its moderation status and how it's doing."
+        isChangedOnLiveSite
+        note="Projects from members stay hidden from the library until accepted. You can't accept them here yet, so ask a developer."
+      >
         <span className="text-sm text-muted-foreground">Total: {totalCount}</span>
-      </div>
+        <ModerationFilter
+          id="project-status"
+          status={status}
+          onChange={(value) => setSearchParams({ status: value })}
+        />
+      </AdminPageHeader>
 
       <Table>
         <TableHeader>
@@ -54,7 +67,7 @@ export function ProjectsPage({ projects, page, totalPages, totalCount }: IProps)
           {projects.length === 0 ? (
             <TableRow>
               <TableCell colSpan={10} variant="muted" className="h-24 text-center">
-                No projects yet.
+                {status === 'all' ? 'No projects yet.' : 'No projects with this status.'}
               </TableCell>
             </TableRow>
           ) : (

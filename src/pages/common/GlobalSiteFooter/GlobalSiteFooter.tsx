@@ -16,7 +16,9 @@ const GlobalSiteFooter = () => {
   }, [location?.pathname]);
 
   return showFooter ? (
-    <SiteFooter siteName={tenantContext?.siteName || 'Community Platform'} />
+    <SiteFooter
+      siteName={tenantContext?.siteNameShort || tenantContext?.siteName || 'Community Platform'}
+    />
   ) : null;
 };
 

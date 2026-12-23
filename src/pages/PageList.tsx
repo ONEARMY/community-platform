@@ -1,4 +1,12 @@
+import type { FunctionComponent, SVGProps } from 'react';
 import { MODULE } from 'src/modules';
+import NavAcademy from '@/components/ui/icons/nav-academy.svg?react';
+import NavLibrary from '@/components/ui/icons/nav-library.svg?react';
+import NavMap from '@/components/ui/icons/nav-map.svg?react';
+import NavProjects from '@/components/ui/icons/nav-projects.svg?react';
+import NavQuestions from '@/components/ui/icons/nav-questions.svg?react';
+import NavResearch from '@/components/ui/icons/nav-research.svg?react';
+import NavUpdates from '@/components/ui/icons/nav-updates.svg?react';
 
 interface IPageNavigation {
   module: MODULE;
@@ -60,60 +68,81 @@ export const COMMUNITY_PAGES: IPageNavigation[] = [
   QuestionModule,
 ];
 
-export type NavGlyph =
-  | 'nav-updates'
-  | 'nav-academy'
-  | 'nav-projects'
-  | 'nav-map'
-  | 'nav-questions'
-  | 'nav-library'
-  | 'nav-research';
+export type NavIcon = FunctionComponent<SVGProps<SVGSVGElement>>;
 
-export interface INavLeaf {
-  module: MODULE;
+export interface INavLink {
   path: string;
   title: string;
-  icon: NavGlyph;
+  icon: NavIcon;
   description?: string;
+  activePaths?: string[];
+  isExact?: boolean;
+}
+
+export interface INavLeaf extends INavLink {
+  module: MODULE;
 }
 
 export interface INavGroup {
   id: string;
   title: string;
-  icon: NavGlyph;
+  icon: NavIcon;
   children: INavLeaf[];
 }
 
 export type INavEntry = { kind: 'leaf'; leaf: INavLeaf } | { kind: 'group'; group: INavGroup };
 
+export type INavMenuEntry =
+  | INavEntry
+  | { kind: 'leaf'; leaf: INavLink }
+  | { kind: 'divider'; id: string };
+
+export const isUnderPath = (pathname: string, path: string) =>
+  pathname === path || pathname.startsWith(`${path}/`);
+
+export const isNavEntryActive = (entry: INavMenuEntry, pathname: string) => {
+  if (entry.kind === 'divider') {
+    return false;
+  }
+  if (entry.kind === 'leaf' && entry.leaf.isExact) {
+    return pathname === entry.leaf.path;
+  }
+  const paths =
+    entry.kind === 'leaf'
+      ? (entry.leaf.activePaths ?? [entry.leaf.path])
+      : entry.group.children.map((child) => child.path);
+
+  return paths.some((path) => isUnderPath(pathname, path));
+};
+
 const NAVIGATION: INavEntry[] = [
   {
     kind: 'leaf',
-    leaf: { module: MODULE.NEWS, path: '/news', title: 'Updates', icon: 'nav-updates' },
+    leaf: { module: MODULE.NEWS, path: '/news', title: 'Updates', icon: NavUpdates },
   },
   {
     kind: 'leaf',
-    leaf: { module: MODULE.ACADEMY, path: '/academy', title: 'Academy', icon: 'nav-academy' },
+    leaf: { module: MODULE.ACADEMY, path: '/academy', title: 'Academy', icon: NavAcademy },
   },
   {
     kind: 'group',
     group: {
       id: 'projects',
       title: 'Projects',
-      icon: 'nav-projects',
+      icon: NavProjects,
       children: [
         {
           module: MODULE.LIBRARY,
           path: '/library',
           title: 'Library',
-          icon: 'nav-library',
+          icon: NavLibrary,
           description: 'Finished community projects',
         },
         {
           module: MODULE.RESEARCH,
           path: '/research',
           title: 'Research',
-          icon: 'nav-research',
+          icon: NavResearch,
           description: 'Ongoing experiments',
         },
       ],
@@ -121,7 +150,7 @@ const NAVIGATION: INavEntry[] = [
   },
   {
     kind: 'leaf',
-    leaf: { module: MODULE.MAP, path: '/map', title: 'Map', icon: 'nav-map' },
+    leaf: { module: MODULE.MAP, path: '/map', title: 'Map', icon: NavMap },
   },
   {
     kind: 'leaf',
@@ -129,7 +158,7 @@ const NAVIGATION: INavEntry[] = [
       module: MODULE.QUESTIONS,
       path: '/questions',
       title: 'Questions',
-      icon: 'nav-questions',
+      icon: NavQuestions,
     },
   },
 ];

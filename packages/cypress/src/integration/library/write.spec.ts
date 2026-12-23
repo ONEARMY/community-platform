@@ -2,12 +2,14 @@ import { faker } from '@faker-js/faker';
 import { DifficultyLevelRecord } from 'oa-shared';
 
 import { MOCK_DATA } from '../../data';
-import { generateAlphaNumeric, generateNewUserDetails, getTenantUser } from '../../utils/TestUtils';
+import { generateAlphaNumeric, getTenantUser } from '../../utils/TestUtils';
 
 import type { DifficultyLevel } from 'oa-shared';
 
 let randomId;
 const admin = getTenantUser(MOCK_DATA.users.admin);
+const author = getTenantUser(MOCK_DATA.users.event_reader);
+const deletableProject = MOCK_DATA.projects.find(({ slug }) => slug === 'a-project-test-11');
 
 describe('[Library]', () => {
   beforeEach(() => {
@@ -275,8 +277,8 @@ describe('[Library]', () => {
     });
 
     it('[By Incomplete Profile User]', () => {
-      const user = generateNewUserDetails();
-      cy.signUpNewUser(user);
+      const user = getTenantUser(MOCK_DATA.users.new_member);
+      cy.signIn(user.email, user.password);
 
       cy.step("Can't add to library");
       cy.visit('/library');
@@ -521,13 +523,42 @@ describe('[Library]', () => {
       cy.get('[data-cy=downloadButton]').should('be.visible');
     });
 
-    it('[Delete button is visible]', () => {
-      cy.signIn(admin.email, admin.password);
+    it('[Author deletes their project]', () => {
+      const { slug, title } = deletableProject;
+      const searchUrl = '/library?q=project+test+1';
 
-      cy.visit('/library/qwerty/edit');
+      cy.signIn(author.email, author.password);
 
-      cy.step('Delete button should be visible to project author');
-      cy.get('[data-cy="Project: delete button"]').should('be.visible');
+      cy.step('It is in the list and on their profile');
+      cy.visit(searchUrl);
+      cy.contains('3 items');
+      cy.contains('a', title);
+      cy.visit(`/u/${author.username}`);
+      cy.contains('[data-testid=library-contributions]', title);
+
+      cy.step('Delete asks for confirmation and can be cancelled');
+      cy.visit(`/library/${slug}`);
+      cy.get('[data-cy=edit]').click();
+      cy.clickDelete('Project');
+      cy.contains("Delete this project? This can't be undone.");
+      cy.cancelConfirmModal();
+      cy.location('pathname').should('eq', `/library/${slug}/edit`);
+
+      cy.step('Author confirms and goes back to the list');
+      cy.clickDelete('Project');
+      cy.confirmDialog();
+      cy.expectToast('Project deleted.');
+      cy.location('pathname').should('eq', '/library');
+
+      cy.step('It is gone from the list');
+      cy.visit(searchUrl);
+      cy.contains('2 items');
+      cy.contains('a', title).should('not.exist');
+
+      cy.step('It is gone from their profile');
+      cy.visit(`/u/${author.username}`);
+      cy.contains('[data-cy=userDisplayName]', author.username);
+      cy.contains(title).should('not.exist');
     });
   });
 });

@@ -7,6 +7,7 @@ export enum UserMenuItem {
   GetStarted = 'GetStarted',
   Profile = 'Profile',
   EditProfile = 'EditProfile',
+  Grow = 'Grow',
   Settings = 'Settings',
   LogOut = 'Logout',
 }
@@ -39,10 +40,15 @@ declare global {
       addReply(reply: string): Chainable<void>;
       addToRichTextField(text: string): Chainable<void>;
       clickMenuItem(menuItem: UserMenuItem): Chainable<void>;
+      expectClipboard(text: string): Chainable<void>;
+      readClipboard(): Chainable<string>;
+      removeShareSheet(): Chainable<void>;
+      stubShareSheet(): Chainable<void>;
       deleteDiscussionItem(element: string, item: string): Chainable<void>;
       editDiscussionItem(element: string, oldComment: string, updatedNewComment: string): Chainable<void>;
       signIn(email: string, password: string): Chainable<void>;
       fillSignInForm(email: string, password: string): Chainable<void>;
+      submitLogInForm(email: string, password: string): Chainable<void>;
       logout(): Chainable<void>;
       fillSignupForm(email: string, password: string): Chainable<void>;
       fillIntroTitle(intro: string): Chainable<void>;
@@ -66,10 +72,22 @@ declare global {
       selectCard(label: string, selector?: string): Chainable<void>;
       selectByValue(value: string, selector: string): Chainable<void>;
       sendMessage(message: string): Chainable<void>;
+      visitWithUsefulVote(path: string): Chainable<void>;
+      clickUseful(): Chainable<void>;
+      clickUsefulLoggedOut(): Chainable<void>;
+      usefulCount(): Chainable<number>;
+      expectUsefulCount(count: number): Chainable<void>;
+      expectLoginWithReturnTo(path: string): Chainable<void>;
+      clickDelete(contentType: 'Project' | 'Research'): Chainable<void>;
+      cancelConfirmModal(): Chainable<void>;
+      fillNewPasswordForm(password: string, repeatPassword: string): Chainable<void>;
       openFocusChoices(): Chainable<void>;
       expectFocusChoice(displayName: string): Chainable<void>;
       expectThemeColour(variable: string, colour: string): Chainable<void>;
       expectNewsMemberCta(text: string): Chainable<void>;
+      expectNoNewsMemberCta(): Chainable<void>;
+      clickNewsCtaLogIn(): Chainable<void>;
+      expectCommentsInView(): Chainable<void>;
       setSettingVisitorPolicy(policyText: string, details?: string): Chainable<void>;
       clearSettingVisitorPolicy(): Chainable<void>;
       setSettingBasicUserInfo(info: IInfo): Chainable<void>;
@@ -183,10 +201,16 @@ Cypress.Commands.add('fillSignupForm', (email: string, password: string) => {
 Cypress.Commands.add('fillSignInForm', (email: string, password: string) => {
   cy.log('Fill in sign in form');
   cy.visit('/sign-in');
-  cy.get('input[name="cf-turnstile-token"]').should('not.have.value', '');
-  cy.get('[data-cy=email]').clear().type(email);
-  cy.get('[data-cy=password]').clear().type(password);
-  cy.get('[data-cy=submit]').should('be.enabled').click();
+  cy.submitLogInForm(email, password);
+});
+
+Cypress.Commands.add('submitLogInForm', (email: string, password: string) => {
+  Cypress.log({ displayName: 'submitLogInForm', message: `Log in as ${email}` });
+
+  cy.get('input[name="cf-turnstile-token"]', { log: false }).should('not.have.value', '');
+  cy.get('[data-cy=email]', { log: false }).clear({ log: false }).type(email, { log: false });
+  cy.get('[data-cy=password]', { log: false }).clear({ log: false }).type(password, { log: false });
+  cy.get('[data-cy=submit]', { log: false }).should('be.enabled').click({ log: false });
 });
 
 const signInLandingPaths = new Map<string, string>();
@@ -239,6 +263,35 @@ Cypress.Commands.add('clickMenuItem', (menuItem: UserMenuItem) => {
   cy.get(`[data-cy=menu-${menuItem}]`).should('be.visible').click();
 });
 
+Cypress.Commands.add('removeShareSheet', () => {
+  Cypress.log({ displayName: 'removeShareSheet', message: 'This browser has no share sheet' });
+  cy.window({ log: false }).then((win) => {
+    Object.defineProperty(win.navigator, 'share', { value: undefined, configurable: true });
+  });
+});
+
+Cypress.Commands.add('stubShareSheet', () => {
+  Cypress.log({ displayName: 'stubShareSheet', message: 'This browser has a share sheet' });
+  cy.window({ log: false }).then((win) => {
+    Object.defineProperty(win.navigator, 'share', {
+      value: cy.stub().as('shareSheet').resolves(),
+      configurable: true,
+    });
+  });
+});
+
+Cypress.Commands.add('expectClipboard', (text: string) => {
+  Cypress.log({ displayName: 'expectClipboard', message: `Clipboard holds: ${text}` });
+  cy.window({ log: false }).then((win) =>
+    win.navigator.clipboard.readText().then((copied) => expect(copied).to.equal(text)),
+  );
+});
+
+Cypress.Commands.add('readClipboard', () => {
+  Cypress.log({ displayName: 'readClipboard', message: 'Read the clipboard' });
+  return cy.window({ log: false }).then((win) => win.navigator.clipboard.readText());
+});
+
 Cypress.Commands.add('screenClick', () => {
   cy.get('[data-cy=header]').click({ force: true });
 });
@@ -289,6 +342,68 @@ Cypress.Commands.add('sendMessage', (message: string) => {
   cy.get('[data-cy=contact-submit]', { log: false }).click({ log: false });
 });
 
+Cypress.Commands.add('visitWithUsefulVote', (path: string) => {
+  Cypress.log({ displayName: 'visitWithUsefulVote', message: `Visit ${path} and wait for my vote to load` });
+
+  cy.intercept({ method: 'GET', pathname: /^\/api\/useful\/(projects|research|questions)\/\d+\/voted$/ }).as('usefulVote');
+  cy.visit(path, { log: false });
+  cy.wait('@usefulVote', { log: false });
+});
+
+Cypress.Commands.add('clickUseful', () => {
+  Cypress.log({ displayName: 'clickUseful', message: 'Click the Useful button' });
+
+  cy.get('[data-cy=vote-useful]', { log: false }).first({ log: false }).click({ log: false });
+  cy.get('[data-cy=vote-useful]', { log: false }).first({ log: false }).should('be.enabled');
+});
+
+Cypress.Commands.add('clickUsefulLoggedOut', () => {
+  Cypress.log({ displayName: 'clickUsefulLoggedOut', message: 'Click the Useful button while logged out' });
+
+  cy.get('[data-cy=vote-useful-redirect]', { log: false }).first({ log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('usefulCount', () => {
+  Cypress.log({ displayName: 'usefulCount', message: 'Read the useful count' });
+
+  return cy.get('[data-cy=ContentStatistics-useful]', { log: false }).invoke({ log: false }, 'text').then(Number);
+});
+
+Cypress.Commands.add('expectUsefulCount', (count: number) => {
+  Cypress.log({ displayName: 'expectUsefulCount', message: `Expect a useful count of ${count}` });
+
+  cy.get('[data-cy=ContentStatistics-useful]', { log: false }).should('have.text', String(count));
+});
+
+Cypress.Commands.add('expectLoginWithReturnTo', (path: string) => {
+  Cypress.log({ displayName: 'expectLoginWithReturnTo', message: `Expect the log in page, returning to ${path}` });
+
+  cy.location('pathname', { log: false }).should('eq', '/sign-in');
+  cy.location('search', { log: false }).should('eq', `?returnUrl=${encodeURIComponent(path)}`);
+});
+
+Cypress.Commands.add('clickDelete', (contentType) => {
+  Cypress.log({ displayName: 'clickDelete', message: `Click delete on the ${contentType.toLowerCase()}` });
+
+  cy.get(`[data-cy="${contentType}: delete button"]`, { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('cancelConfirmModal', () => {
+  Cypress.log({ displayName: 'cancelConfirmModal', message: 'Cancel the confirmation' });
+
+  cy.get('[data-cy="Confirm.modal: Cancel"]', { log: false }).click({ log: false });
+  cy.get('[data-cy="Confirm.modal: Modal"]', { log: false }).should('not.exist');
+});
+
+Cypress.Commands.add('fillNewPasswordForm', (password: string, repeatPassword: string) => {
+  Cypress.log({ displayName: 'fillNewPasswordForm', message: 'Fill in and submit the new password' });
+
+  cy.get('html[data-hydrated]', { log: false });
+  cy.get('[data-cy=password]', { log: false }).clear({ log: false }).type(password, { log: false });
+  cy.get('[data-cy=passwordRepeat]', { log: false }).clear({ log: false }).type(repeatPassword, { log: false });
+  cy.get('[data-cy=submit]', { log: false }).click({ log: false });
+});
+
 Cypress.Commands.add('openFocusChoices', () => {
   Cypress.log({ displayName: 'openFocusChoices', message: 'Open the focus choices' });
 
@@ -315,6 +430,30 @@ Cypress.Commands.add('expectNewsMemberCta', (text: string) => {
   Cypress.log({ displayName: 'expectNewsMemberCta', message: `Expect the members-only call to action: ${text}` });
 
   cy.get('[data-cy=news-member-cta]', { log: false }).should('contain', text);
+});
+
+Cypress.Commands.add('expectNoNewsMemberCta', () => {
+  Cypress.log({ displayName: 'expectNoNewsMemberCta', message: 'Expect no members-only call to action' });
+
+  cy.get('[data-cy=news-member-cta]', { log: false }).should('not.exist');
+});
+
+Cypress.Commands.add('clickNewsCtaLogIn', () => {
+  Cypress.log({ displayName: 'clickNewsCtaLogIn', message: 'Click log in on the call to action' });
+
+  cy.get('[data-cy=news-cta-log-in]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('expectCommentsInView', () => {
+  Cypress.log({ displayName: 'expectCommentsInView', message: 'Expect the page to be scrolled to the comments' });
+
+  cy.get('#discussion', { log: false }).should(($comments) => {
+    const { top, bottom } = $comments[0].getBoundingClientRect();
+    const { innerHeight } = $comments[0].ownerDocument.defaultView;
+
+    expect(top, 'top of the comments').to.be.lessThan(innerHeight);
+    expect(bottom, 'bottom of the comments').to.be.greaterThan(0);
+  });
 });
 
 Cypress.Commands.add('editDiscussionItem', (element, oldComment, updatedNewComment) => {

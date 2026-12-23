@@ -1,7 +1,11 @@
-import { useEffect } from 'react';
+import { createContext, useContext, useEffect } from 'react';
+import fixingFashionAppIcon from './assets/themes/fixing-fashion/app-icon.png';
+import preciousPlasticAppIcon from './assets/themes/precious-plastic/app-icon.png';
+import projectKampAppIcon from './assets/themes/project-kamp/app-icon.png';
 
 type TenantColors = {
   name: string;
+  appIcon: string;
   primary: string;
   primaryHover: string;
   accent: string;
@@ -12,6 +16,7 @@ type TenantColors = {
 export const tenants = {
   pp: {
     name: 'Precious Plastic',
+    appIcon: preciousPlasticAppIcon,
     primary: '#fee77b',
     primaryHover: '#ffde45',
     accent: '#fee77b',
@@ -20,6 +25,7 @@ export const tenants = {
   },
   pk: {
     name: 'Project Kamp',
+    appIcon: projectKampAppIcon,
     primary: '#8ab57f',
     primaryHover: 'hsl(108, 25%, 68%)',
     accent: '#8ab57f',
@@ -27,6 +33,7 @@ export const tenants = {
   },
   ff: {
     name: 'Fixing Fashion',
+    appIcon: fixingFashionAppIcon,
     primary: '#f82f03',
     primaryHover: 'hsl(14, 81%, 63%)',
     accent: '#f82f03',
@@ -48,6 +55,10 @@ export const tenantIds = Object.keys(tenants) as TenantId[];
 export const defaultTenantId: TenantId = 'pp';
 
 export const tenantToolbarItems = tenantIds.map((id) => ({ value: id, title: tenants[id].name }));
+
+export const StorybookTenantContext = createContext<TenantId>(defaultTenantId);
+
+export const useStorybookTenant = () => tenants[useContext(StorybookTenantContext)];
 
 export function toTenantId(value: unknown): TenantId {
   return tenantIds.includes(value as TenantId) ? (value as TenantId) : defaultTenantId;

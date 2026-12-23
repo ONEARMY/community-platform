@@ -2,6 +2,7 @@ import { PencilIcon, TrashIcon } from 'lucide-react';
 import type { AdminQuestion } from 'oa-shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -22,9 +23,10 @@ export function QuestionsPage({ questions }: IProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Questions</h1>
-      </div>
+      <AdminPageHeader
+        title="Questions"
+        description="Every question members have asked. You can edit or delete them here."
+      />
 
       <Table>
         <TableHeader>

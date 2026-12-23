@@ -68,6 +68,7 @@ describe('CommentsPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete comment 7' }));
     expect(screen.getByText('Are you sure you want to delete this comment?')).toBeInTheDocument();
+    expect(screen.getByText(/Deleted comments stay here, greyed out/)).toBeInTheDocument();
   });
 
   it('disables actions on deleted comments', () => {

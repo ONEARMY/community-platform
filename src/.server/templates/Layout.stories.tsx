@@ -42,3 +42,10 @@ export const Notification: Story = emailStory((settings) => (
     {content}
   </Layout>
 ));
+
+
+export const NotificationWithoutFeedback: Story = emailStory((settings) => (
+  <Layout emailType="notification" preview="A notification email" settings={settings} userCode={userCode} showFeedback={false}>
+    {content}
+  </Layout>
+));

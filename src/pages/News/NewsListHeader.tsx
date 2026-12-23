@@ -1,4 +1,3 @@
-import { flexDirection } from 'node_modules/@types/styled-system';
 import { NewsFilter, UserRole } from 'oa-shared';
 import { Link } from 'react-router';
 import { Tooltip, TooltipContent, TooltipTrigger } from 'src/components/ui/tooltip';

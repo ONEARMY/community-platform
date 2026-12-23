@@ -252,4 +252,4 @@ export class AdminNews {
   }
 }
 
-export type NewsFilter = 'Members' | 'Public';
+export type NewsFilter = 'Members' | 'Public' | '';

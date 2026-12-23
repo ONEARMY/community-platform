@@ -19,7 +19,7 @@ const renderForm = (contentReach: NotificationsPreferences['contentReach']) => {
     contentReach,
   });
 
-  const { container } = render(
+  render(
     <ThemeProvider theme={theme}>
       <MemoryRouter>
         <SupabaseNotificationsForm
@@ -32,7 +32,7 @@ const renderForm = (contentReach: NotificationsPreferences['contentReach']) => {
     </ThemeProvider>,
   );
 
-  const newsSwitch = container.querySelector('input[type="checkbox"]') as HTMLInputElement;
+  const newsSwitch = screen.getAllByRole('switch')[0];
   return { onSubmit, newsSwitch };
 };
 

@@ -23,6 +23,8 @@ type LookupReferralCodeResponse =
   | { ok: true; code: string; displayName: string }
   | { ok: false; reason: 'not-found' | 'unavailable' };
 
+const REFERRAL_LOOKUP_TIMEOUT_MS = 10_000;
+
 type ElementsSubscriptionResponse =
   | {
       ok: true;
@@ -222,8 +224,12 @@ const lookupReferralCode = async (code: string): Promise<LookupReferralCodeRespo
     return { ok: false, reason: 'not-found' };
   }
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REFERRAL_LOOKUP_TIMEOUT_MS);
   try {
-    const response = await fetch(`/api/ambassador/${encodeURIComponent(normalized)}`);
+    const response = await fetch(`/api/ambassador/${encodeURIComponent(normalized)}`, {
+      signal: controller.signal,
+    });
     if (!response.ok) {
       return { ok: false, reason: response.status === 404 ? 'not-found' : 'unavailable' };
     }
@@ -237,6 +243,8 @@ const lookupReferralCode = async (code: string): Promise<LookupReferralCodeRespo
   } catch (error) {
     logger.error(error);
     return { ok: false, reason: 'unavailable' };
+  } finally {
+    clearTimeout(timeout);
   }
 };
 

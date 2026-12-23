@@ -1,10 +1,10 @@
-import { MOCK_DATA } from '../../data';
-import { getTenantUser } from '../../utils/TestUtils';
+import { MOCK_DATA } from '../../../data';
+import { getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
 const research = MOCK_DATA.research[1];
 
-describe('[Admin - Research]', () => {
+describe('[Admin - Content - Research]', () => {
   it('[Admin reviews the research overview]', () => {
     cy.signIn(admin.email, admin.password);
     cy.visit('/admin/research');

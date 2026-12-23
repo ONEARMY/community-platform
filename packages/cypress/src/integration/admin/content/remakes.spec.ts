@@ -1,5 +1,5 @@
-import { MOCK_DATA } from '../../data';
-import { getTenantUser } from '../../utils/TestUtils';
+import { MOCK_DATA } from '../../../data';
+import { getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
 const remake = MOCK_DATA.remakes[0];
@@ -8,7 +8,7 @@ const creator = Object.values(MOCK_DATA.users).find(
   ({ username }) => username === remake.createdBy,
 )!;
 
-describe('[Admin - Remakes]', () => {
+describe('[Admin - Content - Remakes]', () => {
   it('[Admin reviews the remakes overview]', () => {
     cy.signIn(admin.email, admin.password);
     cy.visit('/admin/remakes');

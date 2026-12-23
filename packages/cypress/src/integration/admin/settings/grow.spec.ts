@@ -1,10 +1,10 @@
-import { MOCK_DATA } from '../../data';
-import { getTenantUser } from '../../utils/TestUtils';
+import { MOCK_DATA } from '../../../data';
+import { getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
 const newMessage = 'Come and see what we make together.';
 
-describe('[Admin - Grow]', () => {
+describe('[Admin - Settings - Grow]', () => {
   it('[Admin sets the grow page photos and share message]', () => {
     cy.signIn(admin.email, admin.password);
     cy.visit('/admin/settings/grow');

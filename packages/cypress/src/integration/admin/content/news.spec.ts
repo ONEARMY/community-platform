@@ -1,11 +1,11 @@
-import { MOCK_DATA } from '../../data';
-import { getTenantUser } from '../../utils/TestUtils';
+import { MOCK_DATA } from '../../../data';
+import { getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
 const news = MOCK_DATA.news[0];
 const category = MOCK_DATA.categories[0];
 
-describe('[Admin - News]', () => {
+describe('[Admin - Content - News]', () => {
   it('[Admin reviews the news overview]', () => {
     cy.signIn(admin.email, admin.password);
     cy.visit('/admin/news');

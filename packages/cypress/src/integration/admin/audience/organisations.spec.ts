@@ -1,11 +1,11 @@
-import { MOCK_DATA } from '../../data';
-import { getTenantUser } from '../../utils/TestUtils';
+import { MOCK_DATA } from '../../../data';
+import { getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
 const { accepted, improvementsNeeded, rejected, toBeAccepted, toBeImproved, toBeRejected } =
   MOCK_DATA.organisations;
 
-describe('[Admin - Organisations]', () => {
+describe('[Admin - Audience - Organisations]', () => {
   it('[Admin reviews organisation applications and decides on them]', () => {
     const applicant = getTenantUser(toBeAccepted);
 

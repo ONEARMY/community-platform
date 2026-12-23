@@ -1,10 +1,10 @@
-import { MOCK_DATA } from '../../data';
-import { getTenantUser } from '../../utils/TestUtils';
+import { MOCK_DATA } from '../../../data';
+import { getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
 const question = MOCK_DATA.questions.find(({ slug }) => slug === 'question-for-admin-to-delete')!;
 
-describe('[Admin - Questions]', () => {
+describe('[Admin - Content - Questions]', () => {
   it('[Admin can manage questions]', () => {
     cy.signIn(admin.email, admin.password);
     cy.visit('/admin/questions');

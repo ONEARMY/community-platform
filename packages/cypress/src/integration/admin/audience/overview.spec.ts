@@ -1,5 +1,5 @@
-import { MOCK_DATA } from '../../data';
-import { getTenantUser } from '../../utils/TestUtils';
+import { MOCK_DATA } from '../../../data';
+import { getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
 const supporter = MOCK_DATA.users.subscriber;
@@ -14,7 +14,7 @@ const expectProfileTypeCount = (name: string) => {
   cy.expectStat(profileType.display_name, count);
 };
 
-describe('[Admin - Users]', () => {
+describe('[Admin - Audience - Overview]', () => {
   it('[Admin sees who is here and who backs us]', () => {
     cy.signIn(admin.email, admin.password);
     cy.visit('/admin/users');

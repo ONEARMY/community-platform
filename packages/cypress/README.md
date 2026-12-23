@@ -62,6 +62,7 @@ it('[Admin can manage questions]', () => {
 #### Tests
 
 - **Each test is a user journey.** Steps that naturally follow on from each other belong in one test, split up with `cy.step`. A test should never be a single set of expectations.
+- **Admin specs follow the admin menu.** Each section has a folder in `src/integration/admin`, with one spec for each page. Specs about the whole admin area, such as `access` and `home`, sit next to the folders.
 - **End-to-end only.** Test what a person does in the browser. Don't call the API directly from a test.
 - **Each page's spec tests that page.** Reach and check the page inside the spec that tests it, rather than in a separate navigation spec.
 - **Keep the specifics in the spec.** Paths, headings and names a reader needs to follow the journey stay in the test. A helper that hides what page you're on or what you're checking is too DRY.
@@ -121,12 +122,12 @@ Running Cypress E2E Tests
 5. **Run the spec** from `packages/cypress`:
 
    ```
-   VITE_SITE_VARIANT=test-ci node_modules/.bin/cypress run --headless --browser chrome --reporter spec --config retries=0,video=false --spec src/integration/admin/comments.spec.ts
+   VITE_SITE_VARIANT=test-ci node_modules/.bin/cypress run --headless --browser chrome --reporter spec --config retries=0,video=false --spec src/integration/admin/activity/comments.spec.ts
    ```
 
    - `--reporter spec` prints the failure message. The default reporter writes JUnit XML and the terminal shows only pass/fail counts.
    - `retries=0` stops a flaky spec passing on its second try. To check a new spec is stable, run it three times in a row.
    - A failing test leaves a screenshot in `src/screenshots/`.
-   - To run several specs in one go, pass `--browser electron` and a comma-separated or brace list, for example `--spec "src/integration/admin/{news,research}.spec.ts"`. Chrome crashes with `* is not a valid URL` when it moves to the second spec.
+   - To run several specs in one go, pass `--browser electron` and a comma-separated or brace list, for example `--spec "src/integration/admin/content/{news,research}.spec.ts"`. Chrome crashes with `* is not a valid URL` when it moves to the second spec.
 
-If a spec fails in a way that doesn't make sense, run a spec you didn't touch (for example `src/integration/admin/questions.spec.ts`). If that fails too, the problem is the environment, not your spec.
+If a spec fails in a way that doesn't make sense, run a spec you didn't touch (for example `src/integration/admin/content/questions.spec.ts`). If that fails too, the problem is the environment, not your spec.

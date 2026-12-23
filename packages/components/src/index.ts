@@ -7,7 +7,6 @@ export { DonationRequestModal } from './DonationRequestModal/DonationRequestModa
 export { DownloadButton } from './DownloadButton/DownloadButton';
 export { DownloadStaticFile } from './DownloadStaticFile/DownloadStaticFile';
 export { FieldInput } from './FieldInput/FieldInput';
-export { FieldSwitch } from './FieldSwitch/FieldSwitch';
 export { FieldTextarea } from './FieldTextarea/FieldTextarea';
 export { FollowIcon } from './FollowIcon/FollowIcon';
 export { GlobalStyles } from './GlobalStyles/GlobalStyles';

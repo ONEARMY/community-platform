@@ -56,10 +56,11 @@ export class AmbassadorServiceServer {
 
     const { data, error } = await this.client
       .from('ambassador_codes')
-      .select('profile_id,code,profiles:profile_id(auth_id,display_name)')
+      .select('profile_id,code,profiles!inner(auth_id,display_name)')
       .eq('code', normalized)
       .eq('active', true)
       .eq('tenant_id', tenantId)
+      .eq('profiles.tenant_id', tenantId)
       .maybeSingle();
 
     if (error) {

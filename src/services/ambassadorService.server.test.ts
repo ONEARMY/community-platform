@@ -208,5 +208,8 @@ describe('AmbassadorServiceServer', () => {
     });
 
     expect(result).toEqual({ code: 'DAVE-X4K2', profileId: 7 });
+    expect(query.select).toHaveBeenCalledWith('profile_id,code,profiles!inner(auth_id,display_name)');
+    expect(query.eq).toHaveBeenCalledWith('tenant_id', 'tenant-a');
+    expect(query.eq).toHaveBeenCalledWith('profiles.tenant_id', 'tenant-a');
   });
 });

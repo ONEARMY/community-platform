@@ -7,9 +7,10 @@ describe('[Admin - Audience - Onboarding]', () => {
   it('[Admin sees how far new members get with the checklist]', () => {
     cy.step('A new member completes their profile and shares the community');
     cy.signUpCompletedUser(generateNewUserDetails());
+    cy.intercept('POST', '/api/share').as('share');
     cy.visit('/grow');
     cy.contains('button', 'Copy link').click();
-    cy.contains('1 postcard sent.');
+    cy.wait('@share');
     cy.visit('/news');
     cy.contains('[data-cy=checklist-item-complete]', 'Share the community');
     cy.logout();

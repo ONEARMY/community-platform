@@ -11,18 +11,9 @@ export const invite = {
     'Every new person brings ideas, skills and questions. Send a friend a note from the community.',
 };
 
-const formatCount = (count: number) => count.toLocaleString('en-GB');
-
-export const postcards = {
-  summary: (shares: number, visits: number) => {
-    const sent = `${formatCount(shares)} ${shares === 1 ? 'postcard' : 'postcards'} sent`;
-
-    if (visits === 0) {
-      return `${sent}. The post is on its way.`;
-    }
-
-    return `${sent}, opened ${visits === 1 ? 'once' : `${formatCount(visits)} times`}.`;
-  },
+export const linkOpens = {
+  summary: (visits: number) =>
+    `Your link has been opened ${visits === 1 ? 'once' : `${visits.toLocaleString('en-GB')} times`}.`,
 };
 
 export const card = {

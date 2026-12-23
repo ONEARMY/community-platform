@@ -26,15 +26,6 @@ export class ShareServiceServer {
     }
   }
 
-  async getStats(profileId: number) {
-    const [shares, visits] = await Promise.all([
-      this.countEvents(profileId, 'shared'),
-      this.countEvents(profileId, 'visit'),
-    ]);
-
-    return { shares, visits };
-  }
-
   async recordShare(profileId: number, method: ShareMethod) {
     const { error } = await this.client.from('share_events').insert({
       profile_id: profileId,
@@ -59,12 +50,12 @@ export class ShareServiceServer {
     }
   }
 
-  private async countEvents(profileId: number, event: 'shared' | 'visit') {
+  async countVisits(profileId: number) {
     const { count, error } = await this.client
       .from('share_events')
       .select('id', { count: 'exact', head: true })
       .eq('profile_id', profileId)
-      .eq('event', event);
+      .eq('event', 'visit');
 
     if (error) {
       logger.error(error);

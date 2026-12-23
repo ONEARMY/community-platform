@@ -8,9 +8,10 @@ describe('[Admin - Audience - Ambassadors]', () => {
   it('[Admin finds a member and their code]', () => {
     cy.step('A member gets their code and copies their link on the grow page');
     cy.signIn(member.email, member.password);
+    cy.intercept('POST', '/api/share').as('share');
     cy.visit('/grow');
     cy.contains('button', 'Copy link').click();
-    cy.contains('1 postcard sent.');
+    cy.wait('@share');
     cy.contains('community.preciousplastic.com/?ref=')
       .invoke('text')
       .then((text) => text.match(/ref=([A-Z]+-[A-Z2-9]{4})/)[1])

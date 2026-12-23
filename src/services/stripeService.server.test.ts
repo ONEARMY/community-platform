@@ -16,6 +16,7 @@ const {
   mockCustomersCreate,
   mockCustomersRetrieve,
   mockInvoicePaymentsList,
+  mockInvoicesList,
   mockGetSecret,
   mockLoggerError,
   mockLoggerWarn,
@@ -35,6 +36,7 @@ const {
   mockCustomersCreate: vi.fn(),
   mockCustomersRetrieve: vi.fn(),
   mockInvoicePaymentsList: vi.fn(),
+  mockInvoicesList: vi.fn(),
   mockGetSecret: vi.fn(),
   mockLoggerError: vi.fn(),
   mockLoggerWarn: vi.fn(),
@@ -68,6 +70,7 @@ vi.mock('stripe', () => ({
       retrieve: mockCustomersRetrieve,
     };
     invoicePayments = { list: mockInvoicePaymentsList };
+    invoices = { list: mockInvoicesList };
   },
 }));
 
@@ -705,6 +708,27 @@ describe('StripeAdminService.assignBadgeForActiveSubscription', () => {
   });
 });
 
+describe('lookups when the database fails', () => {
+  const error = new Error('Database down');
+  const query = { eq: () => query, maybeSingle: () => Promise.resolve({ data: null, error }) };
+  const client = { from: () => ({ select: () => query }) } as unknown as SupabaseClient;
+
+  it('does not treat a failed account lookup as no account', async () => {
+    await expect(
+      new StripeServiceServer(client).getAuthIdByStripeCustomerId('cus_1', 'tenant-1'),
+    ).rejects.toThrow(error);
+  });
+
+  it('does not treat a failed badge lookup as no badge', async () => {
+    vi.resetModules();
+    const { createSupabaseAdminServerClient } = await import('src/repository/supabaseAdmin.server');
+    vi.mocked(createSupabaseAdminServerClient).mockReturnValue(client);
+    const { StripeAdminService } = await import('./stripeService.server');
+
+    await expect(new StripeAdminService().getBadgeIdForProduct('prod_1')).rejects.toThrow(error);
+  });
+});
+
 describe('test build without Stripe', () => {
   beforeEach(() => {
     mockGetSecret.mockRejectedValue(new Error('no key'));
@@ -725,6 +749,14 @@ describe('test build without Stripe', () => {
     const Service = await loadService();
 
     expect((await Service.getSubscription('cus_test_new@example.com'))?.status).toBe('active');
+  });
+
+  it('includes the stub subscription when listing all of them', async () => {
+    const Service = await loadService();
+
+    expect(await Service.getAllSubscriptions('cus_test_new@example.com')).toMatchObject([
+      { status: 'active' },
+    ]);
   });
 
   it('returns nothing for other customer ids', async () => {
@@ -752,11 +784,243 @@ describe('test build without Stripe', () => {
     expect((await Service.getSubscription('cus_test_pause@example.com'))!.schedule).toBeNull();
   });
 
+  it('links a test customer to an account', async () => {
+    vi.resetModules();
+    const upsert = vi.fn().mockResolvedValue({ error: null });
+    const { createSupabaseAdminServerClient } = await import('src/repository/supabaseAdmin.server');
+    vi.mocked(createSupabaseAdminServerClient).mockReturnValue({
+      from: () => ({ upsert }),
+    } as unknown as SupabaseClient);
+    const { StripeAdminService } = await import('./stripeService.server');
+    const admin = new StripeAdminService();
+
+    await admin.linkCustomerToAuthUser('cus_test_new@example.com', 'user-1', 'tenant-1');
+
+    expect(upsert).toHaveBeenCalledOnce();
+    await expect(admin.linkCustomerToAuthUser('cus_real', 'user-1', 'tenant-1')).rejects.toThrow();
+  });
+
+  it('sends a test customer back from the billing portal', async () => {
+    const Service = await loadService();
+
+    expect(
+      await Service.createBillingPortalSession('cus_test_new@example.com', 'https://test/back'),
+    ).toBe('https://test/back');
+  });
+
+  it('offers the stub prices', async () => {
+    const Service = await loadService();
+
+    expect(await new Service(makeClient([])).getPrices()).not.toHaveLength(0);
+  });
+
   it('never stubs outside the test build', async () => {
     mockIsTestEnvironment.mockReturnValue(false);
     const Service = await loadService();
 
     expect(await Service.getStripeCustomer('cus_test_new@example.com')).toBeNull();
     expect(await Service.getSubscription('cus_test_new@example.com')).toBeNull();
+  });
+});
+
+describe('StripeAdminService.syncSubscription', () => {
+  const FIRST_PAID = 1797394229;
+  const PERIOD_END = 1800072629;
+  const iso = (seconds: number) => new Date(seconds * 1000).toISOString();
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mockGetSecret.mockResolvedValue('sk_test_123');
+    mockInvoicesList.mockReturnValue({
+      autoPagingToArray: () =>
+        Promise.resolve([
+          { status_transitions: { paid_at: PERIOD_END } },
+          { status_transitions: { paid_at: FIRST_PAID } },
+        ]),
+    });
+  });
+
+  const subscription = (overrides: Record<string, unknown> = {}) => ({
+    id: 'sub_1',
+    customer: 'cus_1',
+    status: 'active',
+    schedule: null,
+    cancel_at: null,
+    items: { data: [{ price: { product: 'prod_1' } }] },
+    ...overrides,
+  });
+
+  const sync = async (
+    subscriptions: ReturnType<typeof subscription>[],
+    {
+      savedIds = [],
+      savedFirstPaidAt = null,
+      badgeId = 42,
+      error = null,
+    }: {
+      savedIds?: string[];
+      savedFirstPaidAt?: string | null;
+      badgeId?: number | null;
+      error?: Error | null;
+    } = {},
+  ) => {
+    mockList.mockResolvedValue({ data: subscriptions });
+
+    const upsert = vi.fn().mockResolvedValue({ error });
+    const maybeSingle = vi.fn().mockResolvedValue({
+      data: savedFirstPaidAt && { first_paid_at: savedFirstPaidAt },
+    });
+    const savedRows = Promise.resolve({
+      data: savedIds.map((id) => ({ stripe_subscription_id: id })),
+      error: null,
+    });
+    const updateIfOlder = vi.fn().mockResolvedValue({ error: null });
+    const update = vi.fn(() => ({ eq: () => ({ eq: () => ({ lt: updateIfOlder }) }) }));
+    const client = {
+      from: () => ({
+        select: () => ({ eq: () => ({ eq: () => Object.assign(savedRows, { maybeSingle }) }) }),
+        upsert,
+        update,
+      }),
+    };
+
+    vi.resetModules();
+    const { createSupabaseAdminServerClient } = await import('src/repository/supabaseAdmin.server');
+    vi.mocked(createSupabaseAdminServerClient).mockReturnValue(client as unknown as SupabaseClient);
+    const { StripeAdminService } = await import('./stripeService.server');
+    const admin = new StripeAdminService();
+    const assign = vi.spyOn(admin, 'assignBadgeForSubscription').mockResolvedValue();
+    const remove = vi.spyOn(admin, 'removeTierBadges').mockResolvedValue();
+    vi.spyOn(admin, 'getBadgeIdForProduct').mockResolvedValue(badgeId);
+
+    await admin.syncSubscription('cus_1', 'user-1', 'tenant-1');
+
+    return {
+      assign,
+      remove,
+      upsert,
+      update,
+      updateIfOlder,
+      rows: upsert.mock.calls.map(([row]) => row),
+    };
+  };
+
+  it('saves the status, tier and first payment of an active membership', async () => {
+    const { upsert } = await sync([subscription()]);
+
+    expect(mockList).toHaveBeenCalledWith({ customer: 'cus_1', status: 'all', limit: 100 });
+    expect(upsert).toHaveBeenCalledExactlyOnceWith(
+      {
+        auth_id: 'user-1',
+        stripe_customer_id: 'cus_1',
+        stripe_subscription_id: 'sub_1',
+        status: 'active',
+        pause_scheduled_at: null,
+        cancel_at: null,
+        tier_badge_id: 42,
+        first_paid_at: iso(FIRST_PAID),
+        updated_at: expect.any(String),
+        tenant_id: 'tenant-1',
+      },
+      { onConflict: 'stripe_subscription_id,tenant_id', ignoreDuplicates: true },
+    );
+  });
+
+  it('only replaces a row that was read from Stripe earlier', async () => {
+    const { update, updateIfOlder, rows } = await sync([subscription()]);
+
+    expect(update).toHaveBeenCalledExactlyOnceWith(rows[0]);
+    expect(updateIfOlder).toHaveBeenCalledExactlyOnceWith('updated_at', rows[0].updated_at);
+  });
+
+  it('keeps the first payment it already saved', async () => {
+    const { rows } = await sync([subscription()], { savedFirstPaidAt: iso(FIRST_PAID) });
+
+    expect(rows[0].first_paid_at).toBe(iso(FIRST_PAID));
+    expect(mockInvoicesList).not.toHaveBeenCalled();
+  });
+
+  it('has no first payment while nothing is paid', async () => {
+    mockInvoicesList.mockReturnValue({ autoPagingToArray: () => Promise.resolve([]) });
+
+    const { rows } = await sync([subscription()]);
+
+    expect(rows[0].first_paid_at).toBeNull();
+  });
+
+  it.each(['incomplete', 'incomplete_expired', 'canceled'])(
+    'skips a subscription that is %s and was never saved',
+    async (status) => {
+      const { rows } = await sync([subscription({ id: 'sub_abandoned', status }), subscription()]);
+
+      expect(rows.map((row) => row.stripe_subscription_id)).toEqual(['sub_1']);
+      expect(mockInvoicesList).toHaveBeenCalledOnce();
+    },
+  );
+
+  it('saves when a planned pause starts', async () => {
+    mockScheduleRetrieve.mockResolvedValue({
+      pause_schedules: [{ pause: { pause_at: PERIOD_END } }],
+    });
+
+    const { rows } = await sync([subscription({ schedule: 'sub_sched_1' })]);
+
+    expect(mockScheduleRetrieve).toHaveBeenCalledWith('sub_sched_1');
+    expect(rows[0]).toMatchObject({ status: 'active', pause_scheduled_at: iso(PERIOD_END) });
+  });
+
+  it('keeps the end date of a membership that has ended', async () => {
+    const { rows } = await sync(
+      [subscription({ status: 'canceled', cancel_at: PERIOD_END })],
+      { savedIds: ['sub_1'] },
+    );
+
+    expect(rows[0]).toMatchObject({ status: 'canceled', cancel_at: iso(PERIOD_END) });
+  });
+
+  it('saves a membership whose product is not linked to a badge', async () => {
+    const { rows } = await sync([subscription()], { badgeId: null });
+
+    expect(rows[0]).toMatchObject({ status: 'active', tier_badge_id: null });
+  });
+
+  it('fails when the row cannot be saved', async () => {
+    const error = new Error('Database down');
+
+    await expect(sync([subscription()], { error })).rejects.toThrow(error);
+  });
+
+  it('gives the tier badge for an active membership', async () => {
+    const { assign, remove } = await sync([subscription()]);
+
+    expect(assign).toHaveBeenCalledWith('user-1', 'tenant-1', 42);
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it.each(['paused', 'past_due', 'canceled'])(
+    'removes the tier badge when the membership is %s',
+    async (status) => {
+      const { assign, remove, rows } = await sync([subscription({ status })], {
+        savedIds: ['sub_1'],
+      });
+
+      expect(remove).toHaveBeenCalledWith('user-1', 'tenant-1');
+      expect(assign).not.toHaveBeenCalled();
+      expect(rows[0].status).toBe(status);
+    },
+  );
+
+  it('keeps the tier badge while another subscription is active, and saves both', async () => {
+    const { assign, remove, rows } = await sync([
+      subscription({ id: 'sub_2', status: 'paused' }),
+      subscription(),
+    ]);
+
+    expect(assign).toHaveBeenCalledOnce();
+    expect(remove).not.toHaveBeenCalled();
+    expect(rows.map((row) => [row.stripe_subscription_id, row.status])).toEqual([
+      ['sub_2', 'paused'],
+      ['sub_1', 'active'],
+    ]);
   });
 });

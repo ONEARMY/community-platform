@@ -19,6 +19,7 @@ type LayoutArgs = {
   preview: string;
   settings: TenantSettings;
   userCode?: string;
+  showFeedback?: boolean;
 };
 
 export const urlAppend = (path: string, emailType: EmailType) => {
@@ -28,13 +29,16 @@ export const urlAppend = (path: string, emailType: EmailType) => {
   return url.toString();
 };
 
-export const Layout = (props: LayoutArgs) => {
-  const { children, emailType, preview, settings, userCode } = props;
-
-  const basePreferencesPath = userCode
-    ? `${settings.siteUrl}/email-preferences?code=${userCode}`
+export const notificationPreferencesUrl = (settings: TenantSettings, userCode?: string) => {
+  const path = userCode
+    ? `${settings.siteUrl}/email-preferences?code=${encodeURIComponent(userCode)}`
     : `${settings.siteUrl}/settings/notifications`;
-  const preferencesUpdatePath = urlAppend(basePreferencesPath, emailType);
+  return urlAppend(path, 'notification');
+};
+
+export const Layout = (props: LayoutArgs) => {
+  const { children, emailType, preview, settings, userCode, showFeedback = true } = props;
+  const preferencesUpdatePath = notificationPreferencesUrl(settings, userCode);
 
   const isNotificationEmail = emailType === 'notification';
 
@@ -85,12 +89,16 @@ export const Layout = (props: LayoutArgs) => {
                 </Link>
               </>
             )}
-            <br />
-            Something's not right? Send us{' '}
-            <Link href={`${settings.siteUrl}/feedback/#page=email`} style={link}>
-              feedback
-            </Link>
-            .
+            {showFeedback && (
+              <>
+                <br />
+                Something's not right? Send us{' '}
+                <Link href={`${settings.siteUrl}/feedback/#page=email`} style={link}>
+                  feedback
+                </Link>
+                .
+              </>
+            )}
           </Footer>
         </Container>
       </Body>

@@ -1,5 +1,4 @@
 import { observer } from 'mobx-react';
-import { Button } from 'oa-components';
 import { useContext, useState } from 'react';
 import { Form } from 'react-final-form';
 import { useToast } from 'src/common/Toast';
@@ -7,6 +6,7 @@ import { TenantContext } from 'src/pages/common/TenantContext';
 import { profileService } from 'src/services/profileService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Box, Flex, Grid, Paragraph, Text } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { MemberBadge } from '@/components/ui/member-badge';
 import { buttons, fields } from '../../labels';
@@ -133,11 +133,10 @@ export const FocusSection = observer(() => {
               </Grid>
               <Button
                 type="button"
-                variant="primary"
                 data-cy="focus-save"
                 disabled={submitting}
                 onClick={handleSubmit}
-                sx={{ alignSelf: 'flex-start' }}
+                className="self-start"
               >
                 {buttons.saveFocus}
               </Button>

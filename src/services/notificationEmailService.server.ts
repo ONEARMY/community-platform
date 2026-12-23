@@ -1,5 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database, DBNotification, NotificationDisplay, SubscribedUser } from 'oa-shared';
+import type {
+  ContentReach,
+  Database,
+  DBNotification,
+  NotificationDisplay,
+  SubscribedUser,
+} from 'oa-shared';
 import { createElement } from 'react';
 import { sendBatchEmails } from 'src/.server/resend';
 import { InstantNotificationEmail } from 'src/.server/templates/instant-notification-email';
@@ -22,6 +28,7 @@ type Previewer = {
   email: string;
   profileId: number;
   createdAt: string;
+  contentReach: ContentReach;
 };
 
 interface SendInstantNotificationEmailsProps {
@@ -99,16 +106,21 @@ export class NotificationEmailServiceServer {
           notification,
           userCode: codes.code,
           settings: tenantSettings,
+          contentReach: previewer.contentReach,
           isPreview: true,
         }),
         headers: unsubscribeHeaders(tenantSettings.siteUrl, codes.code),
       };
 
-      sendBatchEmails({
+      const { error } = await sendBatchEmails({
         from: `${tenantSettings.messageSignOff} <${tenantSettings.emailFrom}>`,
         subject: notification.email.subject,
         emails: [email],
       });
+
+      if (error) {
+        throw new Error(error);
+      }
     } catch (error) {
       logger.error(error);
       throw error;

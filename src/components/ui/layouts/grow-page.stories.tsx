@@ -5,6 +5,7 @@ import { Button } from '../button';
 import CopyLinkIcon from '../icons/copy-link.svg?react';
 import NavShareIcon from '../icons/nav-share.svg?react';
 import SendIcon from '../icons/send.svg?react';
+import StampIcon from '../icons/stamp.svg?react';
 import SuccessIcon from '../icons/success.svg?react';
 import { Label } from '../label';
 import { Textarea } from '../textarea';
@@ -20,6 +21,14 @@ const PHOTO_POSITIONS = [
 
 const MESSAGE =
   "I've joined a community of people who share projects, research and ideas. I think you'd love it. Come and have a look!";
+
+const STAMPS = [
+  { fill: 'fill-primary', tilt: 'translate-y-hairline -rotate-9' },
+  { fill: 'fill-secondary', tilt: '-translate-y-hairline rotate-4' },
+  { fill: 'fill-primary-hover', tilt: 'translate-y-hairline -rotate-4' },
+  { fill: 'fill-primary-soft', tilt: '-translate-y-px rotate-8' },
+  { fill: 'fill-primary', tilt: 'translate-y-hairline -rotate-6' },
+];
 
 type Copied = 'message' | 'link' | null;
 
@@ -117,6 +126,29 @@ function ShareCard({ copied }: { copied: Copied }) {
   );
 }
 
+const formatCount = (count: number) => count.toLocaleString('en-GB');
+
+function PostcardsSent({ shares, visits }: { shares: number; visits: number }) {
+  const sent = `${formatCount(shares)} ${shares === 1 ? 'postcard' : 'postcards'} sent`;
+  const opened = visits === 1 ? 'once' : `${formatCount(visits)} times`;
+
+  return (
+    <div className="flex items-center gap-3 border-b-2 border-dashed border-outline pb-3">
+      <div aria-hidden="true" className="flex flex-none items-center">
+        {STAMPS.slice(0, shares).map(({ fill, tilt }) => (
+          <div key={tilt} className={cn('relative h-9 w-7.5 flex-none not-first:-ml-2.5', tilt)}>
+            <StampIcon className={cn('size-full', fill)} />
+            <NavShareIcon className="absolute inset-0 m-auto size-6.5 *:stroke-5" />
+          </div>
+        ))}
+      </div>
+      <p className="text-sm font-medium text-balance">
+        {visits === 0 ? `${sent}. The post is on its way.` : `${sent}, opened ${opened}.`}
+      </p>
+    </div>
+  );
+}
+
 function GrowPage({ photos, copied, shares, visits }: GrowPageProps) {
   return (
     <div className="flex flex-col bg-background font-sans text-foreground">
@@ -124,27 +156,19 @@ function GrowPage({ photos, copied, shares, visits }: GrowPageProps) {
       <section className="px-3 pt-4 pb-4 lg:px-8 lg:pt-8 lg:pb-10">
         <div className="mx-auto flex max-w-240 flex-col gap-3 lg:grid lg:grid-cols-5 lg:items-center lg:gap-x-10 lg:gap-y-3">
           <div className="flex flex-col gap-3 lg:col-span-2 lg:gap-3.5">
+            {shares > 0 && <PostcardsSent shares={shares} visits={visits} />}
             <div className="flex items-center gap-3 lg:flex-col lg:items-start lg:gap-3.5">
-              <NavShareIcon aria-hidden="true" className="size-10 flex-none lg:size-13" />
+              {shares === 0 && (
+                <NavShareIcon aria-hidden="true" className="size-10 flex-none lg:size-13" />
+              )}
               <h2 className="font-heading text-3xl leading-tight lg:text-5xl">
                 Invite someone you know
               </h2>
             </div>
             <p className="text-base leading-relaxed lg:text-lg">
-              Every new member brings ideas, skills and questions. Send a friend a note from the
+              Every new person brings ideas, skills and questions. Send a friend a note from the
               community.
             </p>
-            {shares > 0 && (
-              <p className="text-base font-medium">
-                {shares === 1
-                  ? "You've shared your link once."
-                  : `You've shared your link ${shares} times.`}
-                {visits > 0 &&
-                  (visits === 1
-                    ? ' Your link has been opened once.'
-                    : ` Your link has been opened ${visits} times.`)}
-              </p>
-            )}
           </div>
           <div className="w-full max-w-141 min-w-0 lg:col-span-3">
             <ShareCard copied={copied} />
@@ -171,7 +195,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The grow page, where members invite a friend to join. A hero in the brand colour with scattered photos, then the share card: an editable postcard with Share message and Copy link. Share message opens the share sheet where there is one, and otherwise copies the message and link and says "Copied, ready to paste". Copy link says "Copied". Both go back after two seconds. Both fire confetti. Each member has their own link, and the page shows how often they have shared it and how often it was opened. Signed-out visitors get the plain community link and no counts. On small screens the icon sits beside the heading, the postcard stacks and only the first three photos show. Mirrors `GrowPage`, `GrowHero` and `ShareCard` in `src/pages/Grow` (`/grow`). Built from Button, Label and Textarea. Admins choose the photos and the message at `/admin/settings/grow`; the grey frames stand in for the photos.',
+          'The grow page, where members invite a friend to join. A hero in the brand colour with scattered photos, then the share card: an editable postcard with Share message and Copy link. Share message opens the share sheet where there is one, and otherwise copies the message and link and says "Copied, ready to paste". Copy link says "Copied". Both go back after two seconds. Both fire confetti. Each member has their own link. Once they share it, a row of stamps replaces the share icon, one for each share and five at most, with the number of postcards sent and how often the link was opened beside it. A new stamp drops into place, unless the device asks for less motion. Signed-out visitors get the plain community link and no stamps. On small screens the stamps sit above the heading, the share icon sits beside it, the postcard stacks and only the first three photos show. Mirrors `GrowPage`, `GrowHero`, `PostcardsSent` and `ShareCard` in `src/pages/Grow` (`/grow`). Built from Button, Label and Textarea. Admins choose the photos and the message at `/admin/settings/grow`; the grey frames stand in for the photos.',
       },
     },
   },
@@ -186,8 +210,20 @@ export const WithoutPhotos: Story = {
   args: { photos: 0 },
 };
 
+export const FirstShare: Story = {
+  args: { shares: 1 },
+};
+
 export const WithShares: Story = {
-  args: { shares: 3, visits: 1 },
+  args: { shares: 3, visits: 2 },
+};
+
+export const FiveShares: Story = {
+  args: { shares: 5, visits: 12 },
+};
+
+export const ManyShares: Story = {
+  args: { shares: 128, visits: 1024 },
 };
 
 export const MessageCopied: Story = {
@@ -199,5 +235,10 @@ export const LinkCopied: Story = {
 };
 
 export const Mobile: Story = {
+  globals: { viewport: { value: 'mobile' } },
+};
+
+export const MobileWithShares: Story = {
+  args: { shares: 5, visits: 12 },
   globals: { viewport: { value: 'mobile' } },
 };

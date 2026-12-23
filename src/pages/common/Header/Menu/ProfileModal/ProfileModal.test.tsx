@@ -5,6 +5,7 @@ import { UserRole } from 'oa-shared';
 import { theme } from 'oa-themes';
 import { MemoryRouter } from 'react-router';
 import { pageTitle as growPageTitle } from 'src/pages/Grow/labels';
+import { checklist } from 'src/pages/News/labels';
 import { FactoryUser } from 'src/test/factories/User';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { ProfileModal } from './ProfileModal';
@@ -58,21 +59,21 @@ const quickLinks = [
 describe('ProfileModal', () => {
   it('shows members the quick links only', async () => {
     const { container } = renderModal();
-    await screen.findByText('Get started');
+    await screen.findByText(checklist.title);
 
     expect(menuRows(container)).toEqual(['menu-GetStarted', ...quickLinks, 'menu-Logout']);
   });
 
   it('shows beta testers the design guide', async () => {
     const { container } = renderModal([UserRole.BETA_TESTER]);
-    await screen.findByText('Get started');
+    await screen.findByText(checklist.title);
 
     expect(menuRows(container)).toEqual(['menu-GetStarted', ...quickLinks, 'menu-DesignGuide', 'menu-Logout']);
   });
 
   it('shows admins the admin page and the design guide', async () => {
     const { container } = renderModal([UserRole.ADMIN]);
-    await screen.findByText('Get started');
+    await screen.findByText(checklist.title);
 
     expect(menuRows(container)).toEqual(['menu-GetStarted', ...quickLinks, 'menu-Admin', 'menu-DesignGuide', 'menu-Logout']);
   });

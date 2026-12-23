@@ -14,7 +14,7 @@ import { ProfileServiceServer } from 'src/services/profileService.server';
 import { getSecret } from 'src/services/secretsService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { getReturnUrl, getSiteUrl } from 'src/utils/redirect.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import { required } from 'src/utils/validators';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -130,11 +130,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   return redirect(path, { headers });
 };
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
-  const title = `Sign In - ${loaderData?.siteName}`;
-
-  return generateTags(title);
-});
+export const meta = pageMeta(() => ({ title: 'Sign In' }));
 
 export default function Index() {
   const { turnstileSiteKey } = useLoaderData<typeof loader>();

@@ -49,6 +49,7 @@ import Search from './search.svg?react';
 import Send from './send.svg?react';
 import Share from './share.svg?react';
 import Smartphone from './smartphone.svg?react';
+import Stamp from './stamp.svg?react';
 import StarActive from './star-active.svg?react';
 import Success from './success.svg?react';
 import Thunderbolt from './thunderbolt.svg?react';
@@ -85,6 +86,7 @@ const icons = {
   Send,
   NavShare,
   CopyLink,
+  Stamp,
   Success,
   Donate,
   Download,

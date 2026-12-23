@@ -139,7 +139,6 @@ export const useNewMemberChecklist = () => {
     isAvailable: isMember && isLoaded && !isAllComplete && !records.includes('dismissed'),
     isSetUp: steps.every((step) => step.isOptional || step.isComplete),
     steps,
-    completedCount,
     progress: Math.round((completedCount / steps.length) * 100),
     nextStep: steps.find((step) => !step.isComplete),
     dismiss: () => addRecord('dismissed'),

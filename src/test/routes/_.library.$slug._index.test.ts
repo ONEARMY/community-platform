@@ -3,7 +3,10 @@ import { FactoryLibraryItem } from 'src/test/factories/Library';
 import { describe, expect, it } from 'vitest';
 
 const callMeta = (loaderData: unknown) =>
-  meta({ loaderData, matches: [{ meta: [] }] } as any) as Record<string, string>[];
+  meta({
+    loaderData,
+    matches: [{ id: 'root', loaderData: { siteName: 'Test Site' }, meta: [] }],
+  } as any) as Record<string, string>[];
 
 const findContent = (tags: Record<string, string>[], key: 'name' | 'property', value: string) =>
   tags.find((tag) => tag[key] === value)?.content;
@@ -11,7 +14,7 @@ const findContent = (tags: Record<string, string>[], key: 'name' | 'property', v
 describe('library project route meta', () => {
   it('populates title and description tags', () => {
     const project = FactoryLibraryItem({ title: 'Make a shredder', description: 'How to shred' });
-    const tags = callMeta({ project, tenantSettings: { siteName: 'Test Site' } });
+    const tags = callMeta({ project });
     const pageTitle = 'Make a shredder - Library - Test Site';
 
     expect(tags.find((tag) => 'title' in tag)?.title).toBe(pageTitle);

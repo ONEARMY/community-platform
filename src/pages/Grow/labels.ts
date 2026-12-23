@@ -8,14 +8,21 @@ export const hero = {
 export const invite = {
   heading: 'Invite someone you know',
   intro:
-    'Every new member brings ideas, skills and questions. Send a friend a note from the community.',
+    'Every new person brings ideas, skills and questions. Send a friend a note from the community.',
 };
 
-export const stats = {
-  shares: (count: number) =>
-    count === 1 ? "You've shared your link once." : `You've shared your link ${count} times.`,
-  visits: (count: number) =>
-    count === 1 ? 'Your link has been opened once.' : `Your link has been opened ${count} times.`,
+const formatCount = (count: number) => count.toLocaleString('en-GB');
+
+export const postcards = {
+  summary: (shares: number, visits: number) => {
+    const sent = `${formatCount(shares)} ${shares === 1 ? 'postcard' : 'postcards'} sent`;
+
+    if (visits === 0) {
+      return `${sent}. The post is on its way.`;
+    }
+
+    return `${sent}, opened ${visits === 1 ? 'once' : `${formatCount(visits)} times`}.`;
+  },
 };
 
 export const card = {

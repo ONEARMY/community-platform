@@ -20,9 +20,12 @@ describe('[News.NewMemberChecklist]', () => {
       cy.get('[data-cy=checklist-done]').should('not.exist');
     });
 
-    cy.step('The user menu shows the same progress');
+    cy.step('The user menu shows the same next step');
     cy.toggleUserMenuOn();
-    cy.contains('[data-cy=menu-GetStarted]', 'Get started').should('contain', '1 of 4 done');
+    cy.contains('[data-cy=menu-GetStarted]', 'Get started on the community').should(
+      'contain',
+      'Next step: Complete your profile',
+    );
     cy.toggleUserMenuOff();
 
     cy.step('Steps can be hidden and shown again');
@@ -37,12 +40,15 @@ describe('[News.NewMemberChecklist]', () => {
     cy.step('Completing the profile ticks off the step');
     cy.completeUserProfile(user.username);
 
-    cy.step('Get started in the user menu shows progress and leads to the checklist');
+    cy.step('Get started in the user menu links to the next step');
     cy.toggleUserMenuOn();
-    cy.contains('[data-cy=menu-GetStarted]', '2 of 4 done');
+    cy.contains('[data-cy=menu-GetStarted]', 'Next step: Share the community');
     cy.toggleUserMenuOff();
     cy.clickMenuItem(UserMenuItem.GetStarted);
-    cy.url().should('include', '/news');
+    cy.url().should('include', '/grow');
+
+    cy.step('The checklist shows the same next step');
+    cy.visit('/news');
     cy.get('[data-cy=new-member-checklist]').within(() => {
       cy.contains('[data-cy=checklist-next-step]', 'Next step: Share the community');
       cy.contains('[data-cy=checklist-item-complete]', 'Complete your profile');
@@ -53,7 +59,7 @@ describe('[News.NewMemberChecklist]', () => {
     cy.contains('[data-cy=checklist-item-todo] a', 'Share the community').click();
     cy.url().should('include', '/grow');
     cy.contains('button', 'Copy link').click();
-    cy.contains("You've shared your link once.");
+    cy.contains('1 postcard sent. The post is on its way.');
     cy.clickMenuItem(UserMenuItem.GetStarted);
     cy.get('[data-cy=new-member-checklist]').within(() => {
       cy.contains('[data-cy=checklist-next-step]', 'Next step: Download the app');
@@ -90,7 +96,7 @@ describe('[News.NewMemberChecklist]', () => {
       cy.get('[role=progressbar]').should('have.attr', 'aria-valuenow', '50');
     });
     cy.toggleUserMenuOn();
-    cy.contains('[data-cy=menu-GetStarted]', '2 of 4 done');
+    cy.contains('[data-cy=menu-GetStarted]', 'Next step: Share the community');
     cy.toggleUserMenuOff();
 
     cy.step('Marking it complete hides it and Get started for good');

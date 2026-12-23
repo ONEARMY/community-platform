@@ -19,7 +19,7 @@ import { TenantSettingsService } from 'src/services/tenantSettingsService.server
 import { ProfileStoreProvider } from 'src/stores/Profile/profile.store';
 import { SubscriptionStoreProvider } from 'src/stores/Subscription/subscription.store';
 import { UsefulVoteStoreProvider } from 'src/stores/UsefulVote/usefulVote.store';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { FALLBACK_SITE_NAME, generateTags, mergeMeta } from 'src/utils/seo.utils';
 import { Flex } from 'theme-ui';
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -39,7 +39,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
   return generateTags(
-    loaderData?.tenantSettings.siteName || 'Community Platform',
+    loaderData?.tenantSettings.siteName || FALLBACK_SITE_NAME,
     loaderData?.tenantSettings.siteDescription,
   );
 });

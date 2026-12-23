@@ -61,6 +61,4 @@ Counts are worked out when the page loads.
 
 ## Snapshots
 
-- `save_audience_snapshots()` runs every day at 00:05 (UTC) through `pg_cron`. It saves one row per community in `audience_snapshots`: the summary and the highlights. Running it again on the same day keeps the first row.
-- `get_audience_change()` compares today's summary with the latest snapshot that is at least 30 days old. It returns how much each segment and the total changed, and nothing until a snapshot that old exists.
-
+- `save_audience_snapshots()` runs every day at 00:05 (UTC) through `pg_cron`. It saves one row per community in `audience_snapshots`, with the result of `get_audience_summary()`. Running it again on the same day keeps the first row.

@@ -41,7 +41,6 @@ export type Database = {
       audience_snapshots: {
         Row: {
           created_at: string;
-          highlights: Json;
           id: number;
           snapshot_date: string;
           summary: Json;
@@ -49,7 +48,6 @@ export type Database = {
         };
         Insert: {
           created_at?: string;
-          highlights: Json;
           id?: number;
           snapshot_date: string;
           summary: Json;
@@ -57,7 +55,6 @@ export type Database = {
         };
         Update: {
           created_at?: string;
-          highlights?: Json;
           id?: number;
           snapshot_date?: string;
           summary?: Json;
@@ -1961,7 +1958,6 @@ export type Database = {
         Args: { p_tenant_id: string; p_weeks?: number };
         Returns: Json;
       };
-      get_audience_change: { Args: { p_tenant_id: string }; Returns: Json };
       get_audience_details: {
         Args: { p_segment: string; p_tenant_id: string };
         Returns: Json;

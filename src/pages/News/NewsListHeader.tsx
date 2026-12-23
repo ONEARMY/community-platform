@@ -1,3 +1,4 @@
+import { flexDirection } from 'node_modules/@types/styled-system';
 import { NewsFilter, UserRole } from 'oa-shared';
 import { Link } from 'react-router';
 import { Tooltip, TooltipContent, TooltipTrigger } from 'src/components/ui/tooltip';
@@ -70,8 +71,10 @@ export const NewsListHeader = (props: IProps) => {
                 <ToggleGroupItem value="Members">Members</ToggleGroupItem>
               </TooltipTrigger>
               <TooltipContent>
-                Become a member to access exclusive news{' '}
-                <Link to="/support?step=form">Learn more</Link>
+                <Flex sx={{ flexDirection: 'column' }}>
+                  <Text>Become a member to access exclusive news</Text>
+                  <Link to="/support?step=form">Learn more</Link>
+                </Flex>
               </TooltipContent>
             </Tooltip>
             <ToggleGroupItem value="Public">Public</ToggleGroupItem>

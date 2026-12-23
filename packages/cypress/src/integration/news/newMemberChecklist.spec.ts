@@ -61,8 +61,9 @@ describe('[News.NewMemberChecklist]', () => {
     cy.step('The share step links to the grow page, and sharing ticks it off');
     cy.contains('[data-cy=checklist-item-todo] a', 'Share the community').click();
     cy.url().should('include', '/grow');
+    cy.intercept('POST', '/api/share').as('share');
     cy.contains('button', 'Copy link').click();
-    cy.contains('1 postcard sent. The post is on its way.');
+    cy.wait('@share');
     cy.clickMenuItem(UserMenuItem.GetStarted);
     cy.get('[data-cy=new-member-checklist]').within(() => {
       cy.contains('[data-cy=checklist-next-step]', 'Next step: Download the app');

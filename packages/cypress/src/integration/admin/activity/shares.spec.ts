@@ -8,9 +8,10 @@ describe('[Admin - Activity - Shares]', () => {
   it('[Admin sees who invites people to the community]', () => {
     cy.step('A member copies their link on the grow page');
     cy.signIn(member.email, member.password);
+    cy.intercept('POST', '/api/share').as('share');
     cy.visit('/grow');
     cy.contains('button', 'Copy link').click();
-    cy.contains('1 postcard sent.');
+    cy.wait('@share');
     cy.logout();
 
     cy.step('Admin sees the share in the stats');

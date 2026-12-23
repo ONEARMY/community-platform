@@ -20,11 +20,11 @@ describe('[Grow]', () => {
     cy.contains('button', 'Copy link').click();
     cy.contains('button', 'Copied');
     cy.expectClipboard('https://community.preciousplastic.com');
-    cy.contains('postcard sent').should('not.exist');
+    cy.contains('Your link has been opened').should('not.exist');
     cy.get('[data-cy=stamps]').should('not.exist');
   });
 
-  it('[Member invites a friend and sees their shares and visits]', () => {
+  it('[Member invites a friend and sees when their link is opened]', () => {
     cy.visit('/sign-in');
     cy.signIn(subscriber.email, subscriber.password);
 
@@ -37,8 +37,8 @@ describe('[Grow]', () => {
     cy.step("Copy link copies the member's own link and confirms");
     cy.contains('button', 'Copy link').click();
     cy.contains('button', 'Copied');
-    cy.contains('1 postcard sent. The post is on its way.');
-    cy.get('[data-cy=stamps]').children().should('have.length', 1);
+    cy.contains('Your link has been opened').should('not.exist');
+    cy.get('[data-cy=stamps]').should('not.exist');
     cy.readClipboard().should('match', shareLinkPattern).as('shareLink');
     cy.contains('button', 'Copy link');
 
@@ -46,7 +46,6 @@ describe('[Grow]', () => {
     cy.removeShareSheet();
     cy.contains('button', 'Share message').click();
     cy.contains('button', 'Copied, ready to paste');
-    cy.contains('2 postcards sent. The post is on its way.');
     cy.get<string>('@shareLink').then((shareLink) => {
       cy.expectClipboard(`${message}\n\n${shareLink}`);
     });
@@ -61,9 +60,8 @@ describe('[Grow]', () => {
         url: shareLink,
       });
     });
-    cy.contains('3 postcards sent. The post is on its way.');
 
-    cy.step('A friend opening the link shows as a visit');
+    cy.step('The member sees that a friend opened the link');
     cy.logout();
     cy.get<string>('@shareLink').then((shareLink) => {
       cy.visit(`/${new URL(shareLink).search}`, { headers: { 'user-agent': friendUserAgent } });
@@ -73,7 +71,7 @@ describe('[Grow]', () => {
     cy.visit('/sign-in');
     cy.signIn(subscriber.email, subscriber.password);
     cy.visit('/grow');
-    cy.contains('3 postcards sent, opened once.');
-    cy.get('[data-cy=stamps]').children().should('have.length', 3);
+    cy.contains('Your link has been opened once.');
+    cy.get('[data-cy=stamps]').children().should('have.length', 1);
   });
 });

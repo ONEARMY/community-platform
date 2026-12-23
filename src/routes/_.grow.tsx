@@ -27,16 +27,14 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
     new TenantSettingsService(client).get(),
     profileId ? shareService.getOrCreateCode(profileId) : null,
   ]);
-  const stats = shareCode
-    ? await shareService.getStats(shareCode.profile_id)
-    : { shares: 0, visits: 0 };
+  const visits = shareCode ? await shareService.countVisits(shareCode.profile_id) : 0;
 
   return data(
     {
       link: shareLink(settings.siteUrl, shareCode?.code ?? null),
       message: settings.shareMessage || card.message,
       photos: settings.growPhotos,
-      ...stats,
+      visits,
       isTracked: !!shareCode,
     },
     { headers },

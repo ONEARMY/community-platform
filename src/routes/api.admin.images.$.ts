@@ -72,10 +72,11 @@ export async function action({ request, params }: ActionFunctionArgs) {
       type: imageFile.type,
     });
 
+    const overwrite = formData.get('overwrite') === 'true';
     const storage = new StorageServiceServer(client);
     const uploadResult = await storage.uploadImage([safeFile], params['*'], {
-      preserveFileName: true,
-      upsert: true,
+      preserveFileName: overwrite,
+      upsert: overwrite,
     });
 
     if (uploadResult.errors.length > 0) {

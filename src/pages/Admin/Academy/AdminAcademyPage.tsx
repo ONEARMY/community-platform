@@ -15,12 +15,6 @@ interface IProps {
   content: JSONContent | null;
 }
 
-const uploadImage = (file: File) => {
-  const uniqueFile = new File([file], `${crypto.randomUUID()}-${file.name}`, { type: file.type });
-
-  return imagePickerService.upload('academy', uniqueFile).catch(() => null);
-};
-
 export function AdminAcademyPage(props: IProps) {
   const [form, setForm] = useState({
     title: props.title ?? '',
@@ -75,17 +69,23 @@ export function AdminAcademyPage(props: IProps) {
             value={form.title}
             placeholder="Welcome to the Academy"
             aria-invalid={Boolean(titleError)}
+            aria-describedby={titleError ? 'academy-title-error' : undefined}
             onChange={(event) => {
               setTitleError(null);
               setForm((f) => ({ ...f, title: event.target.value }));
             }}
           />
-          {titleError && <p className="text-sm text-destructive">{titleError}</p>}
+          {titleError && (
+            <p id="academy-title-error" className="text-sm text-destructive">
+              {titleError}
+            </p>
+          )}
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label>Content</Label>
+          <Label id="academy-content-label">Content</Label>
           <FieldRichText
+            aria-labelledby="academy-content-label"
             input={{
               name: 'content',
               value: form.content,
@@ -94,7 +94,7 @@ export function AdminAcademyPage(props: IProps) {
               onFocus: () => {},
             }}
             meta={{}}
-            imageUploadHandler={uploadImage}
+            imageUploadHandler={(file: File) => imagePickerService.upload('academy', file)}
             placeholder="Write your Academy content..."
           />
         </div>

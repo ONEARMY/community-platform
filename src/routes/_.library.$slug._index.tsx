@@ -1,4 +1,4 @@
-import type { DBProject, TenantSettings } from 'oa-shared';
+import type { DBProject } from 'oa-shared';
 import { Project } from 'oa-shared';
 import type { LoaderFunctionArgs } from 'react-router';
 import { data, useLoaderData } from 'react-router';
@@ -11,7 +11,7 @@ import { ImageServiceServer } from 'src/services/imageService.server';
 import { LibraryServiceServer } from 'src/services/libraryService.server';
 import { RemakeServiceServer } from 'src/services/remakeService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const { client, headers } = createSupabaseServerClient(request);
@@ -57,17 +57,18 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   return data({ project, tenantSettings }, { headers });
 }
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
+export const meta = pageMeta<typeof loader>(({ loaderData }) => {
   const project = (loaderData as any)?.project as Project;
-  const tenantSettings = (loaderData as any)?.tenantSettings as TenantSettings;
 
   if (!project) {
-    return [];
+    return null;
   }
 
-  const title = `${project.title} - Library - ${tenantSettings.siteName}`;
-
-  return generateTags(title, project.description, project.coverImage?.publicUrl);
+  return {
+    title: `${project.title} - Library`,
+    description: project.description,
+    imageUrl: project.coverImage?.publicUrl,
+  };
 });
 
 export default function Index() {

@@ -109,6 +109,38 @@ describe('admin settings', () => {
     expect(update).not.toHaveBeenCalled();
   });
 
+  it('saves the share photos and message', async () => {
+    const { update } = setup();
+
+    const res = await put({
+      growPhotos: [' https://example.com/one.jpg ', 'https://example.com/two.jpg'],
+      shareMessage: ' Come and see ',
+    });
+
+    expect(res.status).toBe(200);
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        growPhotos: ['https://example.com/one.jpg', 'https://example.com/two.jpg'],
+        shareMessage: 'Come and see',
+      }),
+    );
+  });
+
+  it.each([
+    ['more than six', Array(7).fill('https://example.com/photo.jpg')],
+    ['a photo that is not a url', ['photo.jpg']],
+    ['a photo that is not text', [42]],
+    ['an empty photo', [' ']],
+    ['a value that is not a list', 'https://example.com/photo.jpg'],
+  ])('rejects share photos with %s', async (_, growPhotos) => {
+    const { update } = setup();
+
+    const res = await put({ growPhotos });
+
+    expect(res.status).toBe(400);
+    expect(update).not.toHaveBeenCalled();
+  });
+
   it('saves the welcome email', async () => {
     const { update } = setup();
     const content = { type: 'doc', content: [{ type: 'text', text: 'Hi {name}' }] };

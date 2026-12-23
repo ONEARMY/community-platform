@@ -11,7 +11,7 @@ import { ImageServiceServer } from 'src/services/imageService.server';
 import { QuestionServiceServer } from 'src/services/questionService.server';
 import { StorageServiceServer } from 'src/services/storageService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import { ContentServiceServer } from '../services/contentService.server';
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -56,17 +56,18 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   return data({ question, tenantSettings }, { headers });
 }
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
+export const meta = pageMeta<typeof loader>(({ loaderData }) => {
   const question = (loaderData as any)?.question as Question;
 
   if (!question) {
-    return [];
+    return null;
   }
 
-  const title = `${question.title} - Question - ${loaderData?.tenantSettings.siteName}`;
-  const imageUrl = question.images?.at(0)?.publicUrl;
-
-  return generateTags(title, question.description, imageUrl);
+  return {
+    title: `${question.title} - Question`,
+    description: question.description,
+    imageUrl: question.images?.at(0)?.publicUrl,
+  };
 });
 
 export default function Index() {

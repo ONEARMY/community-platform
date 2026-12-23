@@ -1509,6 +1509,41 @@ export type Database = {
           },
         ];
       };
+      share_events: {
+        Row: {
+          created_at: string;
+          event: string;
+          id: number;
+          method: string | null;
+          profile_id: number;
+          tenant_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          event: string;
+          id?: never;
+          method?: string | null;
+          profile_id: number;
+          tenant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          event?: string;
+          id?: never;
+          method?: string | null;
+          profile_id?: number;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'share_events_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       stripe_badge_products: {
         Row: {
           badge_id: number;
@@ -1722,6 +1757,7 @@ export type Database = {
           donation_settings: Json | null;
           email_from: string | null;
           ga_tracking_id: string | null;
+          grow_photos: string[] | null;
           hidden_modules: string | null;
           id: number;
           impact_metrics: Json | null;
@@ -1739,6 +1775,7 @@ export type Database = {
           profile_guidelines: string | null;
           pwa_icons: Json | null;
           questions_guidelines: string | null;
+          share_message: string | null;
           show_impact: boolean | null;
           site_description: string | null;
           site_favicon: string | null;
@@ -1764,6 +1801,7 @@ export type Database = {
           donation_settings?: Json | null;
           email_from?: string | null;
           ga_tracking_id?: string | null;
+          grow_photos?: string[] | null;
           hidden_modules?: string | null;
           id?: number;
           impact_metrics?: Json | null;
@@ -1781,6 +1819,7 @@ export type Database = {
           profile_guidelines?: string | null;
           pwa_icons?: Json | null;
           questions_guidelines?: string | null;
+          share_message?: string | null;
           show_impact?: boolean | null;
           site_description?: string | null;
           site_favicon?: string | null;
@@ -1806,6 +1845,7 @@ export type Database = {
           donation_settings?: Json | null;
           email_from?: string | null;
           ga_tracking_id?: string | null;
+          grow_photos?: string[] | null;
           hidden_modules?: string | null;
           id?: number;
           impact_metrics?: Json | null;
@@ -1823,6 +1863,7 @@ export type Database = {
           profile_guidelines?: string | null;
           pwa_icons?: Json | null;
           questions_guidelines?: string | null;
+          share_message?: string | null;
           show_impact?: boolean | null;
           site_description?: string | null;
           site_favicon?: string | null;
@@ -2269,8 +2310,8 @@ export type Database = {
           id: number;
           slug: string;
           title: string;
-          total_useful: number;
           total_downloads: number;
+          total_useful: number;
           total_views: number;
         }[];
       };
@@ -2292,17 +2333,17 @@ export type Database = {
           image: Json;
           slug: string;
           title: string;
-          total_useful: number;
           total_downloads: number;
+          total_useful: number;
           total_views: number;
         }[];
       };
       is_poll_admin: { Args: never; Returns: boolean };
-      is_valid_impact_metrics: { Args: { metrics: Json }; Returns: boolean };
       is_username_available: {
         Args: { exclude_profile_id?: number; username: string };
         Returns: boolean;
       };
+      is_valid_impact_metrics: { Args: { metrics: Json }; Returns: boolean };
       news_search_fields: {
         Args: { '': Database['public']['Tables']['news']['Row'] };
         Returns: {
@@ -2327,6 +2368,7 @@ export type Database = {
         } & 'the function public.questions_search_fields with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
       };
       read_secret: { Args: { secret_name: string }; Returns: string };
+      record_share_visit: { Args: { p_code: string }; Returns: undefined };
     };
     Enums: {
       content_reach: 'all' | 'important' | 'none';

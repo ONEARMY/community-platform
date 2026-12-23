@@ -38,7 +38,7 @@ export async function sendEmail({
 type SendEmailsArgs = {
   from: string;
   subject: string;
-  emails: { template: ReactNode; to: string; headers?: Record<string, string> }[];
+  emails: { template: ReactNode; to: string; subject?: string; headers?: Record<string, string> }[];
 };
 
 export async function sendBatchEmails({ from, subject, emails }: SendEmailsArgs) {
@@ -51,7 +51,7 @@ export async function sendBatchEmails({ from, subject, emails }: SendEmailsArgs)
     const emailsToSend = batch.map((email) => ({
       from,
       to: email.to,
-      subject,
+      subject: email.subject ?? subject,
       react: email.template,
       headers: email.headers,
     }));

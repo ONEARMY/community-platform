@@ -3,6 +3,7 @@ import { HTTPException } from 'hono/http-exception';
 import type { ImpactMetric } from 'oa-shared';
 import { UserRole } from 'oa-shared';
 import type { ActionFunctionArgs, MiddlewareFunction } from 'react-router';
+import { MAX_GROW_PHOTOS } from 'src/config/growPhotos';
 import { logger } from 'src/logger';
 import { requireRoleApi } from 'src/middleware/requireRole.server';
 import { sessionMiddleware } from 'src/middleware/session.server';
@@ -83,6 +84,26 @@ const toBoolean = (value: unknown, field: string) => {
   return value as boolean | undefined;
 };
 
+const toGrowPhotos = (value: unknown) => {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (!Array.isArray(value) || value.length > MAX_GROW_PHOTOS) {
+    throw validationError(`Choose up to ${MAX_GROW_PHOTOS} photos`, 'growPhotos');
+  }
+
+  return value.map((photo) => {
+    const url = typeof photo === 'string' ? toUrl(photo, 'growPhotos') : null;
+
+    if (!url) {
+      throw validationError('Use a full image URL', 'growPhotos');
+    }
+
+    return url;
+  });
+};
+
 const toMetricText = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 
 const toImpactMetrics = (value: unknown): ImpactMetric[] | undefined => {
@@ -157,6 +178,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       newsCtaBody: toText(body.newsCtaBody),
       newsCtaImageUrl: toUrl(body.newsCtaImageUrl, 'newsCtaImageUrl'),
       newsCtaHelpLink: toLink(body.newsCtaHelpLink, 'newsCtaHelpLink'),
+      growPhotos: toGrowPhotos(body.growPhotos),
+      shareMessage: toText(body.shareMessage),
       welcomeEmailFromName: toText(body.welcomeEmailFromName),
       welcomeEmailSubject,
       welcomeEmailContent,

@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { FactoryUser } from 'src/test/factories/User';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { checklist } from './labels';
 import { NewMemberChecklistMenuItem } from './NewMemberChecklistMenuItem';
 import { resetNewMemberChecklist } from './useNewMemberChecklist';
 
@@ -51,7 +52,7 @@ describe('NewMemberChecklistMenuItem', () => {
     mocks.profile = undefined;
     const { queryByText } = renderMenuItem();
 
-    expect(queryByText('Get started')).not.toBeInTheDocument();
+    expect(queryByText(checklist.title)).not.toBeInTheDocument();
   });
 
   it('is hidden for organisation profiles', () => {
@@ -59,31 +60,50 @@ describe('NewMemberChecklistMenuItem', () => {
     mocks.profile = { ...profile, type: { ...profile.type, isSpace: true } };
     const { queryByText } = renderMenuItem();
 
-    expect(queryByText('Get started')).not.toBeInTheDocument();
+    expect(queryByText(checklist.title)).not.toBeInTheDocument();
   });
 
-  it('shows progress and links to the news page', async () => {
+  it('shows the next step and links to it', async () => {
     const { findByText, getByRole } = renderMenuItem();
 
-    expect(await findByText('1 of 3 done')).toBeInTheDocument();
-    expect(getByRole('link', { name: /Get started/ })).toHaveAttribute('href', '/news');
+    expect(
+      await findByText(`${checklist.nextStep}: ${checklist.actions.completeProfile}`),
+    ).toBeInTheDocument();
+    expect(getByRole('link', { name: new RegExp(checklist.title) })).toHaveAttribute(
+      'href',
+      '/settings',
+    );
   });
 
-  it('counts the profile step once it is complete', async () => {
+  it('moves to the next step once the profile is complete', async () => {
     mocks.isComplete = true;
-    const { findByText } = renderMenuItem();
+    const { findByText, getByRole } = renderMenuItem();
 
-    expect(await findByText('2 of 3 done')).toBeInTheDocument();
+    expect(
+      await findByText(`${checklist.nextStep}: ${checklist.actions.shareCommunity}`),
+    ).toBeInTheDocument();
+    expect(getByRole('link')).toHaveAttribute('href', '/grow');
+  });
+
+  it('links to the news page for the download step, which opens from the checklist', async () => {
+    mocks.isComplete = true;
+    mocks.service.get.mockResolvedValue(['share_community']);
+    const { findByText, getByRole } = renderMenuItem();
+
+    expect(
+      await findByText(`${checklist.nextStep}: ${checklist.actions.downloadApp}`),
+    ).toBeInTheDocument();
+    expect(getByRole('link')).toHaveAttribute('href', '/news');
   });
 
   it('is hidden once every step is done', async () => {
     mocks.isComplete = true;
-    mocks.service.get.mockResolvedValue(['download_app']);
+    mocks.service.get.mockResolvedValue(['share_community', 'download_app']);
     const { queryByText } = renderMenuItem();
 
     await waitFor(() => expect(mocks.service.get).toHaveBeenCalled());
     await Promise.resolve();
-    expect(queryByText('Get started')).not.toBeInTheDocument();
+    expect(queryByText(checklist.title)).not.toBeInTheDocument();
   });
 
   it('is hidden once the checklist is marked complete', async () => {
@@ -92,14 +112,14 @@ describe('NewMemberChecklistMenuItem', () => {
 
     await waitFor(() => expect(mocks.service.get).toHaveBeenCalled());
     await Promise.resolve();
-    expect(queryByText('Get started')).not.toBeInTheDocument();
+    expect(queryByText(checklist.title)).not.toBeInTheDocument();
   });
 
   it('closes the menu when clicked', async () => {
     const onClose = vi.fn();
     const { findByText } = renderMenuItem(onClose);
 
-    fireEvent.click(await findByText('Get started'));
+    fireEvent.click(await findByText(checklist.title));
 
     expect(onClose).toHaveBeenCalled();
   });

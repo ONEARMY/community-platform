@@ -1,10 +1,13 @@
 import { observer } from 'mobx-react';
 import { Link } from 'react-router';
-import Checklist from '@/components/ui/icons/checklist.svg?react';
+import { cardVariants } from '@/components/ui/card';
+import ArrowFullRight from '@/components/ui/icons/arrow-full-right.svg?react';
+import { cn } from '@/lib/utils';
+import { checklist } from './labels';
 import { useNewMemberChecklist } from './useNewMemberChecklist';
 
 export const NewMemberChecklistMenuItem = observer(({ onClose }: { onClose: () => void }) => {
-  const { isAvailable, steps, completedCount, progress } = useNewMemberChecklist();
+  const { isAvailable, nextStep, progress } = useNewMemberChecklist();
 
   if (!isAvailable) {
     return null;
@@ -12,21 +15,26 @@ export const NewMemberChecklistMenuItem = observer(({ onClose }: { onClose: () =
 
   return (
     <Link
-      to="/news"
+      to={nextStep?.href ?? '/news'}
       onClick={onClose}
       data-cy="menu-GetStarted"
-      className="flex flex-col gap-2 rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm text-foreground no-underline hover:bg-primary/20"
+      className={cn(
+        cardVariants({ variant: 'flush' }),
+        'overflow-hidden no-underline hover:bg-muted/50',
+      )}
     >
-      <span className="flex items-center justify-between gap-3">
-        <span className="flex items-center gap-2 font-bold">
-          <Checklist className="size-5" aria-hidden="true" />
-          Get started
+      <span className="flex items-center justify-between gap-2 p-3">
+        <span className="flex flex-col">
+          <span className="font-heading text-base leading-tight">{checklist.title}</span>
+          {nextStep && (
+            <span className="text-xs text-muted-foreground">
+              {`${checklist.nextStep}: ${nextStep.label}`}
+            </span>
+          )}
         </span>
-        <span className="text-xs text-muted-foreground">
-          {`${completedCount} of ${steps.length} done`}
-        </span>
+        <ArrowFullRight className="size-4 flex-none text-muted-foreground" aria-hidden="true" />
       </span>
-      <span aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-primary/30">
+      <span aria-hidden="true" className="h-1 w-full bg-muted">
         <span className="block h-full bg-green" style={{ width: `${progress}%` }} />
       </span>
     </Link>

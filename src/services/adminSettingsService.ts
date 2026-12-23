@@ -13,6 +13,8 @@ export interface AdminSettingsFormData {
   newsCtaBody?: string;
   newsCtaImageUrl?: string;
   newsCtaHelpLink?: string;
+  growPhotos?: string[];
+  shareMessage?: string;
   welcomeEmailFromName?: string;
   welcomeEmailSubject?: string;
   welcomeEmailContent?: JSONContent | null;

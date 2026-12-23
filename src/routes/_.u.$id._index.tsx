@@ -12,7 +12,7 @@ import { ProfileServiceServer } from 'src/services/profileService.server';
 import { QuestionServiceServer } from 'src/services/questionService.server';
 import { ResearchServiceServer } from 'src/services/researchService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import { Text } from 'theme-ui';
 
 async function getUserCreatedDocs(
@@ -104,17 +104,18 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   }
 }
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
+export const meta = pageMeta<typeof loader>(({ loaderData }) => {
   const profile = (loaderData as any)?.profile as Profile;
 
   if (!profile) {
-    return [];
+    return null;
   }
 
-  const title = `${profile.displayName} - Profile - ${loaderData?.tenantSettings.siteName}`;
-  const imageUrl = profile.photo?.publicUrl;
-
-  return generateTags(title, profile.about || undefined, imageUrl);
+  return {
+    title: `${profile.displayName} - Profile`,
+    description: profile.about || undefined,
+    imageUrl: profile.photo?.publicUrl,
+  };
 });
 
 export default function Index() {

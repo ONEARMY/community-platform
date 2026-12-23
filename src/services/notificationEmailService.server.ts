@@ -4,8 +4,10 @@ import { createElement } from 'react';
 import { sendBatchEmails } from 'src/.server/resend';
 import { InstantNotificationEmail } from 'src/.server/templates/instant-notification-email';
 import { NewsEmail } from 'src/.server/templates/news-email';
+import { notificationEmailDetails } from 'src/.server/templates/notification-email-context';
 import { logger } from 'src/logger';
 import { tokens } from 'src/utils/tokens.server';
+import { NotificationEmailContextServiceServer } from './notificationEmailContextService.server';
 import { NotificationMapperServiceServer } from './notificationMapperService.server';
 import { TenantSettingsService } from './tenantSettingsService.server';
 
@@ -113,7 +115,6 @@ export class NotificationEmailServiceServer {
 
   async sendInstantNotificationEmails(props: SendInstantNotificationEmailsProps) {
     const { emailSubscribers, dbNotification, isNews = false, excludeTriggerer = true } = props;
-    const emailTemplate = isNews ? NewsEmail : InstantNotificationEmail;
 
     try {
       const emailsToSend = this.subscribersToEmail(
@@ -126,37 +127,57 @@ export class NotificationEmailServiceServer {
         return;
       }
 
-      const fullNotification = await new NotificationMapperServiceServer(
-        this.client,
-      ).transformNotification(dbNotification);
-
-      const codes = emailsToSend.map((p) => ({
-        email: p.email,
-        code: tokens.generate(p.profile_id, p.profile_created_at),
-      }));
-
       const tenantSettings = await new TenantSettingsService(
         this.client,
         props.requestOrigin,
       ).get();
 
-      const emails = codes.map(({ code, email }) => {
+      const from = `${tenantSettings.messageSignOff} <${tenantSettings.emailFrom}>`;
+      if (isNews) {
+        const notification = await new NotificationMapperServiceServer(
+          this.client,
+        ).transformNotification(dbNotification);
+        const emails = emailsToSend.map((subscriber) => {
+          const code = tokens.generate(subscriber.profile_id, subscriber.profile_created_at);
+          return {
+            to: subscriber.email,
+            template: createElement(NewsEmail, {
+              notification,
+              userCode: code,
+              settings: tenantSettings,
+            }),
+            headers: unsubscribeHeaders(tenantSettings.siteUrl, code),
+          };
+        });
+        sendBatchEmails({ from, subject: notification.email.subject, emails });
+        return;
+      }
+
+      const context = await new NotificationEmailContextServiceServer(this.client).getContext(
+        dbNotification,
+      );
+      const emails = emailsToSend.map((subscriber) => {
+        const code = tokens.generate(subscriber.profile_id, subscriber.profile_created_at);
+        const details = notificationEmailDetails(context, subscriber.profile_id);
+        const subscriptionCode = tokens.generateSubscription(
+          subscriber.profile_id,
+          subscriber.profile_created_at,
+          context.subscription,
+        );
         return {
-          to: email,
-          template: createElement(emailTemplate, {
-            notification: fullNotification,
+          to: subscriber.email,
+          subject: details.subject,
+          template: createElement(InstantNotificationEmail, {
+            details,
             userCode: code,
+            subscriptionCode,
             settings: tenantSettings,
           }),
           headers: unsubscribeHeaders(tenantSettings.siteUrl, code),
         };
       });
 
-      sendBatchEmails({
-        from: `${tenantSettings.messageSignOff} <${tenantSettings.emailFrom}>`,
-        subject: fullNotification.email.subject,
-        emails,
-      });
+      sendBatchEmails({ from, subject: emails[0].subject, emails });
     } catch (error) {
       logger.error('Error creating email notification:', error);
     }

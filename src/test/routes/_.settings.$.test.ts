@@ -3,9 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 const callMeta = (pathname: string) =>
   meta({
-    loaderData: { siteName: 'Test Site' },
     location: { pathname },
-    matches: [{ meta: [] }],
+    matches: [{ id: 'root', loaderData: { siteName: 'Test Site' }, meta: [] }],
   } as any) as Record<string, string>[];
 
 describe('settings route meta', () => {

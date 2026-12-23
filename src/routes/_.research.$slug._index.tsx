@@ -10,7 +10,7 @@ import { ImageServiceServer } from 'src/services/imageService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import { ResearchServiceServer } from 'src/services/researchService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const { client, headers } = createSupabaseServerClient(request);
@@ -70,16 +70,19 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   return data({ research, tenantSettings }, { headers });
 }
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
+export const meta = pageMeta<typeof loader>(({ loaderData }) => {
   const research = loaderData?.research as ResearchItem;
 
   if (!research) {
-    return [];
+    return null;
   }
 
-  const title = `${research.title} - Research - ${loaderData?.tenantSettings.siteName}`;
-
-  return generateTags(title, research.description, research.image?.publicUrl, { type: 'article' });
+  return {
+    title: `${research.title} - Research`,
+    description: research.description,
+    imageUrl: research.image?.publicUrl,
+    type: 'article',
+  };
 });
 
 export default function Index() {

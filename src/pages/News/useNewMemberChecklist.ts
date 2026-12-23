@@ -12,7 +12,11 @@ import {
 import type { AppPlatform } from '@/components/ui/download-app-modal';
 import { checklist } from './labels';
 
-export type ChecklistStepId = 'createAccount' | 'completeProfile' | 'downloadApp';
+export type ChecklistStepId =
+  | 'createAccount'
+  | 'completeProfile'
+  | 'shareCommunity'
+  | 'downloadApp';
 
 export type ChecklistStep = {
   id: ChecklistStepId;
@@ -77,6 +81,8 @@ const load = async (profileId: number) => {
 
 export const resetNewMemberChecklist = () => setState(initialState);
 
+export const markCommunityShared = () => addRecord('share_community');
+
 export const getAppPlatform = (userAgent: string): AppPlatform =>
   /android/i.test(userAgent) ? 'android' : 'ios';
 
@@ -112,6 +118,13 @@ export const useNewMemberChecklist = () => {
       isComplete: !!isComplete,
     },
     {
+      id: 'shareCommunity',
+      label: checklist.actions.shareCommunity,
+      href: '/grow',
+      isComplete: records.includes('share_community'),
+      isOptional: true,
+    },
+    {
       id: 'downloadApp',
       label: checklist.actions.downloadApp,
       isComplete: records.includes('download_app'),
@@ -126,7 +139,6 @@ export const useNewMemberChecklist = () => {
     isAvailable: isMember && isLoaded && !isAllComplete && !records.includes('dismissed'),
     isSetUp: steps.every((step) => step.isOptional || step.isComplete),
     steps,
-    completedCount,
     progress: Math.round((completedCount / steps.length) * 100),
     nextStep: steps.find((step) => !step.isComplete),
     dismiss: () => addRecord('dismissed'),

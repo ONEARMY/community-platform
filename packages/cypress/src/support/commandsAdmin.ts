@@ -28,6 +28,7 @@ declare global {
       typeInRichText(text: string): Chainable<void>;
       expectRichText(text: string): Chainable<void>;
       saveForm(): Chainable<void>;
+      uploadPickerImage(file: string): Chainable<void>;
     }
   }
 }
@@ -39,6 +40,7 @@ const DIALOG_FOOTER_BUTTONS = `${DIALOG} [data-slot=dialog-footer] button`;
 const DIALOG_SUBMIT_BUTTON = `${DIALOG} button[type=submit]`;
 const DIALOG_LABELS = `${DIALOG} label`;
 const DIALOG_FIELDS = `${DIALOG} :is(input, textarea, select)`;
+const DIALOG_FILE_INPUT = `${DIALOG} input[type=file]`;
 const CONFIRM_MODAL_BUTTONS = '[data-slot=confirm-modal] button';
 const SELECT_OPTIONS = '[data-slot=select-item]';
 const TOAST_MESSAGE = '[data-cy=toast-message]';
@@ -249,4 +251,10 @@ Cypress.Commands.add('saveForm', () => {
   logStep('saveForm', 'Save form');
 
   clickOnly(cy.get(PAGE_SUBMIT_BUTTON, quiet).not(DIALOG_SUBMIT_BUTTON).filter(hasText('Save'), quiet));
+});
+
+Cypress.Commands.add('uploadPickerImage', (file: string) => {
+  logStep('uploadPickerImage', `Upload ${file} in the image picker`);
+
+  cy.get(DIALOG_FILE_INPUT, quiet).selectFile(file, { force: true, ...quiet });
 });

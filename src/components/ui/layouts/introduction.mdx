@@ -2,8 +2,10 @@ import { Canvas, Meta } from '@storybook/addon-docs/blocks';
 import * as AdminGuideStories from './admin-guide.stories';
 import * as AdminHomeStories from './admin-home.stories';
 import * as AdminListPageStories from './admin-list-page.stories';
+import * as AdminSettingsPageStories from './admin-settings-page.stories';
 import * as ContentListPageStories from './content-list-page.stories';
 import * as SettingsPageStories from './settings-page.stories';
+import * as GrowPageStories from './grow-page.stories';
 
 <Meta title="Layouts/Introduction" />
 
@@ -16,8 +18,10 @@ Layouts use only components and patterns from this library. Where a page still u
 - [Admin home](?path=/docs/layouts-adminhome--docs) mirrors the first page admins see. Built from Card, Button and the Site header pattern.
 - [Admin list page](?path=/docs/layouts-adminlistpage--docs) mirrors the admin pages, such as Categories. Built from Table, Input, Select, Badge, Button and the Site header and Admin section patterns.
 - [Admin guide](?path=/docs/layouts-adminguide--docs) mirrors a page in Guides for Admins. Built from the Site header and Admin section patterns.
+- [Admin settings page](?path=/docs/layouts-adminsettingspage--docs) mirrors the admin settings pages, such as Grow. Built from Label, Textarea and Button.
 - [Content list page](?path=/docs/layouts-contentlistpage--docs) mirrors the research, questions and library lists. Built from ToggleGroup, Select, Input, Button and the Content list item pattern.
 - [Settings page](?path=/docs/layouts-settingspage--docs) mirrors profile settings. Built from Tabs, Card, Input, Button and the Settings toggle section pattern.
+- [Grow page](?path=/docs/layouts-growpage--docs) mirrors the page where members invite a friend, with its share card. Built from Button, Label and Textarea.
 
 ## Admin home
 
@@ -31,6 +35,10 @@ Layouts use only components and patterns from this library. Where a page still u
 
 <Canvas of={AdminGuideStories.Default} />
 
+## Admin settings page
+
+<Canvas of={AdminSettingsPageStories.Default} />
+
 ## Content list page
 
 <Canvas of={ContentListPageStories.Default} />
@@ -39,8 +47,12 @@ Layouts use only components and patterns from this library. Where a page still u
 
 <Canvas of={SettingsPageStories.Default} />
 
+## Grow page
+
+<Canvas of={GrowPageStories.Default} />
+
 ## Adding a layout
 
-Add a layout for a page that others will copy, such as a settings or admin page. Put its stories in `src/components/ui/layouts/`, with a title in the `Layouts/` group, and add it to the list above. Reuse patterns rather than building their pieces again. Its description names the page it mirrors and anything left out. Give it a `mobile` story too.
+Add a layout for every new page built from this library, even one used in only one place, and for a page that others will copy, such as a settings or admin page. Put its stories in `src/components/ui/layouts/`, with a title in the `Layouts/` group, and add it to the list above. Reuse patterns rather than building their pieces again. Its description names the page it mirrors and anything left out. Give it a `mobile` story too.
 
 If you change a component or pattern used in a layout, include that layout in your Storybook screenshot.

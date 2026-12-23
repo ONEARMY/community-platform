@@ -1,6 +1,16 @@
 import type { NotificationActionType, NotificationContentType, SubscribedUser } from 'oa-shared';
 import { DBNotification } from 'oa-shared';
 import { describe, expect, it, vi } from 'vitest';
+import { sendBatchEmails } from 'src/.server/resend';
+import type { NotificationEmailContext } from 'src/.server/templates/notification-email-context';
+import { NotificationEmailContextServiceServer } from 'src/services/notificationEmailContextService.server';
+import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
+import { tokens } from 'src/utils/tokens.server';
+
+vi.hoisted(() => {
+  process.env.TOKEN_SECRET = 'test-token-secret';
+  process.env.TENANT_ID = 'test-tenant';
+});
 
 import { NotificationEmailServiceServer } from '../../services/notificationEmailService.server';
 
@@ -82,5 +92,52 @@ describe('subscribersToEmail', () => {
     const subscribers = [subscriber(2, { email: null }), subscriber(3, { email: '' }), subscriber(4)];
 
     expect(emailedIds(subscribers, notification('newComment'))).toEqual([4]);
+  });
+});
+
+describe('notification email delivery', () => {
+  it('sends recipient-specific subjects and scoped subscription codes in the same batch', async () => {
+    const context: NotificationEmailContext = {
+      action: 'comment',
+      kind: 'library',
+      title: 'New shredder',
+      body: 'A comment',
+      actor: { id: 1, name: 'Commenter' },
+      author: { id: 2, name: 'Author' },
+      link: '/redirect?id=10&ct=comments',
+      subscription: { type: 'projects', id: 12 },
+    };
+    const contextSpy = vi.spyOn(NotificationEmailContextServiceServer.prototype, 'getContext').mockResolvedValue(context);
+    const settingsSpy = vi.spyOn(TenantSettingsService.prototype, 'get').mockResolvedValue({
+      siteUrl: 'https://community.example.org',
+      messageSignOff: 'Team',
+      emailFrom: 'hello@community.example.org',
+    } as never);
+    try {
+      await new NotificationEmailServiceServer({} as never).sendInstantNotificationEmails({
+        emailSubscribers: [subscriber(2), subscriber(3)],
+        dbNotification: notification('newComment'),
+        requestOrigin: 'https://community.example.org',
+      });
+
+      const batch = vi.mocked(sendBatchEmails).mock.calls.at(-1)?.[0];
+      expect(batch?.emails.map((email) => email.subject)).toEqual([
+        'Commenter commented on your library item · New shredder',
+        'Commenter commented on a library item · New shredder',
+      ]);
+      for (const [index, email] of (batch?.emails ?? []).entries()) {
+        expect(email.headers?.['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
+        const template = email.template as { props: { subscriptionCode: string } };
+        expect(tokens.verifySubscription(template.props.subscriptionCode)).toMatchObject({
+          profileId: index + 2,
+          type: 'projects',
+          id: 12,
+          tenantId: 'test-tenant',
+        });
+      }
+    } finally {
+      contextSpy.mockRestore();
+      settingsSpy.mockRestore();
+    }
   });
 });

@@ -115,7 +115,6 @@ export interface AudienceHighlights {
 export interface AudienceSnapshot {
   snapshot_date: string;
   summary: AudienceSummary;
-  highlights: AudienceHighlights;
 }
 
 export interface AudienceReport {

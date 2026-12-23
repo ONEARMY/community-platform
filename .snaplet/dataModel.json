@@ -172,20 +172,6 @@
           "maxLength": null
         },
         {
-          "id": "public.audience_snapshots.highlights",
-          "name": "highlights",
-          "columnName": "highlights",
-          "type": "jsonb",
-          "isRequired": true,
-          "kind": "scalar",
-          "isList": false,
-          "isGenerated": false,
-          "sequence": false,
-          "hasDefaultValue": false,
-          "isId": false,
-          "maxLength": null
-        },
-        {
           "id": "public.audience_snapshots.tenant_id",
           "name": "tenant_id",
           "columnName": "tenant_id",

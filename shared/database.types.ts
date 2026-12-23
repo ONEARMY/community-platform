@@ -68,7 +68,6 @@ export type Database = {
       audience_snapshots: {
         Row: {
           created_at: string;
-          highlights: Json;
           id: number;
           snapshot_date: string;
           summary: Json;
@@ -76,7 +75,6 @@ export type Database = {
         };
         Insert: {
           created_at?: string;
-          highlights: Json;
           id?: number;
           snapshot_date: string;
           summary: Json;
@@ -84,7 +82,6 @@ export type Database = {
         };
         Update: {
           created_at?: string;
-          highlights?: Json;
           id?: number;
           snapshot_date?: string;
           summary?: Json;
@@ -2396,6 +2393,7 @@ export type Database = {
       };
       read_secret: { Args: { secret_name: string }; Returns: string };
       record_share_visit: { Args: { p_code: string }; Returns: undefined };
+      save_audience_snapshots: { Args: never; Returns: undefined };
     };
     Enums: {
       content_reach: 'all' | 'important' | 'none';

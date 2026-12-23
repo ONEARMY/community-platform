@@ -11,6 +11,8 @@ declare global {
       expectModerationStatus(rowText: string, status: string): Chainable<void>;
       expectTableRows(count: number): Chainable<void>;
       expectStat(label: string, value: number): Chainable<void>;
+      expectSegment(name: string, count: number): Chainable<void>;
+      selectSegment(name: string): Chainable<void>;
       selectMessage(message: string): Chainable<void>;
       expectSelectedMessage(message: string): Chainable<void>;
       expectDeleteBlocked(name: string, reason: string): Chainable<void>;
@@ -49,6 +51,7 @@ const TABLE_ROWS = '[data-slot=table-body] [data-slot=table-row]';
 const PAGE_SUBMIT_BUTTON = 'form button[type=submit]';
 const RICH_TEXT = '.ProseMirror';
 const STAT_LABELS = '[data-slot=card-content] span';
+const SEGMENT_TABS = '[role=tab]';
 const SELECTED_MESSAGE = '[aria-label="Selected message"]';
 
 const logStep = (displayName: string, message: string) => {
@@ -131,6 +134,18 @@ Cypress.Commands.add('expectStat', (label: string, value: number) => {
     .should('have.length', 1)
     .prev(quiet)
     .should('have.text', String(value));
+});
+
+Cypress.Commands.add('expectSegment', (name: string, count: number) => {
+  logStep('expectSegment', `Expect ${name}: ${count}`);
+
+  cy.contains(SEGMENT_TABS, name, quiet).contains('span', new RegExp(`^${count}$`), quiet);
+});
+
+Cypress.Commands.add('selectSegment', (name: string) => {
+  logStep('selectSegment', `Select the segment: ${name}`);
+
+  cy.contains(SEGMENT_TABS, name, quiet).click(quiet);
 });
 
 Cypress.Commands.add('selectMessage', (message: string) => {

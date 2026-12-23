@@ -82,7 +82,7 @@ Every screen has a line under its title that says what it's for. Hover over a mo
 | Screen | What it's for |
 | --- | --- |
 | **Overview** (`/admin/users`) | How many members there are of each profile type, and how many hold each supporter badge. |
-| **Segments** (`/admin/audience`) | Every account, sorted into core team, members, active community or casual community. It's still a demo, with made-up numbers. See [Audience segments](./audience.md). |
+| **Segments** (`/admin/audience`) | Every account, sorted into core team, members, active community or casual community. Counts are worked out when the page loads. See [Audience segments](./audience.md). |
 | **Supporters** (`/admin/supporters`) | Paying members, with their email and tier. |
 | **Organisations** (`/admin/organisations`) | The organisation moderation queue (above). Searchable by name or username. |
 | **Audit log** (`/admin/audit-log`) | Every change to a profile's status, feedback, type and roles, with who made it. Newest first, and searchable. |

@@ -8,9 +8,10 @@ import { type AppliedReferral, type ReferralStatus, SupporterProvider, type Supp
 const referral = { code: 'MARIO-2345', displayName: 'Mario' };
 const noop = () => {};
 
-function ReferralPreview({ initialStatus, initialInput = '' }: {
+function ReferralPreview({ initialStatus, initialInput = '', isLoading = false }: {
   initialStatus: ReferralStatus;
   initialInput?: string;
+  isLoading?: boolean;
 }) {
   const [referralStatus, setReferralStatus] = useState(initialStatus);
   const [referralInput, setReferralInput] = useState(initialInput);
@@ -36,7 +37,7 @@ function ReferralPreview({ initialStatus, initialInput = '' }: {
     selectedTierName: null,
     symbol: '€',
     isAuthenticated: false,
-    isLoading: false,
+    isLoading,
     error: null,
     accountExists: false,
     accountCreated: false,
@@ -103,6 +104,8 @@ export const Editable: Story = { args: { initialStatus: 'open' } };
 export const ReadyToApply: Story = { args: { initialStatus: 'open', initialInput: referral.code } };
 export const Checking: Story = { args: { initialStatus: 'checking', initialInput: referral.code } };
 export const Applied: Story = { args: { initialStatus: 'applied', initialInput: referral.code } };
+export const CheckoutPending: Story = { args: { initialStatus: 'applied', initialInput: referral.code, isLoading: true } };
+export const CheckoutPendingEditable: Story = { args: { initialStatus: 'open', initialInput: referral.code, isLoading: true } };
 export const InvalidCode: Story = { args: { initialStatus: 'not-found', initialInput: 'UNKNOWN-1234' } };
 export const Unavailable: Story = { args: { initialStatus: 'unavailable', initialInput: referral.code } };
 export const Mobile: Story = {

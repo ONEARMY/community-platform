@@ -11,6 +11,7 @@ export const ReferralCodeField = () => {
     referralInput,
     setReferralInput,
     appliedReferral,
+    isLoading,
     onOpenReferral,
     onApplyReferral,
     onRemoveReferral,
@@ -18,6 +19,8 @@ export const ReferralCodeField = () => {
 
   const inputRef = useRef<HTMLInputElement>(null);
   const wasOpenRef = useRef(false);
+  const isChecking = referralStatus === 'checking';
+  const isLocked = isChecking || isLoading;
 
   useEffect(() => {
     const isOpen = referralStatus === 'open';
@@ -30,7 +33,7 @@ export const ReferralCodeField = () => {
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {
       event.preventDefault();
-      if (referralInput.trim() && referralStatus !== 'checking') {
+      if (referralInput.trim() && !isLocked) {
         onApplyReferral();
       }
     }
@@ -46,6 +49,7 @@ export const ReferralCodeField = () => {
           className="w-full justify-start"
           data-cy="referral-toggle"
           onClick={onOpenReferral}
+          disabled={isLoading}
         >
           {referralLabels.toggle}
         </Button>
@@ -82,6 +86,7 @@ export const ReferralCodeField = () => {
             size="sm"
             data-cy="referral-remove"
             onClick={onRemoveReferral}
+            disabled={isLoading}
           >
             {referralLabels.remove}
           </Button>
@@ -95,10 +100,9 @@ export const ReferralCodeField = () => {
     );
   }
 
-  const isChecking = referralStatus === 'checking';
   const isNotFound = referralStatus === 'not-found';
   const isUnavailable = referralStatus === 'unavailable';
-  const canApply = !!referralInput.trim() && !isChecking;
+  const canApply = !!referralInput.trim() && !isLocked;
 
   return (
     <Flex
@@ -122,7 +126,7 @@ export const ReferralCodeField = () => {
           value={referralInput}
           onChange={(e) => setReferralInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          disabled={isChecking}
+          disabled={isLocked}
           aria-invalid={isNotFound}
           sx={{
             flex: 1,

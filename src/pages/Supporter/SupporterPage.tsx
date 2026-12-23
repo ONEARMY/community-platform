@@ -241,10 +241,16 @@ export const SupporterPage = ({
   }, [initialRef, previewMode]);
 
   const handleOpenReferral = () => {
+    if (isLoading) {
+      return;
+    }
     setReferralStatus('open');
   };
 
   const handleReferralInputChange = (value: string) => {
+    if (isLoading) {
+      return;
+    }
     setReferralInput(value);
     if (referralStatus === 'not-found' || referralStatus === 'unavailable') {
       setReferralStatus('open');
@@ -253,7 +259,7 @@ export const SupporterPage = ({
 
   const handleApplyReferral = async () => {
     const code = referralInput.trim();
-    if (!code || referralStatus === 'checking') {
+    if (!code || referralStatus === 'checking' || isLoading) {
       return;
     }
 
@@ -271,6 +277,9 @@ export const SupporterPage = ({
   };
 
   const handleRemoveReferral = () => {
+    if (isLoading) {
+      return;
+    }
     setAppliedReferral(null);
     setReferralInput('');
     setReferralStatus('closed');

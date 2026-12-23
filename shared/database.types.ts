@@ -3,6 +3,33 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      academy_content: {
+        Row: {
+          content: Json | null;
+          created_at: string;
+          id: number;
+          tenant_id: string;
+          title: string;
+          updated_at: string;
+        };
+        Insert: {
+          content?: Json | null;
+          created_at?: string;
+          id?: number;
+          tenant_id: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Update: {
+          content?: Json | null;
+          created_at?: string;
+          id?: number;
+          tenant_id?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       ambassador_codes: {
         Row: {
           active: boolean;

@@ -1,10 +1,23 @@
+import type { LoaderFunctionArgs } from 'react-router';
+import { useLoaderData } from 'react-router';
+import { AdminAcademyPage } from 'src/pages/Admin/Academy/AdminAcademyPage';
+import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { AcademyServiceServer } from 'src/services/academyService.server';
+
+export const handle = { breadcrumb: 'Academy' };
+
+export async function loader({ request }: LoaderFunctionArgs) {
+  const { client } = createSupabaseServerClient(request);
+  const academy = await new AcademyServiceServer(client).get();
+
+  return {
+    title: academy?.title ?? null,
+    content: academy?.content ?? null,
+  };
+}
+
 export default function Index() {
-  return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-lg font-semibold">Academy page</h1>
-      <p className="text-sm text-muted-foreground">
-        There's nothing to manage here yet. We're still building the Academy pages.
-      </p>
-    </div>
-  );
+  const data = useLoaderData<typeof loader>();
+
+  return <AdminAcademyPage {...data} />;
 }

@@ -62,15 +62,17 @@ const Header = observer(({ isAdminArea = false }: IProps) => {
     return null;
   }
 
-  const menu = isAdminArea
-    ? { navigation: ADMIN_NAVIGATION, label: navLabels.admin, compact: true }
-    : {
-        navigation: getNavigation(
-          getSupportedModules(tenantContext?.supportedModules || ''),
-          tenantContext?.hiddenModules,
-        ),
-        label: navLabels.main,
-      };
+  const getMainNavigation = (userRoles?: string[]) =>
+    getNavigation(
+      getSupportedModules(tenantContext?.supportedModules || ''),
+      tenantContext?.hiddenModules,
+      userRoles,
+    );
+  const menu = isAdminArea ? { label: navLabels.admin, compact: true } : { label: navLabels.main };
+  const desktopNavigation = isAdminArea
+    ? ADMIN_NAVIGATION
+    : getMainNavigation(profile?.roles ?? []);
+  const mobileNavigation = isAdminArea ? ADMIN_NAVIGATION : getMainNavigation();
 
   return (
     <NotificationsContext.Provider
@@ -122,7 +124,7 @@ const Header = observer(({ isAdminArea = false }: IProps) => {
           className="menu-desktop"
           sx={{ alignItems: 'center', gap: '24px', position: 'relative', minWidth: 0 }}
         >
-          <MenuDesktop {...menu} />
+          <MenuDesktop {...menu} navigation={desktopNavigation} />
           <Flex sx={{ alignItems: 'center', gap: '8px' }}>
             {isLoggedIn && !isAdminArea && <NotificationsSupabase device="desktop" />}
             <Profile />
@@ -130,7 +132,7 @@ const Header = observer(({ isAdminArea = false }: IProps) => {
         </Flex>
       </Flex>
 
-      <MobileBottomNav {...menu} />
+      <MobileBottomNav {...menu} navigation={mobileNavigation} />
     </NotificationsContext.Provider>
   );
 });

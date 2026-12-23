@@ -7,6 +7,7 @@ export const IMAGE_PICKER_PATHS = [
   'settings/memberships',
   'settings/impact',
   'settings/grow',
+  'academy',
 ] as const;
 
 export type ImagePickerPath = (typeof IMAGE_PICKER_PATHS)[number];

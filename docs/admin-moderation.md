@@ -107,7 +107,7 @@ Every screen has a line under its title that says what it's for. Hover over a mo
 
 | Screen | What it's for |
 | --- | --- |
-| **Academy page** (`/admin/academy`) | Nothing yet. It holds the place for managing the Academy. |
+| **Academy page** (`/admin/academy`) | The title and content of the new Academy page, which only beta testers and admins can see. |
 
 ### Activity
 

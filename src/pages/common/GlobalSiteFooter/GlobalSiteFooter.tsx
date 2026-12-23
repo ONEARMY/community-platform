@@ -1,5 +1,6 @@
 import { useContext, useMemo } from 'react';
 import { useLocation } from 'react-router';
+import { isUnderPath } from 'src/pages/PageList';
 import { SiteFooter } from '@/components/ui/site-footer';
 
 import { TenantContext } from '../TenantContext';
@@ -12,7 +13,7 @@ const GlobalSiteFooter = () => {
 
   const showFooter = useMemo(() => {
     const path = location?.pathname;
-    return !HIDDEN_PATHS.some((p) => (p === '/' ? path === p : path.startsWith(p)));
+    return !HIDDEN_PATHS.some((p) => isUnderPath(path, p));
   }, [location?.pathname]);
 
   return showFooter ? (

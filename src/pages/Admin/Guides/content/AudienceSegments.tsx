@@ -55,8 +55,8 @@ export function AudienceSegments() {
 
       <h2>Reading the numbers</h2>
       <p>
-        We count again each time you open the page. We don't keep old numbers, so it can't show a
-        change over time.
+        We count again each time you open the page. It doesn't show how the numbers change over
+        time.
       </p>
     </>
   );

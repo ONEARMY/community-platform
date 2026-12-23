@@ -9,6 +9,7 @@ type Users = {
     profileType: string;
     appMetadata?: Record<string, unknown>;
     stripeCustomer?: boolean;
+    subscriptionStatus?: string;
     withoutProfile?: boolean;
   };
 };
@@ -320,6 +321,16 @@ export const users: Users = {
     about: '',
     profileType: 'member',
     stripeCustomer: true,
+  },
+  paused_member: {
+    username: 'paused_member',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    displayName: 'paused_member',
+    email: 'paused_member@test.com',
+    password: 'paused_member',
+    roles: [],
+    profileType: 'member',
+    subscriptionStatus: 'paused',
   },
   new_member: {
     username: 'new_member',

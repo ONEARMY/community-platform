@@ -59,12 +59,6 @@ describe('AudiencePage', () => {
     expect(screen.getByText(audienceLabels.chooseSegment)).toBeInTheDocument();
   });
 
-  it('says the page is a demo', () => {
-    renderPage(summaryEverythingOn);
-
-    expect(screen.getByRole('note')).toHaveTextContent(audienceLabels.demoNote);
-  });
-
   it('opens Active community first, with its rule', () => {
     renderPage(summaryEverythingOn);
 

@@ -70,7 +70,8 @@ export const NewsListHeader = (props: IProps) => {
                 <ToggleGroupItem value="Members">Members</ToggleGroupItem>
               </TooltipTrigger>
               <TooltipContent>
-                Become a member to access exclusive news <Link to="/">Learn more</Link>
+                Become a member to access exclusive news{' '}
+                <Link to="/support?step=form">Learn more</Link>
               </TooltipContent>
             </Tooltip>
             <ToggleGroupItem value="Public">Public</ToggleGroupItem>

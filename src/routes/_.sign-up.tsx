@@ -13,7 +13,7 @@ import { ProfileTypesServiceServer } from 'src/services/profileTypesService.serv
 import { getSecret } from 'src/services/secretsService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { getSiteUrl } from 'src/utils/redirect.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import { required } from 'src/utils/validators';
 import { bool, object, ref, string } from 'yup';
 import { Button } from '@/components/ui/button';
@@ -39,11 +39,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   return data({ ...tenantSettings, showOrganisationSignup, turnstileSiteKey }, { headers });
 };
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
-  const title = `Sign Up - ${loaderData?.siteName}`;
-
-  return generateTags(title);
-});
+export const meta = pageMeta(() => ({ title: 'Sign Up' }));
 
 export const action = async ({ request }: ActionFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);

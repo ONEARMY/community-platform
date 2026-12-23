@@ -7,7 +7,7 @@ import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { OrganisationApplicationsServiceServer } from 'src/services/organisationApplicationsService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import { ProfileTypesServiceServer } from 'src/services/profileTypesService.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
@@ -40,9 +40,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   return data({ profileTypes: spaceTypes }, { headers });
 };
 
-export const meta = mergeMeta<typeof loader>(() => {
-  return generateTags('Application form');
-});
+export const meta = pageMeta(() => ({ title: 'Application form' }));
 
 export default function Index() {
   const { profileTypes } = useLoaderData<typeof loader>();

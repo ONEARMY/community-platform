@@ -12,11 +12,11 @@ import { card, pageTitle } from 'src/pages/Grow/labels';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { ShareServiceServer, shareLink } from 'src/services/shareService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
-import { generateTags } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 
 export const middleware: MiddlewareFunction<Response>[] = [sessionMiddleware];
 
-export const meta = generateTags(pageTitle);
+export const meta = pageMeta(() => ({ title: pageTitle }));
 
 export async function loader({ request, context }: LoaderFunctionArgs) {
   const { client, headers } = createSupabaseServerClient(request);

@@ -15,7 +15,7 @@ import { ProfileServiceServer } from 'src/services/profileService.server';
 import { redirectServiceServer } from 'src/services/redirectService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { renderNewsBodyHtml } from 'src/utils/renderNewsBodyHtml';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import { ContentServiceServer } from '../services/contentService.server';
 import { PollServiceServer } from '../services/pollService.server';
 
@@ -143,17 +143,19 @@ async function loadNews(client: SupabaseClient<Database>, dbNews: DBNews) {
   return news;
 }
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
+export const meta = pageMeta<typeof loader>(({ loaderData }) => {
   const news = (loaderData as any)?.news as News;
 
   if (!news) {
-    return [];
+    return null;
   }
 
-  const title = `${news.title} - News - ${loaderData?.tenantSettings?.siteName}`;
-  const imageUrl = news.heroImage?.publicUrl;
-
-  return generateTags(title, news.summary || '', imageUrl, { type: 'article' });
+  return {
+    title: `${news.title} - News`,
+    description: news.summary || '',
+    imageUrl: news.heroImage?.publicUrl,
+    type: 'article',
+  };
 });
 
 export default function Index() {

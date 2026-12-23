@@ -16,7 +16,7 @@ import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { getSecret } from 'src/services/secretsService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { getReturnUrl, getSiteUrl } from 'src/utils/redirect.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import { required } from 'src/utils/validators';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -53,11 +53,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   return data({ success: true, email: formData.get('email') as string, error: null }, { headers });
 };
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
-  const title = `Reset Password - ${loaderData?.siteName}`;
-
-  return generateTags(title);
-});
+export const meta = pageMeta(() => ({ title: 'Reset Password' }));
 
 export default function Index() {
   const { turnstileSiteKey } = useLoaderData<typeof loader>();

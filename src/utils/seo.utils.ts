@@ -1,4 +1,6 @@
-import type { MetaFunction } from 'react-router';
+import type { MetaArgs, MetaFunction } from 'react-router';
+
+export const FALLBACK_SITE_NAME = 'Community Platform';
 
 // from: https://gist.github.com/ryanflorence/ec1849c6d690cfbffcb408ecd633e069
 // This function makes it easy to set meta tags in nested routes.
@@ -94,3 +96,31 @@ export const generateTags = (
 
   return tags;
 };
+
+interface PageMeta {
+  title: string;
+  description?: string;
+  imageUrl?: string;
+  type?: string;
+}
+
+const getSiteName = (matches: MetaArgs['matches']) => {
+  const root = matches.find(({ id }) => id === 'root')?.loaderData as
+    | { siteName?: string }
+    | undefined;
+
+  return root?.siteName || FALLBACK_SITE_NAME;
+};
+
+export const pageMeta = <T>(getPage: (arg: MetaArgs<T>) => PageMeta | null): MetaFunction<T> =>
+  mergeMeta<T>((arg) => {
+    const page = getPage(arg);
+
+    if (!page) {
+      return [];
+    }
+
+    const { title, description, imageUrl, type } = page;
+
+    return generateTags(`${title} - ${getSiteName(arg.matches)}`, description, imageUrl, { type });
+  });

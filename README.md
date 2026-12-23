@@ -313,6 +313,7 @@ If needed you can [drop us a line here](mailto:platform@onearmy.earth?subject=co
       <td align="center" valign="top" width="14.28%"><a href="https://sahilkolge-fe-dev.vercel.app/"><img src="https://avatars.githubusercontent.com/u/264102740?v=4&size=60" width="60px" height="60px" alt="Sahil Kolge"/><br /><sub><b>Sahil Kolge</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=sahil-dev28" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/swapitshiv"><img src="https://avatars.githubusercontent.com/u/122893746?v=4&size=60" width="60px" height="60px" alt="swapitshiv"/><br /><sub><b>swapitshiv</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=swapitshiv" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="http://adsb.cc"><img src="https://avatars.githubusercontent.com/u/98435705?v=4&size=60" width="60px" height="60px" alt="WPTK"/><br /><sub><b>WPTK</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=WPTK" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://soubhagya-dev.vercel.app"><img src="https://avatars.githubusercontent.com/u/228096594?v=4&size=60" width="60px" height="60px" alt="Soubhagya Kumar Behera"/><br /><sub><b>Soubhagya Kumar Behera</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=soubhagya-behera" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>

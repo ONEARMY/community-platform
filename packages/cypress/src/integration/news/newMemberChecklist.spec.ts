@@ -1,6 +1,9 @@
 import { UserMenuItem } from '../../support/commandsUi';
 import { generateNewUserDetails } from '../../utils/TestUtils';
 
+const friendUserAgent =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
+
 describe('[News.NewMemberChecklist]', () => {
   it('[New member works through the checklist]', () => {
     cy.step('Logged out visitors do not see the checklist');
@@ -108,5 +111,31 @@ describe('[News.NewMemberChecklist]', () => {
 
     cy.toggleUserMenuOn();
     cy.get('[data-cy=menu-GetStarted]').should('not.exist');
+  });
+
+  it('[A friend opening the link ticks off the share step]', () => {
+    const user = generateNewUserDetails();
+
+    cy.step('A member finds their link on the grow page, without pressing a button');
+    cy.signUpCompletedUser(user);
+    cy.visit('/grow');
+    cy.contains('community.preciousplastic.com/?ref=')
+      .invoke('text')
+      .then((text) => text.match(/\?ref=[A-Z]+-[A-Z2-9]{4}/)[0])
+      .as('shareSearch', { type: 'static' });
+    cy.logout();
+
+    cy.step('A friend opens the link');
+    cy.get<string>('@shareSearch').then((search) => {
+      cy.visit(`/${search}`, { headers: { 'user-agent': friendUserAgent } });
+    });
+    cy.location('search').should('eq', '');
+
+    cy.step('The member sees the step ticked off');
+    cy.visit('/sign-in');
+    cy.signIn(user.email, user.password);
+    cy.visit('/news');
+    cy.contains('[data-cy=checklist-item-complete]', 'Share the community');
+    cy.contains('[data-cy=checklist-next-step]', 'Next step: Download the app');
   });
 });

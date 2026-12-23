@@ -116,9 +116,9 @@ const meta = {
   excludeStories: ['AdminSection'],
   args: {
     section: 'Activity',
-    pages: ['Comments', 'Messages', 'Notifications'],
+    pages: ['Comments', 'Messages', 'Notifications', 'Shares', 'Audit log'],
     page: 'Messages',
-    viewOnlyPages: ['Messages', 'Notifications'],
+    viewOnlyPages: ['Messages', 'Notifications', 'Shares', 'Audit log'],
     children: <div className="h-40 rounded-card bg-muted" />,
   },
   parameters: {
@@ -140,9 +140,9 @@ export const Default: Story = {};
 export const WaitingForReview: Story = {
   args: {
     section: 'Audience',
-    pages: ['Overview', 'Segments', 'Supporters', 'Organisations', 'Audit log', 'Profile types'],
+    pages: ['Overview', 'Segments', 'Onboarding', 'Supporters', 'Ambassadors', 'Organisations', 'Profile types'],
     page: 'Organisations',
-    viewOnlyPages: ['Overview', 'Segments', 'Supporters', 'Audit log'],
+    viewOnlyPages: ['Overview', 'Segments', 'Onboarding', 'Supporters', 'Ambassadors'],
     counts: { Organisations: 3 },
   },
 };

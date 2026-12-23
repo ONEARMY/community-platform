@@ -83,9 +83,10 @@ Every screen has a line under its title that says what it's for. Hover over a mo
 | --- | --- |
 | **Overview** (`/admin/users`) | How many members there are of each profile type, and how many hold each supporter badge. |
 | **Segments** (`/admin/audience`) | Every account, sorted into core team, members, active community or casual community. Counts are worked out when the page loads. See [Audience segments](./audience.md). |
+| **Onboarding** (`/admin/onboarding`) | How many new members complete each step of the checklist on the news page. Counts members who joined since it started on 17 December 2026, without organisations. |
 | **Supporters** (`/admin/supporters`) | Paying members, with their email and tier. |
+| **Ambassadors** (`/admin/ambassadors`) | Every member with an ambassador code, with how often they shared their link and how often it was opened. It doesn't count new supporters yet. |
 | **Organisations** (`/admin/organisations`) | The organisation moderation queue (above). Searchable by name or username. |
-| **Audit log** (`/admin/audit-log`) | Every change to a profile's status, feedback, type and roles, with who made it. Newest first, and searchable. |
 | **Profile types** (`/admin/profile-types`) | The kinds of profile members can choose (e.g. workspace, member). A type marked as a space goes through organisation moderation. |
 | **Badges** (`/admin/badges`) | Profile badges and who they're for. See [Badges](./badges.md) before changing these. |
 | **Impact** (`/admin/settings/impact`) | The yearly figures spaces can report about their work, their order, and which ones are highlighted. |
@@ -116,6 +117,8 @@ Every screen has a line under its title that says what it's for. Hover over a mo
 | **Comments** (`/admin/comments`) | Every comment. You can delete a comment here. Deleted comments stay in the list, greyed out. |
 | **Messages** (`/admin/messages`) | Every member-to-member message, with sender and receiver. **These are private messages**, so they stay hidden until you choose **Show messages**. Only open them to deal with a report of abuse or spam. |
 | **Notifications** (`/admin/notifications`) | How many notifications went out each week by type, and how many were read. A notification is read once the member opens it or chooses **Mark all read**. |
+| **Shares** (`/admin/shares`) | How often members share their link from the grow page, how often those links are opened, and the 10 members whose links are opened most. |
+| **Audit log** (`/admin/audit-log`) | Every change to a profile's status, feedback, type and roles, with who made it. Newest first, and searchable. |
 
 ### Settings
 
@@ -142,4 +145,4 @@ To add a guide, add it to `guides.ts` and write its content in `Guides/content`.
 3. Add it to the section it belongs to in `src/pages/Admin/adminSections.ts`. The header menu, the sidebar and the breadcrumb all come from that list. Add it to the matching table above too. If nothing can be changed on the screen, set `isViewOnly`.
 4. Start the page with `AdminPageHeader`, and give it a one-line description. If something isn't possible or finished yet, say so in its `note`.
 5. Any API route it writes to must gate itself with `requireRoleApi(UserRole.ADMIN)`. The page being admin-only doesn't protect the API.
-6. Add a Cypress test that signs in as an admin and checks the page loads.
+6. Add a Cypress test that signs in as an admin and checks the page loads. Put it in the folder of its section, such as `packages/cypress/src/integration/admin/activity/`.

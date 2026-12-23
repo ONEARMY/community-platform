@@ -1981,8 +1981,20 @@ export type Database = {
           username: string;
         }[];
       };
+      get_admin_ambassador_stats: {
+        Args: { p_limit?: number; p_offset?: number; p_tenant_id: string; p_weeks?: number };
+        Returns: Json;
+      };
+      get_admin_checklist_stats: {
+        Args: { p_since: string; p_tenant_id: string };
+        Returns: Json;
+      };
       get_admin_notification_stats: {
         Args: { p_tenant_id: string; p_weeks?: number };
+        Returns: Json;
+      };
+      get_admin_share_stats: {
+        Args: { p_tenant_id: string; p_top?: number; p_weeks?: number };
         Returns: Json;
       };
       get_audience_details: {

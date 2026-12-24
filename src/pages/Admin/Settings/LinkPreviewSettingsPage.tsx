@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ImagePickerDialog } from 'src/pages/common/ImagePicker/ImagePickerDialog';
+import { LinkPreviewDialog } from 'src/pages/common/LinkPreview/LinkPreviewDialog';
 import { type SiteMeta, sitePreviewImageUrl } from 'src/utils/seo.utils';
 import { Button } from '@/components/ui/button';
 import { CharacterCount } from '@/components/ui/character-count';
@@ -26,7 +27,7 @@ export function LinkPreviewSettingsPage({ site }: IProps) {
 
   const title = form.socialSiteTitle.trim() || site.siteName || '';
   const description = form.socialSiteDescription.trim() || site.siteDescription || '';
-  const exampleImageUrl = sitePreviewImageUrl({ ...site, ...form });
+  const previewImage = sitePreviewImageUrl({ ...site, ...form });
 
   const setPicture = (socialSiteImage: string) => setForm((f) => ({ ...f, socialSiteImage }));
 
@@ -100,32 +101,16 @@ export function LinkPreviewSettingsPage({ site }: IProps) {
           <CharacterCount current={description.length} min={55} max={200} />
         </div>
 
-        <section aria-labelledby="link-preview-example" className="flex flex-col gap-2">
-          <h2 id="link-preview-example" className="text-sm font-medium">
-            Example
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            How a community link will look. Each app shows it a little differently.
-          </p>
-          <div className="max-w-sm overflow-hidden rounded-md border">
-            {exampleImageUrl && (
-              <img
-                src={exampleImageUrl}
-                alt="Link preview"
-                className="aspect-1200/630 w-full border-b object-cover"
-              />
-            )}
-            <div className="flex flex-col gap-1 p-3 text-sm wrap-anywhere">
-              <p className="font-semibold">{title}</p>
-              <p className="text-muted-foreground">{description}</p>
-            </div>
-          </div>
-        </section>
-
-        <div>
+        <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={submitting}>
             Save
           </Button>
+          <LinkPreviewDialog
+            title={title}
+            description={description}
+            image={previewImage}
+            url={site.origin ?? ''}
+          />
         </div>
       </form>
 

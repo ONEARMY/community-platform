@@ -12,7 +12,7 @@ describe('[Admin - Settings - Link previews]', () => {
     cy.visit('/admin/settings/link-previews');
     cy.contains('h1', 'Link previews');
 
-    cy.step('The example changes as the admin edits');
+    cy.step('Admin edits the title, picture and description');
     cy.typeInField('Link preview title', 'Join us');
     cy.contains('7 / 90. Use at least 30.');
     cy.typeInField('Link preview title', title);
@@ -25,8 +25,17 @@ describe('[Admin - Settings - Link previews]', () => {
     cy.contains('button', 'Use this crop').click();
     cy.get('[data-slot=dialog-content]').should('not.exist');
     cy.typeInField('Link preview description', description);
-    cy.contains('section', 'Example').should('contain', title).and('contain', description);
+
+    cy.step('Admin sees how it will look in each app before saving');
+    cy.contains('button', 'See link preview').click();
+    cy.get('[data-slot=dialog-content]').should('contain', title).and('contain', description);
     cy.get('img[alt="Link preview"]').should('be.visible').and('have.prop', 'naturalWidth', 1200);
+    ['Facebook', 'X', 'LinkedIn'].forEach((app) => {
+      cy.get('[data-slot=dialog-content]').contains('button', new RegExp(`^${app}$`)).click();
+      cy.get('[data-slot=dialog-content]').should('contain', title).find('img').should('be.visible');
+    });
+    cy.get('[data-slot=dialog-content]').contains('button', 'Close').click();
+    cy.get('[data-slot=dialog-content]').should('not.exist');
 
     cy.step('Admin saves it');
     cy.saveForm();

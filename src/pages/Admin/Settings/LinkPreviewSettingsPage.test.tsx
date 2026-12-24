@@ -46,13 +46,17 @@ const setup = (settings: SiteMeta = {}) =>
     </MemoryRouter>,
   );
 
-const example = () => screen.getByRole('region', { name: 'Example' });
+const openPreview = async () => {
+  await userEvent.click(screen.getByRole('button', { name: 'See link preview' }));
+  return screen.getByRole('dialog', { name: 'Link preview' });
+};
+const closePreview = () => userEvent.click(screen.getByRole('button', { name: 'Close' }));
 const save = () => userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
 describe('LinkPreviewSettingsPage', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('shows what people see when nothing is set', () => {
+  it('shows what people see when nothing is set', async () => {
     setup();
 
     expect(screen.getByLabelText('Link preview title')).toHaveAttribute(
@@ -63,15 +67,16 @@ describe('LinkPreviewSettingsPage', () => {
       'placeholder',
       'A community',
     );
-    expect(example()).toHaveTextContent('Precious Plastic');
-    expect(example()).toHaveTextContent('A community');
+    const preview = await openPreview();
+    expect(preview).toHaveTextContent('Precious Plastic');
+    expect(preview).toHaveTextContent('A community');
     expect(screen.getByAltText('Link preview')).toHaveAttribute(
       'src',
       'http://localhost/api/preview-image/settings/grow/first.webp',
     );
   });
 
-  it('updates the example and saves the changes', async () => {
+  it('previews the changes before saving them', async () => {
     setup();
 
     await userEvent.type(screen.getByLabelText('Link preview title'), 'Join us');
@@ -80,13 +85,17 @@ describe('LinkPreviewSettingsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Pick' }));
     await userEvent.click(screen.getByRole('button', { name: 'Crop' }));
 
-    expect(example()).toHaveTextContent('Join us');
-    expect(example()).toHaveTextContent('Sharing ideas');
+    const preview = await openPreview();
+    expect(preview).toHaveTextContent('Join us');
+    expect(preview).toHaveTextContent('Sharing ideas');
     expect(screen.getByAltText('Link preview')).toHaveAttribute(
       'src',
       'http://localhost/api/preview-image/settings/link-previews/new.webp?crop=0,0,1,0.5',
     );
 
+    expect(mockSave).not.toHaveBeenCalled();
+
+    await closePreview();
     await save();
 
     expect(mockSave).toHaveBeenCalledWith({

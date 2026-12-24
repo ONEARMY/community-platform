@@ -95,6 +95,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       client,
       feedback: null,
       moderation: 'awaiting-moderation',
+      profileId: created.id,
       requestOrigin: new URL(request.url).origin,
       username: submissionData.username,
     });

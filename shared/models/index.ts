@@ -8,6 +8,7 @@ export * from './common';
 export * from './content';
 export * from './db';
 export * from './document';
+export * from './email';
 export * from './filesForm';
 export * from './library';
 export * from './maps';

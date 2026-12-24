@@ -146,6 +146,7 @@ describe('sendMembershipWelcomeEmail', () => {
     expect(payload.to).toBe('ana@example.com');
     expect(payload.subject).toBe('Welcome, Ana Stripe');
     expect(payload.idempotencyKey).toBe('welcome-email/in_1');
+    expect(payload.tracking).toEqual({ category: 'welcome', profileId: undefined });
   });
 
   it('prefers the profile display name', async () => {
@@ -157,6 +158,7 @@ describe('sendMembershipWelcomeEmail', () => {
     await welcome(invoiceEvent('subscription_create'));
 
     expect(sent()[0][0].subject).toBe('Welcome, ana_p');
+    expect(sent()[0][0].tracking).toEqual({ category: 'welcome', profileId: 1 });
   });
 
   it.each([

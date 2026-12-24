@@ -14,6 +14,7 @@ interface SendArgs {
   client: SupabaseClient<Database>;
   to: string;
   name: string | null;
+  profileId?: number;
   siteUrl: string;
   draft?: WelcomeEmailSettings;
   idempotencyKey?: string;
@@ -36,6 +37,7 @@ export async function sendWelcomeEmail({
   client,
   to,
   name,
+  profileId,
   siteUrl,
   draft,
   idempotencyKey,
@@ -62,6 +64,7 @@ export async function sendWelcomeEmail({
       preview: getSummaryFromTiptapJson(filledContent) ?? '',
       settings,
     }),
+    tracking: { category: 'welcome', profileId },
     idempotencyKey,
   });
 
@@ -108,6 +111,7 @@ export async function sendMembershipWelcomeEmail(
       client,
       to: customer.email,
       name: profile?.displayName || customer.name,
+      profileId: profile?.id,
       siteUrl,
       idempotencyKey: `welcome-email/${invoice.id}`,
     });

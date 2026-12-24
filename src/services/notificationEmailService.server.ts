@@ -1,5 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database, DBNotification, NotificationDisplay, SubscribedUser } from 'oa-shared';
+import type {
+  Database,
+  DBNotification,
+  EmailCategory,
+  NotificationActionType,
+  NotificationDisplay,
+  SubscribedUser,
+} from 'oa-shared';
 import { createElement } from 'react';
 import { sendBatchEmails } from 'src/.server/resend';
 import { InstantNotificationEmail } from 'src/.server/templates/instant-notification-email';
@@ -10,6 +17,20 @@ import { tokens } from 'src/utils/tokens.server';
 import { NotificationEmailContextServiceServer } from './notificationEmailContextService.server';
 import { NotificationMapperServiceServer } from './notificationMapperService.server';
 import { TenantSettingsService } from './tenantSettingsService.server';
+
+const CATEGORY_BY_ACTION: Record<NotificationActionType, EmailCategory> = {
+  newComment: 'notification_new_comment',
+  newReply: 'notification_new_reply',
+  newContent: 'notification_research_update',
+  newNews: 'news',
+};
+
+const notificationTracking = (dbNotification: DBNotification, profileId: number) => ({
+  category: CATEGORY_BY_ACTION[dbNotification.action_type],
+  profileId,
+  sourceType: dbNotification.content_type,
+  sourceId: dbNotification.content_id,
+});
 
 const unsubscribeHeaders = (siteUrl: string, userCode: string) => ({
   'List-Unsubscribe': `<${siteUrl}/api/notifications-preferences-via-email/${userCode}>`,
@@ -100,6 +121,7 @@ export class NotificationEmailServiceServer {
           isPreview: true,
         }),
         headers: unsubscribeHeaders(tenantSettings.siteUrl, codes.code),
+        tracking: { category: 'news_preview' as const, profileId: previewer.profileId },
       };
 
       sendBatchEmails({
@@ -147,6 +169,7 @@ export class NotificationEmailServiceServer {
               settings: tenantSettings,
             }),
             headers: unsubscribeHeaders(tenantSettings.siteUrl, code),
+            tracking: notificationTracking(dbNotification, subscriber.profile_id),
           };
         });
         sendBatchEmails({ from, subject: notification.email.subject, emails });
@@ -174,6 +197,7 @@ export class NotificationEmailServiceServer {
             settings: tenantSettings,
           }),
           headers: unsubscribeHeaders(tenantSettings.siteUrl, code),
+          tracking: notificationTracking(dbNotification, subscriber.profile_id),
         };
       });
 

@@ -69,6 +69,7 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
         client,
         feedback,
         moderation,
+        profileId: profile.id,
         requestOrigin: new URL(request.url).origin,
         username: profile.username,
       });

@@ -52,6 +52,36 @@ Every notification and news email carries `List-Unsubscribe` headers. The link c
 
 Large sends go out in batches of 100, 200 ms apart, to stay under Resend's rate limit. They aren't awaited, so a failure is logged but doesn't fail the request that triggered it.
 
+## Tracking what happens to an email
+
+Resend tells us what happened to each email, and we keep one row per email in the `emails` table.
+
+```
+ sendEmail / sendBatchEmails / send-email ── tags ──► Resend ── signed webhook ──► edge fn: resend-webhook ──► record_email_event() ──► emails
+```
+
+- **Every email is tagged** with its tenant, its `EmailCategory` and, where known, the recipient's profile and the content it's about. `tracking` is a required argument of `sendEmail` and `sendBatchEmails`. Resend sends the tags back with every event. Events without a tenant tag are ignored.
+- **`status` only moves forward**, in the order the `email_status` enum is declared, so repeated and late events can't move it back. A new status must go in the right place in that order.
+- **`open_count` only counts an open later than `last_opened_at`**, so repeats aren't counted. Opens are a trend, not an exact count: some mail apps load the tracking pixel for everyone, others block it.
+- **`to_email` is cleared after 90 days** by the `clear-old-email-addresses` cron job. The rest of the row stays.
+- **Only the service role can read the table.** It has no RLS policies on purpose, because `tenant_isolation` would let anyone read recipients' addresses.
+- **An auth email from a domain missing from `hackyWayToGetTenantId` has no tenant tag**, so it isn't tracked.
+
+| Question | Query |
+| --- | --- |
+| Delivered | count rows where `status BETWEEN 'delivered' AND 'complained'` |
+| Opened (people) | count rows where `open_count > 0` |
+| Opens (total) | `sum(open_count)` |
+| Didn't arrive | count rows where `status IN ('bounced', 'failed')` |
+
+To test it locally, set `RESEND_WEBHOOK_SECRET` (`whsec_` followed by any base64 text) in `supabase/.env`, serve the functions, then send a signed event. Pass the same email id again to move that email on:
+
+```
+RESEND_WEBHOOK_SECRET=<the same secret> bun scripts/send-resend-webhook.ts email.delivered <email id>
+```
+
+Run the SQL tests with `bunx supabase test db`.
+
 ## Branding and sender
 
 Each email is sent as `message_sign_off <email_from>`, with the logo, colours and links from that tenant's `tenant_settings` row (the welcome email can override the sender name).
@@ -77,12 +107,13 @@ To work on `send-email` itself, see `supabase/README.md`: create `supabase/.env`
 - **Changing copy or layout:** edit the template. App templates share `src/.server/templates/Layout.tsx`; auth templates share `send-email/_templates/layout.tsx`. Keep them looking alike.
 - **Checking a change:** every email and email component has a story under Emails in the Platform UI Storybook (`bun run storybook:ui`). Update the story with the template. Storybook shows the email in a browser, so still send yourself a test to catch mail app quirks.
 - **Changing an auth email:** edit the template, then deploy the function with `supabase functions deploy send-email --no-verify-jwt`. **This isn't part of the CircleCI deploy**, so a merged change does nothing until someone deploys the function.
-- **Adding an app email:** call `sendEmail()` (one recipient) or `sendBatchEmails()` (many) from a server-side service, with a template in `src/.server/templates`. Use the tenant's sender (`messageSignOff <emailFrom>`). Pass an `idempotencyKey` if the trigger could fire twice (as the welcome email does with the Stripe invoice id). If it's a bulk or notification email, add unsubscribe headers like `notificationEmailService.server.ts` does.
+- **Adding an app email:** call `sendEmail()` (one recipient) or `sendBatchEmails()` (many) from a server-side service, with a template in `src/.server/templates`. Use the tenant's sender (`messageSignOff <emailFrom>`). Add its category to `EmailCategory` in `shared/models/email.ts` and pass it as `tracking`. Pass an `idempotencyKey` if the trigger could fire twice (as the welcome email does with the Stripe invoice id). If it's a bulk or notification email, add unsubscribe headers like `notificationEmailService.server.ts` does.
 
 ## Production setup
 
 - **Supabase Auth hook:** in the Supabase dashboard, Auth → Hooks → Send Email points at the `send-email` function. The hook's secret is the function's `SEND_EMAIL_HOOK_SECRET`.
-- **Function secrets:** `RESEND_API_KEY`, `SEND_EMAIL_HOOK_SECRET` and `PUBLISHABLE_KEY`. See [Environment variables](./environment-variables.md#supabase-edge-functions).
+- **Resend webhook:** in the Resend dashboard, one webhook points at `https://<project>.supabase.co/functions/v1/resend-webhook`, subscribed to `email.sent`, `email.delivered`, `email.delivery_delayed`, `email.opened`, `email.clicked`, `email.bounced`, `email.complained` and `email.failed`. Deploy the function with `supabase functions deploy resend-webhook --no-verify-jwt`.
+- **Function secrets:** `RESEND_API_KEY`, `SEND_EMAIL_HOOK_SECRET`, `RESEND_WEBHOOK_SECRET` and `PUBLISHABLE_KEY`. See [Environment variables](./environment-variables.md#supabase-edge-functions).
 - **App:** `RESEND_API_KEY` is set as a Fly secret on each tenant's app.
 
 ## Troubleshooting

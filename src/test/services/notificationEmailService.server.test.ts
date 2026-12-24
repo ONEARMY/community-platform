@@ -116,7 +116,12 @@ describe('notification email delivery', () => {
     try {
       await new NotificationEmailServiceServer({} as never).sendInstantNotificationEmails({
         emailSubscribers: [subscriber(2), subscriber(3)],
-        dbNotification: notification('newComment'),
+        dbNotification: new DBNotification({
+          action_type: 'newComment',
+          content_type: 'comments',
+          content_id: 10,
+          triggered_by_id: 1,
+        }),
         requestOrigin: 'https://community.example.org',
       });
 
@@ -127,6 +132,12 @@ describe('notification email delivery', () => {
       ]);
       for (const [index, email] of (batch?.emails ?? []).entries()) {
         expect(email.headers?.['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
+        expect(email.tracking).toEqual({
+          category: 'notification_new_comment',
+          profileId: index + 2,
+          sourceType: 'comments',
+          sourceId: 10,
+        });
         const template = email.template as { props: { subscriptionCode: string } };
         expect(tokens.verifySubscription(template.props.subscriptionCode)).toMatchObject({
           profileId: index + 2,

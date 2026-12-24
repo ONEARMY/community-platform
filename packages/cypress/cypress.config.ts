@@ -150,6 +150,7 @@ export default defineConfig({
               'organisation_applications',
               'new_member_checklist',
               'share_events',
+              'emails',
               'academy_content',
               'profiles',
             ],

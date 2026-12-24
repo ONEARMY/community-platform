@@ -1,22 +1,22 @@
 import {
+  type ActiveDetails,
   AUDIENCE_ACTIVE_WINDOW_DAYS,
   AUDIENCE_SEGMENT_ORDER,
   type AudienceSegment,
   type AudienceSummary,
   type CasualDetails,
+  type CoreDetails,
+  type MembersDetails,
 } from 'oa-shared';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ActivePanel } from './ActivePanel';
 import { CasualPanel } from './CasualPanel';
+import { CorePanel } from './CorePanel';
 import { formatCount } from './formatCount';
 import { audienceLabels } from './labels';
-
-const SEGMENT_COLOURS: Record<AudienceSegment, string> = {
-  core: 'bg-grey',
-  members: 'bg-info',
-  active: 'bg-warning',
-  casual: 'bg-blue',
-};
+import { MembersPanel } from './MembersPanel';
+import { SEGMENT_COLOURS } from './segmentColours';
 
 const toShare = (count: number, total: number) => (total > 0 ? (count / total) * 100 : 0);
 
@@ -46,10 +46,19 @@ const getRule = (segment: AudienceSegment, summary: AudienceSummary) => {
 
 interface IProps {
   summary: AudienceSummary;
+  activeDetails?: ActiveDetails;
   casualDetails?: CasualDetails;
+  coreDetails?: CoreDetails;
+  membersDetails?: MembersDetails;
 }
 
-export function AudiencePage({ summary, casualDetails }: IProps) {
+export function AudiencePage({
+  summary,
+  activeDetails,
+  casualDetails,
+  coreDetails,
+  membersDetails,
+}: IProps) {
   const { total } = summary;
   const inRuleOrder = [...summary.segments].sort(
     (a, b) => AUDIENCE_SEGMENT_ORDER.indexOf(a.segment) - AUDIENCE_SEGMENT_ORDER.indexOf(b.segment),
@@ -118,6 +127,17 @@ export function AudiencePage({ summary, casualDetails }: IProps) {
                   <span className="text-muted-foreground">{audienceLabels.ruleSuffix}</span>
                 </span>
               </div>
+              {segment === 'core' && coreDetails && <CorePanel details={coreDetails} />}
+              {segment === 'members' && membersDetails && (
+                <MembersPanel details={membersDetails} hasMessaging={summary.has_messaging} />
+              )}
+              {segment === 'active' && activeDetails && (
+                <ActivePanel
+                  details={activeDetails}
+                  hasMessaging={summary.has_messaging}
+                  hasProfileTypes={summary.has_profile_types}
+                />
+              )}
               {segment === 'casual' && casualDetails && (
                 <CasualPanel details={casualDetails} hasMessaging={summary.has_messaging} />
               )}

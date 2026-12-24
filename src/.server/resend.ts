@@ -11,8 +11,11 @@ type EmailTracking = {
   sourceId?: number;
 };
 
+const getSupabaseProject = () => new URL(process.env.SUPABASE_API_URL!).hostname.split('.')[0];
+
 export const toResendTags = ({ category, profileId, sourceType, sourceId }: EmailTracking) =>
   Object.entries({
+    supabase_project: getSupabaseProject(),
     tenant: process.env.TENANT_ID,
     category,
     profile: profileId,

@@ -9,6 +9,7 @@ import { MagicLinkEmail } from './_templates/magic-link.tsx';
 import { ResetPasswordEmail } from './_templates/reset-password.tsx';
 import { SignUpEmail } from './_templates/sign-up.tsx';
 import { signWebhookHeader } from './signWebhookHeader.ts';
+import { getSupabaseProject } from '../_shared/getSupabaseProject.ts';
 import { getTenantSettings, hackyWayToGetTenantId } from './getTenantSettings.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2.46.1';
 
@@ -110,6 +111,7 @@ Deno.serve(async (req) => {
         subject,
         html,
         tags: [
+          { name: 'supabase_project', value: getSupabaseProject(supabaseUrl) },
           ...(tenantId ? [{ name: 'tenant', value: tenantId }] : []),
           { name: 'category', value: `auth_${email_data.email_action_type}` },
         ],

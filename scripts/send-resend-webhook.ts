@@ -21,6 +21,7 @@ const main = async () => {
       to: ['delivered@resend.dev'],
       subject: 'Test email',
       tags: {
+        supabase_project: process.env.SUPABASE_PROJECT ?? 'kong',
         tenant: process.env.TENANT_ID ?? 'precious-plastic',
         category: 'news',
         source_type: 'news',

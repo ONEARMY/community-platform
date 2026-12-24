@@ -2049,6 +2049,7 @@ export type Database = {
         Args: { p_since: string; p_tenant_id: string };
         Returns: Json;
       };
+      get_admin_email_stats: { Args: { p_tenant_id: string }; Returns: Json };
       get_admin_notification_stats: {
         Args: { p_tenant_id: string; p_weeks?: number };
         Returns: Json;

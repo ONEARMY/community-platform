@@ -7,13 +7,17 @@ const { send, sendOne } = vi.hoisted(() => ({
 }));
 vi.mock('resend', () => ({ Resend: class { batch = { send }; emails = { send: sendOne }; } }));
 
-beforeEach(() => vi.stubEnv('TENANT_ID', 'precious-plastic'));
+beforeEach(() => {
+  vi.stubEnv('TENANT_ID', 'precious-plastic');
+  vi.stubEnv('SUPABASE_API_URL', 'https://abcdefgh.supabase.co');
+});
 
 describe('toResendTags', () => {
-  it('turns tracking into string tags and adds the tenant', () => {
+  it('turns tracking into string tags and adds the Supabase project and tenant', () => {
     expect(
       toResendTags({ category: 'news', profileId: 1234, sourceType: 'news', sourceId: 88 }),
     ).toEqual([
+      { name: 'supabase_project', value: 'abcdefgh' },
       { name: 'tenant', value: 'precious-plastic' },
       { name: 'category', value: 'news' },
       { name: 'profile', value: '1234' },
@@ -24,6 +28,7 @@ describe('toResendTags', () => {
 
   it('leaves out anything unknown', () => {
     expect(toResendTags({ category: 'welcome', profileId: null })).toEqual([
+      { name: 'supabase_project', value: 'abcdefgh' },
       { name: 'tenant', value: 'precious-plastic' },
       { name: 'category', value: 'welcome' },
     ]);

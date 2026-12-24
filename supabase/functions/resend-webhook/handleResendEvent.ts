@@ -40,11 +40,17 @@ const parseTags = (tags: ResendTags = {}): Record<string, string | undefined> =>
 
 const toId = (value: string | undefined) => (value ? Number(value) : null);
 
-export async function handleResendEvent(event: ResendEvent, db: EmailEventsDb): Promise<Response> {
+export async function handleResendEvent(
+  event: ResendEvent,
+  db: EmailEventsDb,
+  supabaseProject: string,
+): Promise<Response> {
   const status = STATUS_BY_EVENT_TYPE[event.type];
   const tags = parseTags(event.data.tags);
 
-  if (!status || !tags.tenant || !tags.category) {
+  const isFromThisProject = tags.supabase_project === supabaseProject;
+
+  if (!status || !isFromThisProject || !tags.tenant || !tags.category) {
     return new Response('ignored', { status: 200 });
   }
 
@@ -78,6 +84,7 @@ export async function handleResendRequest(
   req: Request,
   verify: VerifyWebhook,
   db: EmailEventsDb,
+  supabaseProject: string,
 ): Promise<Response> {
   if (req.method !== 'POST') {
     return new Response('not allowed', { status: 405 });
@@ -99,5 +106,5 @@ export async function handleResendRequest(
     return new Response('invalid signature', { status: 400 });
   }
 
-  return handleResendEvent(event, db);
+  return handleResendEvent(event, db, supabaseProject);
 }

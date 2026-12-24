@@ -102,6 +102,83 @@ $$;
 REVOKE EXECUTE ON FUNCTION "public"."clear_old_email_addresses"() FROM PUBLIC, "anon", "authenticated";
 GRANT EXECUTE ON FUNCTION "public"."clear_old_email_addresses"() TO "service_role";
 
+CREATE OR REPLACE FUNCTION "public"."get_admin_email_stats"("p_tenant_id" "text")
+    RETURNS jsonb
+    LANGUAGE "sql" STABLE SECURITY DEFINER SET search_path = public, pg_temp
+    AS $$
+  WITH tracked AS (
+    SELECT
+      category,
+      source_id,
+      sent_at,
+      open_count,
+      status BETWEEN 'delivered' AND 'complained' AS is_delivered,
+      open_count > 0 AS is_opened,
+      status IN ('bounced', 'failed') AS is_not_arrived
+    FROM emails
+    WHERE tenant_id = p_tenant_id
+  )
+  SELECT jsonb_build_object(
+    'delivered', (SELECT COUNT(*) FROM tracked WHERE is_delivered),
+    'opened', (SELECT COUNT(*) FROM tracked WHERE is_opened),
+    'not_arrived', (SELECT COUNT(*) FROM tracked WHERE is_not_arrived),
+    'weekly', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object('week_start', w.week_start, 'delivered', COALESCE(c.delivered, 0), 'opened', COALESCE(c.opened, 0)) ORDER BY w.week_start)
+      FROM (
+        SELECT generate_series(
+          date_trunc('week', now() AT TIME ZONE 'utc') - interval '11 weeks',
+          date_trunc('week', now() AT TIME ZONE 'utc'),
+          interval '1 week'
+        )::date AS week_start
+      ) w
+      LEFT JOIN (
+        SELECT
+          date_trunc('week', sent_at AT TIME ZONE 'utc')::date AS week_start,
+          COUNT(*) FILTER (WHERE is_delivered) AS delivered,
+          COUNT(*) FILTER (WHERE is_opened) AS opened
+        FROM tracked
+        GROUP BY 1
+      ) c ON c.week_start = w.week_start
+    ), '[]'::jsonb),
+    'news', COALESCE((
+      SELECT jsonb_agg(to_jsonb(n) ORDER BY n.sent_at DESC, n.id DESC)
+      FROM (
+        SELECT
+          news.id,
+          news.title,
+          news.slug,
+          MIN(tracked.sent_at) AS sent_at,
+          COUNT(*) FILTER (WHERE is_delivered) AS delivered,
+          COUNT(*) FILTER (WHERE is_opened) AS opened,
+          SUM(open_count) AS opens,
+          COUNT(*) FILTER (WHERE is_not_arrived) AS not_arrived
+        FROM tracked
+        JOIN news ON news.id = tracked.source_id AND news.tenant_id = p_tenant_id
+        WHERE tracked.category = 'news' AND news.deleted IS NOT TRUE
+        GROUP BY news.id
+        ORDER BY MIN(tracked.sent_at) DESC, news.id DESC
+        LIMIT 10
+      ) n
+    ), '[]'::jsonb),
+    'categories', COALESCE((
+      SELECT jsonb_agg(to_jsonb(k) ORDER BY k.delivered DESC, k.category)
+      FROM (
+        SELECT
+          category,
+          COUNT(*) FILTER (WHERE is_delivered) AS delivered,
+          COUNT(*) FILTER (WHERE is_opened) AS opened,
+          SUM(open_count) AS opens,
+          COUNT(*) FILTER (WHERE is_not_arrived) AS not_arrived
+        FROM tracked
+        GROUP BY category
+      ) k
+    ), '[]'::jsonb)
+  );
+$$;
+
+REVOKE EXECUTE ON FUNCTION "public"."get_admin_email_stats"("text") FROM PUBLIC, "anon", "authenticated";
+GRANT EXECUTE ON FUNCTION "public"."get_admin_email_stats"("text") TO "service_role";
+
 CREATE EXTENSION IF NOT EXISTS "pg_cron" WITH SCHEMA "pg_catalog";
 
 SELECT cron.schedule(

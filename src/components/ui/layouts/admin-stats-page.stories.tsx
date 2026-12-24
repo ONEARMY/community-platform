@@ -32,9 +32,9 @@ function AdminStatsPage({ totals, weekly, methods, members }: AdminStatsPageProp
     <SiteHeader isLoggedIn isAdminArea active="activity">
       <AdminSection
         section="Activity"
-        pages={['Comments', 'Messages', 'Notifications', 'Shares', 'Audit log']}
+        pages={['Comments', 'Messages', 'Notifications', 'Emails', 'Shares', 'Audit log']}
         page="Shares"
-        viewOnlyPages={['Messages', 'Notifications', 'Shares', 'Audit log']}
+        viewOnlyPages={['Messages', 'Notifications', 'Emails', 'Shares', 'Audit log']}
       >
         <div className="flex flex-col gap-4">
           <div className="flex max-w-160 flex-col gap-1">

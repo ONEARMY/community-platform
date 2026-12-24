@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import { createClient } from '@supabase/supabase-js';
 
 import { MOCK_DATA } from '../data';
@@ -14,6 +16,11 @@ import type {
 
 type SeedData = {
   [tableName: string]: Array<Record<string, any>>;
+};
+
+type NewsEmails = {
+  slug: string;
+  emails: { status: string; minute: number }[][];
 };
 
 export class SupabaseTestsService {
@@ -457,6 +464,43 @@ export class SupabaseTestsService {
 
     const { comments } = await this.seedComment(profiles, news, 'news');
     await this.seedReply(profiles, comments, news);
+  }
+
+  async recordNewsEmails({ slug, emails }: NewsEmails) {
+    const { data: news } = await this.client
+      .from('news')
+      .select('id')
+      .eq('slug', slug)
+      .eq('tenant_id', this.tenantId)
+      .single()
+      .throwOnError();
+
+    for (const [index, events] of emails.entries()) {
+      const resendId = createHash('md5').update(`${this.tenantId}-${slug}-${index}`).digest('hex');
+
+      for (const { status, minute } of events) {
+        const eventAt = new Date(Date.UTC(2026, 0, 1, 9, minute)).toISOString();
+        const isOpen = status === 'opened';
+
+        await this.adminClient
+          .rpc('record_email_event', {
+            p_tenant_id: this.tenantId,
+            p_resend_id: resendId,
+            p_category: 'news',
+            p_profile_id: null,
+            p_source_type: 'news',
+            p_source_id: news.id,
+            p_to_email: null,
+            p_sent_at: new Date(Date.UTC(2026, 0, 1, 9)).toISOString(),
+            p_status: status,
+            p_status_at: eventAt,
+            p_open_count: isOpen ? 1 : 0,
+            p_last_opened_at: isOpen ? eventAt : null,
+            p_bounce_type: status === 'bounced' ? 'Permanent' : null,
+          })
+          .throwOnError();
+      }
+    }
   }
 
   async seedMap(profiles) {

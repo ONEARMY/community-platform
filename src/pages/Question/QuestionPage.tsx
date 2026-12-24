@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react';
-import { Category, ContentStatistics, ImageGallery } from 'oa-components';
+import { Category, ContentStatistics } from 'oa-components';
 import type { Question } from 'oa-shared';
 import { PremiumTier } from 'oa-shared';
 import { useMemo, useState } from 'react';
@@ -17,6 +17,7 @@ import { buildStatisticsLabel, hasAdminRights } from 'src/utils/helpers';
 import { createUsefulStatistic } from 'src/utils/statistics';
 import { Box, Button, Card, Divider, Flex, Heading, Text } from 'theme-ui';
 import { DisplayDate } from '@/components/ui/display-date';
+import { ImageGallery } from '@/components/ui/image-gallery';
 import { LinkifyText } from '@/components/ui/linkify-text';
 import { TagList } from '@/components/ui/tag-list';
 import { UsefulButton } from '@/components/ui/useful-button';
@@ -117,10 +118,7 @@ export const QuestionPage = observer(({ question }: IProps) => {
           </Text>
 
           {question.images && (
-            <ImageGallery
-              images={formatImagesForGallery(question.images) as any}
-              allowPortrait={true}
-            />
+            <ImageGallery images={formatImagesForGallery(question.images)} allowPortrait={true} />
           )}
 
           {question.tags && <TagList tags={question.tags.map((t) => t.name)} />}

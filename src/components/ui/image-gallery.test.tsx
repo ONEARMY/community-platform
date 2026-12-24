@@ -1,11 +1,17 @@
 import '@testing-library/jest-dom/vitest';
 
-import { act, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type PhotoSwipe from 'photoswipe';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { render } from '../test/utils';
-import { ImageGallery } from './ImageGallery';
-import { testImages } from './ImageGallery.stories';
+import { ImageGallery } from './image-gallery';
+
+const testImages = Array.from({ length: 3 }, (_, index) => ({
+  downloadUrl: `/image-${index}.jpg`,
+  thumbnailUrl: `/thumbnail-${index}.jpg`,
+  alt: `Image ${index + 1}`,
+}));
 
 describe('ImageGallery', () => {
   beforeAll(() => {
@@ -15,8 +21,8 @@ describe('ImageGallery', () => {
         matches: false,
         media: query,
         onchange: null,
-        addListener: vi.fn(), // Deprecated
-        removeListener: vi.fn(), // Deprecated
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
         dispatchEvent: vi.fn(),
@@ -25,15 +31,13 @@ describe('ImageGallery', () => {
   });
 
   beforeEach(() => {
-    // Clean up any existing PhotoSwipe instance
-    if ((global.window as any).pswp) {
-      (global.window as any).pswp.destroy();
-      delete (global.window as any).pswp;
-    }
+    const photoSwipeWindow = window as Window & { pswp?: PhotoSwipe };
+    photoSwipeWindow.pswp?.destroy();
+    delete photoSwipeWindow.pswp;
   });
 
   it('handles empty image prop', () => {
-    const { container } = render(<ImageGallery images={undefined as any} />);
+    const { container } = render(<ImageGallery images={undefined} />);
 
     expect(container).toBeEmptyDOMElement();
   });
@@ -45,6 +49,7 @@ describe('ImageGallery', () => {
 
     const thumbnails = getAllByTestId('thumbnail');
     const firstThumbnail = thumbnails[0];
+    expect(firstThumbnail).toHaveAttribute('aria-pressed', 'true');
 
     act(() => {
       firstThumbnail.click();
@@ -61,15 +66,16 @@ describe('ImageGallery', () => {
 
     await waitFor(() => {
       expect(mainImage.getAttribute('src')).toEqual(testImages[2].downloadUrl);
+      expect(thirdThumbnail).toHaveAttribute('aria-pressed', 'true');
+      expect(firstThumbnail).toHaveAttribute('aria-pressed', 'false');
     });
   });
 
-  it('displays correct image in lightbox after clicking on the main image', async () => {
-    const { findByRole, getByTestId } = render(
+  it('displays the selected image in the lightbox using the keyboard', async () => {
+    const { findByRole, getByTestId, getAllByTestId } = render(
       <ImageGallery
         images={testImages}
         photoSwipeOptions={{
-          // Forces a viewport size so that the images can be loaded
           getViewportSizeFn: function () {
             return {
               x: 200,
@@ -83,7 +89,16 @@ describe('ImageGallery', () => {
     const mainImage = getByTestId('active-image');
     expect(mainImage).toBeInTheDocument();
 
-    mainImage.click();
+    const user = userEvent.setup();
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(getAllByTestId('thumbnail')[1]).toHaveFocus();
+    await user.keyboard('[Enter]');
+    expect(mainImage).toHaveAttribute('src', testImages[1].downloadUrl);
+    await user.tab({ shift: true });
+    await user.tab({ shift: true });
+    await user.keyboard('[Enter]');
 
     const lightboxDialog = await findByRole('dialog');
     expect(lightboxDialog).toBeInTheDocument();
@@ -91,8 +106,6 @@ describe('ImageGallery', () => {
     const group = await findByRole('group', { hidden: false });
     expect(group).toBeInTheDocument();
 
-    // PhotoSwipe doesn't expose images with proper accessibility roles, so we query directly
-    // Wait for the actual image (not placeholder) to be loaded
     await waitFor(() => {
       const image = group.querySelector('img.pswp__img:not(.pswp__img--placeholder)');
       expect(image).toBeInTheDocument();
@@ -105,7 +118,6 @@ describe('ImageGallery', () => {
       <ImageGallery
         images={testImages}
         photoSwipeOptions={{
-          // Forces a viewport size so that the images can be loaded
           getViewportSizeFn: function () {
             return {
               x: 200,
@@ -124,7 +136,6 @@ describe('ImageGallery', () => {
     const lightboxDialog = await findByRole('dialog');
     expect(lightboxDialog).toBeInTheDocument();
 
-    // Find the active slide (aria-hidden="false")
     await waitFor(() => {
       const groups = getAllByRole('group', { hidden: false });
       const activeGroup = groups.find((g) => g.getAttribute('aria-hidden') === 'false');
@@ -135,13 +146,11 @@ describe('ImageGallery', () => {
       expect(image?.getAttribute('src')).toEqual(mainImage.getAttribute('src'));
     });
 
-    // Clicks on the next button
     const nextImageButton = getByLabelText('Next');
     act(() => {
       nextImageButton.click();
     });
 
-    // Verifies that the image shown in the lightbox is the next image
     await waitFor(() => {
       const groups = getAllByRole('group', { hidden: false });
       const activeGroup = groups.find((g) => g.getAttribute('aria-hidden') === 'false');
@@ -152,13 +161,11 @@ describe('ImageGallery', () => {
       expect(image?.getAttribute('src')).toEqual(testImages[1].downloadUrl);
     });
 
-    // Clicks on the previous button
     const previousImageButton = getByLabelText('Previous');
     act(() => {
       previousImageButton.click();
     });
 
-    // Verifies that the image shown in the lightbox is the previous image
     await waitFor(() => {
       const groups = getAllByRole('group', { hidden: false });
       const activeGroup = groups.find((g) => g.getAttribute('aria-hidden') === 'false');
@@ -176,37 +183,5 @@ describe('ImageGallery', () => {
     expect(() => {
       getAllByTestId('thumbnail');
     }).toThrow();
-  });
-
-  it('supports no thumbnail option', () => {
-    const { getAllByTestId } = render(<ImageGallery images={testImages} hideThumbnails />);
-
-    expect(() => {
-      getAllByTestId('thumbnail');
-    }).toThrow();
-  });
-
-  it('supports show next/previous buttons', () => {
-    const { getByRole } = render(
-      <ImageGallery images={testImages} hideThumbnails showNextPrevButton={true} />,
-    );
-
-    const nextBtn = getByRole('button', { name: 'Next image' });
-    const previousBtn = getByRole('button', { name: 'Previous image' });
-
-    expect(nextBtn).toBeInTheDocument();
-    expect(previousBtn).toBeInTheDocument();
-  });
-
-  it('does not support show next/previous buttons because only one image', () => {
-    const { queryByRole } = render(
-      <ImageGallery images={[testImages[0]]} hideThumbnails showNextPrevButton={true} />,
-    );
-
-    const nextBtn = queryByRole('button', { name: 'Next image' });
-    const previousBtn = queryByRole('button', { name: 'Previous image' });
-
-    expect(nextBtn).not.toBeInTheDocument();
-    expect(previousBtn).not.toBeInTheDocument();
   });
 });

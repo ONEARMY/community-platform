@@ -5,7 +5,10 @@ import type { AudienceSummary, CasualDetails } from 'oa-shared';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import {
+  activeDetails,
   casualDetails,
+  coreDetails,
+  membersDetails,
   summaryEverythingOn,
   summaryNoMembers,
   summarySingleProfileType,
@@ -171,16 +174,16 @@ describe('AudiencePage', () => {
     renderPage(summaryEverythingOn, casualDetails);
 
     expect(
-      screen.queryByRole('heading', { name: audienceLabels.casual.whoHeading }),
+      screen.queryByRole('heading', { name: audienceLabels.whoHeading }),
     ).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: /Casual community/ }));
 
     expect(
-      screen.getByRole('heading', { name: audienceLabels.casual.whoHeading }),
+      screen.getByRole('heading', { name: audienceLabels.whoHeading }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: audienceLabels.casual.messagesHeading }),
+      screen.getByRole('heading', { name: audienceLabels.messagesHeading }),
     ).toBeInTheDocument();
   });
 
@@ -192,7 +195,7 @@ describe('AudiencePage', () => {
 
     expect(screen.getByText(audienceLabels.rule(4, 4))).toBeInTheDocument();
     expect(
-      screen.queryByRole('heading', { name: audienceLabels.casual.whoHeading }),
+      screen.queryByRole('heading', { name: audienceLabels.whoHeading }),
     ).not.toBeInTheDocument();
   });
 
@@ -203,11 +206,39 @@ describe('AudiencePage', () => {
     await user.click(screen.getByRole('tab', { name: /Casual community/ }));
 
     expect(
-      screen.getByRole('heading', { name: audienceLabels.casual.whoHeading }),
+      screen.getByRole('heading', { name: audienceLabels.whoHeading }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole('heading', { name: audienceLabels.casual.messagesHeading }),
+      screen.queryByRole('heading', { name: audienceLabels.messagesHeading }),
     ).not.toBeInTheDocument();
+  });
+
+  it('shows the details of each segment when it is chosen', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <AudiencePage
+          summary={summaryEverythingOn}
+          activeDetails={activeDetails}
+          coreDetails={coreDetails}
+          membersDetails={membersDetails}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole('heading', { name: audienceLabels.active.aboutProfileTypes.heading }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Members/ }));
+    expect(
+      screen.getByRole('heading', { name: audienceLabels.members.aboutHeading }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Core team/ }));
+    expect(
+      screen.getByRole('heading', { name: audienceLabels.core.aboutHeading }),
+    ).toBeInTheDocument();
   });
 
   it('explains what counts as active', () => {

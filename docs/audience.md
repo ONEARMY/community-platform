@@ -52,6 +52,10 @@ If you add an API route where a user does something, call `updateUserActivity()`
 
 - `get_audience_segments()`: one row per profile on the current community, with its segment. Admins only.
 - `get_audience_summary()`: counts per segment, and the total.
+- `get_audience_details()`: the figures inside one segment. Each segment has its own function, such as `get_audience_active_details()`. Admins only. All counts cover the last 90 days unless the page says otherwise.
+  - **Active community**: contributors created a question, project, research, research update or remake, or commented. Drafts and deleted content don't count. Quiet spaces have a profile type other than `member` and weren't active. An account with no profile type counts as `member`.
+  - **Members**: someone with more than one subscription counts once, and an active one wins over a paused one. If a subscription has no tier, the tier badge they hold is used. Time without a username runs from the first payment, or from when the profile was created if no payment is saved.
+  - **Core team**: longest inactive first. More than 90 days, or never active, is highlighted.
 - Membership status comes from `stripe_subscriptions`, with one row per membership. It isn't taken from badges, because paused members lose their tier badge.
   - `StripeAdminService.syncSubscription()` reads the current state from Stripe and saves it. It skips subscriptions that aren't memberships and have no row yet, such as abandoned checkouts. `api.stripe.webhook.ts` calls it when a subscription changes or a payment succeeds. `api.stripe.create-account.ts` and `api.stripe.link-account.ts` call it for people who paid before they had an account.
   - `status` is Stripe's own status. `active` (until `cancel_at`, if set) and `paused` count as Members. `past_due` is saved but doesn't count, because the payment failed.

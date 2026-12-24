@@ -42,7 +42,7 @@ describe('CasualPanel', () => {
   it('shows messages when messaging is on', () => {
     render(<CasualPanel details={casualDetails} hasMessaging />);
 
-    expect(screen.getByRole('heading', { name: labels.messagesHeading })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: audienceLabels.messagesHeading })).toBeInTheDocument();
     expect(screen.getByText(labels.sentMessage.title).parentElement).toHaveTextContent('0');
     expect(screen.getByText(labels.receivedMessage.title).parentElement).toHaveTextContent('286');
   });
@@ -50,7 +50,7 @@ describe('CasualPanel', () => {
   it('hides messages when messaging is off', () => {
     render(<CasualPanel details={casualDetails} hasMessaging={false} />);
 
-    expect(screen.queryByRole('heading', { name: labels.messagesHeading })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: audienceLabels.messagesHeading })).not.toBeInTheDocument();
     expect(screen.queryByText(labels.sentMessage.title)).not.toBeInTheDocument();
     expect(screen.queryByText(labels.receivedMessage.title)).not.toBeInTheDocument();
   });
@@ -86,7 +86,7 @@ describe('CasualPanel', () => {
       />,
     );
 
-    expect(screen.getByRole('heading', { name: labels.whoHeading })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: audienceLabels.whoHeading })).toBeInTheDocument();
     expect(within(getList(labels.yearJoinedHeading)).queryAllByRole('listitem')).toHaveLength(0);
   });
 });

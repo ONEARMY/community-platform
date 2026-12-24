@@ -80,6 +80,27 @@ describe('createPreviewImage', () => {
     expect(await pixelAt(image, 600, 315)).toEqual([1, 0, 0]);
   });
 
+  it('shows only the chosen crop', async () => {
+    const twoColours = await sharp({
+      create: { width: 200, height: 200, channels: 3, background: '#ff0000' },
+    })
+      .composite([
+        {
+          input: { create: { width: 200, height: 105, channels: 3, background: '#00ff00' } },
+          top: 95,
+          left: 0,
+        },
+      ])
+      .png()
+      .toBuffer();
+
+    const crop = { x: 0, y: 0.475, width: 1, height: 0.525 };
+    const image = await createPreviewImage(twoColours, 'cover', crop);
+
+    expect(await pixelAt(image, 600, 20)).toEqual([0, 1, 0]);
+    expect(await pixelAt(image, 600, 600)).toEqual([0, 1, 0]);
+  });
+
   it('fills the picture with a photo', async () => {
     const image = await createPreviewImage(logo, 'cover');
 

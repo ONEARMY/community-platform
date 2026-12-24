@@ -181,6 +181,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       growPhotos: toGrowPhotos(body.growPhotos),
       shareMessage: toText(body.shareMessage),
       socialSiteDescription: toText(body.socialSiteDescription),
+      socialSiteTitle: toText(body.socialSiteTitle),
+      socialSiteImage: toUrl(body.socialSiteImage, 'socialSiteImage'),
       welcomeEmailFromName: toText(body.welcomeEmailFromName),
       welcomeEmailSubject,
       welcomeEmailContent,

@@ -12,7 +12,7 @@ const storage = 'https://db.supabase.co/storage/v1';
 
 const site = {
   siteName: 'Precious Plastic',
-  siteUrl: 'https://community.example.com',
+  origin: 'https://community.example.com',
   siteDescription: 'The site description',
   siteImage: `${storage}/object/public/precious-plastic/logo.svg`,
   growPhoto: `${storage}/object/public/precious-plastic/settings/grow/first%20photo.webp`,
@@ -42,6 +42,8 @@ const tagsFor = (
   { pathname = '/library/shredder', ...overrides }: Partial<typeof site> & {
     pathname?: string;
     socialSiteDescription?: string;
+    socialSiteTitle?: string;
+    socialSiteImage?: string;
   } = {},
 ) => {
   const siteData = { ...site, ...overrides };
@@ -101,6 +103,26 @@ describe('pageMeta', () => {
       'og:image': growPhotoPreview,
       'twitter:card': 'summary_large_image',
     });
+  });
+
+  it('uses the link preview title on the homepage only', () => {
+    const settings = { socialSiteTitle: 'Join the community' };
+
+    expect(tagsFor({ title: 'News' }, { ...settings, pathname: '/news' })).toMatchObject({
+      title: 'News - Precious Plastic',
+      'og:title': 'Join the community',
+      'twitter:title': 'Join the community',
+      'og:site_name': 'Precious Plastic',
+    });
+    expect(tagsFor({ title: 'Shredder' }, settings)['og:title']).toBe('Shredder');
+  });
+
+  it('uses the link preview picture before the first grow photo', () => {
+    const socialSiteImage = `${storage}/object/public/precious-plastic/settings/link-previews/a.webp?crop=0,0.1,1,0.5`;
+
+    expect(tagsFor({ title: 'Shredder' }, { socialSiteImage })['og:image']).toBe(
+      'https://community.example.com/api/preview-image/settings/link-previews/a.webp?crop=0,0.1,1,0.5',
+    );
   });
 
   it('uses the academy as the homepage when the site redirects there', () => {

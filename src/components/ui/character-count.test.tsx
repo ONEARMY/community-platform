@@ -16,6 +16,18 @@ describe('CharacterCount', () => {
     expect(getByText('99 / 100')).toHaveClass('text-muted-foreground');
   });
 
+  it('says how long the text should be below the minimum', () => {
+    const { container, rerender } = render(<CharacterCount current={16} max={90} min={30} />);
+
+    expect(container).toHaveTextContent('16 / 90. Use at least 30.');
+    expect(container.firstChild).toHaveClass('font-bold', 'text-warning-foreground');
+
+    rerender(<CharacterCount current={30} max={90} min={30} />);
+
+    expect(container).toHaveTextContent(/^30 \/ 90$/);
+    expect(container.firstChild).toHaveClass('text-muted-foreground');
+  });
+
   it('turns bold and destructive at the maximum', () => {
     const { getByText } = render(<CharacterCount current={100} max={100} />);
 

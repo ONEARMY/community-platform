@@ -1,6 +1,7 @@
 import type { LoaderFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
 import { createPreviewImage, getPublicFileUrl } from 'src/services/previewImageService.server';
+import { parseCrop } from 'src/utils/imageCrop';
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const fileUrl = params['*'] ? getPublicFileUrl(params['*']) : null;
@@ -9,7 +10,9 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     return new Response('Image not found', { status: 404 });
   }
 
-  const fit = new URL(request.url).searchParams.get('fit') === 'contain' ? 'contain' : 'cover';
+  const { searchParams } = new URL(request.url);
+  const fit = searchParams.get('fit') === 'contain' ? 'contain' : 'cover';
+  const crop = parseCrop(searchParams.get('crop'));
 
   try {
     const file = await fetch(fileUrl);
@@ -18,7 +21,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       return new Response('Image not found', { status: 404 });
     }
 
-    const image = await createPreviewImage(new Uint8Array(await file.arrayBuffer()), fit);
+    const image = await createPreviewImage(new Uint8Array(await file.arrayBuffer()), fit, crop);
 
     return new Response(new Uint8Array(image), {
       headers: {

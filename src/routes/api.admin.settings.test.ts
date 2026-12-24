@@ -126,6 +126,32 @@ describe('admin settings', () => {
     );
   });
 
+  it('saves the link preview title and picture', async () => {
+    const { update } = setup();
+
+    const res = await put({
+      socialSiteTitle: ' Join us ',
+      socialSiteImage: 'https://example.com/one.jpg',
+    });
+
+    expect(res.status).toBe(200);
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        socialSiteTitle: 'Join us',
+        socialSiteImage: 'https://example.com/one.jpg',
+      }),
+    );
+  });
+
+  it('rejects a link preview picture that is not a url', async () => {
+    const { update } = setup();
+
+    const res = await put({ socialSiteImage: 'photo.jpg' });
+
+    expect(res.status).toBe(400);
+    expect(update).not.toHaveBeenCalled();
+  });
+
   it.each([
     [' People sharing ideas ', 'People sharing ideas'],
     ['', null],

@@ -16,6 +16,8 @@ export interface AdminSettingsFormData {
   growPhotos?: string[];
   shareMessage?: string;
   socialSiteDescription?: string;
+  socialSiteTitle?: string;
+  socialSiteImage?: string;
   welcomeEmailFromName?: string;
   welcomeEmailSubject?: string;
   welcomeEmailContent?: JSONContent | null;

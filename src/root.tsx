@@ -6,12 +6,12 @@ import { useContext, useEffect, useRef } from 'react';
 import type { LinksFunction, LoaderFunctionArgs, MetaFunction } from 'react-router';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLoaderData } from 'react-router';
 import { isProductionEnvironment } from './config/config';
-import { getHomepagePath } from './pages/PageList';
 import { createSupabaseServerClient } from './repository/supabase.server';
 import { TenantSettingsService } from './services/tenantSettingsService.server';
 import { ClientStyleContext, ServerStyleContext } from './styles/context';
 import './styles/ui-globals.css';
 import { siteMeta } from './utils/seo.utils';
+import { getSiteMeta } from './utils/siteMeta.server';
 
 interface DocumentProps {
   children: React.ReactNode;
@@ -27,14 +27,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     colorAccent: settings.colorAccent,
     colorAccentHover: settings.colorAccentHover,
     colorSecondary: settings.colorSecondary,
-    siteName: settings.siteName,
-    siteUrl: settings.siteUrl,
-    siteDescription: settings.siteDescription,
-    socialSiteDescription: settings.socialSiteDescription,
-    siteImage: settings.siteImage,
-    growPhoto: settings.growPhotos.at(0),
-    imageBucket: process.env.TENANT_ID,
-    homepagePath: getHomepagePath(settings),
+    ...getSiteMeta(settings, request),
   };
 }
 

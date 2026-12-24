@@ -36,6 +36,8 @@ export class TenantSettings {
   growPhotos: string[];
   shareMessage?: string;
   socialSiteDescription?: string;
+  socialSiteTitle?: string;
+  socialSiteImage?: string;
 
   constructor(obj: Partial<TenantSettings>) {
     Object.assign(this, obj);

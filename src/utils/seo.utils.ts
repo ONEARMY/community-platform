@@ -4,6 +4,7 @@ import {
   PREVIEW_IMAGE_PATH,
   PREVIEW_IMAGE_WIDTH,
 } from 'src/config/previewImage';
+import { formatCrop, getUrlCrop } from './imageCrop';
 
 const FALLBACK_SITE_NAME = 'Community Platform';
 const STORAGE_FILE_URL =
@@ -36,11 +37,13 @@ export const mergeMeta = <T>(leafMetaFn: MetaFunction<T>): MetaFunction<T> => {
   };
 };
 
-interface SiteMeta {
+export interface SiteMeta {
   siteName?: string;
-  siteUrl?: string;
+  origin?: string;
   siteDescription?: string;
   socialSiteDescription?: string;
+  socialSiteTitle?: string;
+  socialSiteImage?: string;
   siteImage?: string;
   growPhoto?: string;
   imageBucket?: string;
@@ -57,16 +60,17 @@ interface PageMeta {
 
 const removeTrailingSlashes = (value: string) => value.replace(/\/+$/, '');
 
-const previewImageUrl = (site: SiteMeta, imageUrl?: string, fit?: 'contain') => {
-  const [, bucket, path] = imageUrl?.match(STORAGE_FILE_URL) ?? [];
+const previewImageUrl = (site: SiteMeta, imageUrl = '', fit?: 'contain') => {
+  const [, bucket, path] = imageUrl.match(STORAGE_FILE_URL) ?? [];
 
-  if (!site.siteUrl || !path || bucket !== site.imageBucket) {
+  if (!site.origin || !path || bucket !== site.imageBucket) {
     return undefined;
   }
 
-  const query = fit ? `?fit=${fit}` : '';
+  const crop = getUrlCrop(imageUrl);
+  const query = crop ? `?crop=${formatCrop(crop)}` : fit ? `?fit=${fit}` : '';
 
-  return `${removeTrailingSlashes(site.siteUrl)}${PREVIEW_IMAGE_PATH}/${path}${query}`;
+  return `${site.origin}${PREVIEW_IMAGE_PATH}/${path}${query}`;
 };
 
 const titleTags = (title: string, previewTitle: string): MetaDescriptor[] => [
@@ -104,10 +108,14 @@ const imageTags = (imageUrl: string | undefined, alt: string): MetaDescriptor[] 
       ]
     : [];
 
+export const sitePreviewImageUrl = (site: SiteMeta) =>
+  previewImageUrl(site, site.socialSiteImage) ??
+  previewImageUrl(site, site.growPhoto) ??
+  previewImageUrl(site, site.siteImage, 'contain');
+
 export const siteMeta = (site: SiteMeta = {}, pathname: string): MetaDescriptor[] => {
   const siteName = site.siteName || FALLBACK_SITE_NAME;
-  const imageUrl =
-    previewImageUrl(site, site.growPhoto) ?? previewImageUrl(site, site.siteImage, 'contain');
+  const imageUrl = sitePreviewImageUrl(site);
 
   const tags = [
     ...titleTags(siteName, siteName),
@@ -121,10 +129,10 @@ export const siteMeta = (site: SiteMeta = {}, pathname: string): MetaDescriptor[
     tags.push({ name: 'twitter:card', content: 'summary' });
   }
 
-  if (site.siteUrl) {
+  if (site.origin) {
     tags.push({
       property: 'og:url',
-      content: `${removeTrailingSlashes(site.siteUrl)}${removeTrailingSlashes(pathname)}`,
+      content: `${site.origin}${removeTrailingSlashes(pathname)}`,
     });
   }
 
@@ -147,7 +155,7 @@ export const pageMeta = <T>(getPage: (arg: MetaArgs<T>) => PageMeta | null): Met
     const tags = [
       ...titleTags(
         [title, section, siteName].filter(Boolean).join(' - '),
-        isHomepage ? siteName : title,
+        isHomepage ? site.socialSiteTitle || siteName : title,
       ),
       ...descriptionTags(description),
       ...imageTags(previewImageUrl(site, imageUrl), title),

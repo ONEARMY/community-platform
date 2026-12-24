@@ -126,10 +126,10 @@ Every screen has a line under its title that says what it's for. Hover over a mo
 | --- | --- |
 | **Colour theme** (`/admin/settings/theme`) | The site's primary, accent and secondary colours. |
 | **Banner** (`/admin/banners`) | A message across the top of every page, with an optional link. |
-| **Link previews** (`/admin/settings/link-previews`) | The description people see under a shared link, on pages without their own. |
+| **Link previews** (`/admin/settings/link-previews`) | The title, picture and description people see when a link is shared. The title is for the community link. Pages with their own picture or description use those. |
 | **News CTA** (`/admin/settings/news-cta`) | The box shown to non-members on members-only news: title, body, image and a "How does it work?" link. |
 | **Welcome email** (`/admin/settings/welcome-email`) | The email new paying members get. Use `{name}` for their name. "Send test email to me" sends it to you. See [Email](./email.md). |
-| **Grow** (`/admin/settings/grow`) | The grow page (`/grow`), where members invite a friend: its photos and the message on its share card. The first photo is also the picture in link previews. |
+| **Grow** (`/admin/settings/grow`) | The grow page (`/grow`), where members invite a friend: its photos and the message on its share card. Link previews use the first photo, unless they have their own picture. |
 
 Settings are cached for up to an hour per server in production. Saving from an admin screen clears the cache on the server you're using, so another server may show the old value for a while.
 

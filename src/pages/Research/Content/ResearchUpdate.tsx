@@ -163,6 +163,7 @@ const ResearchUpdate = (props: IProps) => {
             <Flex className="file-container" sx={{ flexDirection: 'column', px: 4, mt: 3 }}>
               <DownloadWrapper
                 contentType="research"
+                author={research.author}
                 fileDownloadCount={update.fileDownloadCount}
                 fileLink={
                   update.hasFileLink

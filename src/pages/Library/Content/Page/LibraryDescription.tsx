@@ -145,7 +145,7 @@ export const LibraryDescription = ({
             <TagList tags={item.tags.map((t) => t.name)} />
             <DownloadWrapper
               contentType="projects"
-              authorProfileId={item.author?.id}
+              author={item.author}
               fileDownloadCount={item.fileDownloadCount}
               fileLink={item.hasFileLink ? `/api/documents/project/${item.id}/link` : undefined}
               files={item.files?.map((x) => ({

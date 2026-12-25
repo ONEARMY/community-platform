@@ -1,52 +1,44 @@
-import { DonationRequestModal } from 'oa-components';
-import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { DonationRequestModal } from '@/components/ui/donation-request-modal';
+import { useDonationSettings } from './useDonationSettings';
 
 type DonationRequestModalContainerProps = {
   isOpen: boolean;
   onDidDismiss: () => void;
   profileId?: number;
-  children?: ReactNode | ReactNode[];
 };
 
-type DonationSettings = {
-  spaceName: string;
-  description: string;
-  imageUrl: string;
-  campaignId: string;
-};
-
-export const DonationRequestModalContainer = (props: DonationRequestModalContainerProps) => {
-  const [settings, setSettings] = useState<DonationSettings>();
-  const embedUrl = `https://donorbox.org/embed/${settings?.campaignId}`;
+export const DonationRequestModalContainer = ({
+  isOpen,
+  onDidDismiss,
+  profileId,
+}: DonationRequestModalContainerProps) => {
+  const { settings, donationUrl, loadSettings } = useDonationSettings(profileId);
 
   useEffect(() => {
-    const fetchSettings = async () => {
-      const response = await fetch(`/api/donation-settings/${props.profileId || 'default'}`);
-      const { spaceName, description, imageUrl, campaignId } = await response.json();
-
-      setSettings({ spaceName, description, imageUrl, campaignId });
+    const load = async () => {
+      if (!(await loadSettings())) {
+        onDidDismiss();
+      }
     };
 
-    if (props.isOpen && !settings) {
-      fetchSettings();
+    if (isOpen) {
+      load();
     }
-  }, [props.isOpen, settings]);
+  }, [isOpen]);
+
+  if (!settings || !donationUrl) {
+    return null;
+  }
 
   return (
-    <>
-      {settings?.campaignId && (
-        <DonationRequestModal
-          spaceName={settings.spaceName}
-          description={settings.description}
-          iframeSrc={embedUrl}
-          imageUrl={settings.imageUrl}
-          isOpen={props.isOpen}
-          onDidDismiss={props.onDidDismiss}
-        >
-          {props.children}
-        </DonationRequestModal>
-      )}
-    </>
+    <DonationRequestModal
+      open={isOpen}
+      onOpenChange={(open) => !open && onDidDismiss()}
+      iframeSrc={donationUrl}
+      spaceName={settings.spaceName}
+      description={settings.description}
+      imageUrl={settings.imageUrl}
+    />
   );
 };

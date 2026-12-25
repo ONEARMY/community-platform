@@ -26,6 +26,7 @@ describe('DonationRequestModalContainer', () => {
 
   it('fetches settings and renders modal when isOpen is true', async () => {
     global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
       json: () => Promise.resolve(mockDonationSettings),
     });
 
@@ -40,6 +41,7 @@ describe('DonationRequestModalContainer', () => {
 
   it('fetches settings with profileId when provided', async () => {
     global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
       json: () => Promise.resolve(mockDonationSettings),
     });
 
@@ -52,6 +54,7 @@ describe('DonationRequestModalContainer', () => {
 
   it('does not render modal when campaignId is missing', async () => {
     global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
       json: () => Promise.resolve({ ...mockDonationSettings, campaignId: '' }),
     });
 
@@ -64,26 +67,19 @@ describe('DonationRequestModalContainer', () => {
     expect(screen.queryByTestId('DonationRequest')).toBeNull();
   });
 
-  it('renders children inside the modal', async () => {
-    global.fetch = vi.fn().mockResolvedValue({
-      json: () => Promise.resolve(mockDonationSettings),
-    });
+  it('dismisses when settings fail to load, so opening again retries', async () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 500 });
+    const onDidDismiss = vi.fn();
 
-    render(
-      <DonationRequestModalContainer isOpen={true} onDidDismiss={vi.fn()}>
-        <div data-testid="child-content">Child Content</div>
-      </DonationRequestModalContainer>,
-    );
+    render(<DonationRequestModalContainer isOpen={true} onDidDismiss={onDidDismiss} />);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('DonationRequest')).toBeTruthy();
-    });
-
-    expect(screen.getByTestId('child-content')).toBeTruthy();
+    await waitFor(() => expect(onDidDismiss).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId('DonationRequest')).toBeNull();
   });
 
   it('does not refetch settings if already loaded', async () => {
     global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
       json: () => Promise.resolve(mockDonationSettings),
     });
 
@@ -104,6 +100,7 @@ describe('DonationRequestModalContainer', () => {
 
   it('displays the space name in the modal title', async () => {
     global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
       json: () => Promise.resolve(mockDonationSettings),
     });
 
@@ -116,6 +113,7 @@ describe('DonationRequestModalContainer', () => {
 
   it('displays the description in the modal', async () => {
     global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
       json: () => Promise.resolve(mockDonationSettings),
     });
 
@@ -128,6 +126,7 @@ describe('DonationRequestModalContainer', () => {
 
   it('renders iframe with correct src including campaignId', async () => {
     global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
       json: () => Promise.resolve(mockDonationSettings),
     });
 
@@ -144,6 +143,7 @@ describe('DonationRequestModalContainer', () => {
 
   it('renders image when imageUrl is provided', async () => {
     global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
       json: () => Promise.resolve(mockDonationSettings),
     });
 
@@ -158,6 +158,7 @@ describe('DonationRequestModalContainer', () => {
 
   it('displays generic title when spaceName is empty', async () => {
     global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
       json: () => Promise.resolve({ ...mockDonationSettings, spaceName: '' }),
     });
 

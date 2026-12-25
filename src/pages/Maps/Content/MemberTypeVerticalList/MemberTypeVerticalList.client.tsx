@@ -1,7 +1,7 @@
-import { MemberBadge } from 'oa-components';
 import { useContext } from 'react';
 import { Text } from 'theme-ui';
 import { CardButton } from '@/components/ui/card-button';
+import { MemberBadge } from '@/components/ui/member-badge';
 import { VerticalList } from '@/components/ui/vertical-list.client';
 
 import { MapContext } from '../../MapContext';
@@ -30,7 +30,7 @@ export const MemberTypeList = () => {
             isActive={isSelected}
             className="mx-1 w-26 min-w-26"
           >
-            <MemberBadge size={40} profileType={profileType} />
+            <MemberBadge size="md" profileType={profileType} />
             <Text variant="quiet" sx={{ fontSize: 1 }}>
               {profileType.mapPinName}
             </Text>

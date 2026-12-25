@@ -1,7 +1,11 @@
-import { Button, ButtonIcon, MemberBadge, UserBadge } from 'oa-components';
+import { Button } from 'oa-components';
 import { useContext, useMemo } from 'react';
 import { Checkbox, Flex, Heading, Label, Text } from 'theme-ui';
+import { Button as UiButton } from '@/components/ui/button';
+import CloseIcon from '@/components/ui/icons/close.svg?react';
 import { MapFilterListItem } from '@/components/ui/map-filter-list-item';
+import { MemberBadge } from '@/components/ui/member-badge';
+import { UserBadge } from '@/components/ui/user-badge';
 
 import { MapContext } from './MapContext';
 
@@ -68,12 +72,15 @@ export const MapFilterList = ({ onClose }: MapFilterListProps) => {
           <Text variant="quiet">Zoom out on the map to search the whole world</Text>
         </Flex>
 
-        <ButtonIcon
+        <UiButton
+          variant="ghost"
+          size="icon"
           data-cy="MapFilterList-CloseButton"
-          icon="close"
+          aria-label="Close filters"
           onClick={() => onClose()}
-          sx={{ border: 'none', paddingLeft: 2, paddingRight: 3 }}
-        />
+        >
+          <CloseIcon />
+        </UiButton>
       </Flex>
 
       <Flex
@@ -94,7 +101,7 @@ export const MapFilterList = ({ onClose }: MapFilterListProps) => {
                 onClick={() => mapState.toggleActiveProfileTypeFilter?.(profileType.name)}
                 filterType="profile"
               >
-                <MemberBadge size={30} profileType={profileType} />
+                <MemberBadge profileType={profileType} />
                 <Text variant="quiet" sx={{ fontSize: 1 }}>
                   {profileType.displayName}
                 </Text>

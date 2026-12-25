@@ -136,24 +136,56 @@ function DialogFooter({
   );
 }
 
-function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+const dialogTitleVariants = cva('font-heading font-medium', {
+  variants: {
+    size: {
+      default: 'text-base leading-none',
+      lg: 'text-2xl leading-tight',
+    },
+  },
+  defaultVariants: {
+    size: 'default',
+  },
+});
+
+function DialogTitle({
+  className,
+  size = 'default',
+  ...props
+}: DialogPrimitive.Title.Props & VariantProps<typeof dialogTitleVariants>) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn('font-heading text-base leading-none font-medium', className)}
+      className={cn(dialogTitleVariants({ size, className }))}
       {...props}
     />
   );
 }
 
-function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {
+const dialogDescriptionVariants = cva(
+  '*:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
+  {
+    variants: {
+      size: {
+        default: 'text-sm text-muted-foreground',
+        lg: 'text-base text-foreground',
+      },
+    },
+    defaultVariants: {
+      size: 'default',
+    },
+  },
+);
+
+function DialogDescription({
+  className,
+  size = 'default',
+  ...props
+}: DialogPrimitive.Description.Props & VariantProps<typeof dialogDescriptionVariants>) {
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn(
-        'text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
-        className,
-      )}
+      className={cn(dialogDescriptionVariants({ size, className }))}
       {...props}
     />
   );

@@ -4,10 +4,56 @@ import { describe, expect, it } from 'vitest';
 
 import { ProfileStore } from './profile.store';
 
-import type { BadgeAvailability, Profile, ProfileType } from 'oa-shared';
+import type { BadgeAvailability, DBProfileBadge, Profile, ProfileType } from 'oa-shared';
 
 describe('ProfileStore', () => {
   const { isProfileComplete, getMissingFields } = new ProfileStore();
+  describe('isMember', () => {
+    const badges = [
+      ProfileBadge.fromDB({ id: 1, name: 'member', is_audience: true } as DBProfileBadge),
+      ProfileBadge.fromDB({
+        id: 2,
+        name: 'tier',
+        is_audience: false,
+        grants_badge_id: 1,
+      } as DBProfileBadge),
+      ProfileBadge.fromDB({ id: 3, name: 'event', is_audience: false } as DBProfileBadge),
+    ];
+
+    const isMemberWith = (heldIds: number[], profileBadges: ProfileBadge[] | undefined = badges) => {
+      const store = new ProfileStore();
+      store.profile = { badges: heldIds.map((id) => ({ id })) } as any;
+      store.profileBadges = profileBadges;
+      return store.isMember;
+    };
+
+    it('is undefined until the profile and badges have loaded', () => {
+      const store = new ProfileStore();
+      expect(store.isMember).toBeUndefined();
+
+      store.profile = { badges: [] } as any;
+      expect(store.isMember).toBeUndefined();
+    });
+
+    it('is true when the user holds an audience badge', () => {
+      expect(isMemberWith([1])).toBe(true);
+    });
+
+    it('is true when a held badge grants an audience badge', () => {
+      expect(isMemberWith([2])).toBe(true);
+    });
+
+    it('is undefined when the user holds badges but the badge list is empty', () => {
+      expect(isMemberWith([1], [])).toBeUndefined();
+      expect(isMemberWith([], [])).toBe(false);
+    });
+
+    it('is false when the user only holds other badges', () => {
+      expect(isMemberWith([3])).toBe(false);
+      expect(isMemberWith([])).toBe(false);
+    });
+  });
+
   describe('upgradeBadgeForCurrentUser', () => {
     const createMockBadge = (
       id: number,

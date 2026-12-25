@@ -77,6 +77,8 @@ export class ProfileStore {
       profile: observable,
       profileTypes: observable,
       profileBadges: observable,
+      heldBadgeIds: computed,
+      isMember: computed,
       upgradeBadgeForCurrentUser: computed,
       isComplete: computed,
       missingFields: computed,
@@ -90,16 +92,33 @@ export class ProfileStore {
     });
   }
 
-  get upgradeBadgeForCurrentUser() {
+  get heldBadgeIds() {
     if (!this.profile || !Array.isArray(this.profileBadges)) {
       return undefined;
     }
 
+    return grantsClosure(this.profile.badges?.map((badge) => badge.id) || [], this.profileBadges);
+  }
+
+  get isMember() {
+    const heldIds = this.heldBadgeIds;
+    const hasUnknownBadges = !!heldIds?.size && !this.profileBadges?.length;
+
+    if (!heldIds || hasUnknownBadges) {
+      return undefined;
+    }
+
+    return this.profileBadges?.some((badge) => badge.isAudience && heldIds.has(badge.id));
+  }
+
+  get upgradeBadgeForCurrentUser() {
+    const heldIds = this.heldBadgeIds;
+
+    if (!this.profile || !this.profileBadges || !heldIds) {
+      return undefined;
+    }
+
     const kind = this.profile.type?.isSpace ? 'space' : 'non_space';
-    const heldIds = grantsClosure(
-      this.profile.badges?.map((badge) => badge.id) || [],
-      this.profileBadges,
-    );
 
     return this.profileBadges
       .filter(

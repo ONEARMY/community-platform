@@ -60,6 +60,25 @@ export const Soft: Story = {
   ),
 };
 
+export const LargeText: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger render={<Button />}>Open message</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle size="lg">Thanks for sharing</DialogTitle>
+          <DialogDescription size="lg">
+            Use the large size for a short message with one main action.
+          </DialogDescription>
+        </DialogHeader>
+        <Button type="button" size="lg">
+          View your project
+        </Button>
+      </DialogContent>
+    </Dialog>
+  ),
+};
+
 export const ConfirmDelete: Story = {
   render: () => (
     <Dialog>

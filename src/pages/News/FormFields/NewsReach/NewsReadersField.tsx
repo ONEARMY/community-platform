@@ -19,7 +19,9 @@ export function NewsReadersField({ disabled }: { disabled: boolean }) {
   useEffect(() => {
     const loadBadges = async () => {
       const profileBadges = await ProfileBadgeService.getProfileBadges();
-      setBadges((profileBadges || []).filter((badge) => badge.isAudience !== false));
+      setBadges(
+        (profileBadges || []).filter((badge) => badge.isAudience !== false && !badge.isDisabled),
+      );
     };
 
     loadBadges();

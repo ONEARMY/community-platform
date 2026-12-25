@@ -251,5 +251,3 @@ export class AdminNews {
     });
   }
 }
-
-export type NewsFilter = 'Members' | 'Public' | '';

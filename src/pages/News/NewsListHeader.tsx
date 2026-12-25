@@ -1,4 +1,4 @@
-import { NewsFilter, UserRole } from 'oa-shared';
+import { UserRole } from 'oa-shared';
 import { Link } from 'react-router';
 import { Tooltip, TooltipContent, TooltipTrigger } from 'src/components/ui/tooltip';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
@@ -11,7 +11,7 @@ interface IProps {
   draftCount: number;
   handleShowDrafts: () => void;
   showDrafts: boolean;
-  filter: (f: NewsFilter) => void;
+  filter: (f: string) => void;
 }
 
 export const NewsListHeader = (props: IProps) => {
@@ -52,7 +52,8 @@ export const NewsListHeader = (props: IProps) => {
         {profile ? (
           <ToggleGroup
             onValueChange={(e) => {
-              filter(e.at(0));
+              const a = e.at(0);
+              filter(a || '');
             }}
           >
             <ToggleGroupItem value="Members">Members</ToggleGroupItem>

@@ -1,5 +1,5 @@
 import { Pagination } from 'oa-components';
-import type { News, NewsFilter } from 'oa-shared';
+import type { News } from 'oa-shared';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { logger } from 'src/logger';
@@ -21,7 +21,7 @@ export const NewsListing = () => {
     getDrafts: newsContentService.getDrafts,
   });
   const [total, setTotal] = useState<number>(0);
-  const [newsFilter, setNewsFilter] = useState<NewsFilter>('');
+  const [newsFilter, setNewsFilter] = useState<string>('');
 
   const [searchParams, setSearchParams] = useSearchParams();
   const q = searchParams.get('q') || '';

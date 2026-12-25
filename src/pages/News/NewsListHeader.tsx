@@ -72,7 +72,7 @@ export const NewsListHeader = (props: IProps) => {
                 aria-label="member only news items"
                 className="inline-flex items-center text-xs text-foreground sm:text-sm"
               >
-                <ToggleGroupItem variant="outline" value="Members">
+                <ToggleGroupItem variant="outline" value="Members" disabled>
                   Members
                 </ToggleGroupItem>
               </TooltipTrigger>
@@ -85,7 +85,7 @@ export const NewsListHeader = (props: IProps) => {
                 </Flex>
               </TooltipContent>
             </Tooltip>
-            <ToggleGroupItem variant="outline" value="Public">
+            <ToggleGroupItem variant="outline" value="Public" disabled>
               Public
             </ToggleGroupItem>
           </ToggleGroup>

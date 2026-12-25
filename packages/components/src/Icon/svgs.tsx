@@ -7,7 +7,6 @@ import chevronLeftSVG from '../../assets/icons/chevron-left.svg';
 import chevronRightSVG from '../../assets/icons/chevron-right.svg';
 import chevronUpSVG from '../../assets/icons/chevron-up.svg';
 import collaboratorSVG from '../../assets/icons/collaborator.svg';
-import commentOutlineSVG from '../../assets/icons/comment-outline.svg';
 import contactSVG from '../../assets/icons/contact.svg';
 import copyLinkSVG from '../../assets/icons/copy-link.svg';
 import closeSVG from '../../assets/icons/cross-close.svg';
@@ -36,7 +35,6 @@ import researchSVG from '../../assets/icons/icon-research.svg';
 import searchSVG from '../../assets/icons/icon-search.svg';
 import socialMediaSVG from '../../assets/icons/icon-social-media.svg';
 import starActiveSVG from '../../assets/icons/icon-star-active.svg';
-import starSVG from '../../assets/icons/icon-star-default.svg';
 import updateSVG from '../../assets/icons/icon-update.svg';
 import usefulSVG from '../../assets/icons/icon-useful.svg';
 import verifiedSVG from '../../assets/icons/icon-verified-badge.svg';
@@ -98,7 +96,6 @@ export const iconMap = {
   close: <ImageIcon src={closeSVG} data-cy="close" />,
   crossCloseModal: <ImageIcon src={crossCloseModalSVG} data-cy="close-modal" />,
   comment: <ImageIcon src={commentSVG} />,
-  commentOutline: <ImageIcon src={commentOutlineSVG} />,
   contact: <ImageIcon src={contactSVG} />,
   copyLink: <ImageIcon src={copyLinkSVG} />,
   declined: <ImageIcon src={declinedSVG} />,
@@ -137,7 +134,6 @@ export const iconMap = {
   show: <ImageIcon src={eyeSVG} />,
   sliders: <ImageIcon src={slidersSVG} />,
   socialMedia: <ImageIcon src={socialMediaSVG} />,
-  star: <ImageIcon src={starSVG} />,
   starActive: <ImageIcon src={starActiveSVG} />,
   step: <ImageIcon src={stepSVG} />,
   supporter: <SupporterIcon />,

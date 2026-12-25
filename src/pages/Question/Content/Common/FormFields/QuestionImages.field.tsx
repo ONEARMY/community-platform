@@ -1,4 +1,3 @@
-import { ImageInputV2 } from 'oa-components';
 import type { MediaWithPublicUrl } from 'oa-shared';
 import { commonStyles } from 'oa-themes';
 import { useState } from 'react';
@@ -9,6 +8,7 @@ import { uploadLabels } from 'src/pages/common/FormFields/labels';
 import { fields } from 'src/pages/Question/labels';
 import { storageService } from 'src/services/storageService';
 import { Flex, Spinner, Text } from 'theme-ui';
+import { ImageInput } from '@/components/ui/image-input';
 
 interface IProps {
   contentType: 'questions';
@@ -64,7 +64,7 @@ export const QuestionImagesField = (props: IProps) => {
         {/* Show existing images in order */}
         {images.map((image, index) => (
           <ImageInputFieldWrapper key={`image-upload-${index}`} data-cy={`image-upload-${index}`}>
-            <ImageInputV2
+            <ImageInput
               image={image}
               onFilesChange={(file) => handleImageSelect(file, index)}
               onError={setUploadError}
@@ -78,7 +78,7 @@ export const QuestionImagesField = (props: IProps) => {
             {uploadingIndex === images.length ? (
               <Spinner size={20} sx={{ color: commonStyles.colors.darkGrey }} />
             ) : (
-              <ImageInputV2
+              <ImageInput
                 onFilesChange={(file) => handleImageSelect(file, images.length)}
                 onError={setUploadError}
               />

@@ -1,4 +1,3 @@
-import { ImageInputV2 } from 'oa-components';
 import { DBMedia, MediaWithPublicUrl, ResearchUpdateFormData } from 'oa-shared';
 import { commonStyles } from 'oa-themes';
 import { useState } from 'react';
@@ -8,6 +7,7 @@ import { ImageInputFieldWrapper } from 'src/pages/common/FormFields/ImageInputFi
 import { uploadLabels } from 'src/pages/common/FormFields/labels';
 import { storageService } from 'src/services/storageService';
 import { Flex, Spinner, Text } from 'theme-ui';
+import { ImageInput } from '@/components/ui/image-input';
 
 interface IProps {
   contentId: number;
@@ -64,7 +64,7 @@ export const ResearchImagesField = (props: IProps) => {
       <Flex sx={{ gap: 2, flexWrap: 'wrap' }}>
         {state.values.images?.map((image: MediaWithPublicUrl, i: number) => (
           <ImageInputFieldWrapper key={`image-upload-${i}`} data-cy={`image-upload-${i}`}>
-            <ImageInputV2
+            <ImageInput
               image={image}
               onFilesChange={(file) => {
                 if (!file) {
@@ -81,7 +81,7 @@ export const ResearchImagesField = (props: IProps) => {
             {uploadingIndex === currentImages.length ? (
               <Spinner size={20} sx={{ color: commonStyles.colors.darkGrey }} />
             ) : (
-              <ImageInputV2
+              <ImageInput
                 onFilesChange={(file) => handleImageSelect(file, currentImages.length)}
                 onError={handleImageError}
               />

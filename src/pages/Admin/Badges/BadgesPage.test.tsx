@@ -104,11 +104,12 @@ describe('BadgesPage', () => {
     expect(start.getByText('12')).toBeInTheDocument();
   });
 
-  it('explains why a badge in use cannot be deleted', async () => {
+  it('explains why a badge in use cannot be disabled', async () => {
     renderPage();
 
-    await userEvent.click(screen.getByRole('button', { name: "Can't delete Start" }));
+    await userEvent.click(screen.getByRole('button', { name: "Can't disable Start" }));
 
+    expect(mockToast.info).toHaveBeenCalledWith(expect.stringContaining("can't be disabled"));
     expect(mockToast.info).toHaveBeenCalledWith(expect.stringContaining('held by 12 profiles'));
     expect(mockToast.info).toHaveBeenCalledWith(expect.stringContaining('linked to Stripe'));
   });

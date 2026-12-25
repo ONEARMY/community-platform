@@ -30,7 +30,7 @@ export const BadgeVisibilityField = ({
       }
 
       const selectBadges = badges
-        .filter((badge) => badge.isAudience !== false)
+        .filter((badge) => badge.isAudience !== false && !badge.isDisabled)
         .map((badge) => ({
           value: badge.id.toString(),
           label: badge.displayName,

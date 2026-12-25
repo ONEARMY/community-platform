@@ -126,4 +126,37 @@ describe('admin profile badge by id', () => {
     expect(res.status).toBe(400);
     expect(service.update).not.toHaveBeenCalled();
   });
+
+  it.each([
+    [{ holders: 3 }, 'held by 3 profiles'],
+    [{ articles: 2 }, 'used on 2 news articles'],
+  ])('refuses to disable a badge in use (%o)', async (usage, reason) => {
+    const service = setup([adminBadge(1, usage)]);
+
+    const res = await call('PUT', 1, { ...validBody, isDisabled: true });
+
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe(`This badge can't be disabled: ${reason}`);
+    expect(service.update).not.toHaveBeenCalled();
+  });
+
+  it('disables an unused badge', async () => {
+    const service = setup([adminBadge(1)]);
+
+    const res = await call('PUT', 1, { ...validBody, isDisabled: true });
+
+    expect(res.status).toBe(200);
+    expect(service.update).toHaveBeenCalledWith(1, expect.objectContaining({ isDisabled: true }));
+  });
+
+  it('still updates a badge in use that is already disabled', async () => {
+    const current = adminBadge(1, { holders: 3 });
+    current.badge.isDisabled = true;
+    const service = setup([current]);
+
+    const res = await call('PUT', 1, { ...validBody, isDisabled: true });
+
+    expect(res.status).toBe(200);
+    expect(service.update).toHaveBeenCalled();
+  });
 });

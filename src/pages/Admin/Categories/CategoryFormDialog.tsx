@@ -41,6 +41,7 @@ const emptyForm = { name: '', type: null as ContentType | null, description: '',
 
 export function CategoryFormDialog({ open, category, onOpenChange }: IProps) {
   const [form, setForm] = useState(emptyForm);
+  const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const revalidator = useRevalidator();
@@ -48,6 +49,7 @@ export function CategoryFormDialog({ open, category, onOpenChange }: IProps) {
 
   useEffect(() => {
     if (open) {
+      setSubmitted(false);
       setForm(
         category
           ? {
@@ -62,9 +64,11 @@ export function CategoryFormDialog({ open, category, onOpenChange }: IProps) {
   }, [open, category]);
 
   const isEditing = !!category;
+  const typeMissing = submitted && !form.type;
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    setSubmitted(true);
 
     if (!form.name.trim() || !form.type) {
       return;
@@ -122,7 +126,12 @@ export function CategoryFormDialog({ open, category, onOpenChange }: IProps) {
                 value={form.type}
                 onValueChange={(value) => setForm((f) => ({ ...f, type: value as ContentType }))}
               >
-                <SelectTrigger id="category-type" className="w-full">
+                <SelectTrigger
+                  id="category-type"
+                  className="w-full"
+                  aria-invalid={typeMissing}
+                  aria-describedby={typeMissing ? 'category-type-error' : undefined}
+                >
                   <SelectValue placeholder="Select a type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -133,6 +142,11 @@ export function CategoryFormDialog({ open, category, onOpenChange }: IProps) {
                   ))}
                 </SelectContent>
               </Select>
+              {typeMissing && (
+                <p id="category-type-error" className="text-sm text-destructive">
+                  Choose a type for this category.
+                </p>
+              )}
             </div>
 
             <div className="flex flex-col gap-2">

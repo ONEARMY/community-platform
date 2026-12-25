@@ -3,6 +3,7 @@ import type {
   categoriesScalars,
   map_pinsChildInputs,
   newsScalars,
+  notifications_preferencesScalars,
   profile_badges_relationsScalars,
   profile_badgesScalars,
   profile_typesScalars,
@@ -285,6 +286,31 @@ const seedBadgesRelations = (
 
   return relations;
 };
+
+const EMAIL_CHOICES: Record<string, Partial<notifications_preferencesScalars>> = {
+  jereerickson92: { content_reach: 'all' },
+  aldaplaskett48: { content_reach: 'important' },
+  sampathpini67: { content_reach: 'none' },
+  galenagiugovaz15: { content_reach: 'all', is_unsubscribed: true },
+  cortneybrown81: { content_reach: 'all' },
+  lianabegam24: { content_reach: 'all' },
+  akromstarkova72: { content_reach: 'all' },
+};
+
+const seedNotificationsPreferences = (
+  profiles: profilesScalars[],
+): Partial<notifications_preferencesScalars>[] =>
+  profiles
+    .filter(({ username }) => username! in EMAIL_CHOICES)
+    .map(({ id, username }) => ({
+      tenant_id,
+      user_id: id,
+      comments: true,
+      replies: true,
+      research_updates: true,
+      is_unsubscribed: false,
+      ...EMAIL_CHOICES[username!],
+    }));
 
 const seedCategories = (): categoriesChildInputs => [
   { ..._CATEGORIES_BASE, name: 'Questions', type: 'questions' },
@@ -727,6 +753,7 @@ const main = async () => {
   } = await seed.profile_badges([seedMemberBadge()]);
   const { profile_badges } = await seed.profile_badges(seedBadges(memberBadge.id));
   await seed.profile_badges_relations(seedBadgesRelations(profiles, profile_badges));
+  await seed.notifications_preferences(seedNotificationsPreferences(profiles));
   await seed.stripe_tier_config(seedStripeTierConfig(profile_badges));
 
   await seed.map_pins(seedMapPins(profiles));

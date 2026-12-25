@@ -183,6 +183,41 @@ describe('createNotificationsNews', () => {
   });
 });
 
+describe('news email count', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const everyReach = (firstId: number) => [
+    reader(firstId, null),
+    reader(firstId + 1, 'important'),
+    reader(firstId + 2, 'all'),
+    reader(firstId + 3, 'none'),
+    reader(firstId + 4, 'all', { is_unsubscribed: true }),
+    reader(firstId + 5, 'all', { email: 'reader@test.com' }),
+  ];
+
+  const people = {
+    staff: [reader(1, 'all', { roles: ['admin'] }), ...everyReach(40)],
+    byBadge: [reader(1, 'all'), ...everyReach(10)],
+    anyBadge: [reader(1, 'all'), ...everyReach(10), ...everyReach(20)],
+  };
+
+  it.each([
+    { reach: 'important' as const, badgeIds: [], expected: 10 },
+    { reach: 'all' as const, badgeIds: [], expected: 4 },
+    { reach: 'important' as const, badgeIds: [5], expected: 7 },
+    { reach: 'all' as const, badgeIds: [5], expected: 3 },
+  ])('matches who gets the email ($reach, badges $badgeIds)', async ({ reach, badgeIds, expected }) => {
+    const { service } = setup(people);
+
+    const readers = await service.getNewsReaders(badgeIds);
+    const recipients = service.selectNewsEmailRecipients(readers, reach);
+    await service.createNotificationsNews(news(reach, badgeIds), 'http://localhost');
+
+    expect(recipients).toHaveLength(expected);
+    expect(emailedIds()).toEqual(recipients.map((recipient) => recipient.profile_id));
+  });
+});
+
 describe('createNotificationsNewComment on news', () => {
   beforeEach(() => {
     vi.restoreAllMocks();

@@ -4,6 +4,7 @@ import * as AudienceSegmentDetailsStories from './audience-segment-details.stori
 import * as CommentStories from './comment.stories';
 import * as ContentListItemStories from './content-list-item.stories';
 import * as DestructiveConfirmationStories from './destructive-confirmation.stories';
+import * as EmailGuideStories from './email-guide.stories';
 import * as EngagementFooterStories from './engagement-footer.stories';
 import * as FormDialogStories from './form-dialog.stories';
 import * as FormFieldStories from './form-field.stories';
@@ -36,6 +37,7 @@ Patterns use only components from this library. Where a page still uses a piece 
 - [Sensitive content gate](?path=/docs/patterns-sensitivecontentgate--docs) mirrors the warning before the private messages in admin. Built from Card and Button.
 - [New member checklist](?path=/docs/patterns-newmemberchecklist--docs) mirrors the checklist beside the news list and the Get started entry in the user menu. Built from Card, Collapsible and Button.
 - [Audience segment details](?path=/docs/patterns-audiencesegmentdetails--docs) mirrors the Casual community panel on Users › Audience. Renders the page's own `CasualPanel`.
+- [Email guide](?path=/docs/patterns-emailguide--docs) mirrors the table that explains who gets each news post, in Guides for Admins and in the news editor. Built from Dialog and Button.
 
 Whole pages built from these live in [Layouts](?path=/docs/layouts-introduction--docs).
 
@@ -94,6 +96,10 @@ Whole pages built from these live in [Layouts](?path=/docs/layouts-introduction-
 ## Audience segment details
 
 <Canvas of={AudienceSegmentDetailsStories.Casual} />
+
+## Email guide
+
+<Canvas of={EmailGuideStories.Default} />
 
 ## Adding a pattern
 

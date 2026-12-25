@@ -8,7 +8,7 @@ import type { IContentDoc, IDBContentDoc } from './content';
 import { DBMedia, Image, MediaWithPublicUrl } from './media';
 import {
   ContentReach,
-  contentReachSettings,
+  EmailReach,
   NewsContentReach,
   toNewsContentReach,
 } from './notificationPreferences';
@@ -58,11 +58,6 @@ export class DBNews implements IDBContentDoc {
   static toFormData(news: DBNews, publicHeroImage: Image | null, poll: PollDTO | null) {
     const profileBadges = news.profile_badges?.map((pb) => pb.profile_badges.id.toString()) || null;
 
-    const setting = contentReachSettings.find((option) => option.value === news.content_reach);
-    const contentReachOption: SelectValue | null = setting
-      ? { value: setting.value, label: setting.contentLabel }
-      : null;
-
     return {
       // The new Tiptap-based editor edits `content` (JSON). Rows not yet backfilled
       // (content === null) have no JSON representation to load, so the editor starts
@@ -77,7 +72,7 @@ export class DBNews implements IDBContentDoc {
       profileBadges,
       tags: news.tags ?? undefined,
       title: news.title,
-      contentReach: toNewsContentReach(contentReachOption?.value),
+      contentReach: toNewsContentReach(news.content_reach) ?? (news.is_draft ? null : 'none'),
       poll,
     } satisfies NewsFormData;
   }
@@ -178,7 +173,7 @@ export type NewsFormData = {
   profileBadges: (string | null)[] | null;
   tags?: number[];
   title: string;
-  contentReach: NewsContentReach;
+  contentReach: EmailReach | null;
   poll: PollDTO | null;
 };
 

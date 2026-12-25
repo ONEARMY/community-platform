@@ -12,18 +12,14 @@ export const fields = {
     title: 'Which category fits your news?',
   },
   contentReach: {
-    placeholder: 'Define who gets this post as an email.',
-    title: 'Email reach',
+    title: 'How big is this update?',
   },
   body: {
     placeholder: 'Write your article',
     title: 'Body',
   },
-  profileBadge: {
-    title: 'Limit visibility',
-    description:
-      'Leave empty to be visible for everyone. Others who can get the badge see a preview: the image blurred and the summary.',
-    placeholder: 'Select who can see this post',
+  profileBadges: {
+    title: 'Who can read this post?',
   },
   summary: {
     title: 'Summary',

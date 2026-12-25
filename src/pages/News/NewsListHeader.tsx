@@ -77,9 +77,11 @@ export const NewsListHeader = (props: IProps) => {
                 </ToggleGroupItem>
               </TooltipTrigger>
               <TooltipContent>
-                <Flex sx={{ flexDirection: 'column' }}>
+                <Flex style={{ flexDirection: 'column' }}>
                   <Text>Become a member to access exclusive news</Text>
-                  <Link to="/support?step=form">Learn more</Link>
+                  <Link style={{ textDecorationLine: 'underline' }} to="/support?step=form">
+                    Learn more
+                  </Link>
                 </Flex>
               </TooltipContent>
             </Tooltip>

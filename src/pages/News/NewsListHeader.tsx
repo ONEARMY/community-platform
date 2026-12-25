@@ -56,8 +56,12 @@ export const NewsListHeader = (props: IProps) => {
               filter(a || '');
             }}
           >
-            <ToggleGroupItem value="Members">Members</ToggleGroupItem>
-            <ToggleGroupItem value="Public">Public</ToggleGroupItem>
+            <ToggleGroupItem variant="outline" value="Members">
+              Members
+            </ToggleGroupItem>
+            <ToggleGroupItem variant="outline" value="Public">
+              Public
+            </ToggleGroupItem>
           </ToggleGroup>
         ) : (
           <ToggleGroup>
@@ -68,7 +72,9 @@ export const NewsListHeader = (props: IProps) => {
                 aria-label="members only"
                 className="inline-flex items-center text-xs text-foreground sm:text-sm"
               >
-                <ToggleGroupItem value="Members">Members</ToggleGroupItem>
+                <ToggleGroupItem variant="outline" value="Members">
+                  Members
+                </ToggleGroupItem>
               </TooltipTrigger>
               <TooltipContent>
                 <Flex sx={{ flexDirection: 'column' }}>
@@ -77,7 +83,9 @@ export const NewsListHeader = (props: IProps) => {
                 </Flex>
               </TooltipContent>
             </Tooltip>
-            <ToggleGroupItem value="Public">Public</ToggleGroupItem>
+            <ToggleGroupItem variant="outline" value="Public">
+              Public
+            </ToggleGroupItem>
           </ToggleGroup>
         )}
       </Flex>

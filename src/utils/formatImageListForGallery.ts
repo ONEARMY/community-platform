@@ -1,6 +1,10 @@
 import type { Image } from 'oa-shared';
+import type { ImageGalleryImage } from '@/components/ui/image-gallery';
 
-export const formatImagesForGallery = (imageList: Image[], altPrefix?: string) => {
+export const formatImagesForGallery = (
+  imageList: Image[],
+  altPrefix?: string,
+): ImageGalleryImage[] => {
   if (!imageList) {
     return [];
   }

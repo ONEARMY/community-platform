@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react';
-import { Category, ContentStatistics, useImageLightbox } from 'oa-components';
+import { Category, ContentStatistics } from 'oa-components';
 import { type News, UserRole } from 'oa-shared';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
@@ -13,6 +13,7 @@ import { AspectRatio, Box, Button, Card, Divider, Flex, Heading, Image, Text } f
 import { DisplayDate } from '@/components/ui/display-date';
 import { ProfileBadgeContentLabel } from '@/components/ui/profile-badge-label';
 import { TagList } from '@/components/ui/tag-list';
+import { useImageLightbox } from '@/hooks/use-image-lightbox';
 import { CommentSection } from '../common/Comments/CommentSection';
 import { DraftTag } from '../common/Drafts/DraftTag';
 import { PollDisplay } from '../common/Polls/PollDisplay';

@@ -1,4 +1,4 @@
-import { Button, ImageGallery } from 'oa-components';
+import { Button } from 'oa-components';
 import type { ResearchItem, ResearchUpdate as ResearchUpdateModel } from 'oa-shared';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
@@ -9,6 +9,7 @@ import { contentLabels } from 'src/pages/common/labels';
 import { formatImagesForGallery } from 'src/utils/formatImageListForGallery';
 import { Box, Card, Flex, Heading, Text } from 'theme-ui';
 import { DisplayDate } from '@/components/ui/display-date';
+import { ImageGallery } from '@/components/ui/image-gallery';
 import { LinkifyText } from '@/components/ui/linkify-text';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Username } from '@/components/ui/username';
@@ -154,10 +155,7 @@ const ResearchUpdate = (props: IProps) => {
                 </ClientOnly>
               )}
               {update.images && (
-                <ImageGallery
-                  images={formatImagesForGallery(update.images) as any}
-                  allowPortrait={true}
-                />
+                <ImageGallery images={formatImagesForGallery(update.images)} allowPortrait />
               )}
             </Box>
             <Flex className="file-container" sx={{ flexDirection: 'column', px: 4, mt: 3 }}>

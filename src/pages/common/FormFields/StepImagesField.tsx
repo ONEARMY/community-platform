@@ -1,4 +1,3 @@
-import { ImageInputV2 } from 'oa-components';
 import type { MediaWithPublicUrl } from 'oa-shared';
 import { commonStyles } from 'oa-themes';
 import { useState } from 'react';
@@ -7,6 +6,7 @@ import { uploadLabels } from 'src/pages/common/FormFields/labels';
 import { steps } from 'src/pages/Library/labels';
 import { storageService } from 'src/services/storageService';
 import { Flex, Spinner, Text } from 'theme-ui';
+import { ImageInput } from '@/components/ui/image-input';
 import { FormFieldWrapper } from './FormFieldWrapper';
 import { ImageInputFieldWrapper } from './ImageInputFieldWrapper';
 
@@ -76,7 +76,7 @@ export const StepImagesField = ({
       <Flex sx={{ gap: 2, flexWrap: 'wrap' }}>
         {images?.map((image, i) => (
           <ImageInputFieldWrapper key={`image-${i}`} data-cy={`image-${i}`}>
-            <ImageInputV2
+            <ImageInput
               image={image}
               onFilesChange={(file) => {
                 if (!file) {
@@ -93,7 +93,7 @@ export const StepImagesField = ({
             {isUploading ? (
               <Spinner size={20} sx={{ color: commonStyles.colors.darkGrey }} />
             ) : (
-              <ImageInputV2
+              <ImageInput
                 onFilesChange={(file) => handleImageSelect(file)}
                 onError={setUploadError}
               />

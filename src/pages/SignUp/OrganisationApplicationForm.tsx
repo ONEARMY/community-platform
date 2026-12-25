@@ -1,4 +1,3 @@
-import { MultipleImageInput } from 'oa-components';
 import type { OrganisationApplicationFormData, ProfileType } from 'oa-shared';
 import { useContext, useState } from 'react';
 import { Field, Form } from 'react-final-form';
@@ -26,6 +25,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { MemberBadge } from '@/components/ui/member-badge';
+import { MultipleImageInput } from '@/components/ui/multiple-image-input';
 import { Stepper } from '@/components/ui/stepper';
 
 interface IProps {

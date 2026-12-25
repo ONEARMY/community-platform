@@ -5,13 +5,15 @@ import type {
   DBNews,
   DBProfile,
   DBResearchItem,
+  NewsContentReach,
   ProfileWithEmailAndPreferences,
   ResearchUpdate,
   SubscribableContentTypes,
   SubscribedUser,
 } from 'oa-shared';
-import { DBNotification } from 'oa-shared';
+import { DBNotification, toNewsContentReach } from 'oa-shared';
 import { logger } from 'src/logger';
+import { canReceiveEmail } from 'src/utils/canReceiveEmail';
 import { NewsServiceServer } from './newsService.server';
 import { NotificationEmailServiceServer } from './notificationEmailService.server';
 
@@ -311,37 +313,40 @@ export class NotificationsSupabaseServiceServer {
     return subscribers.filter((_, index) => access[index]?.is_readable);
   }
 
+  async getNewsReaders(badgeIds: number[]) {
+    const [badgeHolders, staffProfiles] = await Promise.all([
+      badgeIds.length > 0 ? this.getProfilesByBadgeIds(badgeIds) : this.getProfilesWithAnyBadge(),
+      this.getStaffProfiles(),
+    ]);
+
+    const readers = [...badgeHolders, ...staffProfiles].filter((p) => p.profile_id != null);
+
+    return Array.from(new Map(readers.map((p) => [p.profile_id, p])).values());
+  }
+
+  selectNewsEmailRecipients(
+    readers: ProfileWithEmailAndPreferences[],
+    contentReach: Exclude<NewsContentReach, null>,
+  ) {
+    return readers.filter(
+      (reader) =>
+        canReceiveEmail(reader) &&
+        (contentReach === 'all' ? reader.content_reach === 'all' : reader.content_reach !== 'none'),
+    );
+  }
+
   async createNotificationsNews(news: DBNews, requestOrigin: string) {
     try {
-      const contentId = news.id;
-
       const dbNotification = new DBNotification({
         action_type: 'newNews',
-        content_id: contentId,
+        content_id: news.id,
         title: news.title,
         triggered_by_id: news.created_by!,
         content_type: 'news',
       });
 
       const badgeIds = news.profile_badges?.map((pb) => pb.profile_badges.id) || [];
-
-      const staffProfiles = await this.getStaffProfiles();
-
-      // Build the pool of badge holders + staff (used for emails and, when badge-restricted, platform notifications)
-      const badgeSubscribers =
-        badgeIds.length > 0
-          ? await this.getProfilesByBadgeIds(badgeIds)
-          : await this.getProfilesWithAnyBadge();
-
-      // Filter out any profiles without valid profile_id
-      const validBadgeSubscribers = badgeSubscribers.filter((p) => p.profile_id != null);
-      const validStaffProfiles = staffProfiles.filter((p) => p.profile_id != null);
-
-      const notifyPool = new Map(validBadgeSubscribers.map((p) => [p.profile_id, p]));
-      for (const staff of validStaffProfiles) {
-        notifyPool.set(staff.profile_id, staff);
-      }
-      const emailSubscribersPool = Array.from(notifyPool.values());
+      const readers = await this.getNewsReaders(badgeIds);
 
       if (badgeIds.length === 0) {
         // No badge restrictions - platform notification goes to all users
@@ -350,44 +355,23 @@ export class NotificationsSupabaseServiceServer {
         // Badge restrictions - platform notification goes to badge holders + staff only
         await this.createNotifications(
           dbNotification,
-          emailSubscribersPool.map((p) => p.profile_id).filter((id) => id != null),
+          readers.map((reader) => reader.profile_id),
         );
       }
 
-      switch (news.content_reach) {
-        case 'important': {
-          const emailSubscribers = emailSubscribersPool.filter(
-            (subscriber) => subscriber.content_reach !== 'none',
-          );
+      const contentReach = toNewsContentReach(news.content_reach);
 
-          await new NotificationEmailServiceServer(this.client).sendInstantNotificationEmails({
-            emailSubscribers,
-            dbNotification,
-            isNews: true,
-            excludeTriggerer: false,
-            requestOrigin,
-          });
-          break;
-        }
-        case 'all': {
-          // Include only the all email people
-          const emailSubscribers = emailSubscribersPool.filter(
-            (subscriber) => subscriber.content_reach === 'all',
-          );
-
-          await new NotificationEmailServiceServer(this.client).sendInstantNotificationEmails({
-            emailSubscribers,
-            dbNotification,
-            isNews: true,
-            excludeTriggerer: false,
-            requestOrigin,
-          });
-          break;
-        }
-        default: {
-          break;
-        }
+      if (!contentReach) {
+        return;
       }
+
+      await new NotificationEmailServiceServer(this.client).sendInstantNotificationEmails({
+        emailSubscribers: this.selectNewsEmailRecipients(readers, contentReach),
+        dbNotification,
+        isNews: true,
+        excludeTriggerer: false,
+        requestOrigin,
+      });
     } catch (error) {
       logger.error(error);
     }

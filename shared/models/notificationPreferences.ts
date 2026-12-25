@@ -8,25 +8,21 @@ export type EmailReach = Exclude<ContentReach, null>;
 
 export const contentReachSettings: {
   value: Exclude<ContentReach, null>;
-  contentLabel: string;
   preferencesLabel: string;
   description: string;
 }[] = [
   {
     value: 'all',
-    contentLabel: 'Send email to a small group of super-fans (All updates)',
     preferencesLabel: 'All updates',
     description: 'Big updates plus the small ones: progress, tests and work in between.',
   },
   {
     value: 'important',
-    contentLabel: 'Send email to the large group (Big updates)',
     preferencesLabel: 'Big updates',
     description: 'Only the highlights: finished results and big news.',
   },
   {
     value: 'none',
-    contentLabel: "Don't send any emails",
     preferencesLabel: 'No emails',
     description: "I'll check the platform when I want updates.",
   },

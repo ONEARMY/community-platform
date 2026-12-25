@@ -136,6 +136,8 @@ Settings are cached for up to an hour per server in production. Saving from an a
 
 Short pages at `/admin/guides` for admins who aren't developers. They're the same for every community and live in the code, in `src/pages/Admin/Guides`. When you change how something works, check whether its guide needs to change too.
 
+**Emails we send** shows the email guide: who gets an email, a notification or a preview for each kind of news post. Anyone writing news can open the same guide from **Who gets what** in the news form, without access to the admin area. Its text is in `shared/models/emailGuide.ts`.
+
 To add a guide, add it to `guides.ts` and write its content in `Guides/content`. The menu, the sidebar and the list of guides pick it up.
 
 ## Adding an admin screen

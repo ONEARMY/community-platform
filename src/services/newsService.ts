@@ -1,5 +1,5 @@
-import type { DBNews, NewsFormData } from 'oa-shared';
-import { DBMedia, News, NewsDTO } from 'oa-shared';
+import type { DBNews, EmailReach, NewsFormData } from 'oa-shared';
+import { DBMedia, News, NewsDTO, toNewsContentReach } from 'oa-shared';
 import { renderNewsBodyHtml } from 'src/utils/renderNewsBodyHtml';
 import { createFormData } from './formDataHelper';
 
@@ -12,7 +12,7 @@ const upsert = async (id: number | null, form: NewsFormData) => {
     isDraft: form.isDraft,
     profileBadges: form.profileBadges?.filter((pb) => pb !== null).map((pb) => Number(pb)) || null,
     tags: form.tags || null,
-    contentReach: form.contentReach,
+    contentReach: toNewsContentReach(form.contentReach),
     poll: form.poll || null,
   });
 
@@ -51,7 +51,23 @@ const deleteNews = async (id: number) => {
   }
 };
 
+const getReachCount = async (badgeIds: string[], reach: EmailReach, signal?: AbortSignal) => {
+  const params = new URLSearchParams([
+    ['contentReach', reach],
+    ...badgeIds.map((id) => ['profileBadges', id]),
+  ]);
+  const response = await fetch(`/api/news/reach-count?${params}`, { signal });
+
+  if (!response.ok) {
+    throw new Error('Error counting readers', { cause: response.status });
+  }
+
+  const { count }: { count: number } = await response.json();
+  return count;
+};
+
 export const newsService = {
   deleteNews,
+  getReachCount,
   upsert,
 };

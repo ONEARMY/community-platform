@@ -12,6 +12,7 @@ import { InstantNotificationEmail } from 'src/.server/templates/instant-notifica
 import { NewsEmail } from 'src/.server/templates/news-email';
 import { notificationEmailDetails } from 'src/.server/templates/notification-email-context';
 import { logger } from 'src/logger';
+import { canReceiveEmail } from 'src/utils/canReceiveEmail';
 import { tokens } from 'src/utils/tokens.server';
 import { NotificationEmailContextServiceServer } from './notificationEmailContextService.server';
 import { NotificationMapperServiceServer } from './notificationMapperService.server';
@@ -54,10 +55,6 @@ export class NotificationEmailServiceServer {
         return false;
       }
 
-      if (result.is_unsubscribed) {
-        return false;
-      }
-
       if (result.replies === false && dbNotification.action_type === 'newReply') {
         return false;
       }
@@ -74,16 +71,7 @@ export class NotificationEmailServiceServer {
         return false;
       }
 
-      if (
-        !result.email ||
-        result.email.endsWith('@example.com') ||
-        result.email.endsWith('@test.com') ||
-        result.email.endsWith('@resend.dev')
-      ) {
-        return false;
-      }
-
-      return true;
+      return canReceiveEmail(result);
     });
   }
 

@@ -52,7 +52,7 @@ export const NewsListHeader = (props: IProps) => {
         {profile ? (
           <ToggleGroup
             onValueChange={(e) => {
-              filter(e.at[0]);
+              filter(e.at(0));
             }}
           >
             <ToggleGroupItem value="Members">Members</ToggleGroupItem>

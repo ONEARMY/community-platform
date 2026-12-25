@@ -28,10 +28,10 @@ export const UserContactForm = observer(({ user }: Props) => {
     });
 
     toast.promise(promise, {
-      loading: 'Sending your message...',
+      loading: 'Sending your message…',
       success: () => {
         form.restart();
-        return contact.successMessage;
+        return "Message sent. We've emailed it to them.";
       },
       error: (error) => `Error: ${error.message}`,
     });

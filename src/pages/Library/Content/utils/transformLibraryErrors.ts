@@ -1,9 +1,4 @@
-import type {
-  IErrorsListSet,
-  ILabels,
-  IStepErrorsList,
-  ITopLevelErrorsList,
-} from 'src/common/Form/types';
+import type { IErrorsListSet, IStepErrorsList, ITopLevelErrorsList } from 'src/common/Form/types';
 import { intro as introLabels, steps as stepsLabels } from '../../labels';
 
 const stepErrors = (stepErrors: IStepErrorsList): IErrorsListSet[] => {
@@ -26,7 +21,7 @@ const introErrors = (errors: ITopLevelErrorsList): IErrorsListSet => {
 
 export const errorSet = (
   errorSet: ITopLevelErrorsList | undefined,
-  labels: ILabels,
+  labels: Record<string, { title: string }>,
 ): IErrorsListSet => {
   const errors = errorSet ? errorSet : {};
   const keys = errors ? Object.keys(errors).filter((key) => labels[key]) : [];

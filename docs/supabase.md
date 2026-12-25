@@ -59,13 +59,20 @@ SUPABASE_SERVICE_ROLE_KEY=<Authentication Key - Secret>
 
 ## Migrations
 
-We use Supabase Declarative Schemas feature.
-Schema changes must be made in the /supabase/schemas folder, following the current pattern (1 sql file per feature).
-After making the schema changes, a migration file needs to be generated, use this command:
-`supabase db diff --file [migration_name]`
+We use Supabase Declarative Schemas. The files in `/supabase/schemas` are the source of truth, and migrations are generated from them. Never write a migration without changing a schema file first.
 
-Then regenerate the TypeScript types in `shared/database.types.ts` from your local database:
-`bun run db:types`
+For every database change:
+
+1. Change the schema file in `/supabase/schemas`. Use one file per feature: add to the feature's file, or create a new one for a new feature.
+2. Generate the migration from the schema files:
+   `supabase db diff --file [migration_name]`
+3. Apply it to your local database:
+   `supabase migration up --local`
+4. Regenerate the TypeScript types in `shared/database.types.ts`:
+   `bun run db:types`
+5. For a new table with a `tenant_id`, add it to the tables Cypress clears in `packages/cypress/cypress.config.ts`.
+
+A pull request that adds or changes a migration must also change a file in `/supabase/schemas`.
 
 ## Running Cypress Tests
 

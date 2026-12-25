@@ -11,12 +11,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from 'src/components/ui/dropdown-menu';
+import { contentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Box, Flex, Image, Text } from 'theme-ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DisplayDate } from '@/components/ui/display-date';
 import { Username } from '@/components/ui/username';
 import { REMAKE_IMAGE_ASPECT_RATIO } from './constants';
+
+const AVATAR_OF = (name: string) => `Avatar of ${name}`;
 
 interface IProps {
   remakes: Remake[];
@@ -172,7 +175,7 @@ export const RemakeViewModal = (props: IProps) => {
           height: ['44px', '56px', '56px'],
         }}
       >
-        Close
+        {contentLabels.close}
       </Button>
       {hasPrevRemake && (
         <Button
@@ -241,7 +244,7 @@ export const RemakeViewModal = (props: IProps) => {
               {remake.author?.photo && (
                 <AvatarImage
                   src={remake.author.photo.publicUrl}
-                  alt={`Avatar of ${remake.author.displayName || 'remake author'}`}
+                  alt={AVATAR_OF(remake.author.displayName || 'remake author')}
                   loading="lazy"
                 />
               )}
@@ -266,7 +269,7 @@ export const RemakeViewModal = (props: IProps) => {
                   }
                 >
                   <EllipsisVerticalIcon aria-hidden="true" className="size-3" />
-                  <span className="sr-only">Show Actions</span>
+                  <span className="sr-only">Show actions</span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent container={dialogContainer} className="min-w-34">
                   <DropdownMenuItem
@@ -275,7 +278,7 @@ export const RemakeViewModal = (props: IProps) => {
                     onClick={() => onEdit(remake)}
                   >
                     <Icon aria-hidden="true" glyph="edit" size={18} />
-                    Edit
+                    {contentLabels.edit}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     size="default"
@@ -283,7 +286,7 @@ export const RemakeViewModal = (props: IProps) => {
                     onClick={() => onDelete(remake)}
                   >
                     <Icon aria-hidden="true" glyph="delete" size={18} />
-                    Delete
+                    {contentLabels.delete}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

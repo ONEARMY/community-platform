@@ -1,5 +1,7 @@
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { type FormEvent, useState } from 'react';
+import Lock from 'src/components/ui/icons/lock.svg?react';
+import { supporterFormLabels } from 'src/pages/Supporter/labels';
 import { Box, Flex, Link, Text } from 'theme-ui';
 import { SupporterCard } from './SupporterCard';
 import { useSupporterContext } from './SupporterContext';
@@ -65,7 +67,7 @@ const CheckoutForm = () => {
     });
 
     if (error) {
-      setErrorMessage(error.message || 'An unexpected error occurred.');
+      setErrorMessage(error.message || 'Something went wrong. Try again.');
       setIsSubmitting(false);
     } else {
       onPaymentSuccess();
@@ -97,12 +99,12 @@ const CheckoutForm = () => {
         >
           <SupporterCTA type="submit" disabled={disabled} color={tierColor}>
             {isSubmitting
-              ? 'Processing...'
-              : `Pay ${formatPrice(selectedAmount, currency)}/${label}  →`}
+              ? supporterFormLabels.processing
+              : `${`Pay ${formatPrice(selectedAmount, currency)}/${label}`}  →`}
           </SupporterCTA>
 
           <Text sx={{ fontSize: '12px', lineHeight: 1.4, color: 'darkGrey', textAlign: 'center' }}>
-            Read our Membership terms{' '}
+            Read our membership terms{' '}
             <Link
               href="/membership-terms"
               target="_blank"
@@ -157,7 +159,7 @@ export const CheckoutView = () => {
 
       <SupporterCard
         siteImage={siteImage}
-        heading={siteName ? `${siteName} Membership` : 'Checkout'}
+        heading={siteName ? supporterFormLabels.membership(siteName) : 'Checkout'}
       >
         <Elements
           stripe={stripeInstance}
@@ -193,6 +195,30 @@ export const CheckoutView = () => {
           <CheckoutForm />
         </Elements>
       </SupporterCard>
+
+      <Flex
+        data-cy="payment-security"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '8px',
+          mt: 3,
+          color: 'black',
+        }}
+      >
+        <Lock width={22} height={22} aria-hidden="true" style={{ flexShrink: 0 }} />
+        <Text sx={{ fontSize: '14px', lineHeight: 1.4 }}>
+          {supporterFormLabels.paymentSecurity}{' '}
+          <Link
+            href="https://stripe.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            sx={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '3px' }}
+          >
+            {supporterFormLabels.paymentProvider}
+          </Link>
+        </Text>
+      </Flex>
     </Flex>
   );
 };

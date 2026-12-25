@@ -1,17 +1,36 @@
 export {};
 
-type AdminAction = 'Edit' | 'Delete' | 'Disable' | 'Enable';
+type AdminAction = 'Edit' | 'Delete' | 'Disable' | 'Enable' | 'Moderate';
 
 declare global {
   namespace Cypress {
     interface Chainable {
       adminAction(action: AdminAction, name: string): Chainable<void>;
-      expectActionBlocked(name: string, reason: string): Chainable<void>;
+      adminRowAction(action: AdminAction, rowText: string): Chainable<void>;
+      expectRowActionsDisabled(rowText: string): Chainable<void>;
+      expectModerationStatus(rowText: string, status: string): Chainable<void>;
+      expectTableRows(count: number): Chainable<void>;
+      expectStat(label: string, value: number): Chainable<void>;
+      expectSegment(name: string, count: number): Chainable<void>;
+      selectSegment(name: string): Chainable<void>;
+      selectMessage(message: string): Chainable<void>;
+      expectSelectedMessage(message: string): Chainable<void>;
+      expectDeleteBlocked(name: string, reason: string): Chainable<void>;
       confirmDialog(): Chainable<void>;
       closeDialog(): Chainable<void>;
       saveDialog(): Chainable<void>;
       expectFormError(error: string): Chainable<void>;
       expectFieldError(field: string): Chainable<void>;
+      selectOption(label: string, option: string): Chainable<void>;
+      selectDialogOption(label: string, option: string): Chainable<void>;
+      typeInDialog(label: string, text: string): Chainable<void>;
+      typeInField(label: string, text: string): Chainable<void>;
+      fieldValue(label: string): Chainable<string>;
+      expectFieldValue(label: string, value: string): Chainable<void>;
+      typeInRichText(text: string): Chainable<void>;
+      expectRichText(text: string): Chainable<void>;
+      saveForm(): Chainable<void>;
+      uploadPickerImage(file: string): Chainable<void>;
     }
   }
 }
@@ -22,7 +41,18 @@ const DIALOG = '[data-slot=dialog-content]';
 const DIALOG_FOOTER_BUTTONS = `${DIALOG} [data-slot=dialog-footer] button`;
 const DIALOG_SUBMIT_BUTTON = `${DIALOG} button[type=submit]`;
 const DIALOG_LABELS = `${DIALOG} label`;
+const DIALOG_FIELDS = `${DIALOG} :is(input, textarea, select)`;
+const DIALOG_FILE_INPUT = `${DIALOG} input[type=file]`;
+const CONFIRM_MODAL_BUTTONS = '[data-slot=confirm-modal] button';
+const SELECT_OPTIONS = '[data-slot=select-item]';
 const TOAST_MESSAGE = '[data-cy=toast-message]';
+const MODERATION_BADGE = '[data-slot=badge]';
+const TABLE_ROWS = '[data-slot=table-body] [data-slot=table-row]';
+const PAGE_SUBMIT_BUTTON = 'form button[type=submit]';
+const RICH_TEXT = '.ProseMirror';
+const STAT_LABELS = '[data-slot=card-content] span';
+const SEGMENT_TABS = '[role=tab]';
+const SELECTED_MESSAGE = '[aria-label="Selected message"]';
 
 const logStep = (displayName: string, message: string) => {
   Cypress.log({ displayName, message });
@@ -36,10 +66,34 @@ const hasText = (text: string) => (_: number, element: HTMLElement) =>
 
 const isNotCancel = (_: number, element: HTMLElement) => element.innerText.trim() !== 'Cancel';
 
+const isLabelledBy = (label: string) => (_: number, element: HTMLElement) =>
+  element.getAttribute('aria-label') === label ||
+  Array.from((element as HTMLInputElement).labels ?? []).some(
+    (labelElement) => labelElement.innerText.trim() === label,
+  );
+
 const findByLabel = (label: string) => cy.get('[aria-label]', quiet).filter(hasLabel(label), quiet);
+
+const findRowActions = (action: AdminAction, rowText: string) =>
+  cy.contains('tr', rowText, quiet).find(`button[aria-label^="${action} "]`, quiet);
 
 const clickOnly = (elements: Cypress.Chainable<JQuery<HTMLElement>>) => {
   elements.should('have.length', 1).click(quiet);
+};
+
+const findInputFor = (labels: Cypress.Chainable<JQuery<HTMLElement>>) =>
+  labels.should('have.length', 1).then(($label) => {
+    const label = $label.text().trim();
+    const inputId = $label.attr('for');
+
+    expect(inputId, `"for" attribute on label "${label}"`).to.be.a('string').and.not.be.empty;
+
+    return cy.get(`#${CSS.escape(inputId as string)}`, quiet);
+  });
+
+const chooseOption = (labels: Cypress.Chainable<JQuery<HTMLElement>>, option: string) => {
+  findInputFor(labels).click(quiet);
+  clickOnly(cy.get(SELECT_OPTIONS, quiet).filter(hasText(option), quiet));
 };
 
 Cypress.Commands.add('adminAction', (action: AdminAction, name: string) => {
@@ -48,8 +102,66 @@ Cypress.Commands.add('adminAction', (action: AdminAction, name: string) => {
   clickOnly(findByLabel(`${action} ${name}`));
 });
 
-Cypress.Commands.add('expectActionBlocked', (name: string, reason: string) => {
-  logStep('expectActionBlocked', `Expect "${name}" can't be deleted: ${reason}`);
+Cypress.Commands.add('adminRowAction', (action: AdminAction, rowText: string) => {
+  logStep('adminRowAction', `Click "${action}" on the row with: ${rowText}`);
+
+  clickOnly(findRowActions(action, rowText));
+});
+
+Cypress.Commands.add('expectRowActionsDisabled', (rowText: string) => {
+  logStep('expectRowActionsDisabled', `Expect no actions on the row with: ${rowText}`);
+
+  cy.contains('tr', rowText, quiet).find('button', quiet).should('be.disabled');
+});
+
+Cypress.Commands.add('expectModerationStatus', (rowText: string, status: string) => {
+  logStep('expectModerationStatus', `Expect "${status}" on the row with: ${rowText}`);
+
+  cy.contains('tr', rowText, quiet).find(MODERATION_BADGE, quiet).should('have.text', status);
+});
+
+Cypress.Commands.add('expectTableRows', (count: number) => {
+  logStep('expectTableRows', `Expect ${count} rows in the table`);
+
+  cy.get(TABLE_ROWS, quiet).should('have.length', count);
+});
+
+Cypress.Commands.add('expectStat', (label: string, value: number) => {
+  logStep('expectStat', `Expect ${label}: ${value}`);
+
+  cy.get(STAT_LABELS, quiet)
+    .filter(hasText(label), quiet)
+    .should('have.length', 1)
+    .prev(quiet)
+    .should('have.text', String(value));
+});
+
+Cypress.Commands.add('expectSegment', (name: string, count: number) => {
+  logStep('expectSegment', `Expect ${name}: ${count}`);
+
+  cy.contains(SEGMENT_TABS, name, quiet).contains('span', new RegExp(`^${count}$`), quiet);
+});
+
+Cypress.Commands.add('selectSegment', (name: string) => {
+  logStep('selectSegment', `Select the segment: ${name}`);
+
+  cy.contains(SEGMENT_TABS, name, quiet).click(quiet);
+});
+
+Cypress.Commands.add('selectMessage', (message: string) => {
+  logStep('selectMessage', `Select the message: ${message}`);
+
+  cy.contains(`${TABLE_ROWS} button`, message, quiet).click(quiet);
+});
+
+Cypress.Commands.add('expectSelectedMessage', (message: string) => {
+  logStep('expectSelectedMessage', `Expect the selected message to read: ${message}`);
+
+  cy.get(SELECTED_MESSAGE, quiet).should('contain.text', message);
+});
+
+Cypress.Commands.add('expectDeleteBlocked', (name: string, reason: string) => {
+  logStep('expectDeleteBlocked', `Expect "${name}" can't be deleted: ${reason}`);
 
   findByLabel(`Delete ${name}`).should('not.exist');
   clickOnly(findByLabel(`Can't delete ${name}`));
@@ -59,7 +171,9 @@ Cypress.Commands.add('expectActionBlocked', (name: string, reason: string) => {
 Cypress.Commands.add('confirmDialog', () => {
   logStep('confirmDialog', 'Confirm dialog');
 
-  clickOnly(cy.get(DIALOG_FOOTER_BUTTONS, quiet).filter(isNotCancel, quiet));
+  clickOnly(
+    cy.get(`${DIALOG_FOOTER_BUTTONS}, ${CONFIRM_MODAL_BUTTONS}`, quiet).filter(isNotCancel, quiet),
+  );
 });
 
 Cypress.Commands.add('closeDialog', () => {
@@ -86,19 +200,76 @@ Cypress.Commands.add('expectFieldError', (field: string) => {
   logStep('expectFieldError', `Expect form error on field: ${field}`);
 
   cy.get(DIALOG, quiet).should('be.visible');
-  cy.get(DIALOG_LABELS, quiet)
-    .filter(hasText(field), quiet)
+  findInputFor(cy.get(DIALOG_LABELS, quiet).filter(hasText(field), quiet)).should(($input) => {
+    const isInvalid = $input.is(':invalid, [aria-invalid=true]');
+
+    expect(isInvalid, `input for label "${field}" is invalid`).to.equal(true);
+  });
+});
+
+Cypress.Commands.add('selectOption', (label: string, option: string) => {
+  logStep('selectOption', `Choose "${option}" in: ${label}`);
+
+  chooseOption(cy.get('label', quiet).not(DIALOG_LABELS).filter(hasText(label), quiet), option);
+});
+
+Cypress.Commands.add('selectDialogOption', (label: string, option: string) => {
+  logStep('selectDialogOption', `Choose "${option}" in dialog: ${label}`);
+
+  chooseOption(cy.get(DIALOG_LABELS, quiet).filter(hasText(label), quiet), option);
+});
+
+Cypress.Commands.add('typeInDialog', (label: string, text: string) => {
+  logStep('typeInDialog', `Type in dialog field "${label}": ${text}`);
+
+  cy.get(DIALOG_FIELDS, quiet)
+    .filter(isLabelledBy(label), quiet)
     .should('have.length', 1)
-    .invoke(quiet, 'attr', 'for')
-    .then((inputId) => {
-      expect(inputId, `"for" attribute on label "${field}"`).to.be.a('string').and.not.be.empty;
+    .clear(quiet)
+    .type(text, quiet);
+});
 
-      cy.get('body', quiet).should(($body) => {
-        const input = $body.find(`#${CSS.escape(inputId as string)}`);
-        const isInvalid = input.is(':invalid, [aria-invalid=true]');
+const findPageInput = (label: string) =>
+  findInputFor(cy.get('label', quiet).not(DIALOG_LABELS).filter(hasText(label), quiet));
 
-        expect(input, `input for label "${field}"`).to.have.length(1);
-        expect(isInvalid, `input for label "${field}" is invalid`).to.equal(true);
-      });
-    });
+Cypress.Commands.add('typeInField', (label: string, text: string) => {
+  logStep('typeInField', `Type in field "${label}": ${text}`);
+
+  findPageInput(label).clear(quiet).type(text, quiet);
+});
+
+Cypress.Commands.add('fieldValue', (label: string) => {
+  logStep('fieldValue', `Read field: ${label}`);
+
+  return findPageInput(label).invoke(quiet, 'val');
+});
+
+Cypress.Commands.add('expectFieldValue', (label: string, value: string) => {
+  logStep('expectFieldValue', `Expect field "${label}": ${value}`);
+
+  findPageInput(label).should('have.value', value);
+});
+
+Cypress.Commands.add('typeInRichText', (text: string) => {
+  logStep('typeInRichText', `Type in the rich text field: ${text}`);
+
+  cy.get(RICH_TEXT, quiet).should('have.length', 1).click(quiet).type(text, quiet);
+});
+
+Cypress.Commands.add('expectRichText', (text: string) => {
+  logStep('expectRichText', `Expect the rich text field to contain: ${text}`);
+
+  cy.contains(RICH_TEXT, text, quiet).should('be.visible');
+});
+
+Cypress.Commands.add('saveForm', () => {
+  logStep('saveForm', 'Save form');
+
+  clickOnly(cy.get(PAGE_SUBMIT_BUTTON, quiet).not(DIALOG_SUBMIT_BUTTON).filter(hasText('Save'), quiet));
+});
+
+Cypress.Commands.add('uploadPickerImage', (file: string) => {
+  logStep('uploadPickerImage', `Upload ${file} in the image picker`);
+
+  cy.get(DIALOG_FILE_INPUT, quiet).selectFile(file, { force: true, ...quiet });
 });

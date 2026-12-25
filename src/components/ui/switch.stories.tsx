@@ -16,6 +16,10 @@ export const Checked: Story = {
   args: { defaultChecked: true },
 };
 
+export const Highlight: Story = {
+  args: { variant: 'highlight', defaultChecked: true },
+};
+
 export const Disabled: Story = {
   args: { disabled: true },
 };

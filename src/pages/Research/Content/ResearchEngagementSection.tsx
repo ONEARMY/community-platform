@@ -1,14 +1,16 @@
 import { observer } from 'mobx-react';
-import { Button, FollowButton, UserEngagementWrapper } from 'oa-components';
+import { Button } from 'oa-components';
 import type { ResearchItem } from 'oa-shared';
 import { useState } from 'react';
 import { trackEvent } from 'src/common/Analytics';
 import { DonationRequestModalContainer } from 'src/common/DonationRequestModalContainer';
+import { contentLabels } from 'src/pages/common/labels';
+import { researchPageLabels } from 'src/pages/Research/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useSubscription } from 'src/stores/Subscription/useSubscription';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
-import { Box } from 'theme-ui';
 import { ArticleCallToAction } from '@/components/ui/article-call-to-action';
+import { FollowButton } from '@/components/ui/follow-button';
 import { UsefulButton } from '@/components/ui/useful-button';
 
 type ResearchEngagementSectionProps = {
@@ -26,12 +28,8 @@ const ResearchEngagementSection = observer(({ research }: ResearchEngagementSect
   );
 
   return (
-    <UserEngagementWrapper>
-      <Box
-        sx={{
-          marginBottom: [6, 6, 12],
-        }}
-      >
+    <div className="speech-bubble flex flex-col mt-4 pt-6 pb-8 max-desktop-nav:mt-2 max-desktop-nav:pt-5 max-desktop-nav:pb-1 max-sm:mt-1 max-sm:pt-4">
+      <div className="mb-12 max-desktop-nav:mb-6">
         {research.author && (
           <ArticleCallToAction author={research.author} contributors={research.collaborators}>
             <UsefulButton
@@ -43,9 +41,9 @@ const ResearchEngagementSection = observer(({ research }: ResearchEngagementSect
               isLoggedIn={!!profile}
               onFollowClick={() => toggleSubscription()}
               isFollowing={isSubscribed}
-              tooltipFollow="Follow to be notified about new updates"
-              tooltipUnfollow="Unfollow to stop being notified about new updates"
-              sx={{ backgroundColor: '#fff' }}
+              tooltipFollow={researchPageLabels.followUpdates}
+              tooltipUnfollow={researchPageLabels.unfollowUpdates}
+              surface="solid"
             />
             {research.author?.profileType?.isSpace && research.author?.donationsEnabled && (
               <>
@@ -68,14 +66,14 @@ const ResearchEngagementSection = observer(({ research }: ResearchEngagementSect
                     setIsDonationModalOpen(true);
                   }}
                 >
-                  Support the author
+                  {contentLabels.supportAuthor}
                 </Button>
               </>
             )}
           </ArticleCallToAction>
         )}
-      </Box>
-    </UserEngagementWrapper>
+      </div>
+    </div>
   );
 });
 export default ResearchEngagementSection;

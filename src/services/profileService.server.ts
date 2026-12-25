@@ -354,6 +354,37 @@ export class ProfileServiceServer {
     return (data?.length ?? 0) > 0;
   }
 
+  async convertToMember(id: number) {
+    const memberType = await this.client
+      .from('profile_types')
+      .select('id')
+      .eq('name', 'member')
+      .single();
+
+    if (memberType.error) {
+      throw memberType.error;
+    }
+
+    const pinResult = await this.client
+      .from('map_pins')
+      .update({ moderation: 'accepted', moderation_feedback: null })
+      .eq('profile_id', id)
+      .neq('moderation', 'rejected');
+
+    if (pinResult.error) {
+      throw pinResult.error;
+    }
+
+    const { error } = await this.client
+      .from('profiles')
+      .update({ profile_type: memberType.data.id, moderation: null, moderation_feedback: null })
+      .eq('id', id);
+
+    if (error) {
+      throw error;
+    }
+  }
+
   async createOrganisationProfile(values: CreateOrganisationProfileArgs) {
     return await this.client
       .from('profiles')
@@ -518,6 +549,7 @@ export class ProfileServiceServer {
     return await this.client
       .from('profiles')
       .update({ last_active: new Date().toISOString() })
-      .eq('auth_id', userId);
+      .eq('auth_id', userId)
+      .eq('tenant_id', process.env.TENANT_ID!);
   }
 }

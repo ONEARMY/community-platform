@@ -1,7 +1,8 @@
 import { MOCK_DATA } from '../data';
-import { generateNewUserDetails, getTenantUser } from '../utils/TestUtils';
+import { getTenantUser } from '../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
+const regularUser = MOCK_DATA.users.member_one;
 
 describe('[Ban User]', () => {
   beforeEach(() => {
@@ -10,12 +11,6 @@ describe('[Ban User]', () => {
 
   describe('[By Admin]', () => {
     it('[Admin can ban a regular user]', () => {
-      cy.step('Create a regular user');
-      const regularUser = generateNewUserDetails();
-      cy.signUpNewUser(regularUser);
-      cy.setProfileUsername(regularUser.username);
-      cy.logout();
-
       cy.step('Admin logs in');
       cy.signIn(admin.email, admin.password);
 
@@ -28,7 +23,8 @@ describe('[Ban User]', () => {
       cy.step('Open ban modal');
       cy.get('[data-cy=BanUserButton]').click();
       cy.get('[data-cy="Confirm.modal: Modal"]').should('be.visible');
-      cy.contains('Ban User - This action will:');
+      cy.contains('Ban this user?');
+      cy.contains("They'll be locked out of every community, not just this one.");
 
       cy.step('Confirm button should be disabled until checkbox is checked');
       cy.get('[data-cy="Confirm.modal: Confirm"]').should('be.disabled');

@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from 'src/components/ui/dropdown-menu';
 import { UsefulButtonLite } from 'src/components/ui/useful-button-lite';
+import { commentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
 import { Box, Flex } from 'theme-ui';
@@ -90,7 +91,7 @@ export const CommentReply = observer(({ comment, onEdit, onDelete }: ICommentIte
                   }
                 >
                   <EllipsisVerticalIcon aria-hidden="true" className="size-3" />
-                  <span className="sr-only">Show Actions</span>
+                  <span className="sr-only">{commentLabels.showActions}</span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="min-w-40">
                   {isEditable && (
@@ -99,12 +100,12 @@ export const CommentReply = observer(({ comment, onEdit, onDelete }: ICommentIte
                       onClick={() => setShowEditModal(true)}
                     >
                       <Icon aria-hidden="true" glyph="edit" />
-                      Edit
+                      {commentLabels.edit}
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem data-cy="ReplyItem: copy link button" onClick={copyCommentLink}>
                     <Icon aria-hidden="true" glyph="copy-link" />
-                    Copy Link
+                    {commentLabels.copyLink}
                   </DropdownMenuItem>
                   {isEditable && (
                     <DropdownMenuItem
@@ -112,7 +113,7 @@ export const CommentReply = observer(({ comment, onEdit, onDelete }: ICommentIte
                       onClick={() => setShowDeleteModal(true)}
                     >
                       <Icon aria-hidden="true" glyph="delete" />
-                      Delete
+                      {commentLabels.delete}
                     </DropdownMenuItem>
                   )}
                 </DropdownMenuContent>
@@ -139,8 +140,8 @@ export const CommentReply = observer(({ comment, onEdit, onDelete }: ICommentIte
 
         <ConfirmModal
           isOpen={showDeleteModal}
-          message="Are you sure you want to delete this comment?"
-          confirmButtonText="Delete"
+          message={commentLabels.deleteConfirm}
+          confirmButtonText={commentLabels.delete}
           handleCancel={() => setShowDeleteModal(false)}
           handleConfirm={async () => {
             onDelete(comment.id);

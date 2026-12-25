@@ -645,7 +645,49 @@ const main = async () => {
       news_cta_body: 'Become a member to read every article and support the project.',
       news_cta_image:
         'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/precious-plastic/pp-logo.png',
+      share_message:
+        "I've joined a community of people who share projects, research and ideas. I think you'd love it. Come and have a look!",
       show_impact: true,
+      impact_metrics: [
+        {
+          id: 'plastic',
+          label: 'Plastic recycled',
+          question: 'How many kg of plastic did you recycle?',
+          unit: 'kg',
+          total: 'sum',
+          highlight: true,
+        },
+        {
+          id: 'machines',
+          label: 'Machines built',
+          question: 'How many machines did you build?',
+          unit: 'machines',
+          total: 'sum',
+          highlight: true,
+        },
+        {
+          id: 'employees',
+          label: 'Employees',
+          question: 'How many people did you employ, including you?',
+          unit: 'people',
+          total: 'latest',
+          highlight: true,
+        },
+        {
+          id: 'volunteers',
+          label: 'Volunteers',
+          question: 'How many volunteers did you work with?',
+          unit: 'people',
+          total: 'latest',
+        },
+        {
+          id: 'revenue',
+          label: 'Revenue',
+          question: 'What was your annual revenue in USD?',
+          unit: 'USD',
+          total: 'latest',
+        },
+      ],
       create_research_roles: ['admin', 'research_creator'],
       ga_tracking_id: 'test_ga_id',
       pwa_icons: {

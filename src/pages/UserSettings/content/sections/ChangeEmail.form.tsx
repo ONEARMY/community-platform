@@ -1,4 +1,4 @@
-import { Button, FieldInput } from 'oa-components';
+import { FieldInput } from 'oa-components';
 import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { useContext } from 'react';
 import { Field, Form } from 'react-final-form';
@@ -7,8 +7,9 @@ import { useToast } from 'src/common/Toast/useToast';
 import { AccordionContent, AccordionItem, AccordionTrigger } from 'src/components/ui/accordion';
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
 import { SessionContext } from 'src/pages/common/SessionContext';
-import { buttons, fields } from 'src/pages/UserSettings/labels';
+import { accountLabels, buttons, fields } from 'src/pages/UserSettings/labels';
 import { Flex } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { accountService } from '../../services/account.service';
 
 interface IFormValues {
@@ -27,7 +28,7 @@ export const ChangeEmailForm = () => {
     const promise = accountService.changeEmail(newEmail, password);
 
     toast.promise(promise, {
-      loading: 'Changing your email...',
+      loading: 'Changing your email…',
       success: () => FRIENDLY_MESSAGES['auth/email-changed'],
       error: (error) => `Error: ${error.message}`,
     });
@@ -37,7 +38,7 @@ export const ChangeEmailForm = () => {
     <Flex data-cy="changeEmailContainer" sx={{ flexDirection: 'column', gap: 2 }}>
       <AccordionItem>
         <AccordionTrigger
-          title="Change Email"
+          title="Change email"
           subtitle={`${fields.email.title}: ${claims?.email}`}
         />
         <AccordionContent>
@@ -69,7 +70,7 @@ export const ChangeEmailForm = () => {
                       data-cy="password"
                       name="password"
                       required
-                      placeholder="Password"
+                      placeholder={accountLabels.password}
                     />
                   </FormFieldWrapper>
 
@@ -79,9 +80,7 @@ export const ChangeEmailForm = () => {
                     form={formId}
                     onClick={handleSubmit}
                     type="submit"
-                    sx={{
-                      alignSelf: 'flex-start',
-                    }}
+                    className="self-start"
                   >
                     {buttons.submitNewEmail}
                   </Button>

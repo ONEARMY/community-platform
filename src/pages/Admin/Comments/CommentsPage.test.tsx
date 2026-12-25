@@ -68,6 +68,7 @@ describe('CommentsPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete comment 7' }));
     expect(screen.getByText('Are you sure you want to delete this comment?')).toBeInTheDocument();
+    expect(screen.getByText(/Deleted comments stay here, greyed out/)).toBeInTheDocument();
   });
 
   it('disables actions on deleted comments', () => {
@@ -86,8 +87,8 @@ describe('CommentsPage', () => {
   it('paginates', () => {
     renderPage([comment], 2, 3);
 
-    expect(screen.getByText('Page 2 of 3')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Previous/ })).toHaveAttribute('href', '/?page=1');
-    expect(screen.getByRole('button', { name: /Next/ })).toHaveAttribute('href', '/?page=3');
+    expect(screen.getByLabelText('Go to page 2')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByLabelText('Go to previous page')).toHaveAttribute('href', '/?page=1');
+    expect(screen.getByLabelText('Go to next page')).toHaveAttribute('href', '/?page=3');
   });
 });

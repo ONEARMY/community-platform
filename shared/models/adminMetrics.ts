@@ -39,7 +39,7 @@ export interface NotificationPreferenceTotals {
   comments: NotificationBooleanPreference;
   replies: NotificationBooleanPreference;
   research_updates: NotificationBooleanPreference;
-  content_reach: { all: number; important: number; unset: number };
+  content_reach: { all: number; important: number; none: number; unset: number };
 }
 
 export interface NotificationStats {
@@ -49,4 +49,64 @@ export interface NotificationStats {
   types: NotificationTypeTotal[];
   preferences: NotificationPreferenceTotals;
   unsubscribed: number;
+}
+
+export interface ShareWeekTotal {
+  week_start: string;
+  shares: number;
+  visits: number;
+}
+
+export interface ShareMethodTotal {
+  method: string;
+  total: number;
+}
+
+export interface ShareMemberTotal {
+  profile_id: number;
+  username: string | null;
+  display_name: string | null;
+  shares: number;
+  visits: number;
+}
+
+export interface ShareStats {
+  shares: number;
+  visits: number;
+  sharers: number;
+  weekly: ShareWeekTotal[];
+  methods: ShareMethodTotal[];
+  top_members: ShareMemberTotal[];
+}
+
+export interface ChecklistStats {
+  members: number;
+  complete_profile: number;
+  share_community: number;
+  download_app: number;
+  finished: number;
+  dismissed: number;
+}
+
+export interface AmbassadorWeekTotal {
+  week_start: string;
+  total: number;
+}
+
+export interface AmbassadorMember {
+  profile_id: number;
+  username: string | null;
+  display_name: string | null;
+  code: string;
+  created_at: string;
+  shares: number;
+  visits: number;
+}
+
+export interface AmbassadorStats {
+  codes: number;
+  shared: number;
+  opened: number;
+  weekly: AmbassadorWeekTotal[];
+  members: AmbassadorMember[];
 }

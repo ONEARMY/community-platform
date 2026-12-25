@@ -3,16 +3,27 @@ import styled from '@emotion/styled';
 import { countries } from 'countries-list';
 import { countryToAlpha2 } from 'country-to-iso';
 import { observer } from 'mobx-react';
-import { Icon, MemberBadge, ReturnPathLink } from 'oa-components';
+import { Icon, ReturnPathLink } from 'oa-components';
 import { UserRole } from 'oa-shared';
 import { theme } from 'oa-themes';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
-import { trackEvent } from 'src/common/Analytics';
 import { AuthWrapper } from 'src/common/AuthWrapper';
+import { pageTitle as growPageTitle } from 'src/pages/Grow/labels';
+import { NewMemberChecklistMenuItem } from 'src/pages/News/NewMemberChecklistMenuItem';
+import type { NavIcon } from 'src/pages/PageList';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
-import { Avatar, Box, Flex, Image, Text } from 'theme-ui';
+import { Avatar, Box, Divider, Flex, Text } from 'theme-ui';
 import { FlagIcon } from '@/components/ui/flag-icon';
+import NavAdmin from '@/components/ui/icons/nav-admin.svg?react';
+import NavDesignGuide from '@/components/ui/icons/nav-design-guide.svg?react';
+import NavEditProfile from '@/components/ui/icons/nav-edit-profile.svg?react';
+import NavLogout from '@/components/ui/icons/nav-logout.svg?react';
+import NavProfile from '@/components/ui/icons/nav-profile.svg?react';
+import NavSettings from '@/components/ui/icons/nav-settings.svg?react';
+import NavShare from '@/components/ui/icons/nav-share.svg?react';
+import NavSupporter from '@/components/ui/icons/nav-supporter.svg?react';
+import { MemberBadge } from '@/components/ui/member-badge';
 
 const rowStyles = ({ theme }: { theme: Theme }) => `
   display: flex;
@@ -37,39 +48,28 @@ const RowLink = styled(NavLink)`
   ${rowStyles}
 `;
 
+const RowExternalLink = styled.a`
+  font-family: ${({ theme }) => theme.fonts.nav};
+  ${rowStyles}
+`;
+
 const RowReturnLink = styled(ReturnPathLink)`
   font-family: ${({ theme }) => theme.fonts.nav};
   ${rowStyles}
   opacity: 0.55;
 `;
 
-type ProfileGlyph = 'nav-profile' | 'nav-settings' | 'nav-supporter' | 'nav-logout';
-
-const RowContent = ({
-  icon,
-  imageUrl,
-  children,
-}: {
-  icon: ProfileGlyph;
-  imageUrl?: string;
-  children: ReactNode;
-}) => (
+const RowContent = ({ icon: RowIcon, children }: { icon: NavIcon; children: ReactNode }) => (
   <>
-    {imageUrl ? (
-      <Image
-        src={imageUrl}
-        alt=""
-        sx={{ width: 22, height: 22, flexShrink: 0, objectFit: 'contain' }}
-      />
-    ) : (
-      <Icon glyph={icon} size={22} />
-    )}
+    <RowIcon width={22} height={22} aria-hidden="true" />
     <span>{children}</span>
   </>
 );
 
+const RowDivider = () => <Divider sx={{ my: 0, borderColor: 'popoverBorder' }} />;
+
 export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
-  const { profile, upgradeBadgeForCurrentUser: upgradeBadge } = useProfileStore();
+  const { profile } = useProfileStore();
   const profilePath = profile?.username ? '/u/' + profile.username : '/settings/profile';
 
   const rawCountry = profile?.country?.trim() || null;
@@ -85,7 +85,7 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
         top: '-17px',
         right: ['-9px', null, '-17px'],
         zIndex: theme.zIndex.modalProfile,
-        minWidth: '237px',
+        minWidth: '280px',
         maxWidth: 'calc(100vw - 16px)',
         bg: 'white',
         borderRadius: '8px',
@@ -152,44 +152,55 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
               sx={{ width: '32px', height: '32px', objectFit: 'cover' }}
             />
           ) : (
-            <MemberBadge profileType={profile?.type || undefined} size={32} useLowDetailVersion />
+            <MemberBadge profileType={profile?.type || undefined} size="sm" />
           )}
         </Box>
       </Flex>
 
+      <NewMemberChecklistMenuItem onClose={onClose} />
+
       <Flex sx={{ flexDirection: 'column', gap: '16px' }}>
         <RowLink to={profilePath} data-cy="menu-Profile">
-          <RowContent icon="nav-profile">Profile</RowContent>
+          <RowContent icon={NavProfile}>Profile</RowContent>
         </RowLink>
         <AuthWrapper>
-          <RowLink to="/settings/profile" data-cy="menu-Settings">
-            <RowContent icon="nav-settings">Settings</RowContent>
+          <RowLink to="/settings/profile" data-cy="menu-EditProfile">
+            <RowContent icon={NavEditProfile}>Edit profile</RowContent>
+          </RowLink>
+          <RowLink to="/grow" data-cy="menu-Grow">
+            <RowContent icon={NavShare}>{growPageTitle}</RowContent>
+          </RowLink>
+          <RowLink to="/settings/account" data-cy="menu-Membership">
+            <RowContent icon={NavSupporter}>Your membership</RowContent>
+          </RowLink>
+          <RowLink to="/settings/notifications" data-cy="menu-Settings">
+            <RowContent icon={NavSettings}>Settings</RowContent>
           </RowLink>
         </AuthWrapper>
-        <AuthWrapper roleRequired={UserRole.ADMIN}>
-          <RowLink to="/admin" data-cy="menu-Admin">
-            <RowContent icon="nav-settings">Admin</RowContent>
-          </RowLink>
-        </AuthWrapper>
-        {upgradeBadge?.actionUrl && (
-          <RowLink
-            to={upgradeBadge.actionUrl}
-            data-cy="menu-Supporter"
-            onClick={() =>
-              trackEvent({
-                action: 'clickSupport',
-                category: 'profiles',
-                label: upgradeBadge.actionLabel,
-              })
-            }
+        <AuthWrapper roleRequired={[UserRole.ADMIN, UserRole.BETA_TESTER]}>
+          <RowDivider />
+          <AuthWrapper roleRequired={UserRole.ADMIN}>
+            <RowLink to="/admin" data-cy="menu-Admin">
+              <RowContent icon={NavAdmin}>Admin</RowContent>
+            </RowLink>
+          </AuthWrapper>
+          <RowExternalLink
+            href="https://storybook.onearmy.earth"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cy="menu-DesignGuide"
           >
-            <RowContent icon="nav-supporter" imageUrl={upgradeBadge.imageUrl}>
-              {upgradeBadge.actionLabel}
+            <RowContent icon={NavDesignGuide}>
+              Design guide <span className="sr-only">(opens in a new tab)</span>
             </RowContent>
-          </RowLink>
-        )}
+            <Box as="span" aria-hidden="true" sx={{ display: 'flex', ml: 'auto' }}>
+              <Icon glyph="external-url" size={14} />
+            </Box>
+          </RowExternalLink>
+        </AuthWrapper>
+        <RowDivider />
         <RowReturnLink to="/logout" data-cy="menu-Logout">
-          <RowContent icon="nav-logout">Log out</RowContent>
+          <RowContent icon={NavLogout}>Log out</RowContent>
         </RowReturnLink>
       </Flex>
     </Box>

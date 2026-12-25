@@ -55,7 +55,17 @@ Pick these by meaning, not by look. Components such as Alert and Badge use them 
 <TokenTable>
   <Swatch token="--color-destructive" className="bg-destructive" description="Errors and destructive actions" />
   <Swatch token="--color-success" className="bg-success" />
+  <Swatch
+    token="--color-success-foreground"
+    className="bg-success-foreground"
+    description="Success text on a tinted background, such as Badge"
+  />
   <Swatch token="--color-warning" className="bg-warning" />
+  <Swatch
+    token="--color-warning-foreground"
+    className="bg-warning-foreground"
+    description="Warning text on a tinted background, such as Badge"
+  />
   <Swatch token="--color-info" className="bg-info" />
 </TokenTable>
 
@@ -66,6 +76,11 @@ These are the same on every platform.
 <TokenTable>
   <Swatch token="--color-softblue" className="bg-softblue" description="Hover backgrounds" />
   <Swatch token="--color-blue" className="bg-blue" description="Tags" />
+  <Swatch token="--color-grey" className="bg-grey" description="Secondary text on cards" />
+  <Swatch token="--color-offwhite" className="bg-offwhite" description="Filter button background" />
+  <Swatch token="--color-profile-tag" className="bg-profile-tag" description="Profile tags" />
+  <Swatch token="--color-visitor-open" className="bg-visitor-open" description="Open to visitors tag" />
+  <Swatch token="--color-visitor-appointment" className="bg-visitor-appointment" description="Visits by appointment tag" />
   <Swatch token="--color-highlight" className="bg-highlight" />
   <Swatch token="--color-highlight-hover" className="bg-highlight-hover" />
   <Swatch token="--color-green" className="bg-green" />
@@ -78,12 +93,14 @@ These are the same on every platform.
 
 ## Charts
 
+The colours for graphs. They stay away from the brand yellow, green and red, so a graph looks the same in every brand. Any two can sit next to each other and still look different to people with colour blindness. Use them in order, starting from 1. Always name the colour in a legend or label.
+
 <TokenTable>
-  <Swatch token="--color-chart-1" className="bg-chart-1" />
-  <Swatch token="--color-chart-2" className="bg-chart-2" />
-  <Swatch token="--color-chart-3" className="bg-chart-3" />
-  <Swatch token="--color-chart-4" className="bg-chart-4" />
-  <Swatch token="--color-chart-5" className="bg-chart-5" />
+  <Swatch token="--color-chart-1" className="bg-chart-1" description="Blue" />
+  <Swatch token="--color-chart-2" className="bg-chart-2" description="Pink" />
+  <Swatch token="--color-chart-3" className="bg-chart-3" description="Teal" />
+  <Swatch token="--color-chart-4" className="bg-chart-4" description="Violet" />
+  <Swatch token="--color-chart-5" className="bg-chart-5" description="Plum" />
 </TokenTable>
 
 ## Sidebar

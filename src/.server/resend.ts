@@ -38,11 +38,13 @@ export async function sendEmail({
 type SendEmailsArgs = {
   from: string;
   subject: string;
-  emails: { template: ReactNode; to: string; headers?: Record<string, string> }[];
+  emails: { template: ReactNode; to: string; subject?: string; headers?: Record<string, string> }[];
 };
 
 export async function sendBatchEmails({ from, subject, emails }: SendEmailsArgs) {
   const resend = new Resend(process.env.RESEND_API_KEY);
+
+  let error: string | undefined;
 
   // Batches of 100 emails
   // https://api.resend.com/emails/batch
@@ -51,7 +53,7 @@ export async function sendBatchEmails({ from, subject, emails }: SendEmailsArgs)
     const emailsToSend = batch.map((email) => ({
       from,
       to: email.to,
-      subject,
+      subject: email.subject ?? subject,
       react: email.template,
       headers: email.headers,
     }));
@@ -68,9 +70,13 @@ export async function sendBatchEmails({ from, subject, emails }: SendEmailsArgs)
 
       if (batchResult.error) {
         logger.error('Error sending batch emails:', batchResult.error);
+        error = batchResult.error.message;
       }
-    } catch (error) {
-      logger.error('Error sending batch emails:', error);
+    } catch (cause) {
+      logger.error('Error sending batch emails:', cause);
+      error = cause instanceof Error ? cause.message : String(cause);
     }
   }
+
+  return { error };
 }

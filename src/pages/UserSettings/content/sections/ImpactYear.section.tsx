@@ -1,13 +1,12 @@
 import { observer } from 'mobx-react';
-import type { IImpactDataField, IImpactYear } from 'oa-shared';
-import { useEffect, useRef, useState } from 'react';
+import type { IImpactDataField } from 'oa-shared';
+import { useEffect, useState } from 'react';
 import { Form } from 'react-final-form';
 import { useLocation } from 'react-router';
 import { useToast } from 'src/common/Toast';
+import { useImpactMetrics } from 'src/pages/User/impact/useImpactMetrics';
 import { profileService } from 'src/services/profileService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
-import type { ThemeUIStyleObject } from 'theme-ui';
-import { Flex, Heading, Text } from 'theme-ui';
 import {
   sortImpactYearDisplayFields,
   transformImpactData,
@@ -17,26 +16,18 @@ import { ImpactYearField } from '../fields/ImpactYear.field';
 import { ImpactYearDisplayField } from '../fields/ImpactYearDisplay.field';
 
 interface Props {
-  year: IImpactYear;
+  year: number;
 }
 
 export const ImpactYearSection = observer(({ year }: Props) => {
   const [impact, setImpact] = useState<IImpactDataField[] | undefined>(undefined);
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
-  const impactDivRef = useRef<HTMLInputElement>(null);
   const { hash } = useLocation();
   const { profile, updateImpact } = useProfileStore();
   const toast = useToast();
+  const metrics = useImpactMetrics();
 
   const formId = `impactForm-${year}`;
-  const sx = {
-    backgroundColor: 'background',
-    borderRadius: 2,
-    gap: 1,
-    marginBottom: 2,
-    padding: 2,
-    flexDirection: 'column',
-  } as ThemeUIStyleObject;
 
   useEffect(() => {
     const fetchImpact = () => {
@@ -72,26 +63,22 @@ export const ImpactYearSection = observer(({ year }: Props) => {
     const fields = transformImpactInputs(values);
     const promise = profileService.updateImpact(year, fields);
     toast.promise(promise, {
-      loading: 'Updating your impact...',
+      loading: 'Updating your impact…',
       success: (impact) => {
         updateImpact(impact);
         setIsEditMode(false);
-        setImpact(sortImpactYearDisplayFields(fields));
+        setImpact(fields);
 
-        return 'Impact updated!';
+        return 'Impact updated.';
       },
       error: (error) => `Error: ${error.message}`,
     });
   };
 
   return (
-    <Flex sx={sx} id={`year_${year}`}>
-      <Heading as="h3" variant="small" ref={impactDivRef}>
-        {year}
-      </Heading>
-      <Text as="h4" variant="quiet" sx={{ marginBottom: 2 }}>
-        All fields optional
-      </Text>
+    <div id={`year_${year}`} className="mb-2 flex flex-col gap-1 rounded-md bg-muted p-3">
+      <h3 className="font-heading text-lg">{year}</h3>
+      <p className="mb-2 text-sm text-muted-foreground">All fields are optional</p>
 
       <Form
         id={formId}
@@ -99,16 +86,22 @@ export const ImpactYearSection = observer(({ year }: Props) => {
         onSubmit={onSubmit}
         render={({ handleSubmit, values, submitting }) => {
           return isEditMode ? (
-            <ImpactYearField formId={formId} handleSubmit={handleSubmit} submitting={submitting} />
+            <ImpactYearField
+              formId={formId}
+              handleSubmit={handleSubmit}
+              metrics={metrics}
+              submitting={submitting}
+            />
           ) : (
             <ImpactYearDisplayField
-              fields={sortImpactYearDisplayFields(transformImpactInputs(values))}
+              fields={sortImpactYearDisplayFields(transformImpactInputs(values), metrics)}
+              metrics={metrics}
               formId={formId}
               setIsEditMode={setIsEditMode}
             />
           );
         }}
       />
-    </Flex>
+    </div>
   );
 });

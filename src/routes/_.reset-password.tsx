@@ -16,7 +16,7 @@ import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { getSecret } from 'src/services/secretsService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { getReturnUrl, getSiteUrl } from 'src/utils/redirect.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import { required } from 'src/utils/validators';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -53,11 +53,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   return data({ success: true, email: formData.get('email') as string, error: null }, { headers });
 };
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
-  const title = `Reset Password - ${loaderData?.siteName}`;
-
-  return generateTags(title);
-});
+export const meta = pageMeta(() => ({ title: 'Reset Password' }));
 
 export default function Index() {
   const { turnstileSiteKey } = useLoaderData<typeof loader>();
@@ -85,7 +81,7 @@ export default function Index() {
                           data-cy="no-account"
                           className="underline underline-offset-3 hover:no-underline"
                         >
-                          Go back to Login
+                          Back to log in
                         </Link>
                       </p>
                     )}
@@ -104,10 +100,9 @@ export default function Index() {
                           <span className="font-semibold">
                             {actionResponse.email || 'your email address'}
                           </span>
-                          . If it's a registered account you will receive an email with
-                          instructions.
+                          . If it matches an account, it has a link to reset your password.
                         </p>
-                        <p>Please check your inbox (and spam folder).</p>
+                        <p>Check your inbox and spam folder.</p>
                         <Button
                           data-cy="go-back"
                           variant="outline"
@@ -116,7 +111,7 @@ export default function Index() {
                           onClick={() => navigate('.')}
                         >
                           <ChevronLeft data-icon="inline-start" />
-                          Go back to reset form
+                          Back to the reset form
                         </Button>
                       </>
                     ) : (

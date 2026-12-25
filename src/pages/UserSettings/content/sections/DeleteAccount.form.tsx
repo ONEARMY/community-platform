@@ -1,13 +1,14 @@
-import { Button, FieldInput } from 'oa-components';
+import { FieldInput } from 'oa-components';
 import { useState } from 'react';
 import { Form } from 'react-final-form';
 import { useNavigate } from 'react-router';
 import { PasswordField } from 'src/common/Form/PasswordField';
 import { useToast } from 'src/common/Toast';
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
-import { buttons, fields } from 'src/pages/UserSettings/labels';
+import { accountLabels, buttons, fields } from 'src/pages/UserSettings/labels';
 import { Flex } from 'theme-ui';
 import { AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { accountService } from '../../services/account.service';
 
@@ -36,14 +37,14 @@ export const DeleteAccountForm = ({ hasSubscription }: IProps) => {
     setIsConfirmOpen(false);
 
     toast.promise(accountService.deleteAccount(pendingPassword), {
-      loading: 'Deleting your account...',
+      loading: 'Deleting your account…',
       success: () => {
         // Navigate after successful deletion
         navigate('/');
-        return 'Your account has been deleted';
+        return 'Account deleted.';
       },
       error: (error) => {
-        return error.message || 'Failed to delete account';
+        return error.message || "We couldn't delete your account. Try again.";
       },
     });
   };
@@ -70,7 +71,7 @@ export const DeleteAccountForm = ({ hasSubscription }: IProps) => {
                       component={FieldInput}
                       data-cy="deleteAccountPassword"
                       name="password"
-                      placeholder="Password"
+                      placeholder={accountLabels.password}
                       required
                     />
                   </FormFieldWrapper>
@@ -82,9 +83,7 @@ export const DeleteAccountForm = ({ hasSubscription }: IProps) => {
                     onClick={handleSubmit}
                     type="submit"
                     variant="destructive"
-                    sx={{
-                      alignSelf: 'flex-start',
-                    }}
+                    className="self-start"
                   >
                     {buttons.deleteAccount}
                   </Button>
@@ -97,19 +96,19 @@ export const DeleteAccountForm = ({ hasSubscription }: IProps) => {
 
       <ConfirmModal
         isOpen={isConfirmOpen}
-        message="Delete Account - This action will:"
+        message="Delete your account? This will:"
         confirmButtonText="Delete my account"
         handleCancel={() => setIsConfirmOpen(false)}
         handleConfirm={onConfirm}
         confirmVariant="destructive"
-        checkboxLabel="I understand this action cannot be undone"
+        checkboxLabel="I understand this can't be undone"
         width={500}
       >
         <ul>
           <li>Permanently delete your account</li>
           <li>Permanently delete your profile data</li>
-          {hasSubscription && <li>Cancel your active supporter subscription</li>}
-          <li>Sign you out</li>
+          {hasSubscription && <li>Cancel your supporter subscription</li>}
+          <li>Log you out</li>
         </ul>
       </ConfirmModal>
     </Flex>

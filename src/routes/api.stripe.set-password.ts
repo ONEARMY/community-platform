@@ -1,11 +1,9 @@
 import type { ActionFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
+import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
-import { StripeServiceServer } from 'src/services/stripeService.server';
 import { signInSupporter } from 'src/services/supporterSignIn.server';
 import { methodNotAllowedError } from 'src/utils/httpException';
-
-const PENDING_PASSWORD_WINDOW_MS = 60 * 60 * 1000;
 
 export const action = async ({ request }: ActionFunctionArgs) => {
   if (request.method !== 'POST') {
@@ -13,56 +11,28 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   }
 
   try {
-    const { email, stripeCustomerId, password } = await request.json();
+    const { password } = await request.json();
 
-    if (!email || !stripeCustomerId || !password) {
-      return Response.json(
-        { error: 'Email, stripeCustomerId, and password are required.' },
-        { status: 400 },
-      );
-    }
-
-    if (password.length < 6) {
+    if (!password || password.length < 6) {
       return Response.json({ error: 'Password must be at least 6 characters.' }, { status: 400 });
     }
 
+    const { client } = createSupabaseServerClient(request);
+    const { data } = await client.auth.getUser();
+    const user = data.user;
+
+    if (!user?.email || user.app_metadata.supporter_password_pending !== true) {
+      return Response.json(
+        {
+          error:
+            'We couldn\'t set your password. Use "Forgotten your password?" on the log in page.',
+        },
+        { status: 404 },
+      );
+    }
+
     const adminClient = createSupabaseAdminServerClient();
-    const stripeService = new StripeServiceServer(adminClient);
-
-    const customer = await StripeServiceServer.getStripeCustomer(stripeCustomerId);
-    if (!customer || customer.email?.toLowerCase() !== email.toLowerCase()) {
-      return Response.json({ error: 'Invalid customer or email mismatch.' }, { status: 400 });
-    }
-
-    const tenantId = process.env.TENANT_ID;
-    const linkedAuthId = await stripeService.getAuthIdByStripeCustomerId(
-      stripeCustomerId,
-      tenantId,
-    );
-    if (!linkedAuthId) {
-      return Response.json(
-        { error: 'No linked account found for this customer.' },
-        { status: 404 },
-      );
-    }
-
-    const { data: linkedUser } = await adminClient.auth.admin.getUserById(linkedAuthId);
-    if (linkedUser.user?.app_metadata.supporter_password_pending !== true) {
-      return Response.json(
-        { error: 'No linked account found for this customer.' },
-        { status: 404 },
-      );
-    }
-
-    const accountAgeMs = Date.now() - new Date(linkedUser.user.created_at).getTime();
-    if (accountAgeMs > PENDING_PASSWORD_WINDOW_MS) {
-      return Response.json(
-        { error: 'This link has expired. Use "Forgot your password?" on the sign-in page.' },
-        { status: 410 },
-      );
-    }
-
-    const { error: updateError } = await adminClient.auth.admin.updateUserById(linkedAuthId, {
+    const { error: updateError } = await adminClient.auth.admin.updateUserById(user.id, {
       password,
       app_metadata: { supporter_password_pending: false },
     });
@@ -72,7 +42,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       return Response.json({ error: 'Failed to update password.' }, { status: 500 });
     }
 
-    const headers = await signInSupporter(request, email);
+    const headers = await signInSupporter(request, user.email);
 
     return Response.json({ success: true }, { status: 200, headers });
   } catch (error: any) {

@@ -1,5 +1,6 @@
 import type { NotificationDisplay } from 'oa-shared';
 import { useContext, useMemo, useState } from 'react';
+import { notifications as notificationLabels } from 'src/pages/common/labels';
 import { NotificationsContext } from 'src/pages/common/NotificationsContext';
 import NotificationsIcon from '@/components/ui/icons/notifications.svg?react';
 import NotificationsActiveIcon from '@/components/ui/icons/notifications-active.svg?react';
@@ -35,7 +36,10 @@ export const NotificationsSupabase = ({ device }: IProps) => {
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
-      <SheetTrigger data-cy={`NotificationsSupabase-${device}`} aria-label="Notifications">
+      <SheetTrigger
+        data-cy={`NotificationsSupabase-${device}`}
+        aria-label={notificationLabels.heading}
+      >
         <BellIcon
           data-cy={
             hasNewNotifications ? 'notifications-new-messages' : 'notifications-no-new-messages'
@@ -49,7 +53,7 @@ export const NotificationsSupabase = ({ device }: IProps) => {
         padding="default"
         className="mx-auto max-h-dvh max-w-160 overflow-y-auto"
       >
-        <SheetTitle className="sr-only">Notifications</SheetTitle>
+        <SheetTitle className="sr-only">{notificationLabels.heading}</SheetTitle>
         <NotificationList
           isUpdatingNotifications={isUpdatingNotifications}
           markAllRead={markAllRead}

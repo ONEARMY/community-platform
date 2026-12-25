@@ -24,8 +24,6 @@ interface IProps {
   unsavedChangesDialog?: React.ReactNode;
 }
 
-const DRAFT_LABEL = 'Save draft';
-
 export const FormWrapper = (props: IProps) => {
   const {
     belowBody,
@@ -127,13 +125,11 @@ export const FormWrapper = (props: IProps) => {
               display: 'block',
             }}
           >
-            {DRAFT_LABEL}
+            Save draft
           </Button>
         )}
 
-        {submitting && !hideSubmittingMessage && (
-          <Spinner label="Submitting, please do not close the page..." />
-        )}
+        {submitting && !hideSubmittingMessage && <Spinner label="Saving… Keep this page open." />}
         {sidebar && sidebar}
         {hasClientSideErrors && <ErrorsContainer clientErrors={errorsClientSide} />}
       </Flex>

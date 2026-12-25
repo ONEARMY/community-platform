@@ -1,5 +1,6 @@
 import type { ProfileTypeCount, SupporterBadgeCount } from 'oa-shared';
 import { Link } from 'react-router';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 
 function StatTile({ label, value }: { label: string; value: number }) {
@@ -19,9 +20,10 @@ interface IProps {
 export function UsersOverviewPage({ profileTypeCounts, supporterBadgeCounts }: IProps) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Overview</h1>
-      </div>
+      <AdminPageHeader
+        title="Overview"
+        description="How many people have each profile type and supporter badge."
+      />
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="h-full">

@@ -53,7 +53,7 @@ export const percentage = (value: number, total: number) =>
   total > 0 ? Math.round((value / total) * 1000) / 10 : 0;
 
 export const formatShare = (value: number, total: number) =>
-  `${value} (${percentage(value, total)}%)`;
+  `${value.toLocaleString('en-GB')} (${percentage(value, total)}%)`;
 
 export interface PreferenceRow {
   key: string;

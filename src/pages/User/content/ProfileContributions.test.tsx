@@ -52,6 +52,25 @@ describe('ProfileContributions', () => {
     expect(screen.queryByRole('button', { name: /See more/i })).not.toBeInTheDocument();
   });
 
+  it('orders projects by useful count, then views', () => {
+    const projects = [
+      { id: 1, slug: 'p-1', title: 'Project 1', usefulCount: 1, totalViews: 500 },
+      { id: 2, slug: 'p-2', title: 'Project 2', usefulCount: 3, totalViews: 10 },
+      { id: 3, slug: 'p-3', title: 'Project 3', usefulCount: 1, totalViews: 900 },
+    ];
+    render(
+      <MemoryRouter>
+        <ProfileContributions
+          docs={{ projects: projects as UserCreatedDocs['projects'], research: [], answers: [] }}
+        />
+      </MemoryRouter>,
+    );
+    const titles = screen.getAllByRole('link').map((link) => link.textContent);
+    expect(titles[0]).toContain('Project 2');
+    expect(titles[1]).toContain('Project 3');
+    expect(titles[2]).toContain('Project 1');
+  });
+
   it('renders nothing when there are no contributions', () => {
     const { container } = render(
       <MemoryRouter>

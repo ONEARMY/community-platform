@@ -1,14 +1,15 @@
-import { Pagination } from 'oa-components';
 import type { News } from 'oa-shared';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { logger } from 'src/logger';
 import { newsContentService } from 'src/pages/News/newsContent.service';
 import { Flex, Heading } from 'theme-ui';
+import { Pagination } from '@/components/ui/pagination';
 import { Spinner } from '@/components/ui/spinner';
+import { usePageHref } from '@/hooks/use-page-href';
 import useDrafts from '../common/Drafts/useDraftsSupabase';
 import { ITEMS_PER_PAGE } from './constants';
-import { listing } from './labels';
+import { NewMemberChecklist } from './NewMemberChecklist';
 import { NewsListHeader } from './NewsListHeader';
 import { NewsListItem } from './NewsListItem';
 import type { NewsSortOption } from './NewsSortOptions';
@@ -24,6 +25,7 @@ export const NewsListing = () => {
   const [newsFilter, setNewsFilter] = useState<string>('');
 
   const [searchParams, setSearchParams] = useSearchParams();
+  const getPageHref = usePageHref();
   const q = searchParams.get('q') || '';
   const sort = searchParams.get('sort') as NewsSortOption;
   const pageNumber = Math.max(1, parseInt(searchParams.get('page') || '1') || 1);
@@ -61,12 +63,6 @@ export const NewsListing = () => {
     setIsFetching(false);
   };
 
-  const updatePageNumber = (value: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('page', value.toString());
-    setSearchParams(params, { replace: true });
-  };
-
   const showLoadMore = !isFetching && news && news.length > 0;
 
   const newsList = showDrafts ? drafts : news;
@@ -87,19 +83,8 @@ export const NewsListing = () => {
         filter={setNewsFilter}
       />
 
-      <Flex
-        sx={{
-          flexDirection: 'column',
-          gap: [2, 4],
-          width: '100%',
-          maxWidth: '650px',
-        }}
-      >
-        {news?.length === 0 && !isFetching && (
-          <Heading as="h1" sx={{ marginTop: 4 }}>
-            {listing.noNews}
-          </Heading>
-        )}
+      <div className="flex w-full flex-col items-center xl:flex-row xl:items-start">
+        <div className="hidden xl:block xl:flex-1" />
 
         {newsList && newsList.length > 0 && (
           <Flex
@@ -120,17 +105,51 @@ export const NewsListing = () => {
               : newsList.map((news, index) => <NewsListItem key={index} news={news} query={q} />)}
           </Flex>
         )}
+        <Flex
+          sx={{
+            flexDirection: 'column',
+            gap: [2, 4],
+            width: '100%',
+            maxWidth: '650px',
+          }}
+        >
+          {news?.length === 0 && !isFetching && (
+            <Heading as="h1" sx={{ marginTop: 4 }}>
+              No news yet. Check back soon.
+            </Heading>
+          )}
 
-        {showLoadMore && (
-          <Flex sx={{ justifyContent: 'center' }}>
+          {newsList && newsList.length > 0 && (
+            <Flex
+              as="ul"
+              sx={{
+                listStyle: 'none',
+                padding: 0,
+                margin: 0,
+                flexDirection: 'column',
+                gap: [2, 4],
+              }}
+              variant="responsive"
+            >
+              {newsList.map((news, index) => (
+                <NewsListItem key={index} news={news} query={q} />
+              ))}
+            </Flex>
+          )}
+
+          {showLoadMore && (
             <Pagination
               totalPages={Math.ceil(total / ITEMS_PER_PAGE)}
-              onPageChange={updatePageNumber}
+              getPageHref={getPageHref}
               page={pageNumber}
             />
-          </Flex>
-        )}
-      </Flex>
+          )}
+        </Flex>
+
+        <div className="order-first w-full max-w-130 xl:order-none xl:max-w-none xl:flex-1">
+          <NewMemberChecklist className="mb-2 sm:mb-3 xl:mx-4 xl:mb-0 xl:min-w-60 xl:max-w-66" />
+        </div>
+      </div>
       {(isFetching || isFetchingDrafts) && <Spinner />}
     </Flex>
   );

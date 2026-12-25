@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen, within } from '@testing-library/react';
 import type { AdminProject } from 'oa-shared';
 import { MemoryRouter } from 'react-router';
+import type { ModerationStatusFilter } from 'src/pages/Admin/ModerationFilter';
 import { FactoryAdminProject } from 'src/test/factories/Library';
 import { describe, expect, it } from 'vitest';
 import { ProjectsPage } from './ProjectsPage';
@@ -20,11 +21,17 @@ const project = FactoryAdminProject({
   remakeCount: 2,
 });
 
-const renderPage = (projects: AdminProject[], page = 1, totalPages = 1) =>
+const renderPage = (
+  projects: AdminProject[],
+  page = 1,
+  totalPages = 1,
+  status: ModerationStatusFilter = 'all',
+) =>
   render(
     <MemoryRouter>
       <ProjectsPage
         projects={projects}
+        status={status}
         page={page}
         totalPages={totalPages}
         totalCount={projects.length}
@@ -46,7 +53,7 @@ describe('ProjectsPage', () => {
       'Maker One',
       'Furniture',
       'Very Hard',
-      'awaiting-moderation',
+      'Awaiting moderation',
       '20 Aug 2026',
       '7',
       '12',
@@ -116,6 +123,19 @@ describe('ProjectsPage', () => {
     expect(screen.getByText('No projects yet.')).toBeInTheDocument();
   });
 
+  it('says so when no projects have the chosen status', () => {
+    renderPage([], 1, 1, 'rejected');
+
+    expect(screen.getByLabelText('Status')).toHaveTextContent('Rejected');
+    expect(screen.getByText('No projects with this status.')).toBeInTheDocument();
+  });
+
+  it("says projects can't be accepted here", () => {
+    renderPage([project]);
+
+    expect(screen.getByRole('note')).toHaveTextContent("You can't accept them here yet");
+  });
+
   it('has no create, edit or delete controls', () => {
     renderPage([project]);
 
@@ -125,8 +145,8 @@ describe('ProjectsPage', () => {
   it('pages through the projects', () => {
     renderPage([project], 2, 3);
 
-    expect(screen.getByText('Page 2 of 3')).toBeInTheDocument();
-    expect(screen.getByText('Previous').closest('a')).toHaveAttribute('href', '/?page=1');
-    expect(screen.getByText('Next').closest('a')).toHaveAttribute('href', '/?page=3');
+    expect(screen.getByLabelText('Go to page 2')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByLabelText('Go to previous page')).toHaveAttribute('href', '/?page=1');
+    expect(screen.getByLabelText('Go to next page')).toHaveAttribute('href', '/?page=3');
   });
 });

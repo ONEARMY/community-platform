@@ -180,8 +180,9 @@ const upsertPin = async (pin: MapPinFormData): Promise<MapPin> => {
   });
 
   if (response.status !== 200 && response.status !== 201) {
-    const errorData = await response.json().catch(() => ({ error: 'Error saving research' }));
-    const errorMessage = errorData.error || errorData.message || 'Error saving research';
+    const errorData = await response.json().catch(() => ({}));
+    const errorMessage =
+      errorData.error || errorData.message || "Couldn't save your map pin. Please try again.";
     throw new Error(errorMessage, { cause: response.status });
   }
 
@@ -226,10 +227,11 @@ const updateImpact = async (year: number, fields: IImpactDataField[]): Promise<I
   return JSON.parse(impact) as IUserImpact;
 };
 
-const ban = async (profileId: number) => {
+const ban = async (profileId: number, toDelete: string[]) => {
   const response = await fetch(`/api/profile/${profileId}/ban`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ toDelete }),
   });
 
   if (!response.ok) {
@@ -261,6 +263,15 @@ const moderateOrganisation = async (
   }
 };
 
+const convertOrganisationToMember = async (profileId: number) => {
+  const response = await fetch(`/api/admin/organisations/${profileId}/member`, { method: 'PUT' });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || errorData.message || "Couldn't convert to a member");
+  }
+};
+
 export const profileService = {
   get,
   update,
@@ -272,4 +283,5 @@ export const profileService = {
   updateImpact,
   ban,
   moderateOrganisation,
+  convertOrganisationToMember,
 };

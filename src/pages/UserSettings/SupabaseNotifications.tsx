@@ -2,7 +2,7 @@ import { observer } from 'mobx-react';
 import { NotificationsPreferences, type NotificationsPreferencesFormData } from 'oa-shared';
 import { useEffect, useState } from 'react';
 import { useToast } from 'src/common/Toast/useToast';
-import { form } from 'src/pages/UserSettings/labels';
+import { form, settingsToasts } from 'src/pages/UserSettings/labels';
 import { notificationsPreferencesService } from 'src/services/notificationsPreferencesService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { SupabaseNotificationsForm } from './SupabaseNotificationsForm';
@@ -33,7 +33,7 @@ export const SupabaseNotifications = observer(() => {
     const promise = notificationsPreferencesService.setPreferences(values);
 
     toast.promise(promise, {
-      loading: 'Saving your notification preferences...',
+      loading: settingsToasts.savingNotifications,
       success: () => {
         refreshPreferences();
         return form.saveNotificationPreferences;
@@ -48,7 +48,7 @@ export const SupabaseNotifications = observer(() => {
     const promise = notificationsPreferencesService.unsubscribe();
 
     toast.promise(promise, {
-      loading: 'Unsubscribing...',
+      loading: settingsToasts.unsubscribing,
       success: () => {
         refreshPreferences();
         return form.saveNotificationPreferences;

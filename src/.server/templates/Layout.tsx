@@ -1,9 +1,10 @@
 // Similar to src/.server/templates/Layout.tsx
 
-import type { TenantSettings } from 'oa-shared';
+import type { EmailReach, TenantSettings } from 'oa-shared';
 import React from 'react';
 import { Body, Container, Head, Html, Img, Link, Preview, Section } from 'react-email';
 import { Footer } from './components/footer';
+import { ReachSwitch } from './components/reach-switch';
 
 const link = {
   color: '#27272c',
@@ -19,6 +20,8 @@ type LayoutArgs = {
   preview: string;
   settings: TenantSettings;
   userCode?: string;
+  showFeedback?: boolean;
+  reach?: { current: EmailReach; newsId?: number };
 };
 
 export const urlAppend = (path: string, emailType: EmailType) => {
@@ -28,15 +31,29 @@ export const urlAppend = (path: string, emailType: EmailType) => {
   return url.toString();
 };
 
-export const Layout = (props: LayoutArgs) => {
-  const { children, emailType, preview, settings, userCode } = props;
-
-  const basePreferencesPath = userCode
-    ? `${settings.siteUrl}/email-preferences?code=${userCode}`
+export const notificationPreferencesUrl = (settings: TenantSettings, userCode?: string) => {
+  const path = userCode
+    ? `${settings.siteUrl}/email-preferences?code=${encodeURIComponent(userCode)}`
     : `${settings.siteUrl}/settings/notifications`;
-  const preferencesUpdatePath = urlAppend(basePreferencesPath, emailType);
+  return urlAppend(path, 'notification');
+};
+
+export const Layout = (props: LayoutArgs) => {
+  const { children, emailType, preview, settings, userCode, showFeedback = true, reach } = props;
+  const preferencesUpdatePath = notificationPreferencesUrl(settings, userCode);
+  const newsPreferencesPath = (params: Record<string, string>) => {
+    const url = new URL(preferencesUpdatePath);
+    for (const [key, value] of Object.entries(params)) {
+      url.searchParams.set(key, value);
+    }
+    return url.toString();
+  };
 
   const isNotificationEmail = emailType === 'notification';
+  const showReachSwitch = isNotificationEmail && !!reach && !!userCode;
+  const newsSource: Record<string, string> = reach?.newsId
+    ? { source_type: 'news', source_id: String(reach.newsId) }
+    : {};
 
   return (
     <Html lang="en">
@@ -53,8 +70,8 @@ export const Layout = (props: LayoutArgs) => {
       >
         <Container
           style={{
-            maxWidth: '100%',
-            width: '600px',
+            maxWidth: '600px',
+            width: '100%',
           }}
         >
           <Link href={settings.siteUrl}>
@@ -76,21 +93,34 @@ export const Layout = (props: LayoutArgs) => {
           >
             {children}
           </Section>
+          {showReachSwitch && (
+            <Section style={{ textAlign: 'center', paddingTop: '16px' }}>
+              <ReachSwitch
+                current={reach.current}
+                reachPath={(choice) => newsPreferencesPath({ reach: choice, ...newsSource })}
+                preferencesPath={newsPreferencesPath(newsSource)}
+              />
+            </Section>
+          )}
           <Footer>
-            {!isNotificationEmail && <>This is a service email.</>}
-            {isNotificationEmail && (
+            {!isNotificationEmail && 'This is a service email.'}
+            {isNotificationEmail && !showReachSwitch && (
               <>
                 <Link href={preferencesUpdatePath} style={link}>
                   Unsubscribe or update your email preferences.
                 </Link>
               </>
             )}
-            <br />
-            Something is not right? Send us{' '}
-            <Link href={`${settings.siteUrl}/feedback/#page=email`} style={link}>
-              feedback
-            </Link>
-            .
+            {showFeedback && (
+              <>
+                {!showReachSwitch && <br />}
+                Something's not right? Send us{' '}
+                <Link href={`${settings.siteUrl}/feedback/#page=email`} style={link}>
+                  feedback
+                </Link>
+                .
+              </>
+            )}
           </Footer>
         </Container>
       </Body>

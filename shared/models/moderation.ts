@@ -18,8 +18,8 @@ export const MODERATIONS: Moderation[] = [
 ];
 
 export const ModerationRecord: Record<Moderation, string> = {
-  'awaiting-moderation': 'Awaiting Moderation',
-  'improvements-needed': 'Improvements Needed',
+  'awaiting-moderation': 'Awaiting moderation',
+  'improvements-needed': 'Improvements needed',
   accepted: 'Accepted',
   rejected: 'Rejected',
 };

@@ -1,32 +1,46 @@
 import { SelectValue } from './selectValue';
 
-export type ContentReach = 'all' | 'important' | null;
+export type ContentReach = 'all' | 'important' | 'none' | null;
+
+export type NewsContentReach = 'all' | 'important' | null;
+
+export type EmailReach = Exclude<ContentReach, null>;
 
 export const contentReachSettings: {
-  value: ContentReach;
+  value: Exclude<ContentReach, null>;
   contentLabel: string;
   preferencesLabel: string;
   description: string;
 }[] = [
   {
     value: 'all',
-    contentLabel: 'Send email to a small group of super-fans (Keep me close)',
-    preferencesLabel: 'Keep me close',
-    description: 'Get notified for all news posts',
+    contentLabel: 'Send email to a small group of super-fans (All updates)',
+    preferencesLabel: 'All updates',
+    description: 'Big updates plus the small ones: progress, tests and work in between.',
   },
   {
     value: 'important',
     contentLabel: 'Send email to the large group (Big updates)',
     preferencesLabel: 'Big updates',
-    description: 'Major news posts only, like new versions or annual reports',
+    description: 'Only the highlights: finished results and big news.',
   },
   {
-    value: null,
+    value: 'none',
     contentLabel: "Don't send any emails",
-    preferencesLabel: 'No Emails',
-    description: 'Do not receive any emails',
+    preferencesLabel: 'No emails',
+    description: "I'll check the platform when I want updates.",
   },
 ];
+
+export const toNewsContentReach = (value: unknown): NewsContentReach =>
+  value === 'all' || value === 'important' ? value : null;
+
+export const toContentReach = (value: unknown): ContentReach =>
+  value === 'all' || value === 'important' || value === 'none' ? value : null;
+
+export const toEmailReach = (value: unknown): EmailReach | null => toContentReach(value);
+
+export const emailReachOf = (contentReach: ContentReach): EmailReach => contentReach ?? 'important';
 
 export const NotificationsPreferencesDefaults = {
   comments: true,
@@ -72,12 +86,13 @@ export class NotificationsPreferences {
 
   static toFormData(notificationsPreferences: NotificationsPreferences) {
     const setting = contentReachSettings.find(
-      (option) => option.value === notificationsPreferences.contentReach,
+      (option) => option.value === (notificationsPreferences.contentReach ?? 'important'),
     );
 
-    const option: SelectValue | null = setting
-      ? { value: setting.value, label: setting.preferencesLabel }
-      : null;
+    const option: SelectValue | null =
+      setting && setting.value !== 'none'
+        ? { value: setting.value, label: setting.preferencesLabel }
+        : null;
 
     return {
       comments: notificationsPreferences.comments,

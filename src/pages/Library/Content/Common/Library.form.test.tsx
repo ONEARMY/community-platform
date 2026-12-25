@@ -1,3 +1,4 @@
+import { intro } from 'src/pages/Library/labels';
 import '@testing-library/jest-dom/vitest';
 import { createRoutesStub } from 'react-router';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
@@ -33,7 +34,7 @@ describe('Library form', () => {
       });
 
       // Assert
-      expect(wrapper.getByText('Maximum file size 50MB')).toBeInTheDocument();
+      expect(wrapper.getByText(intro.files.description)).toBeInTheDocument();
 
       // Clean up any pending timers before test completes
       act(() => {
@@ -146,7 +147,7 @@ describe('Library form', () => {
       fireEvent.click(removeFileButton);
 
       // add fileLink
-      const fileLink = wrapper.getByPlaceholderText('Link to Google Drive, Dropbox, Grabcad etc');
+      const fileLink = wrapper.getByPlaceholderText('Link to Google Drive, Dropbox, GrabCAD or similar');
       fireEvent.change(fileLink, {
         target: { value: '<http://www.test.com>' },
       });

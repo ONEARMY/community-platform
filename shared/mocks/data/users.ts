@@ -7,6 +7,10 @@ type Users = {
     password: string;
     username: string;
     profileType: string;
+    appMetadata?: Record<string, unknown>;
+    stripeCustomer?: boolean;
+    subscriptionStatus?: string;
+    withoutProfile?: boolean;
   };
 };
 export const users: Users = {
@@ -288,6 +292,77 @@ export const users: Users = {
     website: 'http://profile_views.example.com',
     about: 'Hi! I have 99 views',
     country: 'nl',
+    photo: {
+      id: 'string',
+      path: 'string',
+      fullPath: 'string',
+      publicUrl: 'string',
+    },
+    profileType: 'member',
+  },
+  pending_supporter: {
+    username: 'pending_supporter',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    displayName: 'pending_supporter',
+    email: 'pending_supporter@test.com',
+    password: 'pending_supporter',
+    roles: [],
+    about: '',
+    profileType: 'member',
+    appMetadata: { supporter_password_pending: true },
+  },
+  linked_supporter: {
+    username: 'linked_supporter',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    displayName: 'linked_supporter',
+    email: 'linked_supporter@test.com',
+    password: 'linked_supporter',
+    roles: [],
+    about: '',
+    profileType: 'member',
+    stripeCustomer: true,
+  },
+  paused_member: {
+    username: 'paused_member',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    displayName: 'paused_member',
+    email: 'paused_member@test.com',
+    password: 'paused_member',
+    roles: [],
+    profileType: 'member',
+    subscriptionStatus: 'paused',
+  },
+  new_member: {
+    username: 'new_member',
+    email: 'delivered+new_member@resend.dev',
+    password: 'test1234',
+    profileType: 'member',
+    withoutProfile: true,
+  },
+  member_one: {
+    username: 'member_one',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    displayName: 'member_one',
+    email: 'delivered+member_one@resend.dev',
+    password: 'test1234',
+    roles: [],
+    about: 'member_one profile description.',
+    photo: {
+      id: 'string',
+      path: 'string',
+      fullPath: 'string',
+      publicUrl: 'string',
+    },
+    profileType: 'member',
+  },
+  member_two: {
+    username: 'member_two',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    displayName: 'member_two',
+    email: 'delivered+member_two@resend.dev',
+    password: 'test1234',
+    roles: [],
+    about: 'member_two profile description.',
     photo: {
       id: 'string',
       path: 'string',

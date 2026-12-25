@@ -1,14 +1,15 @@
 import { format, formatDistanceToNow } from 'date-fns';
-import { MemberBadge } from 'oa-components';
 import type { Profile } from 'oa-shared';
 import { UserRole } from 'oa-shared';
 import DefaultMemberImage from 'src/assets/images/default_member.svg';
+import { profileLabels } from 'src/pages/User/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { shortFormatNumber } from 'src/utils/helpers';
 import { Avatar, AvatarImage } from '@/components/ui/avatar';
 import EyeIcon from '@/components/ui/icons/eye.svg?react';
 import StarActiveIcon from '@/components/ui/icons/star-active.svg?react';
 import WebsiteIcon from '@/components/ui/icons/website.svg?react';
+import { MemberBadge } from '@/components/ui/member-badge';
 import { Username } from '@/components/ui/username';
 import { ProfileTags } from './ProfileTags';
 import { ProfileVisitorPolicy } from './ProfileVisitorPolicy';
@@ -34,7 +35,7 @@ export const ProfileHeader = ({ user, location, onContact, children }: IProps) =
     <div className="flex flex-col gap-6 sm:flex-row sm:gap-10">
       <div className="flex shrink-0 flex-col gap-4 sm:w-40">
         <div className="relative -mt-14 self-start sm:-mt-18">
-          <Avatar bordered className="size-28 sm:size-40">
+          <Avatar className="size-28 sm:size-40">
             <AvatarImage
               data-cy={type?.isSpace ? 'userImage' : 'profile-avatar'}
               src={user.photo?.publicUrl ?? DefaultMemberImage}
@@ -43,7 +44,7 @@ export const ProfileHeader = ({ user, location, onContact, children }: IProps) =
           </Avatar>
           {type && (
             <span className="absolute right-0 bottom-0 flex">
-              <MemberBadge profileType={type} size={40} useLowDetailVersion />
+              <MemberBadge profileType={type} />
             </span>
           )}
         </div>
@@ -76,7 +77,7 @@ export const ProfileHeader = ({ user, location, onContact, children }: IProps) =
             {showViews && (
               <li data-testid="profile-views-stat" className={stat}>
                 <EyeIcon aria-hidden="true" className="size-4 shrink-0" />
-                {shortFormatNumber(user.totalViews)} Views
+                {shortFormatNumber(user.totalViews)} {profileLabels.views}
               </li>
             )}
           </ul>
@@ -116,8 +117,9 @@ export const ProfileHeader = ({ user, location, onContact, children }: IProps) =
           <p className="m-0 text-sm whitespace-pre-wrap text-muted-foreground">{about}</p>
         ) : (
           <p className="m-0 text-sm text-muted-foreground italic">
-            Looks like {type?.isSpace ? 'this space' : 'this user'} hasn't gotten around to filling
-            this in yet...
+            {type?.isSpace
+              ? "Looks like this space hasn't filled this in yet."
+              : "Looks like this user hasn't filled this in yet."}
           </p>
         )}
 

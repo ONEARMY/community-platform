@@ -1,15 +1,17 @@
 import { NotificationsPreferences, NotificationsPreferencesViaEmailFormData } from 'oa-shared';
 import { useEffect, useState } from 'react';
 import { useToast } from 'src/common/Toast';
-import { form } from 'src/pages/UserSettings/labels';
+import { form, settingsToasts } from 'src/pages/UserSettings/labels';
 import { notificationsPreferencesViaEmailService } from 'src/services/notificationsPreferencesViaEmailService';
 import { SupabaseNotificationsForm } from './SupabaseNotificationsForm';
 
 interface IProps {
   userCode: string;
+  source?: string;
+  onInvalidCode: () => void;
 }
 
-export const SupabaseNotificationsViaEmail = ({ userCode }: IProps) => {
+export const SupabaseNotificationsViaEmail = ({ userCode, source, onInvalidCode }: IProps) => {
   const [isLoading, setIsLoading] = useState(true);
   const [initialValues, setInitialValues] =
     useState<NotificationsPreferencesViaEmailFormData | null>(null);
@@ -19,6 +21,7 @@ export const SupabaseNotificationsViaEmail = ({ userCode }: IProps) => {
     const preferences = await notificationsPreferencesViaEmailService.getPreferences(userCode);
 
     if (!preferences) {
+      onInvalidCode();
       return null;
     }
 
@@ -43,7 +46,7 @@ export const SupabaseNotificationsViaEmail = ({ userCode }: IProps) => {
     });
 
     toast.promise(promise, {
-      loading: 'Saving your notification preferences...',
+      loading: settingsToasts.savingNotifications,
       success: () => {
         refreshPreferences();
         return form.saveNotificationPreferences;
@@ -55,9 +58,9 @@ export const SupabaseNotificationsViaEmail = ({ userCode }: IProps) => {
   };
 
   const onUnsubscribe = async () => {
-    const promise = notificationsPreferencesViaEmailService.unsubscribe(userCode);
+    const promise = notificationsPreferencesViaEmailService.unsubscribe(userCode, source);
     toast.promise(promise, {
-      loading: 'Unsubscribing...',
+      loading: settingsToasts.unsubscribing,
       success: () => {
         refreshPreferences();
         return form.saveNotificationPreferences;

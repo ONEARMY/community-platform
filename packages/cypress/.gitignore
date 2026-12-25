@@ -6,3 +6,4 @@ build
 *.js
 cypress.env.json
 test_results
+downloads

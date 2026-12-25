@@ -10,8 +10,7 @@ export const UserContactNotLoggedIn = ({ displayName }: Props) => {
     <>
       <Alert variant="info" data-cy="UserContactNotLoggedIn">
         <AlertDescription className="text-left">
-          <p>{`${displayName} would love to hear from you...but you're not logged in!`}</p>
-          <p>If you were you'd able to send them a message...</p>
+          <p>{displayName} would love to hear from you. Log in to send them a message.</p>
         </AlertDescription>
       </Alert>
       <div className="flex items-center gap-2">
@@ -23,11 +22,11 @@ export const UserContactNotLoggedIn = ({ displayName }: Props) => {
           }}
         >
           <Button variant="secondary" type="button">
-            Login
+            Log in
           </Button>
         </ReturnPathLink>
         <ReturnPathLink to="/sign-up">
-          <Button type="button">Sign-up now</Button>
+          <Button type="button">Sign up</Button>
         </ReturnPathLink>
       </div>
     </>

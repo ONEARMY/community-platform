@@ -15,8 +15,6 @@ import crossCloseModalSVG from '../../assets/icons/cross-close-modal.svg';
 import declinedSVG from '../../assets/icons/declined.svg';
 import deleteSVG from '../../assets/icons/delete.svg';
 import discussionSVG from '../../assets/icons/discussion.svg';
-import doubleArrowLeft from '../../assets/icons/double-arrow-left.svg';
-import doubleArrowRight from '../../assets/icons/double-arrow-right.svg';
 import editSVG from '../../assets/icons/edit.svg';
 import emailSVG from '../../assets/icons/email.svg';
 import emailOffSVG from '../../assets/icons/email-off.svg';
@@ -53,20 +51,7 @@ import gpsLocation from '../../assets/icons/map-gpsLocation.svg';
 import megaphoneSVG from '../../assets/icons/megaphone.svg';
 import megaphoneActiveSVG from '../../assets/icons/megaphone-active.svg';
 import megaphoneInactiveSVG from '../../assets/icons/megaphone-inactive.svg';
-import navAcademySVG from '../../assets/icons/nav-academy.svg';
-import navLibrarySVG from '../../assets/icons/nav-library.svg';
-import navLogoutSVG from '../../assets/icons/nav-logout.svg';
-import navMapSVG from '../../assets/icons/nav-map.svg';
-import navProfileSVG from '../../assets/icons/nav-profile.svg';
-import navProjectsSVG from '../../assets/icons/nav-projects.svg';
-import navQuestionsSVG from '../../assets/icons/nav-questions.svg';
-import navResearchSVG from '../../assets/icons/nav-research.svg';
-import navSettingsSVG from '../../assets/icons/nav-settings.svg';
-import navSupporterSVG from '../../assets/icons/nav-supporter.svg';
-import navUpdatesSVG from '../../assets/icons/nav-updates.svg';
 import newsSVG from '../../assets/icons/news.svg';
-import paginationSingleLeftSVG from '../../assets/icons/pagination-arrow-left.svg';
-import paginationSingleRightSVG from '../../assets/icons/pagination-arrow-right.svg';
 import profileSVG from '../../assets/icons/profile.svg';
 import remakeSVG from '../../assets/icons/remake.svg';
 import replySVG from '../../assets/icons/reply.svg';
@@ -120,22 +105,6 @@ export const iconMap = {
   delete: <ImageIcon src={deleteSVG} />,
   difficultyLevel: <ImageIcon src={difficultyLevel} />,
   discussion: <ImageIcon src={discussionSVG} />,
-  doubleArrowLeft: (
-    <ImageIcon
-      src={doubleArrowLeft}
-      style={{
-        maxWidth: 'none',
-      }}
-    />
-  ),
-  doubleArrowRight: (
-    <ImageIcon
-      src={doubleArrowRight}
-      style={{
-        maxWidth: 'none',
-      }}
-    />
-  ),
   edit: <ImageIcon src={editSVG} />,
   email: <ImageIcon src={emailSVG} />,
   emailOff: <ImageIcon src={emailOffSVG} />,
@@ -156,22 +125,6 @@ export const iconMap = {
   megaphoneActive: <ImageIcon src={megaphoneActiveSVG} />,
   megaphoneInactive: <ImageIcon src={megaphoneInactiveSVG} />,
   news: <ImageIcon src={newsSVG} />,
-  paginationSingleLeft: (
-    <ImageIcon
-      src={paginationSingleLeftSVG}
-      style={{
-        maxWidth: 'none',
-      }}
-    />
-  ),
-  paginationSingleRight: (
-    <ImageIcon
-      src={paginationSingleRightSVG}
-      style={{
-        maxWidth: 'none',
-      }}
-    />
-  ),
   profile: <ImageIcon src={profileSVG} />,
   remake: <ImageIcon src={remakeSVG} />,
   reply: <ImageIcon src={replySVG} />,
@@ -202,15 +155,4 @@ export const iconMap = {
   error: <ImageIcon src={errorSVG} />,
   warning: <ImageIcon src={warningSVG} />,
   info: <ImageIcon src={infoSVG} />,
-  navAcademy: <ImageIcon src={navAcademySVG} />,
-  navLibrary: <ImageIcon src={navLibrarySVG} />,
-  navLogout: <ImageIcon src={navLogoutSVG} />,
-  navMap: <ImageIcon src={navMapSVG} />,
-  navProfile: <ImageIcon src={navProfileSVG} />,
-  navProjects: <ImageIcon src={navProjectsSVG} />,
-  navQuestions: <ImageIcon src={navQuestionsSVG} />,
-  navResearch: <ImageIcon src={navResearchSVG} />,
-  navSettings: <ImageIcon src={navSettingsSVG} />,
-  navSupporter: <ImageIcon src={navSupporterSVG} />,
-  navUpdates: <ImageIcon src={navUpdatesSVG} />,
 };

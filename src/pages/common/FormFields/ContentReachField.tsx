@@ -1,5 +1,5 @@
 import { Select } from 'oa-components';
-import { contentReachSettings, SelectValue } from 'oa-shared';
+import { contentReachSettings, SelectValue, toNewsContentReach } from 'oa-shared';
 import { Field } from 'react-final-form';
 import { FieldContainer } from 'src/common/Form/FieldContainer';
 import { FormFieldWrapper } from './FormFieldWrapper';
@@ -15,11 +15,11 @@ export const ContentReachField = (props: IProps) => {
   const name = 'contentReach';
 
   const description = shouldDisableContentReach
-    ? 'This field is disabled as the news has already been published'
+    ? "You can't change this after the news is published."
     : undefined;
 
   const contentReachOptions: SelectValue[] = contentReachSettings.map((option) => ({
-    value: option.value?.toString() || null,
+    value: toNewsContentReach(option.value),
     label: option.contentLabel,
   }));
 

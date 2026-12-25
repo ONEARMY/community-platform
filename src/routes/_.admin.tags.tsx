@@ -5,8 +5,6 @@ import { useLoaderData } from 'react-router';
 import { TagsPage } from 'src/pages/Admin/Tags/TagsPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 
-export const handle = { breadcrumb: 'Tags' };
-
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client } = createSupabaseServerClient(request);
 

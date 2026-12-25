@@ -104,3 +104,8 @@ export const MenuButtonVariants: Story = {
     </SidebarProvider>
   ),
 };
+
+export const Mobile: Story = {
+  ...Default,
+  globals: { viewport: { value: 'mobile' } },
+};

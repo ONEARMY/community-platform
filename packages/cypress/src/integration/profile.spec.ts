@@ -1,15 +1,17 @@
 import { faker } from '@faker-js/faker';
 
 import { MESSAGE_MAX_CHARACTERS } from '../../../../src/pages/User/constants';
-import { contact } from '../../../../src/pages/User/labels';
 import { MOCK_DATA } from '../data';
 import { UserMenuItem } from '../support/commandsUi';
-import { generateNewUserDetails, getTenantUser } from '../utils/TestUtils';
+import { getTenantUser } from '../utils/TestUtils';
 
 const subscriber = getTenantUser(MOCK_DATA.users.subscriber);
 const eventReader = getTenantUser(MOCK_DATA.users.event_reader);
 const workspacePopulated = getTenantUser(MOCK_DATA.users.settings_workplace_new);
 const workspaceEmpty = getTenantUser(MOCK_DATA.users.settings_workplace_empty);
+const newMember = getTenantUser(MOCK_DATA.users.new_member);
+const contactee = getTenantUser(MOCK_DATA.users.member_one);
+const contacter = getTenantUser(MOCK_DATA.users.member_two);
 
 describe('[Profile]', () => {
   beforeEach(() => {
@@ -32,14 +34,13 @@ describe('[Profile]', () => {
 
   describe('[By User]', () => {
     it('[User directed to own profile]', () => {
-      const user = generateNewUserDetails();
-      cy.signUpNewUser(user);
-      cy.setProfileUsername(user.username);
+      cy.signIn(newMember.email, newMember.password);
+      cy.setProfileUsername(newMember.username);
       cy.visit('/');
 
       cy.step('Go to Profile');
       cy.clickMenuItem(UserMenuItem.Profile);
-      cy.url().should('include', `/u/${user.username}`);
+      cy.url().should('include', `/u/${newMember.username}`);
       cy.get('[data-cy=SpaceProfile]').should('not.exist');
       cy.get('[data-cy=MemberProfile]').should('be.visible');
       cy.get('.beta-tester-feature').should('not.exist');
@@ -47,11 +48,8 @@ describe('[Profile]', () => {
     });
 
     it('[Contact form]', () => {
-      const contactee = generateNewUserDetails();
-
-      cy.step('Can sign-up and have a contact form');
-      cy.signUpNewUser(contactee);
-      cy.setProfileUsername(contactee.username);
+      cy.step('Members have a contact form on their profile');
+      cy.signIn(contactee.email, contactee.password);
       cy.visit(`/u/${contactee.username}`);
       cy.get('[data-cy=SendMessageButton]').click();
       cy.get('[data-cy="UserContactForm-Available"]');
@@ -63,9 +61,7 @@ describe('[Profile]', () => {
       cy.get('[data-cy="UserContactNotLoggedIn"]');
 
       cy.step('Other users can contact people');
-      const contacter = generateNewUserDetails();
-      cy.signUpNewUser(contacter);
-      cy.setProfileUsername(contacter.username);
+      cy.signIn(contacter.email, contacter.password);
       cy.visit(`/u/${contactee.username}`);
       cy.get('[data-cy=SendMessageButton]').click();
       cy.get('[data-cy="UserContactForm"]').should('be.visible');
@@ -79,12 +75,12 @@ describe('[Profile]', () => {
 
       cy.get('[data-cy=message]').type(message, { delay: 0 });
       cy.get('[data-cy=contact-submit]').click();
-      cy.contains(contact.successMessage);
+      cy.contains("Message sent. We've emailed it to them.");
 
       cy.step('Can opt-out of being contacted');
       cy.logout();
       cy.signIn(contactee.email, contactee.password);
-      cy.completeUserProfile(contactee.username);
+      cy.visit('/settings');
       cy.get('[data-cy=PublicContactSection]').should('be.visible');
       cy.get('[data-cy=isContactable-true]').click({ force: true });
       cy.saveSettingsForm();

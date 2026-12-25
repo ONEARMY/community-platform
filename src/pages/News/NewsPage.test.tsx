@@ -141,7 +141,7 @@ describe('News', () => {
       const image = (wrapper.container as HTMLElement).querySelector(
         '[data-cy="news-locked-image"]',
       );
-      expect(image).toHaveTextContent('Just for PRO');
+      expect(image).toHaveTextContent('Just for PROs');
     });
 
     it('shows the summary, blurred image and call to action instead of the body', async () => {
@@ -159,6 +159,8 @@ describe('News', () => {
         actionLabel: 'Become a member',
         actionUrl: '/support',
         helpLink: '/academy',
+        isLoggedIn: true,
+        isFromEmail: false,
       };
 
       let wrapper;

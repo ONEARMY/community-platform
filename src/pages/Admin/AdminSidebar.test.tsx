@@ -1,9 +1,12 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AdminSidebar } from './AdminSidebar';
+import { findAdminPage } from './adminSections';
+import { adminLabels } from './labels';
 
 beforeAll(() => {
   vi.stubGlobal(
@@ -12,75 +15,79 @@ beforeAll(() => {
   );
 });
 
-const renderAt = (path: string) =>
+const renderAt = (path: string, organisationCount = 0) =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <SidebarProvider>
-        <AdminSidebar />
+        <AdminSidebar {...findAdminPage(path)!} organisationCount={organisationCount} />
       </SidebarProvider>
     </MemoryRouter>,
   );
 
+const itemFor = (page: string) =>
+  within(screen.getByRole('link', { name: new RegExp(`^${page}`) }).closest('li')!);
+
+const linksIn = (section: string) =>
+  within(screen.getByRole('navigation', { name: section }))
+    .getAllByRole('link')
+    .map((link) => link.textContent);
+
 describe('AdminSidebar', () => {
-  it('shows the top-level sections in order', () => {
-    renderAt('/admin');
+  it('shows only the pages of the current section', () => {
+    renderAt('/admin/comments');
 
-    const labels = screen
-      .getAllByRole('listitem')
-      .filter((item) => item.dataset.sidebar === 'menu-item')
-      .map((item) => item.querySelector('span')?.textContent);
-
-    expect(labels).toEqual([
-      'Users',
-      'News',
-      'Library',
-      'Research',
-      'Questions',
-      'Map',
-      'Comments',
-      'Messages',
-      'Notifications',
-      'Settings',
-    ]);
+    expect(linksIn('Activity')).toEqual(['Comments', 'Messages', 'Notifications', 'Shares', 'Audit log']);
+    expect(screen.queryByRole('link', { name: 'Overview' })).not.toBeInTheDocument();
   });
 
-  it('shows pages without an admin view as coming soon', () => {
-    renderAt('/admin/remakes');
+  it('shows the section name at the top', () => {
+    renderAt('/admin/settings/theme');
 
-    expect(screen.getByRole('link', { name: 'Remakes' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/admin/projects');
-    expect(screen.queryByText('Coming soon')).not.toBeInTheDocument();
+    expect(screen.getByText('Settings')).toBeInTheDocument();
   });
 
-  it('links Notifications to its admin page', () => {
-    renderAt('/admin/notifications');
-
-    expect(screen.getByRole('link', { name: 'Notifications' })).toHaveAttribute(
-      'href',
-      '/admin/notifications',
-    );
-    expect(screen.getByRole('link', { name: 'Notifications' })).toHaveAttribute('data-active');
-  });
-
-  it('links Research to its admin page', () => {
-    renderAt('/admin/research');
-
-    expect(screen.getByRole('link', { name: 'Research' })).toHaveAttribute('href', '/admin/research');
-    expect(screen.getByRole('link', { name: 'Research' })).toHaveAttribute('data-active');
-  });
-
-  it('links Messages to its admin page', () => {
+  it('marks only the current page', () => {
     renderAt('/admin/messages');
 
-    expect(screen.getByRole('link', { name: 'Messages' })).toHaveAttribute('href', '/admin/messages');
-    expect(screen.getByRole('link', { name: 'Messages' })).toHaveAttribute('data-active');
+    expect(screen.getByRole('link', { name: /^Messages/ })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: /^Messages/ })).toHaveAttribute('data-active');
+    expect(screen.getByRole('link', { name: 'Comments' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Comments' })).not.toHaveAttribute('data-active');
   });
 
-  it('opens the section containing the current page', () => {
-    renderAt('/admin/tags');
+  it('marks a guide without marking the list of guides', () => {
+    renderAt('/admin/guides/badges');
 
-    expect(screen.getByRole('link', { name: 'Tags' })).toHaveAttribute('data-active');
-    expect(screen.getByRole('link', { name: 'Profile types' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Overview' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Badges' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'All guides' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('marks the pages where nothing can be changed', () => {
+    renderAt('/admin/comments');
+
+    expect(itemFor('Messages').getByRole('img', { name: adminLabels.viewOnly })).toBeInTheDocument();
+    expect(itemFor('Notifications').getByRole('img', { name: adminLabels.viewOnly })).toBeInTheDocument();
+    expect(itemFor('Comments').queryByRole('img', { name: adminLabels.viewOnly })).not.toBeInTheDocument();
+  });
+
+  it('explains the eye on hover', async () => {
+    const user = userEvent.setup();
+    renderAt('/admin/comments');
+
+    await user.hover(itemFor('Messages').getByRole('img', { name: adminLabels.viewOnly }));
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(adminLabels.viewOnly);
+  });
+
+  it('counts the organisations to review', () => {
+    renderAt('/admin/users', 3);
+
+    expect(itemFor('Organisations').getByText('3')).toHaveTextContent('3 to review');
+  });
+
+  it('leaves out the count when no organisations are waiting', () => {
+    renderAt('/admin/users');
+
+    expect(itemFor('Organisations').queryByText('to review')).not.toBeInTheDocument();
   });
 });

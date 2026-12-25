@@ -12,6 +12,7 @@ import type {
 } from 'oa-shared';
 import { DBNotification } from 'oa-shared';
 import { logger } from 'src/logger';
+import { NewsServiceServer } from './newsService.server';
 import { NotificationEmailServiceServer } from './notificationEmailService.server';
 
 const PAGE_SIZE = 1000;
@@ -252,9 +253,19 @@ export class NotificationsSupabaseServiceServer {
         title = sourceItem.data?.title ?? '';
       }
 
-      const subscribers = (await this.getSubscribedUsers(contentId, contentType)).filter(
+      let subscribers = (await this.getSubscribedUsers(contentId, contentType)).filter(
         (user) => user.profile_id !== comment.created_by,
       );
+      if (comment.source_type === 'news') {
+        if (!comment.source_id) {
+          return;
+        }
+        subscribers = await this.getNewsDiscussionSubscribers(comment.source_id, subscribers);
+      }
+
+      if (subscribers.length === 0) {
+        return;
+      }
 
       const dbNotification = new DBNotification({
         action_type: isReply ? 'newReply' : 'newComment',
@@ -278,6 +289,26 @@ export class NotificationsSupabaseServiceServer {
     } catch (error) {
       logger.error(error);
     }
+  }
+
+  private async getNewsDiscussionSubscribers(newsId: number, subscribers: SubscribedUser[]) {
+    const newsService = new NewsServiceServer(this.client);
+    const news = await newsService.getById(newsId);
+    if (!news || news.deleted || news.is_draft || !news.profile_badges) {
+      return [];
+    }
+    if (news.profile_badges.length === 0) {
+      return subscribers;
+    }
+
+    const staffIds = new Set((await this.getStaffProfiles()).map((profile) => profile.profile_id));
+    const access = await Promise.all(
+      subscribers.map((subscriber) =>
+        newsService.getAccess(newsId, subscriber.profile_id, staffIds.has(subscriber.profile_id)),
+      ),
+    );
+
+    return subscribers.filter((_, index) => access[index]?.is_readable);
   }
 
   async createNotificationsNews(news: DBNews, requestOrigin: string) {
@@ -325,15 +356,9 @@ export class NotificationsSupabaseServiceServer {
 
       switch (news.content_reach) {
         case 'important': {
-          // Send to users who opted into 'important' or 'all' emails
-          const emailSubscribers = emailSubscribersPool.filter((subscriber) => {
-            if (!subscriber.content_reach) {
-              return true; // include by default
-            }
-
-            const reach = subscriber.content_reach;
-            return reach === 'important' || reach === 'all';
-          });
+          const emailSubscribers = emailSubscribersPool.filter(
+            (subscriber) => subscriber.content_reach !== 'none',
+          );
 
           await new NotificationEmailServiceServer(this.client).sendInstantNotificationEmails({
             emailSubscribers,

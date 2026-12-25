@@ -8,9 +8,20 @@ const require = createRequire(import.meta.url);
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const config: StorybookConfig = {
-  stories: ['../src/components/ui/**/*.mdx', '../src/components/ui/**/*.stories.tsx'],
+  stories: [
+    '../src/components/ui/**/*.mdx',
+    '../src/components/ui/**/*.stories.tsx',
+    '../src/.server/templates/**/*.stories.tsx',
+    '../supabase/functions/send-email/_templates/**/*.stories.tsx',
+  ],
 
-  addons: [getAbsolutePath('@storybook/addon-links'), getAbsolutePath('@storybook/addon-docs')],
+  staticDirs: [{ from: '../public/assets/img', to: '/assets/img' }],
+
+  addons: [
+    getAbsolutePath('@storybook/addon-links'),
+    getAbsolutePath('@storybook/addon-docs'),
+    getAbsolutePath('@storybook/addon-a11y'),
+  ],
 
   framework: {
     name: getAbsolutePath('@storybook/react-vite'),

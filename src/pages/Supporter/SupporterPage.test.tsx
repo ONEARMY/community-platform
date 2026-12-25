@@ -1,3 +1,5 @@
+import { emailPreferences } from 'src/pages/SignUp/labels';
+import { supporterFormLabels } from 'src/pages/Supporter/labels';
 import '@testing-library/jest-dom/vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -8,15 +10,18 @@ import {
   RouterProvider,
 } from 'react-router';
 import { ThemeProvider } from '@theme-ui/core';
-import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { theme } from 'oa-themes';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TenantContext } from 'src/pages/common/TenantContext';
 import { SupporterPage } from './SupporterPage';
 import type { SupporterPrice } from 'src/services/stripeService.server';
 
 const mockCreateElementsSubscription = vi.fn();
 const mockCreateSupporterAccount = vi.fn();
+const mockSetPassword = vi.fn();
+const mockLinkExistingAccount = vi.fn();
+const mockGetPreferences = vi.fn();
+const mockSetPreferences = vi.fn();
 
 vi.mock('src/services/stripeService', () => ({
   stripeService: {
@@ -24,11 +29,28 @@ vi.mock('src/services/stripeService', () => ({
       mockCreateElementsSubscription(...args),
     createSupporterAccount: (...args: unknown[]) =>
       mockCreateSupporterAccount(...args),
-    linkExistingAccount: vi.fn(),
-    setPassword: vi.fn(),
+    linkExistingAccount: (...args: unknown[]) => mockLinkExistingAccount(...args),
+    setPassword: (...args: unknown[]) => mockSetPassword(...args),
     getSubscriptionStatus: vi.fn(),
     createPortalSession: vi.fn(),
   },
+}));
+
+vi.mock('src/services/notificationsPreferencesService', () => ({
+  notificationsPreferencesService: {
+    getPreferences: (...args: unknown[]) => mockGetPreferences(...args),
+    setPreferences: (...args: unknown[]) => mockSetPreferences(...args),
+  },
+}));
+
+vi.mock('src/common/Toast', () => ({
+  useToast: () => ({
+    promise: async (promise: Promise<unknown>, options: any) => {
+      await promise;
+      options.success?.();
+      options.finally?.();
+    },
+  }),
 }));
 
 vi.mock('@stripe/stripe-js', () => ({
@@ -190,7 +212,7 @@ const mockTenantSettings = {
 
 const renderPage = (
   initialUrl: string,
-  overrides: { isAuthenticated?: boolean; userEmail?: string } = {},
+  overrides: { isAuthenticated?: boolean; userEmail?: string; passwordPending?: boolean } = {},
 ) => {
   const router = createMemoryRouter(
     createRoutesFromElements(
@@ -203,6 +225,7 @@ const renderPage = (
               tierConfig={mockTierConfig}
               isAuthenticated={overrides.isAuthenticated ?? false}
               userEmail={overrides.userEmail ?? ''}
+              passwordPending={overrides.passwordPending ?? false}
             />
           </TenantContext.Provider>
         }
@@ -239,7 +262,7 @@ describe('SupporterPage', () => {
         expect(getStepParam(router)).toBe('form');
       });
 
-      expect(screen.getByText('Test Membership')).toBeInTheDocument();
+      expect(screen.getByText(supporterFormLabels.membership('Test'))).toBeInTheDocument();
     });
 
     it('resets ?step=checkout to ?step=form on direct visit', async () => {
@@ -249,7 +272,7 @@ describe('SupporterPage', () => {
         expect(getStepParam(router)).toBe('form');
       });
 
-      expect(screen.getByText('Test Membership')).toBeInTheDocument();
+      expect(screen.getByText(supporterFormLabels.membership('Test'))).toBeInTheDocument();
     });
 
     it('resets ?step=thank-you to ?step=form on direct visit', async () => {
@@ -259,8 +282,15 @@ describe('SupporterPage', () => {
         expect(getStepParam(router)).toBe('form');
       });
 
-      expect(screen.getByText('Test Membership')).toBeInTheDocument();
+      expect(screen.getByText(supporterFormLabels.membership('Test'))).toBeInTheDocument();
     });
+  });
+
+  it('asks for a password when logged in without one', async () => {
+    renderPage('/support', { isAuthenticated: true, passwordPending: true });
+
+    expect(await screen.findByText('Set up your account')).toBeInTheDocument();
+    expect(screen.getByText('Set password')).toBeInTheDocument();
   });
 
   describe('preview mode uses ?preview= param', () => {
@@ -268,7 +298,7 @@ describe('SupporterPage', () => {
       const { router } = renderPage('/support?preview=login');
 
       await waitFor(() => {
-        expect(screen.getByText('Login to your account')).toBeInTheDocument();
+        expect(screen.getByText('Log in to your account')).toBeInTheDocument();
       });
 
       expect(getPreviewParam(router)).toBe('login');
@@ -279,7 +309,7 @@ describe('SupporterPage', () => {
       const { router } = renderPage('/support?preview=create');
 
       await waitFor(() => {
-        expect(screen.getByText('Setup your account')).toBeInTheDocument();
+        expect(screen.getByText('Set up your account')).toBeInTheDocument();
       });
 
       expect(getPreviewParam(router)).toBe('create');
@@ -290,10 +320,9 @@ describe('SupporterPage', () => {
       const { router } = renderPage('/support?preview=authenticated');
 
       await waitFor(() => {
-        expect(
-          screen.getByText('Continue'),
-        ).toBeInTheDocument();
+        expect(screen.getByText(emailPreferences.heading)).toBeInTheDocument();
       });
+      expect(mockGetPreferences).not.toHaveBeenCalled();
 
       expect(getPreviewParam(router)).toBe('authenticated');
       expect(getStepParam(router)).toBeNull();
@@ -303,7 +332,7 @@ describe('SupporterPage', () => {
       const { router } = renderPage('/support?preview=form');
 
       await waitFor(() => {
-        expect(screen.getByText('Test Membership')).toBeInTheDocument();
+        expect(screen.getByText(supporterFormLabels.membership('Test'))).toBeInTheDocument();
       });
 
       expect(getPreviewParam(router)).toBe('form');
@@ -321,6 +350,18 @@ describe('SupporterPage', () => {
       expect(getStepParam(router)).toBeNull();
     });
 
+    it('links to Stripe in a new tab from the payment security line at checkout', async () => {
+      renderPage('/support?preview=checkout');
+
+      const link = await screen.findByRole('link', { name: supporterFormLabels.paymentProvider });
+
+      expect(link).toHaveAttribute('href', 'https://stripe.com/');
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link.parentElement).toHaveTextContent(
+        `${supporterFormLabels.paymentSecurity} ${supporterFormLabels.paymentProvider}`,
+      );
+    });
+
     it('does not treat old ?step=login as preview mode', async () => {
       const { router } = renderPage('/support?step=login');
 
@@ -328,7 +369,7 @@ describe('SupporterPage', () => {
         expect(getStepParam(router)).toBe('form');
       });
 
-      expect(screen.getByText('Test Membership')).toBeInTheDocument();
+      expect(screen.getByText(supporterFormLabels.membership('Test'))).toBeInTheDocument();
     });
   });
 
@@ -423,7 +464,7 @@ describe('SupporterPage', () => {
         expect(getStepParam(router)).toBe('form');
       });
 
-      expect(screen.getByText('Test Membership')).toBeInTheDocument();
+      expect(screen.getByText(supporterFormLabels.membership('Test'))).toBeInTheDocument();
     });
 
     it('updates to ?step=thank-you after payment success (authenticated)', async () => {
@@ -561,6 +602,105 @@ describe('SupporterPage', () => {
       await waitFor(() => {
         expect(getStepParam(router)).toBe('thank-you');
       });
+    });
+  });
+
+  describe('choosing emails after paying', () => {
+    const paidUrl = '/support?payment=success&customer=cus_123&email=test@test.com&name=Test';
+    const assign = vi.fn();
+
+    beforeEach(() => {
+      mockGetPreferences.mockResolvedValue(null);
+      mockSetPreferences.mockResolvedValue({ ok: true });
+      mockSetPassword.mockResolvedValue({ ok: true });
+      vi.stubGlobal('location', { ...window.location, assign });
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    const saveEmails = async () => {
+      const button = await screen.findByRole('button', { name: emailPreferences.submit });
+      await waitFor(() => expect(button).toBeEnabled());
+      await userEvent.click(button);
+    };
+
+    const typePassword = async () => {
+      await waitFor(() => expect(document.querySelector('input[type="password"]')).not.toBeNull());
+      await userEvent.type(
+        document.querySelector('input[type="password"]') as HTMLElement,
+        'secret123',
+      );
+    };
+
+    const setPassword = async () => {
+      await typePassword();
+      await userEvent.click(screen.getByRole('button', { name: 'Set password' }));
+    };
+
+    it('asks a new supporter about emails before the password', async () => {
+      mockCreateSupporterAccount.mockResolvedValue({ ok: true });
+
+      renderPage(paidUrl);
+
+      expect(await screen.findByText(emailPreferences.heading)).toBeInTheDocument();
+      expect(screen.queryByText('Set up your account')).not.toBeInTheDocument();
+
+      await saveEmails();
+
+      expect(mockSetPreferences).toHaveBeenCalledWith(
+        expect.objectContaining({ contentReach: { value: 'important', label: 'important' } }),
+      );
+      expect(await screen.findByText('Set up your account')).toBeInTheDocument();
+
+      await setPassword();
+
+      await waitFor(() => expect(assign).toHaveBeenCalledWith('/settings/profile'));
+    });
+
+    it('keeps the old order when the account could not be created', async () => {
+      mockCreateSupporterAccount.mockResolvedValue({ ok: false, error: 'boom' });
+
+      renderPage(paidUrl);
+
+      expect(await screen.findByText('Set up your account')).toBeInTheDocument();
+      expect(screen.queryByText(emailPreferences.heading)).not.toBeInTheDocument();
+    });
+
+    it('asks about emails after a password set on a later visit', async () => {
+      renderPage('/support', { isAuthenticated: true, passwordPending: true });
+
+      await setPassword();
+
+      await waitFor(() => expect(assign).toHaveBeenCalledWith('/setup-email-preferences'));
+    });
+
+    it('asks a member who logs in after paying, with their current setting', async () => {
+      mockLinkExistingAccount.mockResolvedValue({ ok: true });
+      mockGetPreferences.mockResolvedValue({
+        comments: false,
+        replies: true,
+        researchUpdates: true,
+        isUnsubscribed: false,
+        contentReach: 'all',
+      });
+
+      renderPage(`${paidUrl}&accountExists=true`);
+
+      await typePassword();
+      await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+
+      expect(await screen.findByText(emailPreferences.heading)).toBeInTheDocument();
+      await saveEmails();
+
+      expect(mockSetPreferences).toHaveBeenCalledWith(
+        expect.objectContaining({
+          comments: false,
+          contentReach: { value: 'all', label: 'all' },
+        }),
+      );
+      await waitFor(() => expect(assign).toHaveBeenCalledWith('/settings/account'));
     });
   });
 });

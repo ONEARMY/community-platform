@@ -1,6 +1,6 @@
 import { users } from 'oa-shared/mocks/data';
 import { MOCK_DATA } from '../../data';
-import { generateAlphaNumeric, generateNewUserDetails, getTenantUser } from '../../utils/TestUtils';
+import { generateAlphaNumeric, getTenantUser } from '../../utils/TestUtils';
 
 let randomId;
 
@@ -18,7 +18,7 @@ describe('[Questions.Discussions]', () => {
   });
 
   it('allows authenticated users to contribute to discussions', () => {
-    const commenter = generateNewUserDetails();
+    const commenter = getTenantUser(MOCK_DATA.users.member_one);
     const question = MOCK_DATA.questions[2];
     const questionPath = `/questions/${question.slug}`;
 
@@ -28,23 +28,23 @@ describe('[Questions.Discussions]', () => {
     const updatedNewReply = `Anyone else? Your truly ${commenter.username}`;
     const secondReply = `Quick reply. ${randomId}? ${commenter.username}`;
 
-    cy.signUpCompletedUser(commenter);
+    cy.signIn(commenter.email, commenter.password);
 
     cy.step('Can add comment');
     cy.visit(questionPath);
     cy.contains('Start the discussion');
-    cy.get('[data-cy=follow-button]').should('contain', 'Follow Comments');
+    cy.get('[data-cy=follow-button]').should('contain', 'Follow comments');
     cy.addComment(newComment);
     cy.reload();
-    cy.get('[data-cy=follow-button]').should('contain', 'Following Comments');
+    cy.get('[data-cy=follow-button]').should('contain', 'Following comments');
 
     cy.step('Can edit their comment');
     cy.editDiscussionItem('CommentItem', newComment, updatedNewComment);
 
     cy.step('Another user can add reply');
-    const replier = generateNewUserDetails();
+    const replier = getTenantUser(MOCK_DATA.users.member_two);
     cy.logout();
-    cy.signUpCompletedUser(replier);
+    cy.signIn(replier.email, replier.password);
     cy.visit(questionPath);
     cy.get('[data-cy=CommentItem]').contains(updatedNewComment).should('be.visible');
     cy.addReply(newReply);
@@ -81,14 +81,10 @@ describe('[Questions.Discussions]', () => {
     cy.step('Can delete their reply');
     cy.deleteDiscussionItem('ReplyItem', secondReply);
 
-    cy.step('Notification generated for replier from commenter reply');
+    cy.step('Notification for the deleted reply is removed');
     cy.logout();
     cy.signIn(replier.email, replier.password);
-    cy.expectNewNotification({
-      content: secondReply,
-      path: questionPath,
-      username: commenter.username,
-    });
+    cy.expectNoNotificationContaining(secondReply);
   });
 
   it('allows the question author or admins to mark an answer as accepted', () => {

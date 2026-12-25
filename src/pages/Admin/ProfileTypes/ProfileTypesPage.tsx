@@ -1,6 +1,7 @@
 import { ImageOffIcon, PencilIcon, PlusIcon, TrashIcon } from 'lucide-react';
 import type { ProfileType } from 'oa-shared';
 import { useState } from 'react';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { useToast } from '@/common/Toast';
 import { Button } from '@/components/ui/button';
 import {
@@ -48,13 +49,15 @@ export function ProfileTypesPage({ profileTypes, profiles }: IProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Profile Types</h1>
+      <AdminPageHeader
+        title="Profile Types"
+        description="The kinds of profile people can choose, such as a member or a workspace."
+      >
         <Button size="sm" onClick={() => setEditingProfileType(null)}>
           <PlusIcon />
           New Profile Type
         </Button>
-      </div>
+      </AdminPageHeader>
 
       <Table>
         <TableHeader>

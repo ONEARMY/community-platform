@@ -3,11 +3,12 @@ import type { AdminComment, DiscussionContentType } from 'oa-shared';
 import { useState } from 'react';
 import { Link, useRevalidator } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
-import { AdminPagination } from 'src/pages/Admin/AdminPagination';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { EditCommentDialog } from 'src/pages/common/Comments/EditCommentDialog';
 import { commentService } from 'src/services/commentService';
 import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
   TableBody,
@@ -16,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { usePageHref } from '@/hooks/use-page-href';
 
 const CREATED_AT_FORMAT = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium',
@@ -36,6 +38,7 @@ interface IProps {
 }
 
 export function CommentsPage({ comments, page, totalPages }: IProps) {
+  const getPageHref = usePageHref();
   const [editing, setEditing] = useState<AdminComment | null>(null);
   const [deleting, setDeleting] = useState<AdminComment | null>(null);
   const revalidator = useRevalidator();
@@ -70,9 +73,10 @@ export function CommentsPage({ comments, page, totalPages }: IProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Comments</h1>
-      </div>
+      <AdminPageHeader
+        title="Comments"
+        description="Every comment on the site. You can edit or delete them here."
+      />
 
       <Table>
         <TableHeader>
@@ -149,7 +153,7 @@ export function CommentsPage({ comments, page, totalPages }: IProps) {
         </TableBody>
       </Table>
 
-      <AdminPagination page={page} totalPages={totalPages} />
+      <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
 
       <EditCommentDialog
         isOpen={!!editing}
@@ -166,7 +170,9 @@ export function CommentsPage({ comments, page, totalPages }: IProps) {
         confirmVariant="destructive"
         handleCancel={() => setDeleting(null)}
         handleConfirm={() => handleDelete(deleting!)}
-      />
+      >
+        <p>Deleted comments stay here, greyed out, but disappear from the site.</p>
+      </ConfirmModal>
     </div>
   );
 }

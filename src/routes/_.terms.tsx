@@ -1,7 +1,7 @@
 import Main from 'src/pages/common/Layout/Main';
-import { generateTags } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 
-export const meta = generateTags('Terms of Use');
+export const meta = pageMeta(() => ({ title: 'Terms of Use' }));
 
 export default function Index() {
   return (

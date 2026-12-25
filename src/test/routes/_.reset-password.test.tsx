@@ -73,7 +73,7 @@ describe('reset-password route', () => {
     await waitFor(() => expect(submit).toBeEnabled());
     await user.click(submit);
 
-    const goBack = await screen.findByText('Go back to reset form');
+    const goBack = await screen.findByText('Back to the reset form');
     expect(mockAction).toHaveBeenCalledTimes(1);
     expect(screen.getByText('user@example.com')).toBeInTheDocument();
     expect(getEmailField(container)).not.toBeInTheDocument();
@@ -81,6 +81,6 @@ describe('reset-password route', () => {
     await user.click(goBack);
 
     await waitFor(() => expect(getEmailField(container)).toBeInTheDocument());
-    expect(screen.queryByText('Go back to reset form')).not.toBeInTheDocument();
+    expect(screen.queryByText('Back to the reset form')).not.toBeInTheDocument();
   });
 });

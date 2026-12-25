@@ -24,6 +24,10 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { profileTypesService } from '@/services/profileTypesService';
 
+const CHOOSE_IMAGE = 'Choose image';
+
+const REMOVE = 'Remove';
+
 interface IProps {
   open: boolean;
   profileType: ProfileType | null;
@@ -129,7 +133,7 @@ export function ProfileTypeFormDialog({ open, profileType, onOpenChange }: IProp
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="profile-type-name">Order</Label>
+              <Label htmlFor="profile-type-order">Order</Label>
               <Input
                 type="number"
                 id="profile-type-order"
@@ -178,6 +182,9 @@ export function ProfileTypeFormDialog({ open, profileType, onOpenChange }: IProp
                   ))}
                 </SelectContent>
               </Select>
+              <p className="text-sm text-muted-foreground">
+                Profiles of this type go through organisation moderation before they appear.
+              </p>
             </div>
 
             <div className="flex flex-col gap-2">
@@ -197,7 +204,7 @@ export function ProfileTypeFormDialog({ open, profileType, onOpenChange }: IProp
                     size="sm"
                     onClick={() => setPickerOpen(true)}
                   >
-                    Choose image
+                    {CHOOSE_IMAGE}
                   </Button>
                   {form.imageUrl && (
                     <Button
@@ -206,7 +213,7 @@ export function ProfileTypeFormDialog({ open, profileType, onOpenChange }: IProp
                       size="sm"
                       onClick={() => setForm((f) => ({ ...f, imageUrl: '' }))}
                     >
-                      Remove
+                      {REMOVE}
                     </Button>
                   )}
                 </div>
@@ -234,7 +241,7 @@ export function ProfileTypeFormDialog({ open, profileType, onOpenChange }: IProp
                     size="sm"
                     onClick={() => setSmallPickerOpen(true)}
                   >
-                    Choose image
+                    {CHOOSE_IMAGE}
                   </Button>
                   {form.smallImageUrl && (
                     <Button
@@ -243,7 +250,7 @@ export function ProfileTypeFormDialog({ open, profileType, onOpenChange }: IProp
                       size="sm"
                       onClick={() => setForm((f) => ({ ...f, smallImageUrl: '' }))}
                     >
-                      Remove
+                      {REMOVE}
                     </Button>
                   )}
                 </div>

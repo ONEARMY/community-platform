@@ -4,15 +4,18 @@ import { type FormEvent, useState } from 'react';
 import { stripeService } from 'src/services/stripeService';
 import { Box, Card, Flex, Heading, Input, Text } from 'theme-ui';
 import { useSupporterContext } from './SupporterContext';
+import { ThankYouEmailPreferences } from './ThankYouEmailPreferences';
 import { ThankYouLayout } from './ThankYouLayout';
 
 export const ThankYouAccountForm = () => {
-  const { email, name, stripeCustomerId, accountCreated, previewMode } = useSupporterContext();
+  const { email, name, stripeCustomerId, accountCreated, accountAutoCreated, previewMode } =
+    useSupporterContext();
 
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [emailsChosen, setEmailsChosen] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -29,18 +32,20 @@ export const ThankYouAccountForm = () => {
       return;
     }
 
-    const result = accountCreated
-      ? await stripeService.setPassword({
-          email,
-          stripeCustomerId: stripeCustomerId!,
-          password,
-        })
-      : await stripeService.createSupporterAccount({
-          email,
-          password,
-          name,
-          stripeCustomerId: stripeCustomerId!,
-        });
+    if (!accountCreated) {
+      const created = await stripeService.createSupporterAccount({
+        email,
+        name,
+        stripeCustomerId: stripeCustomerId!,
+      });
+      if (!created.ok) {
+        setError(created.error);
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    const result = await stripeService.setPassword({ password });
 
     if (!result.ok) {
       setError(result.error);
@@ -48,8 +53,12 @@ export const ThankYouAccountForm = () => {
       return;
     }
 
-    window.location.assign('/setup-email-preferences');
+    window.location.assign(emailsChosen ? '/settings/profile' : '/setup-email-preferences');
   };
+
+  if (accountAutoCreated && !emailsChosen) {
+    return <ThankYouEmailPreferences onDone={() => setEmailsChosen(true)} />;
+  }
 
   return (
     <ThankYouLayout>
@@ -66,9 +75,9 @@ export const ThankYouAccountForm = () => {
         }}
       >
         <Flex sx={{ flexDirection: 'column', gap: '20px' }}>
-          <Heading as="h1">Setup your account</Heading>
+          <Heading as="h1">Set up your account</Heading>
           <Text sx={{ fontSize: '14px', color: 'grey' }}>
-            Set up an account to access exclusive updates and connect with the community.
+            Set up an account to get exclusive updates and connect with the community.
           </Text>
           <Box as="form" onSubmit={handleSubmit}>
             <Flex sx={{ flexDirection: 'column', gap: 3 }}>
@@ -134,8 +143,8 @@ export const ThankYouAccountForm = () => {
               >
                 {isSubmitting
                   ? accountCreated
-                    ? 'Setting password...'
-                    : 'Creating account...'
+                    ? 'Setting password…'
+                    : 'Creating account…'
                   : accountCreated
                     ? 'Set password'
                     : 'Create account'}

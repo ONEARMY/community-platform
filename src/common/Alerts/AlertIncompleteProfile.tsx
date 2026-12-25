@@ -15,7 +15,7 @@ export const AlertIncompleteProfile = observer(() => {
   return (
     <Link to="/settings">
       <div data-cy="incompleteProfileBanner" className="flex">
-        <Banner>Hey there! 👋 Please complete your profile before posting!</Banner>
+        <Banner>Complete your profile to start posting.</Banner>
       </div>
     </Link>
   );

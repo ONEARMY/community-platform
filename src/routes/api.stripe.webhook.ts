@@ -54,32 +54,14 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         if (!authId) {
           if (isActive) {
             logger.info(
-              `Stripe customer ${customerId} paid for subscription ${subscription.id} but no account matches their email yet. They get their badge when they create or link an account. No action needed.`,
+              `Stripe customer ${customerId} paid for subscription ${subscription.id} but no account matches their email yet. Their badge and membership row are saved when they create or link an account. No action needed.`,
             );
           }
           break;
         }
 
-        if (tenantId && isActive) {
-          const productId = subscription.items.data[0]?.price?.product as string;
-          if (!productId) {
-            logger.warn(
-              `Subscription ${subscription.id} has no product, so Stripe customer ${customerId} did not get a badge.`,
-            );
-            break;
-          }
-
-          const badgeId = await stripeAdmin.getBadgeIdForProduct(productId);
-          if (!badgeId) {
-            logger.warn(
-              `No badge is linked to Stripe product ${productId}, so subscription ${subscription.id} did not get a badge. Link the product to a badge in Admin > Badges.`,
-            );
-            break;
-          }
-
-          await stripeAdmin.assignBadgeForSubscription(authId, tenantId, badgeId);
-        } else if (tenantId && !(await StripeServiceServer.getSubscription(customerId))) {
-          await stripeAdmin.removeTierBadges(authId, tenantId);
+        if (tenantId) {
+          await stripeAdmin.syncSubscription(customerId, authId, tenantId);
         }
         break;
       }
@@ -99,8 +81,18 @@ export const action = async ({ request }: ActionFunctionArgs) => {
           break;
         }
 
-        if (tenantId && !(await StripeServiceServer.getSubscription(customerId))) {
-          await stripeAdmin.removeTierBadges(authId, tenantId);
+        if (tenantId) {
+          await stripeAdmin.syncSubscription(customerId, authId, tenantId);
+        }
+        break;
+      }
+
+      case 'invoice.payment_succeeded': {
+        const customerId = event.data.object.customer as string;
+        const authId = await stripeService.getAuthIdByStripeCustomerId(customerId, tenantId);
+
+        if (authId && tenantId) {
+          await stripeAdmin.syncSubscription(customerId, authId, tenantId);
         }
         break;
       }

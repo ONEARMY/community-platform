@@ -3,6 +3,125 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      academy_content: {
+        Row: {
+          content: Json | null;
+          created_at: string;
+          id: number;
+          tenant_id: string;
+          title: string;
+          updated_at: string;
+        };
+        Insert: {
+          content?: Json | null;
+          created_at?: string;
+          id?: number;
+          tenant_id: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Update: {
+          content?: Json | null;
+          created_at?: string;
+          id?: number;
+          tenant_id?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      ambassador_codes: {
+        Row: {
+          active: boolean;
+          code: string;
+          created_at: string;
+          id: number;
+          profile_id: number;
+          tenant_id: string;
+        };
+        Insert: {
+          active?: boolean;
+          code: string;
+          created_at?: string;
+          id?: number;
+          profile_id: number;
+          tenant_id: string;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          created_at?: string;
+          id?: number;
+          profile_id?: number;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ambassador_codes_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      audience_snapshots: {
+        Row: {
+          created_at: string;
+          id: number;
+          snapshot_date: string;
+          summary: Json;
+          tenant_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: number;
+          snapshot_date: string;
+          summary: Json;
+          tenant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: number;
+          snapshot_date?: string;
+          summary?: Json;
+          tenant_id?: string;
+        };
+        Relationships: [];
+      };
+      audit_log: {
+        Row: {
+          changed_by: string | null;
+          changed_via: string;
+          changes: Json;
+          created_at: string;
+          id: number;
+          record_id: number;
+          table_name: string;
+          tenant_id: string;
+        };
+        Insert: {
+          changed_by?: string | null;
+          changed_via: string;
+          changes: Json;
+          created_at?: string;
+          id?: number;
+          record_id: number;
+          table_name: string;
+          tenant_id: string;
+        };
+        Update: {
+          changed_by?: string | null;
+          changed_via?: string;
+          changes?: Json;
+          created_at?: string;
+          id?: number;
+          record_id?: number;
+          table_name?: string;
+          tenant_id?: string;
+        };
+        Relationships: [];
+      };
       banners: {
         Row: {
           created_at: string;
@@ -104,6 +223,47 @@ export type Database = {
           {
             foreignKeyName: 'comment_created_by_fkey';
             columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      email_preference_changes: {
+        Row: {
+          created_at: string;
+          from_reach: string | null;
+          id: number;
+          profile_id: number;
+          source_id: number;
+          source_type: string;
+          tenant_id: string;
+          to_reach: string;
+        };
+        Insert: {
+          created_at?: string;
+          from_reach?: string | null;
+          id?: number;
+          profile_id: number;
+          source_id: number;
+          source_type: string;
+          tenant_id: string;
+          to_reach: string;
+        };
+        Update: {
+          created_at?: string;
+          from_reach?: string | null;
+          id?: number;
+          profile_id?: number;
+          source_id?: number;
+          source_type?: string;
+          tenant_id?: string;
+          to_reach?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'email_preference_changes_profile_id_fkey';
+            columns: ['profile_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -261,6 +421,38 @@ export type Database = {
           {
             foreignKeyName: 'messages_sender_fkey';
             columns: ['sender_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      new_member_checklist: {
+        Row: {
+          created_at: string;
+          id: number;
+          profile_id: number;
+          step: string;
+          tenant_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: number;
+          profile_id: number;
+          step: string;
+          tenant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: number;
+          profile_id?: number;
+          step?: string;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'new_member_checklist_profile_id_fkey';
+            columns: ['profile_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -846,6 +1038,7 @@ export type Database = {
           is_contactable: boolean | null;
           is_supporter: boolean | null;
           last_active: string | null;
+          last_visited: string | null;
           legacy_id: string | null;
           moderation: string | null;
           moderation_feedback: string | null;
@@ -876,6 +1069,7 @@ export type Database = {
           is_contactable?: boolean | null;
           is_supporter?: boolean | null;
           last_active?: string | null;
+          last_visited?: string | null;
           legacy_id?: string | null;
           moderation?: string | null;
           moderation_feedback?: string | null;
@@ -906,6 +1100,7 @@ export type Database = {
           is_contactable?: boolean | null;
           is_supporter?: boolean | null;
           last_active?: string | null;
+          last_visited?: string | null;
           legacy_id?: string | null;
           moderation?: string | null;
           moderation_feedback?: string | null;
@@ -1379,6 +1574,41 @@ export type Database = {
           },
         ];
       };
+      share_events: {
+        Row: {
+          created_at: string;
+          event: string;
+          id: number;
+          method: string | null;
+          profile_id: number;
+          tenant_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          event: string;
+          id?: never;
+          method?: string | null;
+          profile_id: number;
+          tenant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          event?: string;
+          id?: never;
+          method?: string | null;
+          profile_id?: number;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'share_events_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       stripe_badge_products: {
         Row: {
           badge_id: number;
@@ -1434,6 +1664,56 @@ export type Database = {
           tenant_id?: string;
         };
         Relationships: [];
+      };
+      stripe_subscriptions: {
+        Row: {
+          auth_id: string;
+          cancel_at: string | null;
+          first_paid_at: string | null;
+          id: number;
+          pause_scheduled_at: string | null;
+          status: string;
+          stripe_customer_id: string;
+          stripe_subscription_id: string;
+          tenant_id: string;
+          tier_badge_id: number | null;
+          updated_at: string;
+        };
+        Insert: {
+          auth_id: string;
+          cancel_at?: string | null;
+          first_paid_at?: string | null;
+          id?: number;
+          pause_scheduled_at?: string | null;
+          status: string;
+          stripe_customer_id: string;
+          stripe_subscription_id: string;
+          tenant_id: string;
+          tier_badge_id?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          auth_id?: string;
+          cancel_at?: string | null;
+          first_paid_at?: string | null;
+          id?: number;
+          pause_scheduled_at?: string | null;
+          status?: string;
+          stripe_customer_id?: string;
+          stripe_subscription_id?: string;
+          tenant_id?: string;
+          tier_badge_id?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'stripe_subscriptions_tier_badge_id_fkey';
+            columns: ['tier_badge_id'];
+            isOneToOne: false;
+            referencedRelation: 'profile_badges';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       stripe_tier_config: {
         Row: {
@@ -1542,8 +1822,10 @@ export type Database = {
           donation_settings: Json | null;
           email_from: string | null;
           ga_tracking_id: string | null;
+          grow_photos: string[] | null;
           hidden_modules: string | null;
           id: number;
+          impact_metrics: Json | null;
           library_heading: string | null;
           membership_terms: string | null;
           message_sign_off: string | null;
@@ -1558,6 +1840,7 @@ export type Database = {
           profile_guidelines: string | null;
           pwa_icons: Json | null;
           questions_guidelines: string | null;
+          share_message: string | null;
           show_impact: boolean | null;
           site_description: string | null;
           site_favicon: string | null;
@@ -1583,8 +1866,10 @@ export type Database = {
           donation_settings?: Json | null;
           email_from?: string | null;
           ga_tracking_id?: string | null;
+          grow_photos?: string[] | null;
           hidden_modules?: string | null;
           id?: number;
+          impact_metrics?: Json | null;
           library_heading?: string | null;
           membership_terms?: string | null;
           message_sign_off?: string | null;
@@ -1599,6 +1884,7 @@ export type Database = {
           profile_guidelines?: string | null;
           pwa_icons?: Json | null;
           questions_guidelines?: string | null;
+          share_message?: string | null;
           show_impact?: boolean | null;
           site_description?: string | null;
           site_favicon?: string | null;
@@ -1624,8 +1910,10 @@ export type Database = {
           donation_settings?: Json | null;
           email_from?: string | null;
           ga_tracking_id?: string | null;
+          grow_photos?: string[] | null;
           hidden_modules?: string | null;
           id?: number;
+          impact_metrics?: Json | null;
           library_heading?: string | null;
           membership_terms?: string | null;
           message_sign_off?: string | null;
@@ -1640,6 +1928,7 @@ export type Database = {
           profile_guidelines?: string | null;
           pwa_icons?: Json | null;
           questions_guidelines?: string | null;
+          share_message?: string | null;
           show_impact?: boolean | null;
           site_description?: string | null;
           site_favicon?: string | null;
@@ -1733,10 +2022,34 @@ export type Database = {
           username: string;
         }[];
       };
+      get_admin_ambassador_stats: {
+        Args: { p_limit?: number; p_offset?: number; p_tenant_id: string };
+        Returns: Json;
+      };
+      get_admin_checklist_stats: {
+        Args: { p_since: string; p_tenant_id: string };
+        Returns: Json;
+      };
       get_admin_notification_stats: {
         Args: { p_tenant_id: string; p_weeks?: number };
         Returns: Json;
       };
+      get_admin_share_stats: {
+        Args: { p_tenant_id: string };
+        Returns: Json;
+      };
+      get_audience_details: {
+        Args: { p_segment: string; p_tenant_id: string };
+        Returns: Json;
+      };
+      get_audience_segments: {
+        Args: { p_tenant_id: string };
+        Returns: {
+          profile_id: number;
+          segment: string;
+        }[];
+      };
+      get_audience_summary: { Args: { p_tenant_id: string }; Returns: Json };
       get_author_vote_counts: {
         Args: { author_id: number };
         Returns: {
@@ -2074,8 +2387,8 @@ export type Database = {
           id: number;
           slug: string;
           title: string;
-          total_useful: number;
           total_downloads: number;
+          total_useful: number;
           total_views: number;
         }[];
       };
@@ -2097,8 +2410,8 @@ export type Database = {
           image: Json;
           slug: string;
           title: string;
-          total_useful: number;
           total_downloads: number;
+          total_useful: number;
           total_views: number;
         }[];
       };
@@ -2107,6 +2420,7 @@ export type Database = {
         Args: { exclude_profile_id?: number; username: string };
         Returns: boolean;
       };
+      is_valid_impact_metrics: { Args: { metrics: Json }; Returns: boolean };
       news_search_fields: {
         Args: { '': Database['public']['Tables']['news']['Row'] };
         Returns: {
@@ -2131,9 +2445,11 @@ export type Database = {
         } & 'the function public.questions_search_fields with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
       };
       read_secret: { Args: { secret_name: string }; Returns: string };
+      record_share_visit: { Args: { p_code: string }; Returns: undefined };
+      save_audience_snapshots: { Args: never; Returns: undefined };
     };
     Enums: {
-      content_reach: 'all' | 'important';
+      content_reach: 'all' | 'important' | 'none';
       content_types: 'questions' | 'projects' | 'research' | 'news' | 'comments';
       notification_action_types: 'newComment' | 'newContent' | 'newReply' | 'newNews';
       notification_content_types:
@@ -2282,7 +2598,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      content_reach: ['all', 'important'],
+      content_reach: ['all', 'important', 'none'],
       content_types: ['questions', 'projects', 'research', 'news', 'comments'],
       notification_action_types: ['newComment', 'newContent', 'newReply', 'newNews'],
       notification_content_types: [

@@ -3,6 +3,7 @@ import { Category } from 'oa-components';
 import { type ResearchItem, ResearchStatusRecord } from 'oa-shared';
 import { useMemo } from 'react';
 import { DraftTag } from 'src/pages/common/Drafts/DraftTag';
+import { contentLabels } from 'src/pages/common/labels';
 import { Card, Divider, Flex, Heading, Text } from 'theme-ui';
 import { DisplayDate } from '@/components/ui/display-date';
 import { LinkifyText } from '@/components/ui/linkify-text';
@@ -52,7 +53,7 @@ const ResearchDescription = (props: IProps) => {
         >
           {research.deleted && (
             <Text color="red" pl={2} mb={2} data-cy="research-deleted">
-              * Marked for deletion
+              * {contentLabels.markedForDeletion}
             </Text>
           )}
 

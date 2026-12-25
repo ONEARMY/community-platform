@@ -2,6 +2,7 @@ import { CheckCheckIcon } from 'lucide-react';
 import type { NotificationDisplay } from 'oa-shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { notifications as notificationLabels } from 'src/pages/common/labels';
 import { Button } from '@/components/ui/button';
 import AccountIcon from '@/components/ui/icons/account.svg?react';
 import CloseIcon from '@/components/ui/icons/close.svg?react';
@@ -9,6 +10,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { NotificationItem } from './NotificationItem';
+
+const PREFERENCES = 'Update preferences';
 
 export interface IProps {
   isUpdatingNotifications: boolean;
@@ -35,7 +38,7 @@ export const NotificationList = (props: IProps) => {
   return (
     <div data-cy="NotificationListSupabase" className="flex flex-col gap-5 pb-3">
       <div className="flex items-center justify-between">
-        <h2 className="m-0 font-heading text-2xl">Notifications</h2>
+        <h2 className="m-0 font-heading text-2xl">{notificationLabels.heading}</h2>
         <Button
           data-cy="NotificationListSupabase-CloseButton"
           variant="ghost"
@@ -79,14 +82,14 @@ export const NotificationList = (props: IProps) => {
                 size="icon"
                 onClick={modalDismiss}
                 nativeButton={false}
-                aria-label="Update preferences"
+                aria-label={PREFERENCES}
                 render={<Link to="/settings/notifications" />}
               />
             }
           >
             <AccountIcon />
           </TooltipTrigger>
-          <TooltipContent>Update preferences</TooltipContent>
+          <TooltipContent>{PREFERENCES}</TooltipContent>
         </Tooltip>
       </div>
 
@@ -112,7 +115,9 @@ export const NotificationList = (props: IProps) => {
 
       {!isInitialLoad && notificationList.length === 0 && (
         <div className="rounded-xl bg-muted p-5 text-center">
-          {filter === 'unread' ? 'Wow... No unread notifications!' : 'No notifications yet.'}
+          {filter === 'unread'
+            ? "You're all caught up. No unread notifications."
+            : 'No notifications yet.'}
         </div>
       )}
     </div>

@@ -1439,6 +1439,42 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "sahil-dev28",
+      "name": "Sahil Kolge",
+      "avatar_url": "https://avatars.githubusercontent.com/u/264102740?v=4",
+      "profile": "https://sahilkolge-fe-dev.vercel.app/",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "swapitshiv",
+      "name": "swapitshiv",
+      "avatar_url": "https://avatars.githubusercontent.com/u/122893746?v=4",
+      "profile": "https://github.com/swapitshiv",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "WPTK",
+      "name": "WPTK",
+      "avatar_url": "https://avatars.githubusercontent.com/u/98435705?v=4",
+      "profile": "http://adsb.cc",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "soubhagya-behera",
+      "name": "Soubhagya Kumar Behera",
+      "avatar_url": "https://avatars.githubusercontent.com/u/228096594?v=4",
+      "profile": "https://soubhagya-dev.vercel.app",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "projectName": "community-platform",

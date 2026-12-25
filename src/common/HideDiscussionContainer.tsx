@@ -1,5 +1,6 @@
 import { Button } from 'oa-components';
 import React, { useMemo, useState } from 'react';
+import { discussionLabels } from 'src/common/labels';
 import { Box } from 'theme-ui';
 
 interface IProps {
@@ -15,15 +16,15 @@ export const HideDiscussionContainer = ({ children, commentCount, showComments }
     if (!viewComments) {
       switch (commentCount) {
         case 0:
-          return 'Start a discussion';
+          return discussionLabels.start;
         case 1:
-          return 'View 1 comment';
+          return discussionLabels.viewOne;
         default:
-          return `View ${commentCount} comments`;
+          return discussionLabels.viewMany(commentCount);
       }
     }
 
-    return 'Collapse Comments';
+    return discussionLabels.collapse;
   }, [viewComments]);
 
   return (

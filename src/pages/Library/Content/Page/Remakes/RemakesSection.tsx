@@ -1,15 +1,18 @@
-import { Button, Pagination } from 'oa-components';
+import { Button } from 'oa-components';
 import type { Project, Remake } from 'oa-shared';
 import { useContext, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import remakesEmptyStateImage from 'src/assets/images/remakes-empty-state.png';
 import { logger } from 'src/logger';
+import { contentLabels } from 'src/pages/common/labels';
 import { SessionContext } from 'src/pages/common/SessionContext';
+import { remakeLabels } from 'src/pages/Library/labels';
 import { remakeService } from 'src/services/remakeService';
 import { buildStatisticsLabel } from 'src/utils/helpers';
 import { Box, Flex, Image, Text } from 'theme-ui';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
-import { REMAKE_DELETE_CONFIRM_MESSAGE, REMAKES_PER_PAGE } from './constants';
+import { Pagination } from '@/components/ui/pagination';
+import { REMAKES_PER_PAGE } from './constants';
 import { useRemakes } from './hooks/useRemakes';
 import { RemakeCard } from './RemakeCard';
 import { RemakeFormModal } from './RemakeFormModal';
@@ -20,8 +23,6 @@ interface IProps {
   project: Project;
   onRemakeCountChange?: (count: number) => void;
 }
-
-const DELETE_ERROR_MESSAGE = 'Error deleting remake. Please try again.';
 
 export const RemakesSection = ({ project, onRemakeCountChange }: IProps) => {
   const claims = useContext(SessionContext);
@@ -112,7 +113,7 @@ export const RemakesSection = ({ project, onRemakeCountChange }: IProps) => {
       const response = await remakeService.deleteRemake(project.id, deleteTarget.id);
 
       if (response.status !== 204) {
-        setDeleteError(DELETE_ERROR_MESSAGE);
+        setDeleteError(remakeLabels.deleteError);
         return;
       }
 
@@ -120,7 +121,7 @@ export const RemakesSection = ({ project, onRemakeCountChange }: IProps) => {
       handleDeleted(deleteTarget.id);
     } catch (err) {
       logger.error(err);
-      setDeleteError(DELETE_ERROR_MESSAGE);
+      setDeleteError(remakeLabels.deleteError);
     } finally {
       setIsDeleting(false);
     }
@@ -128,7 +129,7 @@ export const RemakesSection = ({ project, onRemakeCountChange }: IProps) => {
 
   const countLabel =
     remakes.length === 0
-      ? 'Remakes (⭐️New!)'
+      ? 'Remakes'
       : `${remakes.length} ${buildStatisticsLabel({
           stat: remakes.length,
           statUnit: 'remake',
@@ -182,7 +183,7 @@ export const RemakesSection = ({ project, onRemakeCountChange }: IProps) => {
         >
           <Image src={remakesEmptyStateImage} alt="" sx={{ width: '110px', height: '110px' }} />
           <Flex sx={{ flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-            <Text sx={{ fontFamily: 'title', fontSize: 4 }}>Make this and share with us!</Text>
+            <Text sx={{ fontFamily: 'title', fontSize: 4 }}>Made this? Share it with us.</Text>
             <Text sx={{ fontFamily: 'title', fontSize: 2, color: 'darkGrey' }}>
               We'd love to see your version and learn from it.
             </Text>
@@ -211,9 +212,7 @@ export const RemakesSection = ({ project, onRemakeCountChange }: IProps) => {
       )}
 
       {showRemakesGrid && totalPages > 1 && (
-        <Flex sx={{ justifyContent: 'center' }}>
-          <Pagination page={currentPage} totalPages={totalPages} onPageChange={setPage} />
-        </Flex>
+        <Pagination page={currentPage} totalPages={totalPages} onPageChange={setPage} />
       )}
 
       {viewIndex !== null && (
@@ -241,8 +240,8 @@ export const RemakesSection = ({ project, onRemakeCountChange }: IProps) => {
 
       <ConfirmModal
         isOpen={!!deleteTarget}
-        message={REMAKE_DELETE_CONFIRM_MESSAGE}
-        confirmButtonText="Delete"
+        message={remakeLabels.deleteConfirm}
+        confirmButtonText={contentLabels.delete}
         confirmVariant="destructive"
         handleCancel={() => {
           if (isDeleting) {

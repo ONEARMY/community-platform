@@ -28,13 +28,32 @@ type Story = StoryObj<typeof ProfileBadgeContentLabel>;
 
 export const Default: Story = {};
 
+const longNameProfileBadge = {
+  id: 2,
+  name: 'super supporter',
+  displayName: 'Super supporter league of long standing members',
+  imageUrl: starActive,
+};
+
 export const LongName: Story = {
   args: {
-    profileBadge: {
-      id: 2,
-      name: 'super supporter',
-      displayName: 'Super Supporter League',
-      imageUrl: starActive,
-    },
+    profileBadge: longNameProfileBadge,
   },
+  render: (args) => (
+    <div className="w-96 max-w-full">
+      <ProfileBadgeContentLabel {...args} />
+    </div>
+  ),
+};
+
+export const LongNameMobile: Story = {
+  args: {
+    profileBadge: longNameProfileBadge,
+  },
+  globals: { viewport: { value: 'mobile1' } },
+  render: (args) => (
+    <div className="w-full">
+      <ProfileBadgeContentLabel {...args} />
+    </div>
+  ),
 };

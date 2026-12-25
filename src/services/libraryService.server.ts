@@ -6,6 +6,7 @@ import {
   type DBProject,
   type DBProjectStep,
   Image,
+  type Moderation,
   Project,
   ProjectStepDTO,
   UserRole,
@@ -103,12 +104,10 @@ export class LibraryServiceServer {
     });
   }
 
-  async getAdminPage(page: number, pageSize: number) {
+  async getAdminPage(page: number, pageSize: number, moderation?: Moderation) {
     const from = (page - 1) * pageSize;
-    const { data, count, error } = await this.client
-      .from('projects')
-      .select(
-        `
+    let query = this.client.from('projects').select(
+      `
         id,
         created_at,
         title,
@@ -125,8 +124,17 @@ export class LibraryServiceServer {
         steps:project_steps(count),
         remakes(count)
       `,
-        { count: 'exact' },
-      )
+      { count: 'exact' },
+    );
+
+    if (moderation) {
+      query = query
+        .eq('moderation', moderation)
+        .not('is_draft', 'is', true)
+        .not('deleted', 'is', true);
+    }
+
+    const { data, count, error } = await query
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
       .range(from, from + pageSize - 1);

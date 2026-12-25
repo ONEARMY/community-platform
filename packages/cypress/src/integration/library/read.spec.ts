@@ -1,9 +1,10 @@
 import { DifficultyLevelRecord } from 'oa-shared';
 import { users } from 'oa-shared/mocks/data';
 import { MOCK_DATA } from '../../data';
+import { getTenantUser } from '../../utils/TestUtils';
 
 const library = MOCK_DATA.projects;
-const label = MOCK_DATA.questions.length === 1 ? 'item' : 'items';
+const member = getTenantUser(users.howto_creator);
 
 describe('[Library]', () => {
   beforeEach(() => {
@@ -17,7 +18,7 @@ describe('[Library]', () => {
       cy.step('Has expected page title');
       cy.title().should('include', `Library`);
       cy.step('Displays Item count');
-      cy.contains(`${MOCK_DATA.projects.filter((p) => !p.deleted && p.moderation === 'accepted').length} ${label}`);
+      cy.expectListedItemCount('projects');
 
       cy.step('Can search for items');
       cy.get('[data-cy=library-search-box]').click().type('brick');
@@ -160,6 +161,11 @@ describe('[Library]', () => {
         cy.step(`Comment functionality prompts user to login`);
         cy.get(`[data-cy="comments-login-prompt"]`).should('be.visible');
 
+        cy.step('Existing comments and replies are shown');
+        cy.get('[data-cy=comment-text]').contains('First comment');
+        cy.get('[data-cy=show-replies]').first().click();
+        cy.get('[data-cy="ReplyItem"]').contains('First Reply');
+
         cy.step('Video embed exists');
         cy.get('[data-testid="VideoPlayer"]').within(() => {
           cy.get('youtube-video').should('have.attr', 'src').and('include', 'youtube');
@@ -172,6 +178,43 @@ describe('[Library]', () => {
         cy.get('[data-testid="library-contributions"]').within(() => {
           cy.contains(item.title);
         });
+      });
+    });
+  });
+
+  describe('[Useful votes]', () => {
+    const projectUrl = `/library/${library[0].slug}`;
+
+    it('[Logged-out visitor is asked to log in to mark a project as useful]', () => {
+      cy.visit(projectUrl);
+      cy.clickUsefulLoggedOut();
+      cy.expectLoginWithReturnTo(projectUrl);
+    });
+
+    it('[Member marks a project as useful]', () => {
+      cy.signIn(member.email, member.password);
+      cy.visitWithUsefulVote(projectUrl);
+
+      cy.usefulCount().then((count) => {
+        cy.step('Marking it as useful adds one to the count');
+        cy.clickUseful();
+        cy.contains('button', 'Marked as useful');
+        cy.expectUsefulCount(count + 1);
+
+        cy.step('The vote is still there on the next visit');
+        cy.visitWithUsefulVote(projectUrl);
+        cy.contains('button', 'Marked as useful');
+        cy.expectUsefulCount(count + 1);
+
+        cy.step('Clicking again takes it back');
+        cy.clickUseful();
+        cy.contains('button', 'Mark as useful');
+        cy.expectUsefulCount(count);
+
+        cy.step('The vote is still gone on the next visit');
+        cy.visitWithUsefulVote(projectUrl);
+        cy.contains('button', 'Mark as useful');
+        cy.expectUsefulCount(count);
       });
     });
   });

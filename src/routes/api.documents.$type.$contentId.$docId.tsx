@@ -5,6 +5,7 @@ import type { LoaderFunctionArgs, Params } from 'react-router';
 import { redirect } from 'react-router';
 import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { ProfileServiceServer } from 'src/services/profileService.server';
 import { resolveType } from 'src/utils/contentType.utils';
 
 export async function loader({ params, request }: LoaderFunctionArgs) {
@@ -22,6 +23,7 @@ export async function loader({ params, request }: LoaderFunctionArgs) {
     // 302 status means the file is returned
     const authId = claims.data.claims.sub;
     await recordUserDownload(params.type!, +params.contentId!, params.docId!, client, authId);
+    new ProfileServiceServer(client).updateUserActivity(authId);
 
     await incrementDownloadCount(params.type!, +params.contentId!, client);
   }

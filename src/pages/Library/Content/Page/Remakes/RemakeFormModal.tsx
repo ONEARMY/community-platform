@@ -5,12 +5,16 @@ import { useMemo, useState } from 'react';
 import { ErrorsContainer } from 'src/common/Form/ErrorsContainer';
 import { UnsavedChangesDialog } from 'src/common/Form/UnsavedChangesDialog';
 import { ImageInputFieldWrapper } from 'src/pages/common/FormFields/ImageInputFieldWrapper';
+import { uploadLabels } from 'src/pages/common/FormFields/labels';
+import { contentLabels } from 'src/pages/common/labels';
+import { remakeLabels } from 'src/pages/Library/labels';
 import { remakeService } from 'src/services/remakeService';
 import { storageService } from 'src/services/storageService';
 import { Box, Flex, Image, Spinner, Text, Textarea } from 'theme-ui';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Username } from '@/components/ui/username';
-import { REMAKE_DELETE_CONFIRM_MESSAGE } from './constants';
+
+const GENERIC_ERROR = 'Something went wrong. Try again.';
 
 interface IProps {
   project: Project;
@@ -63,9 +67,7 @@ export const RemakeFormModal = (props: IProps) => {
         return Array.from(uniqueImagesMap.values());
       });
     } catch (error) {
-      setImagesError(
-        error instanceof Error ? error.message : 'Failed to upload image. Please try again.',
-      );
+      setImagesError(error instanceof Error ? error.message : uploadLabels.imageError);
     } finally {
       setIsUploading(false);
     }
@@ -88,8 +90,8 @@ export const RemakeFormModal = (props: IProps) => {
     setSubmitError(null);
 
     if (images.length === 0) {
-      setImagesError('Upload at least 1 image');
-      setSubmitError('Image: upload at least 1 image');
+      setImagesError('Add at least one image.');
+      setSubmitError('Add at least one image before you publish.');
       return;
     }
 
@@ -107,7 +109,7 @@ export const RemakeFormModal = (props: IProps) => {
 
       if (!response.ok) {
         const body = await response.json().catch(() => null);
-        setSubmitError(body?.error || 'Something went wrong. Please try again.');
+        setSubmitError(body?.error || "We couldn't save your remake. Try again.");
         return;
       }
 
@@ -119,7 +121,7 @@ export const RemakeFormModal = (props: IProps) => {
         onCreated(body.remake);
       }
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Something went wrong.');
+      setSubmitError(error instanceof Error ? error.message : GENERIC_ERROR);
     } finally {
       setIsSubmitting(false);
     }
@@ -138,10 +140,10 @@ export const RemakeFormModal = (props: IProps) => {
       if (response.status === 204) {
         onDeleted(remake.id);
       } else {
-        setSubmitError('Error deleting remake. Please try again.');
+        setSubmitError(remakeLabels.deleteError);
       }
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Something went wrong.');
+      setSubmitError(error instanceof Error ? error.message : GENERIC_ERROR);
     } finally {
       setIsSubmitting(false);
       setShowDeleteConfirm(false);
@@ -173,7 +175,7 @@ export const RemakeFormModal = (props: IProps) => {
             onClick={handleDismiss}
             sx={{ marginLeft: 'auto', width: '44px', height: '44px', padding: 0 }}
           >
-            Close
+            {contentLabels.close}
           </Button>
         </Flex>
 
@@ -258,14 +260,14 @@ export const RemakeFormModal = (props: IProps) => {
         <Flex sx={{ flexDirection: 'column', gap: 1 }}>
           <Text sx={{ fontFamily: 'title', fontSize: 2 }}>Description</Text>
           <Text sx={{ fontFamily: 'body', fontSize: 2, color: 'darkGrey' }}>
-            Tell people more about your challenges, changes you&apos;ve made and your learnings.
+            Tell people about your challenges, the changes you've made and what you learned.
           </Text>
           <Textarea
             data-cy="remake-description-input"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             maxLength={REMAKE_MAX_DESCRIPTION_LENGTH}
-            placeholder="Tell more about your remake..."
+            placeholder="Tell us more about your remake"
             rows={6}
             sx={{
               backgroundColor: 'background',
@@ -302,7 +304,7 @@ export const RemakeFormModal = (props: IProps) => {
             onClick={handleDismiss}
             sx={{ justifyContent: 'center' }}
           >
-            Cancel
+            {contentLabels.cancel}
           </Button>
           {isEditing && (
             <Button
@@ -313,7 +315,7 @@ export const RemakeFormModal = (props: IProps) => {
               onClick={() => setShowDeleteConfirm(true)}
               sx={{ justifyContent: 'center' }}
             >
-              Delete
+              {contentLabels.delete}
             </Button>
           )}
         </Flex>
@@ -327,8 +329,8 @@ export const RemakeFormModal = (props: IProps) => {
 
       <ConfirmModal
         isOpen={showLeaveConfirm}
-        message="You have unsaved changes. Are you sure you want to leave?"
-        confirmButtonText="Yes"
+        message="You have unsaved changes. Close anyway?"
+        confirmButtonText="Close"
         handleCancel={() => setShowLeaveConfirm(false)}
         handleConfirm={() => {
           setShowLeaveConfirm(false);
@@ -337,8 +339,8 @@ export const RemakeFormModal = (props: IProps) => {
       />
       <ConfirmModal
         isOpen={showDeleteConfirm}
-        message={REMAKE_DELETE_CONFIRM_MESSAGE}
-        confirmButtonText="Delete"
+        message={remakeLabels.deleteConfirm}
+        confirmButtonText={contentLabels.delete}
         confirmVariant="destructive"
         handleCancel={() => setShowDeleteConfirm(false)}
         handleConfirm={handleDelete}

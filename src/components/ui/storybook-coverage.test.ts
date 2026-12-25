@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const uiDir = __dirname;
@@ -13,19 +13,55 @@ const storyGroups = [
   'Navigation',
   'Platform',
   'Patterns',
+  'Layouts',
+  'Emails',
 ];
 
-const notComponents: string[] = [];
+const notComponents: string[] = [
+  '../../.server/templates/renderTiptapEmail.tsx',
+];
 
-const files = readdirSync(uiDir, { recursive: true, encoding: 'utf8' }).map((file) =>
-  relative(uiDir, join(uiDir, file)),
+const withoutDotSlash = (path: string) => path.replace(/^\.\//, '');
+
+const storySources = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>(
+      [
+        './**/*.stories.tsx',
+        '../../.server/templates/**/*.stories.tsx',
+        '../../../supabase/functions/send-email/_templates/**/*.stories.tsx',
+      ],
+      {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      },
+    ),
+  ).map(([path, source]) => [withoutDotSlash(path), source]),
 );
 
-const storyFiles = files.filter((file) => file.endsWith('.stories.tsx'));
+const files = Object.keys(
+  import.meta.glob([
+    './**/*.tsx',
+    '../../.server/templates/**/*.tsx',
+    '../../../supabase/functions/send-email/_templates/**/*.tsx',
+  ]),
+).map(withoutDotSlash);
+
+const emailStoryFiles = (folder: string) =>
+  Object.keys(storySources).filter((file) => file.startsWith(folder));
+
+const storyFiles = Object.keys(storySources);
+
+const patternStoryFiles = storyFiles.filter((file) => file.startsWith('patterns/'));
+
+const layoutStoryFiles = storyFiles.filter((file) => file.startsWith('layouts/'));
+
+const storyTitle = (file: string) =>
+  storySources[file].match(/title:\s*['"]([^'"]+)['"]/)?.[1];
 
 const componentFiles = files.filter(
   (file) =>
-    file.endsWith('.tsx') &&
     !file.endsWith('.stories.tsx') &&
     !file.endsWith('.test.tsx') &&
     !notComponents.includes(file),
@@ -50,11 +86,39 @@ describe('Platform UI Storybook coverage', () => {
   });
 
   it.each(storyFiles)('%s is in a known sidebar group', (file) => {
-    const source = readFileSync(join(uiDir, file), 'utf8');
-    const title = source.match(/title:\s*['"]([^'"]+)['"]/)?.[1];
+    const title = storyTitle(file);
 
     expect(title).toBeDefined();
     expect(storyGroups).toContain(title?.split('/')[0]);
+  });
+
+  it('finds the pattern stories', () => {
+    expect(patternStoryFiles.length).toBeGreaterThan(0);
+  });
+
+  it.each(patternStoryFiles)('%s is in the Patterns group', (file) => {
+    expect(storyTitle(file)).toMatch(/^Patterns\//);
+  });
+
+  it('finds the layout stories', () => {
+    expect(layoutStoryFiles.length).toBeGreaterThan(0);
+  });
+
+  it.each(layoutStoryFiles)('%s is in the Layouts group', (file) => {
+    expect(storyTitle(file)).toMatch(/^Layouts\//);
+  });
+
+  it.each([
+    '../../.server/templates/',
+    '../../../supabase/functions/send-email/_templates/',
+  ])('finds the email stories in %s', (folder) => {
+    expect(emailStoryFiles(folder).length).toBeGreaterThan(0);
+  });
+
+  it.each(
+    storyFiles.filter((file) => file.startsWith('../')),
+  )('%s is in the Emails group', (file) => {
+    expect(storyTitle(file)).toMatch(/^Emails\//);
   });
 
   it.each(colourTokens)('%s is documented on the Colour page', (token) => {

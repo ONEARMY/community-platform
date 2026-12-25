@@ -1,5 +1,6 @@
 import type { AdminRemake } from 'oa-shared';
 import { Link } from 'react-router';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { Thumbnail } from 'src/pages/Admin/Thumbnail';
 import {
   Table,
@@ -22,9 +23,11 @@ interface IProps {
 export function RemakesPage({ remakes }: IProps) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Remakes</h1>
-      </div>
+      <AdminPageHeader
+        title="Remakes"
+        description="Every remake, and the project it's of."
+        isChangedOnLiveSite
+      />
 
       <Table>
         <TableHeader>

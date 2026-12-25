@@ -20,7 +20,7 @@ export const useSaveSettings = () => {
       loading: 'Saving settings...',
       success: () => {
         revalidator.revalidate();
-        return 'Settings saved';
+        return 'Saved. It can take up to an hour to show everywhere.';
       },
       error: (error) => error.message || 'Something went wrong',
     });

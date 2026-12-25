@@ -9,6 +9,7 @@ import PageHeader from 'src/common/PageHeader';
 import { userHasPremiumTier } from 'src/common/PremiumTierWrapper';
 import { logger } from 'src/logger';
 import { Breadcrumbs } from 'src/pages/common/Breadcrumbs/Breadcrumbs';
+import { contentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
 import { formatImagesForGallery } from 'src/utils/formatImageListForGallery';
@@ -66,7 +67,7 @@ export const QuestionPage = observer(({ question }: IProps) => {
           isEditable && (
             <Link to={'/questions/' + question.slug + '/edit'}>
               <Button type="button" variant="primary" data-cy="edit">
-                Edit
+                {contentLabels.edit}
               </Button>
             </Link>
           )
@@ -74,7 +75,7 @@ export const QuestionPage = observer(({ question }: IProps) => {
       >
         <Breadcrumbs
           steps={[
-            { text: 'Question', link: '/questions' },
+            { text: 'Questions', link: '/questions' },
             ...(question.category
               ? [
                   {

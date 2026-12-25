@@ -21,7 +21,7 @@ import { ProfileTags } from './content/sections/ProfileTags.section';
 import { PublicContactSection } from './content/sections/PublicContact.section';
 import { UserInfosSection } from './content/sections/UserInfos.section';
 import { VisitorSection } from './content/sections/VisitorSection';
-import { buttons, fields, headings } from './labels';
+import { buttons, fields } from './labels';
 
 export const SettingsPageUserProfile = observer(() => {
   const toast = useToast();
@@ -42,10 +42,10 @@ export const SettingsPageUserProfile = observer(() => {
     if (values.username && values.username !== profile?.username) {
       const usernamePromise = profileService.updateUsername(values.username);
       toast.promise(usernamePromise, {
-        loading: 'Updating username...',
+        loading: 'Updating username…',
         success: (usernameResult) => {
           profileStore.update(usernameResult);
-          return 'Username updated!';
+          return 'Username updated.';
         },
         error: (error) => `Error: ${error.message}`,
       });
@@ -54,11 +54,11 @@ export const SettingsPageUserProfile = observer(() => {
     const profilePromise = profileService.update(values);
 
     toast.promise(profilePromise, {
-      loading: 'Updating profile...',
+      loading: 'Updating profile…',
       success: (updatedProfile) => {
         profileStore.update(updatedProfile);
         profileStore.refresh();
-        return 'Profile updated!';
+        return 'Profile updated.';
       },
       error: (error) => `Error: ${error.message}`,
     });
@@ -103,7 +103,7 @@ export const SettingsPageUserProfile = observer(() => {
           <FocusSection />
           <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-6">
             <Card variant="panel" data-testid="UserInfosSection" className="-mx-2 sm:mx-0">
-              <SettingsCardHeading>{headings.infos}</SettingsCardHeading>
+              <SettingsCardHeading>Main profile</SettingsCardHeading>
               <UserInfosSection />
               {!tenantContext?.noMessaging && (
                 <PublicContactSection isContactable={values.isContactable} />
@@ -112,7 +112,7 @@ export const SettingsPageUserProfile = observer(() => {
 
             <Card variant="panel" className="-mx-2 sm:mx-0">
               <SettingsCardHeading>
-                {headings.community(tenantContext?.siteName || 'the platform')}
+                On {tenantContext?.siteName || 'the platform'}
               </SettingsCardHeading>
               <ProfileTags typeName={profile.type?.name || ''} />
               {!isMember && (

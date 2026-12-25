@@ -6,13 +6,14 @@ import { data, Link, redirect, useActionData, useLoaderData, useNavigation } fro
 import { TextInputField } from 'src/common/Form/TextInput.field';
 import { logger } from 'src/logger';
 import Main from 'src/pages/common/Layout/Main';
+import { signUpFormLabels } from 'src/pages/SignUp/labels';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { AuthServiceServer } from 'src/services/authService.server';
 import { ProfileTypesServiceServer } from 'src/services/profileTypesService.server';
 import { getSecret } from 'src/services/secretsService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { getSiteUrl } from 'src/utils/redirect.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import { required } from 'src/utils/validators';
 import { bool, object, ref, string } from 'yup';
 import { Button } from '@/components/ui/button';
@@ -38,11 +39,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   return data({ ...tenantSettings, showOrganisationSignup, turnstileSiteKey }, { headers });
 };
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
-  const title = `Sign Up - ${loaderData?.siteName}`;
-
-  return generateTags(title);
-});
+export const meta = pageMeta(() => ({ title: 'Sign Up' }));
 
 export const action = async ({ request }: ActionFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
@@ -144,7 +141,7 @@ export default function Index() {
                         to="/sign-in"
                         className="underline underline-offset-3 hover:no-underline"
                       >
-                        Sign-in here
+                        Log in
                       </Link>
                     </p>
                     {showOrganisationSignup && (
@@ -173,7 +170,7 @@ export default function Index() {
                     <div className="flex flex-col gap-1.5">
                       <Label htmlFor="email">Email</Label>
                       <p className="text-sm text-muted-foreground">
-                        It can be personal or work email.
+                        This can be a personal or work email.
                       </p>
                       <Field
                         id="email"
@@ -186,25 +183,27 @@ export default function Index() {
                       />
                     </div>
                     <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="password">Password</Label>
+                      <Label htmlFor="password">{signUpFormLabels.password}</Label>
                       <Field
                         id="password"
                         data-cy="password"
                         name="password"
                         type="password"
-                        placeholder="Password"
+                        placeholder={signUpFormLabels.password}
                         component={TextInputField}
                         validate={required}
                       />
                     </div>
                     <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="confirm-password">Confirm Password</Label>
+                      <Label htmlFor="confirm-password">
+                        {signUpFormLabels.confirmPasswordTitle}
+                      </Label>
                       <Field
                         id="confirm-password"
                         data-cy="confirm-password"
                         name="confirm-password"
                         type="password"
-                        placeholder="Confirm your Password"
+                        placeholder={signUpFormLabels.confirmPassword}
                         component={TextInputField}
                         validate={required}
                       />
@@ -220,23 +219,23 @@ export default function Index() {
                             onBlur={input.onBlur}
                           />
                           <span className="text-sm">
-                            I agree to the{' '}
+                            {signUpFormLabels.agreeTo}{' '}
                             <a
                               href="/terms"
                               target="_blank"
                               rel="noopener noreferrer"
                               className="font-bold underline underline-offset-3 hover:no-underline"
                             >
-                              Terms of Service
+                              {signUpFormLabels.terms}
                             </a>{' '}
-                            and{' '}
+                            {signUpFormLabels.and}{' '}
                             <a
                               href="/privacy"
                               target="_blank"
                               rel="noopener noreferrer"
                               className="font-bold underline underline-offset-3 hover:no-underline"
                             >
-                              Privacy Policy
+                              {signUpFormLabels.privacy}
                             </a>
                           </span>
                         </Label>

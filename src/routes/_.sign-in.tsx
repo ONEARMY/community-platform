@@ -14,7 +14,7 @@ import { ProfileServiceServer } from 'src/services/profileService.server';
 import { getSecret } from 'src/services/secretsService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { getReturnUrl, getSiteUrl } from 'src/utils/redirect.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import { required } from 'src/utils/validators';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -96,7 +96,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     logger.error(signInResult.error);
     return data<SignInActionData>(
       {
-        error: 'Invalid email or password.',
+        error: "That email and password don't match. Try again.",
         email,
       },
       { headers, status: 400 },
@@ -130,11 +130,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   return redirect(path, { headers });
 };
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
-  const title = `Sign In - ${loaderData?.siteName}`;
-
-  return generateTags(title);
-});
+export const meta = pageMeta(() => ({ title: 'Sign In' }));
 
 export default function Index() {
   const { turnstileSiteKey } = useLoaderData<typeof loader>();
@@ -173,7 +169,7 @@ export default function Index() {
                         data-cy="no-account"
                         className="underline underline-offset-3 hover:no-underline"
                       >
-                        Sign-up here
+                        Sign up
                       </Link>
                     </p>
                   </CardHeader>
@@ -239,7 +235,7 @@ export default function Index() {
                         data-cy="lost-password"
                         className="underline underline-offset-3 hover:no-underline"
                       >
-                        Forgotten password?
+                        Forgotten your password?
                       </Link>
                     </p>
 

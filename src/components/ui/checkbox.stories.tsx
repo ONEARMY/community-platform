@@ -5,6 +5,7 @@ import { Label } from './label';
 const meta: Meta<typeof Checkbox> = {
   title: 'Forms/Checkbox',
   component: Checkbox,
+  args: { 'aria-label': 'Accept the terms' },
 };
 export default meta;
 

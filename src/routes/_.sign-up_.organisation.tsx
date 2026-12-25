@@ -1,4 +1,3 @@
-import { MemberBadge } from 'oa-components';
 import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { Field, Form } from 'react-final-form';
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
@@ -6,13 +5,14 @@ import { data, Link, redirect, useActionData, useLoaderData } from 'react-router
 import { TextInputField } from 'src/common/Form/TextInput.field';
 import Main from 'src/pages/common/Layout/Main';
 import { ORGANISATION_SIGNUP_STEPS, organisationActivityClause } from 'src/pages/SignUp/constants';
+import { signUpFormLabels } from 'src/pages/SignUp/labels';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { OrganisationApplicationsServiceServer } from 'src/services/organisationApplicationsService.server';
 import { ProfileTypesServiceServer } from 'src/services/profileTypesService.server';
 import { getSecret } from 'src/services/secretsService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { getSiteUrl } from 'src/utils/redirect.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import { required } from 'src/utils/validators';
 import { bool, object, ref, string } from 'yup';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { MemberBadge } from '@/components/ui/member-badge';
 import { Stepper } from '@/components/ui/stepper';
 import { TURNSTILE_TEST_SITE_KEY, Turnstile } from '@/components/ui/turnstile';
 
@@ -56,11 +57,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   );
 };
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
-  const title = `Create an organisation account - ${loaderData?.siteName}`;
-
-  return generateTags(title);
-});
+export const meta = pageMeta(() => ({ title: 'Create an organisation account' }));
 
 export const action = async ({ request }: ActionFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
@@ -155,13 +152,16 @@ export default function Index() {
               <div className="mx-auto mt-10 mb-4 w-full max-w-124 px-2 md:mt-20">
                 <div className="mx-auto flex w-full max-w-110 flex-col gap-6">
                   <div className="flex max-w-102 flex-col items-center gap-2 self-center text-center">
-                    <div data-cy="organisation-signup-badges" className="flex justify-center">
-                      {spaceProfileTypes.map((profileType, index) => (
+                    <div
+                      data-cy="organisation-signup-badges"
+                      className="flex justify-center -space-x-2.5"
+                    >
+                      {spaceProfileTypes.map((profileType) => (
                         <MemberBadge
                           key={profileType.name}
-                          size={60}
+                          size="md"
                           profileType={profileType}
-                          sx={{ marginLeft: index === 0 ? 0 : '-12px' }}
+                          ring
                         />
                       ))}
                     </div>
@@ -195,7 +195,7 @@ export default function Index() {
                       <div className="flex flex-col gap-1.5">
                         <Label htmlFor="email">Organisation's email</Label>
                         <p className="text-sm text-muted-foreground">
-                          Email that the organisation uses.
+                          The email your organisation uses.
                         </p>
                         <Field
                           id="email"
@@ -208,10 +208,8 @@ export default function Index() {
                         />
                       </div>
                       <div className="flex flex-col gap-1.5">
-                        <Label htmlFor="password">Password</Label>
-                        <p className="text-sm text-muted-foreground">
-                          We recommend a strong password.
-                        </p>
+                        <Label htmlFor="password">{signUpFormLabels.password}</Label>
+                        <p className="text-sm text-muted-foreground">Use a strong password.</p>
                         <Field
                           id="password"
                           data-cy="password"
@@ -223,14 +221,16 @@ export default function Index() {
                         />
                       </div>
                       <div className="flex flex-col gap-1.5">
-                        <Label htmlFor="confirm-password">Confirm Password</Label>
+                        <Label htmlFor="confirm-password">
+                          {signUpFormLabels.confirmPasswordTitle}
+                        </Label>
                         <Field
                           id="confirm-password"
                           data-cy="confirm-password"
                           name="confirm-password"
                           type="password"
                           component={TextInputField}
-                          placeholder="Confirm your Password"
+                          placeholder={signUpFormLabels.confirmPassword}
                           validate={required}
                         />
                       </div>
@@ -238,7 +238,7 @@ export default function Index() {
                       <Alert variant="info" className="text-left">
                         <div className="flex flex-col gap-3">
                           <AlertTitle>
-                            Heads up. After this you need to fill in some information.
+                            Next, we'll ask for some details about your organisation.
                           </AlertTitle>
                           <AlertDescription size="sm">
                             A <strong className="font-bold">link to your website</strong> or social
@@ -274,23 +274,23 @@ export default function Index() {
                               onBlur={input.onBlur}
                             />
                             <span className="text-sm">
-                              I agree to the{' '}
+                              {signUpFormLabels.agreeTo}{' '}
                               <a
                                 href="/terms"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="font-bold underline underline-offset-3 hover:no-underline"
                               >
-                                Terms of Service
+                                {signUpFormLabels.terms}
                               </a>{' '}
-                              and{' '}
+                              {signUpFormLabels.and}{' '}
                               <a
                                 href="/privacy"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="font-bold underline underline-offset-3 hover:no-underline"
                               >
-                                Privacy Policy
+                                {signUpFormLabels.privacy}
                               </a>
                             </span>
                           </Label>
@@ -325,7 +325,7 @@ export default function Index() {
                       data-cy="sign-up-member"
                       className="underline underline-offset-3 hover:no-underline"
                     >
-                      Sign-up as a member
+                      Sign up as a member
                     </Link>
                   </p>
                 </div>

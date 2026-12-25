@@ -1,4 +1,4 @@
-import { Button, FieldInput } from 'oa-components';
+import { FieldInput } from 'oa-components';
 import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { Form } from 'react-final-form';
 import { PasswordField } from 'src/common/Form/PasswordField';
@@ -7,6 +7,7 @@ import { AccordionContent, AccordionItem, AccordionTrigger } from 'src/component
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
 import { buttons, fields } from 'src/pages/UserSettings/labels';
 import { Flex } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { accountService } from '../../services/account.service';
 
 interface IFormValues {
@@ -25,7 +26,7 @@ export const ChangePasswordForm = () => {
     const promise = accountService.changePassword(oldPassword, newPassword);
 
     toast.promise(promise, {
-      loading: 'Changing your password...',
+      loading: 'Changing your password…',
       success: () => FRIENDLY_MESSAGES['auth/password-changed'],
       error: (error) => `Error: ${error.message}`,
     });
@@ -35,8 +36,8 @@ export const ChangePasswordForm = () => {
     <Flex data-cy="changePasswordContainer" sx={{ flexDirection: 'column', gap: 2 }}>
       <AccordionItem>
         <AccordionTrigger
-          title="Change Password"
-          subtitle="Here you can change your password to a stronger one."
+          title="Change password"
+          subtitle="Change your password to a stronger one."
         />
         <AccordionContent>
           <Form
@@ -96,9 +97,7 @@ export const ChangePasswordForm = () => {
                     form={formId}
                     onClick={handleSubmit}
                     type="submit"
-                    sx={{
-                      alignSelf: 'flex-start',
-                    }}
+                    className="self-start"
                   >
                     {buttons.submitNewPassword}
                   </Button>

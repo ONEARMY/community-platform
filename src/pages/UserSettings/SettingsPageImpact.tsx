@@ -1,29 +1,25 @@
-import { IMPACT_YEARS } from 'src/pages/User/impact/constants';
+import { getImpactYears } from 'src/pages/User/impact/constants';
 import { ImpactYearSection } from 'src/pages/UserSettings/content/sections/ImpactYear.section';
 import { fields } from 'src/pages/UserSettings/labels';
-import { Box, Flex, Heading, Text } from 'theme-ui';
+import { useProfileStore } from 'src/stores/Profile/profile.store';
+import { SettingsCardHeading } from './content/elements';
 
 export const SettingsPageImpact = () => {
   const { description, title } = fields.impact;
+  const { profile } = useProfileStore();
 
   return (
-    <Flex
-      sx={{
-        justifyContent: 'space-between',
-        flexDirection: 'column',
-        gap: 4,
-      }}
-    >
-      <Flex sx={{ flexDirection: 'column', gap: 1 }}>
-        <Heading as="h2">{title}</Heading>
-        <Text variant="quiet">{description}</Text>
-      </Flex>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <SettingsCardHeading>{title}</SettingsCardHeading>
+        <p className="text-muted-foreground">{description}</p>
+      </div>
 
-      <Box>
-        {IMPACT_YEARS.map((year) => {
-          return <ImpactYearSection year={year} key={year} />;
-        })}
-      </Box>
-    </Flex>
+      <div>
+        {getImpactYears(profile?.impact ?? null).map((year) => (
+          <ImpactYearSection year={year} key={year} />
+        ))}
+      </div>
+    </div>
   );
 };

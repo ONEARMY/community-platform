@@ -31,7 +31,7 @@ export const Success: Story = {
 };
 
 export const Warning: Story = {
-  args: { variant: 'warning', children: 'awaiting-moderation' },
+  args: { variant: 'warning', children: 'Awaiting moderation' },
 };
 
 export const Info: Story = {

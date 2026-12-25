@@ -129,6 +129,38 @@ describe('membershipNotifications', () => {
     });
   });
 
+  describe('pauseScheduled', () => {
+    it('says when the membership will pause', () => {
+      membership.pauseScheduled('Michael', '7 January 2027');
+
+      expect(lastMessage()).toBe('🗓️ Michael will pause their support on 7 January 2027');
+    });
+  });
+
+  describe('scheduledPauseCancelled', () => {
+    it('reports a planned pause that was canceled', () => {
+      membership.scheduledPauseCancelled('Michael');
+
+      expect(lastMessage()).toBe('💚 Michael canceled their planned pause and kept their support');
+    });
+  });
+
+  describe('subscriptionPaused', () => {
+    it('reports a paused membership', () => {
+      membership.subscriptionPaused('Michael');
+
+      expect(lastMessage()).toBe('⏸️ Michael paused their support');
+    });
+  });
+
+  describe('subscriptionPauseEnded', () => {
+    it('reports a membership resumed after a pause', () => {
+      membership.subscriptionPauseEnded('Michael');
+
+      expect(lastMessage()).toBe('▶️ Michael resumed their support after a pause');
+    });
+  });
+
   describe('tierChanged', () => {
     it('names both tiers', () => {
       membership.tierChanged('Michael', 'Boost', 'Power');

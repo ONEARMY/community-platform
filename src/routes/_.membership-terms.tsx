@@ -2,9 +2,9 @@ import { data, useLoaderData } from 'react-router';
 import Main from 'src/pages/common/Layout/Main';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
-import { generateTags } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 
-export const meta = generateTags('Membership Terms of Use');
+export const meta = pageMeta(() => ({ title: 'Membership Terms of Use' }));
 
 export async function loader({ request }) {
   const { client, headers } = createSupabaseServerClient(request);

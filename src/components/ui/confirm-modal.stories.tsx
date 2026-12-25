@@ -27,6 +27,7 @@ function ConfirmModalHarness(props: Partial<ConfirmModalProps>) {
       <ConfirmModal
         message={props.message ?? 'Are you sure you want to delete this?'}
         confirmButtonText={props.confirmButtonText ?? 'Delete'}
+        cancelButtonText={props.cancelButtonText}
         confirmVariant={props.confirmVariant}
         cancelVariant={props.cancelVariant}
         checkboxLabel={props.checkboxLabel}
@@ -83,10 +84,16 @@ export const WithChildren: Story = {
 export const TallContent: Story = {
   parameters: {
     viewport: {
-      defaultViewport: 'mobile1',
-      defaultSize: { width: 375, height: 320 },
+      options: {
+        'mobile-short': {
+          name: 'Mobile, short (375 x 320px)',
+          styles: { width: '375px', height: '320px' },
+          type: 'mobile',
+        },
+      },
     },
   },
+  globals: { viewport: { value: 'mobile-short' } },
   render: () => (
     <ConfirmModalHarness
       message="Delete Account - This action will:"

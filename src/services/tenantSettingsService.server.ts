@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { JSONContent } from '@tiptap/core';
 import Keyv from 'keyv';
-import type { Database, Json } from 'oa-shared';
+import type { Database, ImpactMetric, Json } from 'oa-shared';
 import { TenantSettings, UserRole } from 'oa-shared';
 import { isProductionEnvironment } from 'src/config/config';
 import { logger } from 'src/logger';
@@ -17,10 +17,14 @@ export interface TenantSettingsInput {
   colorAccent?: string;
   colorAccentHover?: string;
   colorSecondary?: string | null;
+  showImpact?: boolean;
+  impactMetrics?: ImpactMetric[];
   newsCtaTitle?: string | null;
   newsCtaBody?: string | null;
   newsCtaImageUrl?: string | null;
   newsCtaHelpLink?: string | null;
+  growPhotos?: string[];
+  shareMessage?: string | null;
   welcomeEmailFromName?: string | null;
   welcomeEmailSubject?: string | null;
   welcomeEmailContent?: JSONContent | null;
@@ -74,6 +78,7 @@ export class TenantSettingsService {
       colorAccentHover: data?.color_accent_hover ?? undefined,
       colorSecondary: data?.color_secondary ?? undefined,
       showImpact: data?.show_impact ?? undefined,
+      impactMetrics: (data?.impact_metrics as unknown as ImpactMetric[] | null) ?? [],
       hasMembershipTiers,
       createResearchRoles: this.validateRoles(data?.create_research_roles),
       gaTrackingId: data?.ga_tracking_id ?? undefined,
@@ -85,6 +90,8 @@ export class TenantSettingsService {
       newsCtaBody: data?.news_cta_body ?? undefined,
       newsCtaImageUrl: data?.news_cta_image ?? undefined,
       newsCtaHelpLink: data?.news_cta_help_link ?? undefined,
+      growPhotos: data?.grow_photos ?? [],
+      shareMessage: data?.share_message ?? undefined,
     });
 
     cache.set('tenant-settings', settings);
@@ -101,10 +108,14 @@ export class TenantSettingsService {
         color_accent: input.colorAccent,
         color_accent_hover: input.colorAccentHover,
         color_secondary: input.colorSecondary,
+        show_impact: input.showImpact,
+        impact_metrics: input.impactMetrics as unknown as Json | undefined,
         news_cta_title: input.newsCtaTitle,
         news_cta_body: input.newsCtaBody,
         news_cta_image: input.newsCtaImageUrl,
         news_cta_help_link: input.newsCtaHelpLink,
+        grow_photos: input.growPhotos,
+        share_message: input.shareMessage,
         welcome_email_from_name: input.welcomeEmailFromName,
         welcome_email_subject: input.welcomeEmailSubject,
         welcome_email_content: input.welcomeEmailContent as Json | null | undefined,
@@ -156,6 +167,7 @@ export class TenantSettingsService {
         color_accent_hover,
         color_secondary,
         show_impact,
+        impact_metrics,
         create_research_roles,
         ga_tracking_id,
         pwa_icons,
@@ -165,7 +177,9 @@ export class TenantSettingsService {
         news_cta_title,
         news_cta_body,
         news_cta_image,
-        news_cta_help_link`,
+        news_cta_help_link,
+        grow_photos,
+        share_message`,
       )
       .eq('tenant_id', process.env.TENANT_ID!)
       .single();

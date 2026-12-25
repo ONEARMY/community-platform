@@ -7,8 +7,22 @@ import { useNavigate } from 'react-router';
 import { useToast } from 'src/common/Toast';
 import { profileService } from 'src/services/profileService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
+import { Checkbox } from '@/components/ui/checkbox';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+
+const BUTTON = 'Ban user';
+
+const DELETE_OPTIONS = [
+  { value: 'projects', label: 'Projects' },
+  { value: 'questions', label: 'Questions' },
+  { value: 'research', label: 'Research' },
+  { value: 'news', label: 'News' },
+  { value: 'profile', label: 'Profile' },
+  { value: 'comments', label: 'Comments' },
+];
+
+const DEFAULT_DELETE = DELETE_OPTIONS.map(({ value }) => value);
 
 interface BanUserButtonProps {
   profile: Profile;
@@ -20,6 +34,7 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
   const navigate = useNavigate();
 
   const [showBanModal, setShowBanModal] = useState(false);
+  const [toDelete, setToDelete] = useState(DEFAULT_DELETE);
 
   const isViewingOwnProfile = !!activeUser && activeUser.id === profile.id;
   const hasPermission = isUserAuthorized([UserRole.ADMIN, UserRole.MODERATOR]);
@@ -39,10 +54,15 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
   // Determine if button should be disabled and why
   const isDisabled = isViewingOwnProfile || targetHasProtectedRole;
   const tooltipMessage = isViewingOwnProfile
-    ? 'Cannot ban your own profile'
+    ? "You can't ban your own profile"
     : targetHasProtectedRole
-      ? 'Cannot ban users with protected roles (Admin, Editor, Moderator, Research Creator)'
+      ? "You can't ban people with protected roles (Admin, Editor, Moderator, Research Creator)"
       : '';
+
+  const toggleDelete = (value: string, checked: boolean) =>
+    setToDelete((current) =>
+      checked ? [...current, value] : current.filter((item) => item !== value),
+    );
 
   const handleBanUser = async () => {
     if (!profile?.id) {
@@ -51,23 +71,28 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
 
     setShowBanModal(false);
 
-    toast.promise(profileService.ban(profile.id), {
-      loading: 'Banning user...',
+    toast.promise(profileService.ban(profile.id, toDelete), {
+      loading: 'Banning user…',
       success: () => {
-        navigate('/');
+        if (toDelete.includes('profile')) {
+          navigate('/');
+        }
         return {
           message: 'User banned successfully',
-          description: 'The user profile and all their content has been deleted.',
+          description: toDelete.length
+            ? "They can't log in, and the content you picked is deleted."
+            : "They can't log in. Their profile and content stay.",
         };
       },
       error: (error) => {
-        return `Error: ${error.message || 'Failed to ban user'}`;
+        return `Error: ${error.message || "We couldn't ban this user. Try again."}`;
       },
     });
   };
 
   const handleClick = () => {
     if (!isDisabled) {
+      setToDelete(DEFAULT_DELETE);
       setShowBanModal(true);
     }
   };
@@ -82,28 +107,35 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
           aria-disabled={isDisabled}
           onClick={handleClick}
         >
-          Ban User
+          {BUTTON}
         </TooltipTrigger>
         <TooltipContent>{tooltipMessage}</TooltipContent>
       </Tooltip>
 
       <ConfirmModal
         isOpen={showBanModal}
-        message="Ban User - This action will:"
-        confirmButtonText="Ban User"
+        message="Ban this user?"
+        confirmButtonText={BUTTON}
         handleCancel={() => setShowBanModal(false)}
         handleConfirm={handleBanUser}
         confirmVariant="destructive"
-        checkboxLabel="I understand this action cannot be undone"
+        checkboxLabel="I understand this can't be undone"
         width={500}
       >
-        <ul>
-          <li>Prevent the user from logging in again</li>
-          <li>Delete the user profile permanently</li>
-          <li>
-            Soft delete all content created by this user (comments, questions, research, etc.)
-          </li>
-        </ul>
+        <p>They'll be locked out of every community, not just this one.</p>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 font-bold">Also delete their:</legend>
+          {DELETE_OPTIONS.map(({ value, label }) => (
+            <label key={value} className="flex cursor-pointer items-center gap-2">
+              <Checkbox
+                checked={toDelete.includes(value)}
+                onCheckedChange={(checked) => toggleDelete(value, checked)}
+              />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+        <p>If you delete their profile, other kept content will show no author.</p>
       </ConfirmModal>
     </>
   );

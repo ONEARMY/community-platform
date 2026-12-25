@@ -28,7 +28,7 @@ Example:
 Admins configure badges at `/admin/badges`.
 
 - A name can't change after creation, because code refers to it (e.g. `pro`).
-- A badge can't be deleted while it is held, used on news, linked to Stripe, or granted by another badge.
+- A badge can't be disabled or deleted while it is held, used on news, linked to Stripe, or granted by another badge.
 - A badge must stay an audience badge while it is used on news or granted by another badge.
 - Badge lists are cached per server for up to an hour, so other servers may show changes late.
 

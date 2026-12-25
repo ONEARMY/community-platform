@@ -3,7 +3,11 @@ import { useState } from 'react';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { Thumbnail } from 'src/pages/Admin/Thumbnail';
 import type { AdminProfileBadge } from 'src/utils/profileBadges';
-import { BADGE_AVAILABILITY_OPTIONS, getProfileBadgeDeleteError } from 'src/utils/profileBadges';
+import {
+  BADGE_AVAILABILITY_OPTIONS,
+  getProfileBadgeDeleteError,
+  getProfileBadgeDisableError,
+} from 'src/utils/profileBadges';
 import { useToast } from '@/common/Toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -62,7 +66,9 @@ export function BadgesPage({ profileBadges }: IProps) {
         <TableBody>
           {profileBadges.map((profileBadge) => {
             const { badge, usage } = profileBadge;
-            const deleteError = getProfileBadgeDeleteError(badge.id, profileBadges);
+            const inUseError = badge.isDisabled
+              ? getProfileBadgeDeleteError(badge.id, profileBadges)
+              : getProfileBadgeDisableError(badge.id, profileBadges);
 
             return (
               <TableRow key={badge.id}>
@@ -94,12 +100,12 @@ export function BadgesPage({ profileBadges }: IProps) {
                     >
                       <PencilIcon />
                     </Button>
-                    {deleteError ? (
+                    {inUseError ? (
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Can't delete ${badge.displayName}`}
-                        onClick={() => toast.info(deleteError)}
+                        aria-label={`Can't ${badge.isDisabled ? 'delete' : 'disable'} ${badge.displayName}`}
+                        onClick={() => toast.info(inUseError)}
                         style={{ color: 'gray' }}
                       >
                         <TrashIcon />

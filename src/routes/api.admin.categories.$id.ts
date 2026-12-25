@@ -7,7 +7,8 @@ import { requireRoleApi } from 'src/middleware/requireRole.server';
 import { sessionMiddleware } from 'src/middleware/session.server';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { CategoryServiceServer } from 'src/services/categoryService.server';
-import { methodNotAllowedError, validationError } from 'src/utils/httpException';
+import { getCategoryDeleteError } from 'src/utils/categories';
+import { conflictError, methodNotAllowedError, validationError } from 'src/utils/httpException';
 
 const CATEGORY_TYPES: ContentType[] = ['questions', 'projects', 'research', 'news'];
 
@@ -32,6 +33,13 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
     const categoryServiceServer = new CategoryServiceServer(client);
 
     if (request.method === 'DELETE') {
+      const categories = await categoryServiceServer.getAllWithUsage();
+      const deleteError = getCategoryDeleteError(id, categories);
+
+      if (deleteError) {
+        throw conflictError(deleteError);
+      }
+
       await categoryServiceServer.delete(id);
       return Response.json({}, { headers, status: 200 });
     }

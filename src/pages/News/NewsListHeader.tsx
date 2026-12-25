@@ -69,7 +69,7 @@ export const NewsListHeader = (props: IProps) => {
               <TooltipTrigger
                 render={<span tabIndex={0} />}
                 data-cy="member-only-toggle"
-                aria-label="members only"
+                aria-label="member only news items"
                 className="inline-flex items-center text-xs text-foreground sm:text-sm"
               >
                 <ToggleGroupItem variant="outline" value="Members">

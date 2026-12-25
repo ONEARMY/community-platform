@@ -1,8 +1,6 @@
 export { Button } from './Button/Button';
 export { ButtonIcon } from './ButtonIcon/ButtonIcon';
 export { Category } from './Category/Category';
-export { ContentStatistics } from './ContentStatistics/ContentStatistics';
-export type { IStatistic } from './ContentStatistics/types';
 export { DonationRequestModal } from './DonationRequestModal/DonationRequestModal';
 export { DownloadButton } from './DownloadButton/DownloadButton';
 export { DownloadStaticFile } from './DownloadStaticFile/DownloadStaticFile';

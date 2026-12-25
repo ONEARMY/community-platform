@@ -68,6 +68,16 @@ describe('email footer', () => {
     expect(currentOption(out)).toBe(ticked);
   });
 
+  it.each(['all', 'important', 'none'])(
+    'shows all, important, then none to a reader on %s',
+    async (contentReach) => {
+      const out = await newsEmail('abc123', { newsId: 42, contentReach });
+      const order = [...out.matchAll(/data-reach="(\w+)"/g)].map((match) => match[1]);
+
+      expect(order).toEqual(['all', 'important', 'none']);
+    },
+  );
+
   it('links the other options to the email preferences page with the reach and the news', async () => {
     const out = await newsEmail('abc123', { newsId: 42, contentReach: 'important' });
 

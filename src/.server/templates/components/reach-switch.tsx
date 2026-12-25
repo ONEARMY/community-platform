@@ -8,7 +8,7 @@ interface IProps {
   preferencesPath: string;
 }
 
-const choices: EmailReach[] = ['important', 'all', 'none'];
+const choices = contentReachSettings.map((setting) => setting.value);
 
 const titleOf: Record<EmailReach, string> = {
   important: contentReachSettings.find((setting) => setting.value === 'important')!

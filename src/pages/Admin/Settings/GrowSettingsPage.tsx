@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import CloseIcon from '@/components/ui/icons/close.svg?react';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { AdminPageHeader } from '../AdminPageHeader';
 import { useSaveSettings } from './useSaveSettings';
 
 interface IProps {
@@ -27,7 +28,10 @@ export function GrowSettingsPage(props: IProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-lg font-semibold">Grow</h1>
+      <AdminPageHeader
+        title="Grow"
+        description="The photos and message on the page where members share the community."
+      />
 
       <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-6">
         <div className="flex flex-col gap-2">

@@ -13,7 +13,12 @@ function AdminSettingsPage({ photos }: AdminSettingsPageProps) {
 
   return (
     <div className="flex flex-col gap-4 p-5">
-      <h1 className="text-lg font-semibold">Grow</h1>
+      <div className="flex max-w-160 flex-col gap-1">
+        <h1 className="font-heading text-2xl">Grow</h1>
+        <p className="text-sm text-muted-foreground">
+          The photos and message on the page where members share the community.
+        </p>
+      </div>
 
       <form className="flex max-w-xl flex-col gap-6">
         <div className="flex flex-col gap-2">
@@ -76,7 +81,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'An admin settings page: a heading, then groups of fields with a short hint each, and one Save button for the page. Mirrors `GrowSettingsPage` (`/admin/settings/grow`); `NewsCtaSettingsPage` and `ThemeSettingsPage` work the same way. Built from Button, Label and Textarea. Images are chosen in the image picker dialog, which is left out, and the grey frames stand in for them. The admin sidebar is left out too.',
+          'An admin settings page: a heading with a one-line description, then groups of fields with a short hint each, and one Save button for the page. Mirrors `GrowSettingsPage` (`/admin/settings/grow`) and its `AdminPageHeader`; `NewsCtaSettingsPage` and `ThemeSettingsPage` work the same way. Built from Button, Label and Textarea. Images are chosen in the image picker dialog, which is left out, and the grey frames stand in for them. The admin sidebar is left out too.',
       },
     },
   },

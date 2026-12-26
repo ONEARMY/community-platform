@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { FactoryImpactMetrics } from 'src/test/factories/impactMetrics';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ImpactSettingsPage, toMetricId } from './ImpactSettingsPage';
@@ -18,7 +19,7 @@ describe('ImpactSettingsPage', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('turns impact on', async () => {
-    render(<ImpactSettingsPage showImpact={false} impactMetrics={[]} />);
+    render(<ImpactSettingsPage showImpact={false} impactMetrics={[]} />, { wrapper: MemoryRouter });
 
     await userEvent.click(screen.getByRole('switch', { name: 'Show impact on profiles' }));
 
@@ -27,7 +28,7 @@ describe('ImpactSettingsPage', () => {
 
   it('adds a metric at the end with an id made from its label', async () => {
     const metrics = FactoryImpactMetrics();
-    render(<ImpactSettingsPage showImpact impactMetrics={metrics} />);
+    render(<ImpactSettingsPage showImpact impactMetrics={metrics} />, { wrapper: MemoryRouter });
 
     await userEvent.click(screen.getByRole('button', { name: 'New metric' }));
     await userEvent.type(screen.getByLabelText('Label'), 'Trees planted');
@@ -51,7 +52,9 @@ describe('ImpactSettingsPage', () => {
 
   it('archives a metric without removing it', async () => {
     const [plastic, revenue] = FactoryImpactMetrics();
-    render(<ImpactSettingsPage showImpact impactMetrics={[plastic, revenue]} />);
+    render(<ImpactSettingsPage showImpact impactMetrics={[plastic, revenue]} />, {
+      wrapper: MemoryRouter,
+    });
 
     await userEvent.click(screen.getByRole('button', { name: 'Archive Revenue' }));
 
@@ -63,7 +66,9 @@ describe('ImpactSettingsPage', () => {
 
   it('moves a metric up', async () => {
     const [plastic, revenue] = FactoryImpactMetrics();
-    render(<ImpactSettingsPage showImpact impactMetrics={[plastic, revenue]} />);
+    render(<ImpactSettingsPage showImpact impactMetrics={[plastic, revenue]} />, {
+      wrapper: MemoryRouter,
+    });
 
     await userEvent.click(screen.getByRole('button', { name: 'Move Revenue up' }));
 
@@ -72,7 +77,9 @@ describe('ImpactSettingsPage', () => {
 
   it('highlights a metric and shows how its tile number is worked out', async () => {
     const [plastic, revenue] = FactoryImpactMetrics();
-    render(<ImpactSettingsPage showImpact impactMetrics={[plastic, revenue]} />);
+    render(<ImpactSettingsPage showImpact impactMetrics={[plastic, revenue]} />, {
+      wrapper: MemoryRouter,
+    });
 
     await userEvent.click(screen.getByRole('button', { name: 'Edit Revenue' }));
     expect(screen.queryByLabelText('Number on the tile')).not.toBeInTheDocument();
@@ -89,7 +96,9 @@ describe('ImpactSettingsPage', () => {
 
   it('does not highlight archived metrics', async () => {
     const [plastic] = FactoryImpactMetrics();
-    render(<ImpactSettingsPage showImpact impactMetrics={[{ ...plastic, archived: true }]} />);
+    render(<ImpactSettingsPage showImpact impactMetrics={[{ ...plastic, archived: true }]} />, {
+      wrapper: MemoryRouter,
+    });
 
     await userEvent.click(screen.getByRole('button', { name: 'Edit Plastic recycled' }));
 

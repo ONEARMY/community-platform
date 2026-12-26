@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resendEmailUrl, sendBatchEmails, sendEmail, toResendTags } from './resend';
 
+vi.mock('src/logger', () => ({ logger: { error: vi.fn() } }));
+
 const { send, sendOne } = vi.hoisted(() => ({
   send: vi.fn().mockResolvedValue({ error: null }),
   sendOne: vi.fn().mockResolvedValue({ error: null }),
@@ -77,5 +79,17 @@ describe('sendBatchEmails', () => {
       ],
       expect.anything(),
     );
+  });
+
+  it('returns the error when an email cannot be sent', async () => {
+    const batch = { from: 'team@example.org', subject: 'Hi', emails: [{ to: 'one@example.org', template: 'one', tracking: { category: 'news_preview' as const } }] };
+
+    expect(await sendBatchEmails(batch)).toEqual({ error: undefined });
+
+    send.mockResolvedValueOnce({ error: { message: 'Rejected' } });
+    expect(await sendBatchEmails(batch)).toEqual({ error: 'Rejected' });
+
+    send.mockRejectedValueOnce(new Error('Could not render'));
+    expect(await sendBatchEmails(batch)).toEqual({ error: 'Could not render' });
   });
 });

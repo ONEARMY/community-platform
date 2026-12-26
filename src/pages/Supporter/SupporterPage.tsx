@@ -312,6 +312,7 @@ export const SupporterPage = ({
     error,
     accountExists,
     accountCreated: accountCreated || passwordPending,
+    accountAutoCreated: accountCreated,
     clientSecret,
     stripeInstance,
     stripeCustomerId,

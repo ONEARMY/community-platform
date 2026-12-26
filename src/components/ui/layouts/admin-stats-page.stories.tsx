@@ -38,7 +38,7 @@ function AdminStatsPage({ totals, weekly, methods, members }: AdminStatsPageProp
       >
         <div className="flex flex-col gap-4">
           <div className="flex max-w-160 flex-col gap-1">
-            <h1 className="text-lg font-semibold">Shares</h1>
+            <h1 className="font-heading text-2xl">Shares</h1>
             <p className="text-sm text-muted-foreground">
               How members invite people from the grow page, and how often their links are opened.
             </p>

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 
 import { createClient } from '@supabase/supabase-js';
+import { readFileSync } from 'node:fs';
 
 import { MOCK_DATA } from '../data';
 
@@ -222,6 +223,7 @@ export class SupabaseTestsService {
         published_at: item.is_draft ? null : item.created_at,
         tags: [tagsData.data[0].id, tagsData.data[1].id],
         category: categories.data[i % 2].id,
+        image: await this.seedCoverImage('research', item.cover_image),
         tenant_id: this.tenantId,
       });
     }
@@ -534,6 +536,7 @@ export class SupabaseTestsService {
         created_by: profiles.find((x) => x.username === item.createdBy)?.id || null,
         tags: [tagsData.data[0].id, tagsData.data[1].id],
         category: categories.data[i % 2].id,
+        cover_image: await this.seedCoverImage('projects', item.coverImage),
         deleted: item.deleted,
         moderation: item.moderation,
         tenant_id: this.tenantId,
@@ -623,6 +626,23 @@ export class SupabaseTestsService {
       .upload('profiles/image2.png', new Blob());
 
     return [image1Data, image2Data];
+  }
+
+  async seedCoverImage(folder: 'projects' | 'research', fileName?: string) {
+    if (!fileName) {
+      return null;
+    }
+
+    const { data, error } = await this.client.storage
+      .from(this.tenantId)
+      .upload(`${folder}/${fileName}`, readFileSync(`src/fixtures/images/${fileName}`), {
+        contentType: 'image/jpeg',
+        upsert: true,
+      });
+
+    if (error) throw new Error(`Seeding cover image ${fileName} failed: ${error.message}`);
+
+    return data;
   }
 
   async seedAccounts(profileBadges, profileTags, profileTypes, profileImages) {

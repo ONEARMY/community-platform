@@ -94,7 +94,7 @@ function AdminEmailsPage({ note, totals, weekly, news, types }: AdminEmailsPageP
             </Alert>
           )}
           <div className="flex max-w-160 flex-col gap-1">
-            <h1 className="text-lg font-semibold">Emails</h1>
+            <h1 className="font-heading text-2xl">Emails</h1>
             <p className="text-sm text-muted-foreground">
               How many of our emails arrive, and how many people open them.
             </p>

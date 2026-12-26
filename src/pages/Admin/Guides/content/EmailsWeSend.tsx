@@ -1,7 +1,5 @@
-import { contentReachSettings } from 'oa-shared';
 import { Link } from 'react-router';
-
-const smallGroup = contentReachSettings.find(({ value }) => value === 'all')?.preferencesLabel;
+import { EmailGuide } from 'src/pages/News/EmailGuide';
 
 export function EmailsWeSend() {
   return (
@@ -50,18 +48,17 @@ export function EmailsWeSend() {
         News only goes to people with a badge, and to admins, editors and moderators. If a post is
         limited to some badges, only people with those badges get it.
       </p>
-      <p>When you write news, "Email reach" decides who gets it:</p>
-      <ul>
-        <li>
-          <strong>The large group</strong> is for big news. It reaches everyone who hasn't turned
-          off news emails.
-        </li>
-        <li>
-          <strong>The small group</strong> only reaches people who chose "{smallGroup}" in their
-          settings.
-        </li>
-        <li>You can also publish without sending an email.</li>
-      </ul>
+      <p>
+        When you write news, you choose who can read it and how big the update is. Together they
+        decide who gets what:
+      </p>
+      <div className="not-prose">
+        <EmailGuide />
+      </div>
+      <p>
+        People who turned off news emails never get one. You can also open this table from "Who gets
+        what" in the news form.
+      </p>
       <p>Send yourself a preview from the news form before you publish.</p>
 
       <h2>Welcome email</h2>

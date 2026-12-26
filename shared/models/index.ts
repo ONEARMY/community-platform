@@ -9,6 +9,7 @@ export * from './content';
 export * from './db';
 export * from './document';
 export * from './email';
+export * from './emailGuide';
 export * from './filesForm';
 export * from './library';
 export * from './maps';

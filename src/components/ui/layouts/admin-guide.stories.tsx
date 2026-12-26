@@ -17,8 +17,13 @@ function AdminGuide() {
   return (
     <SiteHeader isLoggedIn isAdminArea active="guides">
       <AdminSection section="Guides for Admins" pages={guides} page="Reviewing organisations">
+        <div className="flex max-w-160 flex-col gap-1 pb-4">
+          <h1 className="font-heading text-2xl">Reviewing organisations</h1>
+          <p className="text-sm text-muted-foreground">
+            How to accept an organisation, or ask for changes.
+          </p>
+        </div>
         <article className="prose pb-8 dark:prose-invert">
-          <h1>Reviewing organisations</h1>
           <p>
             We check every new organisation before it goes live. Until you accept one, its profile
             and map pin stay hidden.
@@ -57,7 +62,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A guide in Guides for Admins: one title, short sections and links to the pages it talks about. Use headings, lists and term lists, and let `prose` style them. Mirrors `GuidePage` in `src/pages/Admin/Guides` (`/admin/guides/reviewing-organisations`), shortened here. Built from the Site header and Admin section patterns.',
+          'A guide in Guides for Admins: one title with a one-line description, short sections and links to the pages it talks about. Use headings, lists and term lists, and let `prose` style them. Mirrors `GuidePage` in `src/pages/Admin/Guides` (`/admin/guides/reviewing-organisations`) and its `AdminPageHeader`, shortened here. Built from the Site header and Admin section patterns.',
       },
     },
   },

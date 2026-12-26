@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react';
-import { Category, ContentStatistics, ImageGallery } from 'oa-components';
+import { Category, ImageGallery } from 'oa-components';
 import type { Question } from 'oa-shared';
 import { PremiumTier } from 'oa-shared';
 import { useMemo, useState } from 'react';
@@ -16,7 +16,11 @@ import { formatImagesForGallery } from 'src/utils/formatImageListForGallery';
 import { buildStatisticsLabel, hasAdminRights } from 'src/utils/helpers';
 import { createUsefulStatistic } from 'src/utils/statistics';
 import { Box, Button, Card, Divider, Flex, Heading, Text } from 'theme-ui';
+import { ContentStatistics } from '@/components/ui/content-statistics';
 import { DisplayDate } from '@/components/ui/display-date';
+import CommentIcon from '@/components/ui/icons/comment.svg?react';
+import EyeIcon from '@/components/ui/icons/eye.svg?react';
+import ThunderboltIcon from '@/components/ui/icons/thunderbolt.svg?react';
 import { LinkifyText } from '@/components/ui/linkify-text';
 import { TagList } from '@/components/ui/tag-list';
 import { UsefulButton } from '@/components/ui/useful-button';
@@ -152,7 +156,7 @@ export const QuestionPage = observer(({ question }: IProps) => {
           <ContentStatistics
             statistics={[
               {
-                icon: 'show',
+                icon: EyeIcon,
                 label: buildStatisticsLabel({
                   stat: question.totalViews,
                   statUnit: 'view',
@@ -161,7 +165,7 @@ export const QuestionPage = observer(({ question }: IProps) => {
                 stat: question.totalViews,
               },
               {
-                icon: 'thunderbolt-grey',
+                icon: ThunderboltIcon,
                 label: buildStatisticsLabel({
                   stat: subscribersCount,
                   statUnit: 'following',
@@ -176,7 +180,7 @@ export const QuestionPage = observer(({ question }: IProps) => {
                 userHasPremiumTier(activeUser, PremiumTier.ONE),
               ),
               {
-                icon: 'comment-outline',
+                icon: CommentIcon,
                 label: buildStatisticsLabel({
                   stat: question.commentCount,
                   statUnit: 'comment',

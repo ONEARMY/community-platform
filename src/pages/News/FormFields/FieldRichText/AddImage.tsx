@@ -1,12 +1,13 @@
 import type { Editor } from '@tiptap/react';
 import { ImageIcon } from 'lucide-react';
-import { Button, ImageInputV2, Modal } from 'oa-components';
+import { Button, ImageInputV2 } from 'oa-components';
 import type { Image } from 'oa-shared';
 import { useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from 'src/components/ui/tooltip';
 import { uploadLabels } from 'src/pages/common/FormFields/labels';
 import { contentLabels } from 'src/pages/common/labels';
 import { Box, Flex } from 'theme-ui';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 
 const INSERT_IMAGE = 'Insert image';
@@ -74,23 +75,25 @@ export const AddImage = ({ editor, imageUploadHandler }: IProps) => {
         <TooltipContent>{INSERT_IMAGE}</TooltipContent>
       </Tooltip>
 
-      <Modal isOpen={isOpen} width={600} onDismiss={close}>
-        <Flex sx={{ flexDirection: 'column', gap: 2 }}>
-          {error && <Box sx={{ color: 'error', fontSize: 1 }}>{error}</Box>}
-          <Box sx={{ height: '300px' }}>
-            <ImageInputV2 onFilesChange={onFilesChange} onError={handleError} />
-          </Box>
-          <Flex>
-            {isLoading ? (
-              <Spinner />
-            ) : (
-              <Button variant="secondary" type="button" onClick={close}>
-                {contentLabels.cancel}
-              </Button>
-            )}
+      <Dialog open={isOpen} onOpenChange={(open) => !open && close()}>
+        <DialogContent size="lg" showCloseButton={false} aria-label={INSERT_IMAGE}>
+          <Flex sx={{ flexDirection: 'column', gap: 2 }}>
+            {error && <Box sx={{ color: 'error', fontSize: 1 }}>{error}</Box>}
+            <Box sx={{ height: '300px' }}>
+              <ImageInputV2 onFilesChange={onFilesChange} onError={handleError} />
+            </Box>
+            <Flex>
+              {isLoading ? (
+                <Spinner />
+              ) : (
+                <Button variant="secondary" type="button" onClick={close}>
+                  {contentLabels.cancel}
+                </Button>
+              )}
+            </Flex>
           </Flex>
-        </Flex>
-      </Modal>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

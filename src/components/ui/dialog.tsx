@@ -23,21 +23,37 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
-function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
+const dialogOverlayVariants = cva(
+  'fixed inset-0 isolate z-above-header duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
+  {
+    variants: {
+      backdrop: {
+        default: 'bg-black/10',
+        dim: 'bg-black/40',
+      },
+    },
+    defaultVariants: {
+      backdrop: 'default',
+    },
+  },
+);
+
+function DialogOverlay({
+  className,
+  backdrop = 'default',
+  ...props
+}: DialogPrimitive.Backdrop.Props & VariantProps<typeof dialogOverlayVariants>) {
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
-      className={cn(
-        'fixed inset-0 isolate z-above-header bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
-        className,
-      )}
+      className={cn(dialogOverlayVariants({ backdrop, className }))}
       {...props}
     />
   );
 }
 
 const dialogContentVariants = cva(
-  'fixed top-1/2 left-1/2 z-above-header grid w-full max-w-dialog -translate-x-1/2 -translate-y-1/2 rounded-md border-2 border-black bg-popover text-sm text-popover-foreground duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+  'fixed top-1/2 left-1/2 z-above-header grid w-full max-w-dialog -translate-x-1/2 -translate-y-1/2 rounded-md border-2 border-black bg-popover text-sm text-popover-foreground duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
   {
     variants: {
       variant: {
@@ -45,9 +61,16 @@ const dialogContentVariants = cva(
         strong: 'gap-0 p-0',
         soft: 'gap-4 rounded-card border-0 p-6',
       },
+      size: {
+        default: 'sm:max-w-sm',
+        md: 'sm:max-w-md',
+        lg: 'sm:max-w-xl',
+        viewer: 'max-w-full sm:max-w-viewer',
+      },
     },
     defaultVariants: {
       variant: 'default',
+      size: 'default',
     },
   },
 );
@@ -57,17 +80,20 @@ function DialogContent({
   children,
   showCloseButton = true,
   variant = 'default',
+  size = 'default',
+  backdrop = 'default',
   ...props
 }: DialogPrimitive.Popup.Props &
-  VariantProps<typeof dialogContentVariants> & {
+  VariantProps<typeof dialogContentVariants> &
+  VariantProps<typeof dialogOverlayVariants> & {
     showCloseButton?: boolean;
   }) {
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay backdrop={backdrop} />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
-        className={cn(dialogContentVariants({ variant, className }))}
+        className={cn(dialogContentVariants({ variant, size, className }))}
         {...props}
       >
         {children}
@@ -172,4 +198,5 @@ export {
   DialogTrigger,
   dialogContentVariants,
   dialogHeaderVariants,
+  dialogOverlayVariants,
 };

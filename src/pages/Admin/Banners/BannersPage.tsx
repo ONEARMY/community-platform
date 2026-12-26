@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { AdminPageHeader } from '../AdminPageHeader';
 import { DeleteBannerDialog } from './DeleteBannerDialog';
 
 interface IProps {
@@ -62,19 +63,17 @@ export function BannersPage({ banner }: IProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Banner</h1>
+      <AdminPageHeader
+        title="Banner"
+        description="Shown at the top of every page for all visitors. Leave the URL empty for a plain message."
+      >
         {isEditing && (
           <Button variant="outline" size="sm" onClick={() => setDeleting(true)}>
             <TrashIcon />
             Delete banner
           </Button>
         )}
-      </div>
-
-      <p className="text-sm text-muted-foreground">
-        Shown at the top of every page for all visitors. Leave the URL empty for a plain message.
-      </p>
+      </AdminPageHeader>
 
       <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-4">
         <div className="flex flex-col gap-2">

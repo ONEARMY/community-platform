@@ -1,5 +1,6 @@
 import { CSSProperties } from '@theme-ui/core';
-import type { NotificationDisplay, TenantSettings } from 'oa-shared';
+import type { ContentReach, NotificationDisplay, TenantSettings } from 'oa-shared';
+import { emailReachOf } from 'oa-shared';
 import { Column, Container, Img, Row, Text } from 'react-email';
 import { BoxText } from './components/box-text';
 import { Button } from './components/button';
@@ -13,11 +14,13 @@ interface IProps {
   notification: NotificationDisplay;
   settings: TenantSettings;
   userCode: string;
+  newsId?: number;
+  contentReach?: ContentReach;
   isPreview?: boolean;
 }
 
 export const NewsEmail = (props: IProps) => {
-  const { notification, settings, userCode, isPreview } = props;
+  const { notification, settings, userCode, newsId, contentReach = null, isPreview } = props;
 
   const buttonLink = urlAppend(`${settings.siteUrl}${notification.link}`, 'notification');
   const commentButtonLink = urlAppend(
@@ -39,6 +42,7 @@ export const NewsEmail = (props: IProps) => {
       preview={notification.email.preview}
       settings={settings}
       userCode={userCode}
+      reach={{ current: emailReachOf(contentReach), newsId }}
     >
       <Img
         src={notification.email.heroImage}

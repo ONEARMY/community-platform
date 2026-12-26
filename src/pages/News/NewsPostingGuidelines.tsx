@@ -6,7 +6,7 @@ export const NewsPostingGuidelines = () => {
     'Write your news in English',
     'Add images and links',
     'Give enough detail for people to help',
-    'Pick a category and who can see it, so the right people hear about it',
+    'Choose who can read it and how big it is',
     'Come back to reply to comments',
   ];
 

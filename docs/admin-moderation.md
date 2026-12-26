@@ -137,13 +137,15 @@ Settings are cached for up to an hour per server in production. Saving from an a
 
 Short pages at `/admin/guides` for admins who aren't developers. They're the same for every community and live in the code, in `src/pages/Admin/Guides`. When you change how something works, check whether its guide needs to change too.
 
-To add a guide, add it to `guides.ts` and write its content in `Guides/content`. The menu, the sidebar and the list of guides pick it up.
+**Emails we send** shows the email guide: who gets an email, a notification or a preview for each kind of news post. Anyone writing news can open the same guide from **Who gets what** in the news form, without access to the admin area. Its text is in `shared/models/emailGuide.ts`.
+
+To add a guide, add it to `guides.ts` and write its content in `Guides/content`. The menu, the sidebar, the list of guides and the tab title pick it up.
 
 ## Adding an admin screen
 
 1. Add a route `src/routes/_.admin.<name>.tsx`. It sits under `_.admin.tsx`, so it's already admin-only.
 2. Put the page in `src/pages/Admin/<Name>/` and use `Pagination` from `@/components/ui/pagination` for long tables.
-3. Add it to the section it belongs to in `src/pages/Admin/adminSections.ts`. The header menu, the sidebar and the breadcrumb all come from that list. Add it to the matching table above too. If nothing can be changed on the screen, set `isViewOnly`.
+3. Add it to the section it belongs to in `src/pages/Admin/adminSections.ts`. The header menu, the sidebar, the breadcrumb and the tab title all come from that list. Add it to the matching table above too. If nothing can be changed on the screen, set `isViewOnly`.
 4. Start the page with `AdminPageHeader`, and give it a one-line description. If something isn't possible or finished yet, say so in its `note`.
 5. Any API route it writes to must gate itself with `requireRoleApi(UserRole.ADMIN)`. The page being admin-only doesn't protect the API.
 6. Add a Cypress test that signs in as an admin and checks the page loads. Put it in the folder of its section, such as `packages/cypress/src/integration/admin/activity/`.

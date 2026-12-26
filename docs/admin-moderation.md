@@ -95,14 +95,16 @@ Every screen has a line under its title that says what it's for. Hover over a mo
 
 | Screen | What it's for |
 | --- | --- |
-| **News** (`/admin/news`) | Every post with its author, status, views, comments and poll. |
-| **Projects** (`/admin/projects`) | Every project with its moderation status, views, remakes and comments. Choosing a status leaves out drafts and deleted projects. |
-| **Remakes** (`/admin/remakes`) | Every remake and the project it's of. |
-| **Research** (`/admin/research`) | Every research, including drafts and deleted ones, with updates, collaborators and useful votes. |
-| **Questions** (`/admin/questions`) | Every question with its status and views. |
+| **News** (`/admin/news`) | Every post with its author, state, status, views, comments and poll. |
+| **Projects** (`/admin/projects`) | Every project with its state, moderation status, views, remakes and comments. Filter by moderation status in the Filter menu. |
+| **Remakes** (`/admin/remakes`) | Every remake and the project it's of. Filter by the project's state. |
+| **Research** (`/admin/research`) | Every research with its state, updates, collaborators and useful votes. |
+| **Questions** (`/admin/questions`) | Every question with its state, status and views. |
 | **Map pins** (`/admin/map-pins`) | Every pin with its location, profile type and moderation status. |
 | **Categories** (`/admin/categories`) | Categories for each content type. |
 | **Tags** (`/admin/tags`) | Tags members can add. |
+
+News, Projects, Research, Questions and Remakes show only published items at first. Open **Filter** to see drafts or deleted items too. Remove the **State: Published** chip to see everything. Choose **Reset to default** to go back. The count beside Filter shows how many items match, such as "8 of 13". A deleted draft counts as deleted. The filter is kept in the address, so you can share it. For example, `?state=published,draft` or `?state=all`.
 
 ### Academy
 

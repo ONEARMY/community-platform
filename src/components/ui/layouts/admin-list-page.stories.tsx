@@ -6,8 +6,13 @@ import { Badge } from '../badge';
 import { Button } from '../button';
 import Information from '../icons/information.svg?react';
 import { Input } from '../input';
-import { Label } from '../label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../select';
+import {
+  AdminFilterMenu,
+  defaultSelection,
+  moderationFilter,
+  type Selection,
+  stateFilter,
+} from '../patterns/admin-filter-menu.stories';
 import { AdminSection } from '../patterns/admin-section.stories';
 import { SiteHeader } from '../patterns/site-header.stories';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../table';
@@ -15,12 +20,27 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '../tooltip';
 
 type Status = 'accepted' | 'awaiting-moderation' | 'rejected';
 
+type State = 'published' | 'draft' | 'deleted';
+
 type Row = {
   id: number;
   name: string;
   type: string;
+  state: State;
   status: Status;
   description: string;
+};
+
+const stateVariants = {
+  published: 'success',
+  draft: 'warning',
+  deleted: 'destructive',
+} as const;
+
+const stateLabels: Record<State, string> = {
+  published: 'Published',
+  draft: 'Draft',
+  deleted: 'Deleted',
 };
 
 const statusVariants = {
@@ -41,16 +61,12 @@ const statusMeanings: Record<Status, string> = {
   rejected: "This isn't a fit for the community. It stays hidden.",
 };
 
-const statusOptions = [
-  { value: 'all', label: 'All' },
-  ...Object.entries(statusLabels).map(([value, label]) => ({ value, label })),
-];
-
 const sampleRows: Row[] = [
   {
     id: 1,
     name: 'Shredder',
     type: 'Projects',
+    state: 'published',
     status: 'accepted',
     description: 'Machines that cut plastic into small flakes, ready to melt and mould.',
   },
@@ -58,6 +74,7 @@ const sampleRows: Row[] = [
     id: 2,
     name: 'Injection',
     type: 'Projects',
+    state: 'published',
     status: 'awaiting-moderation',
     description: 'Machines that push melted plastic into a mould.',
   },
@@ -65,6 +82,7 @@ const sampleRows: Row[] = [
     id: 3,
     name: 'Sorting',
     type: 'Questions',
+    state: 'draft',
     status: 'accepted',
     description: 'How to tell plastic types apart and keep them separate.',
   },
@@ -72,6 +90,7 @@ const sampleRows: Row[] = [
     id: 4,
     name: 'Starting a workspace',
     type: 'Research',
+    state: 'deleted',
     status: 'rejected',
     description:
       'Finding a space, buying or building machines, and getting your first customers for recycled products.',
@@ -99,9 +118,14 @@ type AdminListPageProps = {
 };
 
 function AdminListPage({ rows, page, totalPages, isViewOnly }: AdminListPageProps) {
-  const [status, setStatus] = useState('all');
+  const filters = [stateFilter, moderationFilter];
+  const [selection, setSelection] = useState<Selection>(defaultSelection(filters));
   const title = isViewOnly ? 'Projects' : 'Categories';
-  const visibleRows = status === 'all' ? rows : rows.filter((row) => row.status === status);
+  const visibleRows = rows.filter(
+    (row) =>
+      selection.state.includes(row.state) &&
+      (selection.status[0] === 'all' || row.status === selection.status[0]),
+  );
 
   return (
     <SiteHeader isLoggedIn isAdminArea active="content">
@@ -126,7 +150,7 @@ function AdminListPage({ rows, page, totalPages, isViewOnly }: AdminListPageProp
           <h1 className="text-lg font-semibold">{title}</h1>
           <p className="text-sm text-muted-foreground">
             {isViewOnly
-              ? "Every library project, with its moderation status and how it's doing."
+              ? "Every library project, with its moderation status and how it's doing. Drafts and deleted projects are hidden until you choose them in Filter."
               : 'What members can sort projects, research, questions and news by.'}
           </p>
           {isViewOnly && (
@@ -146,23 +170,13 @@ function AdminListPage({ rows, page, totalPages, isViewOnly }: AdminListPageProp
               className="w-56"
             />
           </form>
-          <Label htmlFor="pattern-status">Status</Label>
-          <Select
-            items={statusOptions}
-            value={status}
-            onValueChange={(value) => setStatus(value as string)}
-          >
-            <SelectTrigger id="pattern-status" className="w-48">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {statusOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <AdminFilterMenu
+            filters={filters}
+            selection={selection}
+            onChange={setSelection}
+            shownCount={visibleRows.length}
+            totalCount={rows.length}
+          />
           {!isViewOnly && (
             <Button size="sm">
               <PlusIcon />
@@ -177,6 +191,7 @@ function AdminListPage({ rows, page, totalPages, isViewOnly }: AdminListPageProp
           <TableRow>
             <TableHead>Name</TableHead>
             <TableHead>Type</TableHead>
+            <TableHead>State</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Description</TableHead>
             {!isViewOnly && <TableHead className="w-0">Actions</TableHead>}
@@ -185,8 +200,10 @@ function AdminListPage({ rows, page, totalPages, isViewOnly }: AdminListPageProp
         <TableBody>
           {visibleRows.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={5} variant="muted" className="h-24 text-center">
-                No {title.toLowerCase()} found.
+              <TableCell colSpan={6} variant="muted" className="h-24 text-center">
+                {rows.length === 0
+                  ? `No ${title.toLowerCase()} yet.`
+                  : `No ${title.toLowerCase()} match this filter.`}
               </TableCell>
             </TableRow>
           ) : (
@@ -194,6 +211,9 @@ function AdminListPage({ rows, page, totalPages, isViewOnly }: AdminListPageProp
               <TableRow key={row.id}>
                 <TableCell>{row.name}</TableCell>
                 <TableCell>{row.type}</TableCell>
+                <TableCell>
+                  <Badge variant={stateVariants[row.state]}>{stateLabels[row.state]}</Badge>
+                </TableCell>
                 <TableCell>
                   <Tooltip>
                     <TooltipTrigger
@@ -260,7 +280,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'An admin page that lists records in a table, with a line that says what the page is for, search, a status filter, a button to add one, row actions and pagination. A page where nothing can be changed says so, and has no buttons. A note above the title says what is not possible yet. Each status has a tooltip that says what it means. Every admin page sits in the Site header and Admin section patterns. Mirrors the admin pages under `/admin`, such as Categories (`CategoriesPage`), Organisations (`OrganisationsPage`) and Projects (`ProjectsPage`), and their `AdminPageHeader` and `ModerationBadge`. The thumbnail column is left out: `Thumbnail` lives in `src/pages/Admin`, not in this library.',
+          'An admin page that lists records in a table, with a line that says what the page is for, search, the Admin filter menu pattern, a button to add one, row actions and pagination. Only published records show by default. A page where nothing can be changed says so, and has no buttons. A note above the title says what is not possible yet. Each status has a tooltip that says what it means. Every admin page sits in the Site header and Admin section patterns. Mirrors the admin pages under `/admin`, such as Categories (`CategoriesPage`), Organisations (`OrganisationsPage`) and Projects (`ProjectsPage`), and their `AdminPageHeader` and `ModerationBadge`. The thumbnail column is left out: `Thumbnail` lives in `src/pages/Admin`, not in this library.',
       },
     },
   },

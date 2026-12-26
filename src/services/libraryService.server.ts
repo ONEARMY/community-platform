@@ -13,6 +13,7 @@ import {
 } from 'oa-shared';
 import { IMAGE_SIZES } from 'src/config/imageTransforms';
 import { logger } from 'src/logger';
+import { CONTENT_STATES, type ContentState, contentStateQuery } from 'src/utils/contentState';
 import { escapeFilterValue } from 'src/utils/helpers';
 import { ImageServiceServer } from './imageService.server';
 import { StorageServiceServer } from './storageService.server';
@@ -104,7 +105,14 @@ export class LibraryServiceServer {
     });
   }
 
-  async getAdminPage(page: number, pageSize: number, moderation?: Moderation) {
+  async getAdminPage(
+    page: number,
+    pageSize: number,
+    {
+      moderation,
+      states = CONTENT_STATES,
+    }: { moderation?: Moderation; states?: readonly ContentState[] } = {},
+  ) {
     const from = (page - 1) * pageSize;
     let query = this.client.from('projects').select(
       `
@@ -128,19 +136,28 @@ export class LibraryServiceServer {
     );
 
     if (moderation) {
-      query = query
-        .eq('moderation', moderation)
-        .not('is_draft', 'is', true)
-        .not('deleted', 'is', true);
+      query = query.eq('moderation', moderation);
     }
 
-    const { data, count, error } = await query
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .range(from, from + pageSize - 1);
+    const stateQuery = contentStateQuery(states);
+    if (stateQuery) {
+      query = query.or(stateQuery);
+    }
+
+    const [{ data, count, error }, unfiltered] = await Promise.all([
+      query
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, from + pageSize - 1),
+      this.client.from('projects').select('id', { count: 'exact', head: true }),
+    ]);
+
+    if (unfiltered.error) {
+      throw unfiltered.error;
+    }
 
     if (error?.code === 'PGRST103') {
-      return { projects: [], totalCount: 0 };
+      return { projects: [], totalCount: 0, unfilteredCount: unfiltered.count ?? 0 };
     }
 
     if (error) {
@@ -150,6 +167,7 @@ export class LibraryServiceServer {
     return {
       projects: (data as unknown as DBAdminProject[]).map(AdminProject.fromDB),
       totalCount: count ?? 0,
+      unfilteredCount: unfiltered.count ?? 0,
     };
   }
 

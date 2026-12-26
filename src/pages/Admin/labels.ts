@@ -1,4 +1,5 @@
 import type { Moderation } from 'oa-shared';
+import type { ContentState } from 'src/utils/contentState';
 
 export const adminLabels = {
   guides: 'Guides for Admins',
@@ -9,6 +10,21 @@ export const adminLabels = {
     rejected: "This isn't a fit for the community. It stays hidden.",
     accepted: 'Approved to show on the site.',
   } satisfies Record<Moderation, string>,
+  contentStates: {
+    published: 'Published',
+    draft: 'Draft',
+    deleted: 'Deleted',
+  } satisfies Record<ContentState, string>,
+  filters: {
+    button: 'Filter',
+    state: 'State',
+    projectState: 'Project state',
+    moderation: 'Moderation',
+    reset: 'Reset to default',
+    remove: (name: string) => `Remove ${name}`,
+    shown: (shown: number, total: number) => `${shown} of ${total}`,
+    total: (total: number) => `Total: ${total}`,
+  },
   confirmDelete: (name: string) =>
     `Are you sure you want to delete "${name}"? This cannot be undone.`,
 };

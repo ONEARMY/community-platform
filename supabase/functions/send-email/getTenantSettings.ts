@@ -35,7 +35,7 @@ export async function getTenantSettings(req, redirect_to) {
   };
 }
 
-const hackyWayToGetTenantId = (headers, url: string | undefined): string => {
+export const hackyWayToGetTenantId = (headers, url: string | undefined): string => {
   const tenantIdMap = {
     projectkamp: 'project-kamp',
     preciousplastic: 'precious-plastic',

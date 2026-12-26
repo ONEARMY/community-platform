@@ -44,7 +44,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     const { data: profile } = await client
       .from('profiles')
-      .select('display_name')
+      .select('id,display_name')
       .eq('auth_id', claims.data!.claims.sub)
       .single();
 
@@ -52,6 +52,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       client,
       to: email,
       name: profile?.display_name ?? null,
+      profileId: profile?.id,
       siteUrl: new URL(request.url).origin,
       draft: {
         fromName: typeof body.fromName === 'string' ? body.fromName : null,

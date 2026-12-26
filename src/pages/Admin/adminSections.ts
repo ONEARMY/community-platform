@@ -66,6 +66,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { label: 'Comments', href: '/admin/comments' },
       { label: 'Messages', href: '/admin/messages', isViewOnly: true },
       { label: 'Notifications', href: '/admin/notifications', isViewOnly: true },
+      { label: 'Emails', href: '/admin/emails', isViewOnly: true },
       { label: 'Shares', href: '/admin/shares', isViewOnly: true },
       { label: 'Audit log', href: '/admin/audit-log', isViewOnly: true },
     ],

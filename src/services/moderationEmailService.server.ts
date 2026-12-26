@@ -19,6 +19,7 @@ type SendArgs = {
   client: SupabaseClient<Database>;
   feedback: string | null;
   moderation: Moderation;
+  profileId: number;
   requestOrigin: string;
   username: string | null;
 };
@@ -28,6 +29,7 @@ export async function sendModerationEmail({
   client,
   feedback,
   moderation,
+  profileId,
   requestOrigin,
   username,
 }: SendArgs): Promise<boolean> {
@@ -62,6 +64,7 @@ export async function sendModerationEmail({
         settingsUrl: `${siteUrl}/settings/profile`,
         username,
       }),
+      tracking: { category: `moderation_${moderation}`, profileId },
     });
 
     if (error) {

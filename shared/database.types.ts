@@ -1364,6 +1364,79 @@ export type Database = {
           },
         ];
       };
+      referral_payments: {
+        Row: {
+          created_at: string;
+          id: number;
+          referral_id: number;
+          stripe_invoice_id: string;
+          stripe_subscription_id: string;
+          tenant_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: number;
+          referral_id: number;
+          stripe_invoice_id: string;
+          stripe_subscription_id: string;
+          tenant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: number;
+          referral_id?: number;
+          stripe_invoice_id?: string;
+          stripe_subscription_id?: string;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'referral_payments_referral_id_fkey';
+            columns: ['referral_id'];
+            isOneToOne: false;
+            referencedRelation: 'referrals';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      referrals: {
+        Row: {
+          ambassador_code: string;
+          ambassador_profile_id: number;
+          created_at: string;
+          id: number;
+          stripe_customer_id: string;
+          stripe_subscription_id: string;
+          tenant_id: string;
+        };
+        Insert: {
+          ambassador_code: string;
+          ambassador_profile_id: number;
+          created_at?: string;
+          id?: number;
+          stripe_customer_id: string;
+          stripe_subscription_id: string;
+          tenant_id: string;
+        };
+        Update: {
+          ambassador_code?: string;
+          ambassador_profile_id?: number;
+          created_at?: string;
+          id?: number;
+          stripe_customer_id?: string;
+          stripe_subscription_id?: string;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'referrals_ambassador_profile_id_fkey';
+            columns: ['ambassador_profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       remakes: {
         Row: {
           created_at: string;

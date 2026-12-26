@@ -16,7 +16,14 @@ type ElementsSubscriptionParams = {
   currency: string;
   name: string;
   email: string;
+  referralCode?: string;
 };
+
+type LookupReferralCodeResponse =
+  | { ok: true; code: string; displayName: string }
+  | { ok: false; reason: 'not-found' | 'unavailable' };
+
+const REFERRAL_LOOKUP_TIMEOUT_MS = 10_000;
 
 type ElementsSubscriptionResponse =
   | {
@@ -211,6 +218,36 @@ const setPassword = async (params: SetPasswordParams): Promise<SetPasswordRespon
   }
 };
 
+const lookupReferralCode = async (code: string): Promise<LookupReferralCodeResponse> => {
+  const normalized = code.trim().toUpperCase();
+  if (!normalized) {
+    return { ok: false, reason: 'not-found' };
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REFERRAL_LOOKUP_TIMEOUT_MS);
+  try {
+    const response = await fetch(`/api/ambassador/${encodeURIComponent(normalized)}`, {
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      return { ok: false, reason: response.status === 404 ? 'not-found' : 'unavailable' };
+    }
+
+    const data = await response.json();
+    return {
+      ok: true,
+      code: normalized,
+      displayName: data.displayName ?? '',
+    };
+  } catch (error) {
+    logger.error(error);
+    return { ok: false, reason: 'unavailable' };
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
 export const stripeService = {
   getSubscriptionStatus,
   createElementsSubscription,
@@ -220,4 +257,5 @@ export const stripeService = {
   createSupporterAccount,
   linkExistingAccount,
   setPassword,
+  lookupReferralCode,
 };

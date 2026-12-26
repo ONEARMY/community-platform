@@ -365,6 +365,7 @@ export class StripeServiceServer {
     priceId: string,
     currency: string,
     name?: string,
+    referralCode?: string,
   ): Promise<string> {
     const stripe = await getStripe();
     if (!stripe) {
@@ -384,6 +385,7 @@ export class StripeServiceServer {
         save_default_payment_method: 'on_subscription',
       },
       expand: ['latest_invoice'],
+      ...(referralCode && { metadata: { referral_code: referralCode } }),
     });
 
     const invoice = subscription.latest_invoice as Stripe.Invoice;

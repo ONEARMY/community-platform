@@ -55,6 +55,80 @@ export class AmbassadorServiceServer {
     return data;
   }
 
+  async lookupActiveCode(code: string, tenantId: string) {
+    const normalized = code.trim().toUpperCase();
+    if (!normalized) {
+      return null;
+    }
+
+    const { data, error } = await this.client
+      .from('ambassador_codes')
+      .select('profile_id,code,profiles!inner(auth_id,display_name)')
+      .eq('code', normalized)
+      .eq('active', true)
+      .eq('tenant_id', tenantId)
+      .eq('profiles.tenant_id', tenantId)
+      .maybeSingle();
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data) {
+      return null;
+    }
+
+    const profile = data.profiles as unknown as {
+      auth_id: string | null;
+      display_name: string | null;
+    } | null;
+
+    if (!profile) {
+      return null;
+    }
+
+    return {
+      code: data.code,
+      profileId: data.profile_id,
+      authId: profile.auth_id,
+      displayName: profile.display_name || '',
+    };
+  }
+
+  async resolveValidReferralCode(
+    code: string | null | undefined,
+    tenantId: string,
+    payer: { authId?: string | null; email?: string | null },
+  ): Promise<{ code: string; profileId: number } | null> {
+    if (!code?.trim()) {
+      return null;
+    }
+
+    const ambassador = await this.lookupActiveCode(code, tenantId);
+    if (!ambassador) {
+      return null;
+    }
+
+    if (payer.authId && ambassador.authId && payer.authId === ambassador.authId) {
+      return null;
+    }
+
+    if (payer.email && ambassador.authId) {
+      const { data: users, error } = await this.client.rpc('get_user_id_by_email', {
+        email: payer.email,
+      });
+      if (error) {
+        throw error;
+      }
+      const emailAuthId = Array.isArray(users) && users.length > 0 ? users[0].id : null;
+      if (emailAuthId && emailAuthId === ambassador.authId) {
+        return null;
+      }
+    }
+
+    return { code: ambassador.code, profileId: ambassador.profileId };
+  }
+
   async getOrCreateAmbassador(profileId: number) {
     const existing = await this.getByProfileId(profileId);
 

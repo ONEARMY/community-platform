@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { supporterFormLabels } from 'src/pages/Supporter/labels';
 import { Box, Flex, Input, Link, Text } from 'theme-ui';
 import { CurrencyDropdown } from './CurrencyDropdown';
+import { ReferralCodeField } from './ReferralCodeField';
 import { SupporterCard } from './SupporterCard';
 import { useSupporterContext } from './SupporterContext';
 import { SupporterCTA } from './SupporterCTA';
@@ -40,6 +41,7 @@ export const SupporterForm = () => {
     setEmail,
     isAuthenticated,
     isLoading,
+    referralStatus,
     error,
     onSupport,
   } = useSupporterContext();
@@ -69,7 +71,7 @@ export const SupporterForm = () => {
 
   const currentTierConfig = selectedTier != null ? tierConfig[selectedTier] : null;
   const tierColor = currentTierConfig?.color || '#BFDEBA';
-  const disabled = isLoading || !selectedPriceId;
+  const disabled = isLoading || !selectedPriceId || referralStatus === 'checking';
 
   const toggleButtonSx = (active: boolean) => ({
     flex: 1,
@@ -246,6 +248,7 @@ export const SupporterForm = () => {
               }}
             />
           </Flex>
+          <ReferralCodeField />
         </Flex>
 
         {error && <Text sx={{ color: 'red' }}>{error}</Text>}

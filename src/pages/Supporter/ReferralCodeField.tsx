@@ -1,0 +1,140 @@
+import { Check } from 'lucide-react';
+import { type KeyboardEvent, useEffect, useId, useRef } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+import { referralLabels } from './labels';
+import { useSupporterContext } from './SupporterContext';
+
+export const ReferralCodeField = () => {
+  const {
+    referralStatus,
+    referralInput,
+    setReferralInput,
+    appliedReferral,
+    isLoading,
+    onOpenReferral,
+    onApplyReferral,
+    onRemoveReferral,
+  } = useSupporterContext();
+
+  const inputRef = useRef<HTMLInputElement>(null);
+  const wasOpenRef = useRef(false);
+  const errorId = useId();
+  const isChecking = referralStatus === 'checking';
+  const isLocked = isChecking || isLoading;
+
+  useEffect(() => {
+    const isOpen = referralStatus === 'open';
+    if (isOpen && !wasOpenRef.current) {
+      inputRef.current?.focus();
+    }
+    wasOpenRef.current = isOpen;
+  }, [referralStatus]);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (referralInput.trim() && !isLocked) {
+        onApplyReferral();
+      }
+    }
+  };
+
+  if (referralStatus === 'closed') {
+    return (
+      <div className="w-full rounded-unit border border-dashed border-input">
+        <Button
+          type="button"
+          variant="ghost"
+          size="lg"
+          className="w-full justify-start"
+          data-cy="referral-toggle"
+          onClick={onOpenReferral}
+          disabled={isLoading}
+        >
+          {referralLabels.toggle}
+        </Button>
+      </div>
+    );
+  }
+
+  if (referralStatus === 'applied' && appliedReferral) {
+    return (
+      <div
+        data-cy="referral-applied"
+        className="flex w-full flex-col gap-1 rounded-unit border border-input bg-muted px-3 py-2.5"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-sm font-semibold text-foreground">{referralLabels.applied}</span>
+            <Check className="size-4 shrink-0" aria-hidden="true" />
+            <span className="text-sm text-muted-foreground">{appliedReferral.code}</span>
+          </div>
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            data-cy="referral-remove"
+            onClick={onRemoveReferral}
+            disabled={isLoading}
+          >
+            {referralLabels.remove}
+          </Button>
+        </div>
+        {appliedReferral.displayName && (
+          <span className="text-sm text-muted-foreground">
+            {referralLabels.referredBy(appliedReferral.displayName)}
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  const isNotFound = referralStatus === 'not-found';
+  const isUnavailable = referralStatus === 'unavailable';
+  const hasError = isNotFound || isUnavailable;
+  const canApply = !!referralInput.trim() && !isLocked;
+
+  return (
+    <div
+      data-cy="referral-open"
+      className={cn(
+        'flex w-full flex-col gap-1.5 rounded-unit border border-dashed p-2',
+        isNotFound ? 'border-destructive' : 'border-input',
+      )}
+    >
+      <div className="flex w-full items-center gap-1.5">
+        <Input
+          ref={inputRef}
+          variant="filled"
+          className="flex-1"
+          data-cy="referral-input"
+          aria-label={referralLabels.placeholder}
+          placeholder={referralLabels.placeholder}
+          value={referralInput}
+          onChange={(e) => setReferralInput(e.target.value)}
+          onKeyDown={handleKeyDown}
+          disabled={isLocked}
+          aria-invalid={isNotFound}
+          aria-describedby={hasError ? errorId : undefined}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          data-cy="referral-apply"
+          onClick={onApplyReferral}
+          disabled={!canApply}
+        >
+          {isChecking ? referralLabels.checking : referralLabels.apply}
+        </Button>
+      </div>
+      {hasError && (
+        <p id={errorId} role="status" data-cy="referral-error" className="text-sm text-destructive">
+          {isNotFound ? referralLabels.notFound : referralLabels.unavailable}
+        </p>
+      )}
+    </div>
+  );
+};

@@ -1,6 +1,6 @@
-import { UserRole } from 'oa-shared';
+import { type TenantSettings, UserRole } from 'oa-shared';
 import type { FunctionComponent, SVGProps } from 'react';
-import { MODULE } from 'src/modules';
+import { getSupportedModules, MODULE } from 'src/modules';
 import NavAcademy from '@/components/ui/icons/nav-academy.svg?react';
 import NavLibrary from '@/components/ui/icons/nav-library.svg?react';
 import NavMap from '@/components/ui/icons/nav-map.svg?react';
@@ -68,6 +68,18 @@ export const COMMUNITY_PAGES: IPageNavigation[] = [
   ResearchModule,
   QuestionModule,
 ];
+
+export const getHomepagePath = ({
+  supportedModules,
+  hiddenModules,
+}: Pick<TenantSettings, 'supportedModules' | 'hiddenModules'>) => {
+  const isNewsPublic = getAvailablePageList(
+    getSupportedModules(supportedModules),
+    hiddenModules,
+  ).some((page) => page.module === MODULE.NEWS);
+
+  return isNewsPublic ? news.path : academy.path;
+};
 
 export type NavIcon = FunctionComponent<SVGProps<SVGSVGElement>>;
 

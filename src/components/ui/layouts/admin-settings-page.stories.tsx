@@ -19,7 +19,8 @@ function AdminSettingsPage({ photos }: AdminSettingsPageProps) {
         <div className="flex flex-col gap-2">
           <h2 className="text-sm font-medium">Photos</h2>
           <p className="text-sm text-muted-foreground">
-            Scattered across the top of the page. Add up to 6. Phones show the first 3.
+            Scattered across the top of the page. Add up to 6. Phones show the first 3. Shared
+            links show the first photo too, unless you choose another picture in Link previews.
           </p>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {photoNumbers.map((number) => (

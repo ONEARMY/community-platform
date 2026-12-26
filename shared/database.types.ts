@@ -1848,6 +1848,9 @@ export type Database = {
           site_name: string;
           site_name_short: string | null;
           site_url: string;
+          social_site_description: string | null;
+          social_site_image: string | null;
+          social_site_title: string | null;
           supported_modules: string | null;
           tenant_id: string;
           welcome_email_content: Json | null;
@@ -1892,6 +1895,9 @@ export type Database = {
           site_name: string;
           site_name_short?: string | null;
           site_url: string;
+          social_site_description?: string | null;
+          social_site_image?: string | null;
+          social_site_title?: string | null;
           supported_modules?: string | null;
           tenant_id: string;
           welcome_email_content?: Json | null;
@@ -1936,6 +1942,9 @@ export type Database = {
           site_name?: string;
           site_name_short?: string | null;
           site_url?: string;
+          social_site_description?: string | null;
+          social_site_image?: string | null;
+          social_site_title?: string | null;
           supported_modules?: string | null;
           tenant_id?: string;
           welcome_email_content?: Json | null;

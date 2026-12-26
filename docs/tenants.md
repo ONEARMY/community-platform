@@ -46,6 +46,9 @@ The full list is in `supabase/schemas/tenant_settings.sql`. The main ones:
 | `show_impact` | Shows the impact section on profiles. Admins turn it on or off at `/admin/settings/impact`. |
 | `impact_metrics` | The impact figures spaces can report, in display order. Highlighted ones show at the top. Edited at `/admin/settings/impact`. |
 | `grow_photos`, `share_message` | The grow page's photos (up to six, phones show the first three) and the message on its share card. Edited at `/admin/settings/grow`. |
+| `social_site_title` | The title of a shared community link. Leave it empty to use `site_name`. Edited at `/admin/settings/link-previews`. |
+| `social_site_image` | The picture for shared links, for pages without their own. Leave it empty to use the first grow photo, then `site_image`. The crop is saved in the address, as `?crop=x,y,width,height` in fractions of the picture. Edited at `/admin/settings/link-previews`. |
+| `social_site_description` | The text under a shared link, for pages without their own description. Leave it empty to use `site_description`. Edited at `/admin/settings/link-previews`. |
 | `pwa_icons` | Install icons. Either null or all five sizes. See [PWA Setup](./pwa-setup.md). |
 | `ga_tracking_id` | Google Analytics, if the tenant uses it. |
 | `donation_settings` | Default copy and image for donations. |

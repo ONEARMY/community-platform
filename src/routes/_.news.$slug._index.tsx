@@ -163,7 +163,8 @@ export const meta = pageMeta<typeof loader>(({ loaderData }) => {
   }
 
   return {
-    title: `${news.title} - News`,
+    title: news.title,
+    section: 'News',
     description: news.summary || '',
     imageUrl: news.heroImage?.publicUrl,
     type: 'article',

@@ -75,6 +75,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     pages: [
       { label: 'Colour theme', href: '/admin/settings/theme' },
       { label: 'Banner', href: '/admin/banners' },
+      { label: 'Link previews', href: '/admin/settings/link-previews' },
       { label: 'News CTA', href: '/admin/settings/news-cta' },
       { label: 'Welcome email', href: '/admin/settings/welcome-email' },
       { label: 'Grow', href: '/admin/settings/grow' },

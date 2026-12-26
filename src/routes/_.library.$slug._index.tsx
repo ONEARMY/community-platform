@@ -65,7 +65,8 @@ export const meta = pageMeta<typeof loader>(({ loaderData }) => {
   }
 
   return {
-    title: `${project.title} - Library`,
+    title: project.title,
+    section: 'Library',
     description: project.description,
     imageUrl: project.coverImage?.publicUrl,
   };

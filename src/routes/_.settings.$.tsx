@@ -61,7 +61,7 @@ export const meta = pageMeta<typeof loader>(({ location }) => {
   const tab = SETTINGS_TABS.find((t) => t.route === normalizedPath);
   const page = tab ? tab.title : 'Profile';
 
-  return { title: `${page} - Settings` };
+  return { title: page, section: 'Settings' };
 });
 
 export default function Index() {

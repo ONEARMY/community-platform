@@ -65,6 +65,9 @@ CREATE TABLE IF NOT EXISTS "public"."tenant_settings" (
     "welcome_email_content" "jsonb",
     "grow_photos" text[],
     "share_message" "text",
+    "social_site_description" "text",
+    "social_site_title" "text",
+    "social_site_image" "text",
     CONSTRAINT "check_grow_photos_count" CHECK (
         "grow_photos" IS NULL OR cardinality("grow_photos") <= 6
     ),

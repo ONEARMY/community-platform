@@ -15,6 +15,9 @@ export interface AdminSettingsFormData {
   newsCtaHelpLink?: string;
   growPhotos?: string[];
   shareMessage?: string;
+  socialSiteDescription?: string;
+  socialSiteTitle?: string;
+  socialSiteImage?: string;
   welcomeEmailFromName?: string;
   welcomeEmailSubject?: string;
   welcomeEmailContent?: JSONContent | null;

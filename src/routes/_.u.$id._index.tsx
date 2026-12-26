@@ -112,7 +112,8 @@ export const meta = pageMeta<typeof loader>(({ loaderData }) => {
   }
 
   return {
-    title: `${profile.displayName} - Profile`,
+    title: profile.displayName,
+    section: 'Profile',
     description: profile.about || undefined,
     imageUrl: profile.photo?.publicUrl,
   };

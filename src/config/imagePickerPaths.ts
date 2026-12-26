@@ -7,6 +7,7 @@ export const IMAGE_PICKER_PATHS = [
   'settings/memberships',
   'settings/impact',
   'settings/grow',
+  'settings/link-previews',
   'academy',
 ] as const;
 

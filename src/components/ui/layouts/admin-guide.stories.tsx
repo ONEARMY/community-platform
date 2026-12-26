@@ -11,6 +11,7 @@ const guides = [
   'Audience segments',
   'Badges',
   'Emails we send',
+  'Our design guide',
 ];
 
 function AdminGuide() {

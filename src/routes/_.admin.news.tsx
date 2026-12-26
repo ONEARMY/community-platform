@@ -4,14 +4,20 @@ import type { LoaderFunctionArgs } from 'react-router';
 import { useLoaderData } from 'react-router';
 import { NewsPage } from 'src/pages/Admin/News/NewsPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { contentStateQuery, parseStates } from 'src/utils/contentState';
+
+const PAGE_SIZE = 20;
 
 export async function loader({ request }: LoaderFunctionArgs) {
+  const url = new URL(request.url);
+  const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+  const from = (page - 1) * PAGE_SIZE;
+  const states = parseStates(url.searchParams);
+  const stateQuery = contentStateQuery(states);
   const { client } = createSupabaseServerClient(request);
-  const [newsResult, tagsResult] = await Promise.all([
-    client
-      .from('news')
-      .select(
-        `id,
+
+  let newsQuery = client.from('news').select(
+    `id,
         title,
         slug,
         category:categories(id, name),
@@ -24,18 +30,43 @@ export async function loader({ request }: LoaderFunctionArgs) {
         poll,
         deleted,
         profiles(display_name, username)`,
-      )
-      .order('published_at', { ascending: false }),
+    { count: 'exact' },
+  );
+
+  if (stateQuery) {
+    newsQuery = newsQuery.or(stateQuery);
+  }
+
+  const [newsResult, unfiltered, tagsResult] = await Promise.all([
+    newsQuery
+      .order('published_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(from, from + PAGE_SIZE - 1),
+    client.from('news').select('id', { count: 'exact', head: true }),
     client.from('tags').select('id, name'),
   ]);
+
+  if (newsResult.error && newsResult.error.code !== 'PGRST103') {
+    throw newsResult.error;
+  }
+
   const tagMap = new Map<number, string>((tagsResult.data || []).map((tag) => [tag.id, tag.name]));
   const news = (newsResult.data || []).map((item) =>
     AdminNews.fromDB(item as unknown as DBAdminNews, tagMap),
   );
-  return { news };
+  const totalCount = newsResult.count || 0;
+
+  return {
+    news,
+    states,
+    page,
+    totalPages: Math.ceil(totalCount / PAGE_SIZE) || 1,
+    totalCount,
+    unfilteredCount: unfiltered.count || 0,
+  };
 }
 
 export default function Index() {
-  const { news } = useLoaderData<typeof loader>();
-  return <NewsPage news={news} />;
+  const data = useLoaderData<typeof loader>();
+  return <NewsPage {...data} />;
 }

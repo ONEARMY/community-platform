@@ -74,52 +74,34 @@ const buildClient = () => {
 };
 
 const buildListClient = (
-  rows: DBAdminRemake[] = [dbAdminRemake],
-  maxRows = 1000,
-  failOnRequest = 0,
+  response: { status: number; body: unknown; contentRange?: string } = {
+    status: 200,
+    body: [dbAdminRemake],
+    contentRange: '20-20/41',
+  },
+  unfilteredCount = 50,
 ) => {
   const requests: URL[] = [];
   const client = createClient('https://supabase.example', 'test-key', {
     auth: { persistSession: false, autoRefreshToken: false },
     global: {
-      fetch: async (input) => {
+      fetch: async (input, init) => {
         const url = new URL(String(input));
         requests.push(url);
 
-        if (requests.length === failOnRequest) {
-          return new Response(JSON.stringify({ code: '42501', message: 'permission denied' }), {
-            status: 403,
-            headers: { 'Content-Type': 'application/json' },
+        if (init?.method === 'HEAD') {
+          return new Response(null, {
+            status: 200,
+            headers: { 'Content-Range': `*/${unfilteredCount}` },
           });
         }
 
-        expect(requests.length).toBeLessThan(20);
-        expect(url.pathname).toBe('/rest/v1/remakes');
-        expect(url.searchParams.get('order')).toBe('created_at.desc,id.desc');
-
-        let visibleRows = [...rows].sort(
-          (a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id,
-        );
-        const filter = url.searchParams.get('or');
-
-        if (filter) {
-          const match = filter.match(
-            /^\(created_at\.lt\.([^,]+),and\(created_at\.eq\.([^,]+),id\.lt\.(\d+)\)\)$/,
-          );
-          expect(match).not.toBeNull();
-          const [, before, equal, id] = match!;
-          expect(before).toBe(equal);
-          visibleRows = visibleRows.filter(
-            (row) => row.created_at < before || (row.created_at === equal && row.id < Number(id)),
-          );
-        }
-
-        const limit = Number(url.searchParams.get('limit') ?? maxRows);
-        const batch = visibleRows.slice(0, Math.min(maxRows, limit));
-
-        return new Response(JSON.stringify(batch), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
+        return new Response(JSON.stringify(response.body), {
+          status: response.status,
+          headers: {
+            'Content-Type': 'application/json',
+            ...(response.contentRange ? { 'Content-Range': response.contentRange } : {}),
+          },
         });
       },
     },
@@ -194,19 +176,47 @@ describe('RemakeServiceServer', () => {
     });
   });
 
-  describe('getAll', () => {
-    it('lists every remake newest first with its project, creator and first image', async () => {
+  describe('getAdminPage', () => {
+    it('requests one page of remakes, newest first, with their project and creator', async () => {
       const { client, requests } = buildListClient();
-      const service = new RemakeServiceServer(client);
 
-      const result = await service.getAll();
+      await new RemakeServiceServer(client).getAdminPage(2, 20);
 
+      expect(requests[0].pathname).toBe('/rest/v1/remakes');
+      expect(requests[0].searchParams.get('order')).toBe('created_at.desc,id.desc');
+      expect(requests[0].searchParams.get('offset')).toBe('20');
+      expect(requests[0].searchParams.get('limit')).toBe('20');
       expect(requests[0].searchParams.get('select')).toMatch(
         /project:projects\(slug,title,deleted\)[\s\S]*profile:profiles\(username,display_name\)/,
       );
-      expect(requests).toHaveLength(2);
-      expect(result).toHaveLength(1);
-      expect(result[0]).toMatchObject({
+      expect(requests[0].searchParams.has('project.deleted')).toBe(false);
+    });
+
+    it('only requests remakes of published projects when deleted ones are hidden', async () => {
+      const { client, requests } = buildListClient();
+
+      await new RemakeServiceServer(client).getAdminPage(1, 20, ['published']);
+
+      expect(requests[0].searchParams.get('select')).toContain('project:projects!inner(');
+      expect(requests[0].searchParams.get('project.deleted')).toBe('not.is.true');
+    });
+
+    it('only requests remakes of deleted projects when only deleted is chosen', async () => {
+      const { client, requests } = buildListClient();
+
+      await new RemakeServiceServer(client).getAdminPage(1, 20, ['deleted']);
+
+      expect(requests[0].searchParams.get('project.deleted')).toBe('eq.true');
+    });
+
+    it('maps each row and returns the filtered and unfiltered counts', async () => {
+      const { client } = buildListClient();
+
+      const result = await new RemakeServiceServer(client).getAdminPage(2, 20);
+
+      expect(result.totalCount).toBe(41);
+      expect(result.unfilteredCount).toBe(50);
+      expect(result.remakes[0]).toMatchObject({
         id: 8,
         createdAt: new Date('2026-08-20T10:00:00Z'),
         description: 'Made this at our local workshop.',
@@ -217,80 +227,55 @@ describe('RemakeServiceServer', () => {
     });
 
     it('leaves the image url empty when a remake has no images', async () => {
-      const { client } = buildListClient([{ ...dbAdminRemake, images: [] }]);
-      const service = new RemakeServiceServer(client);
+      const { client } = buildListClient({
+        status: 200,
+        body: [{ ...dbAdminRemake, images: [] }],
+        contentRange: '0-0/1',
+      });
 
-      const result = await service.getAll();
+      const { remakes } = await new RemakeServiceServer(client).getAdminPage(1, 20);
 
-      expect(result[0].imageUrl).toBeNull();
+      expect(remakes[0].imageUrl).toBeNull();
     });
-
-    it('returns every row above the API cap, including tied timestamps across batches', async () => {
-      const rows = Array.from({ length: 1001 }, (_, index) => ({
-        ...dbAdminRemake,
-        id: index + 1,
-        created_at: '2026-08-20T10:00:00.123456Z',
-      }));
-      const { client, requests } = buildListClient(rows);
-      const service = new RemakeServiceServer(client);
-
-      const result = await service.getAll();
-
-      expect(result.map((row) => row.id)).toEqual(
-        Array.from({ length: 1001 }, (_, index) => 1001 - index),
-      );
-      expect(requests).toHaveLength(3);
-      expect(requests[1].searchParams.get('or')).toContain('2026-08-20T10:00:00.123456Z');
-    });
-
-    it('continues after a short capped response and orders by timestamp before id', async () => {
-      const { client, requests } = buildListClient(
-        [
-          { ...dbAdminRemake, id: 10, created_at: '2026-08-19T10:00:00Z' },
-          { ...dbAdminRemake, id: 2 },
-          { ...dbAdminRemake, id: 1 },
-        ],
-        2,
-      );
-
-      const result = await new RemakeServiceServer(client).getAll();
-
-      expect(result.map((row) => row.id)).toEqual([2, 1, 10]);
-      expect(requests).toHaveLength(3);
-    });
-
-    it('returns an empty list when there are no visible remakes', async () => {
-      const { client, requests } = buildListClient([]);
-
-      await expect(new RemakeServiceServer(client).getAll()).resolves.toEqual([]);
-      expect(requests).toHaveLength(1);
-    });
-
-    it.each([1, 2])(
-      'throws on request %i failure instead of returning a partial list',
-      async (request) => {
-        const { client } = buildListClient([dbAdminRemake], 1000, request);
-
-        await expect(new RemakeServiceServer(client).getAll()).rejects.toMatchObject({
-          code: '42501',
-          message: 'permission denied',
-        });
-      },
-    );
 
     it('preserves remakes with unavailable joined projects or profiles', async () => {
-      const { client } = buildListClient([
-        { ...dbAdminRemake, id: 3, project: null },
-        { ...dbAdminRemake, id: 2, profile: null },
-        { ...dbAdminRemake, id: 1, project: null, profile: null },
-      ]);
+      const { client } = buildListClient({
+        status: 200,
+        body: [
+          { ...dbAdminRemake, id: 2, project: null },
+          { ...dbAdminRemake, id: 1, profile: null },
+        ],
+        contentRange: '0-1/2',
+      });
 
-      const result = await new RemakeServiceServer(client).getAll();
+      const { remakes } = await new RemakeServiceServer(client).getAdminPage(1, 20);
 
-      expect(result).toHaveLength(3);
-      expect(result[0]).toMatchObject({ id: 3, project: null, author: { username: 'owner' } });
-      expect(result[1]).toMatchObject({ id: 2, project: { slug: 'plastic-bench' }, author: null });
-      expect(result[2]).toMatchObject({ id: 1, project: null, author: null });
+      expect(remakes[0]).toMatchObject({ id: 2, project: null, author: { username: 'owner' } });
+      expect(remakes[1]).toMatchObject({ id: 1, project: { slug: 'plastic-bench' }, author: null });
+    });
+
+    it('returns an empty page when the page is past the last one', async () => {
+      const { client } = buildListClient({
+        status: 416,
+        body: { code: 'PGRST103', message: 'Requested range not satisfiable' },
+      });
+
+      await expect(new RemakeServiceServer(client).getAdminPage(99, 20)).resolves.toEqual({
+        remakes: [],
+        totalCount: 0,
+        unfilteredCount: 50,
+      });
+    });
+
+    it('throws when the query fails', async () => {
+      const { client } = buildListClient({
+        status: 403,
+        body: { code: '42501', message: 'permission denied' },
+      });
+
+      await expect(new RemakeServiceServer(client).getAdminPage(1, 20)).rejects.toMatchObject({
+        code: '42501',
+      });
     });
   });
 

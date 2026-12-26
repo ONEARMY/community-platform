@@ -29,14 +29,21 @@ describe('_.admin.news route loader', () => {
       { id: 2, name: 'Tag Two' },
     ];
     const newsSelectBuilder = {
-      order: vi.fn().mockResolvedValue({ data: mockNewsData, error: null }),
+      or: vi.fn(),
+      order: vi.fn(),
+      range: vi.fn().mockResolvedValue({ data: mockNewsData, count: 1, error: null }),
     };
+    newsSelectBuilder.or.mockReturnValue(newsSelectBuilder);
+    newsSelectBuilder.order.mockReturnValue(newsSelectBuilder);
+    const newsSelect = vi.fn((_columns: string, options?: { head?: boolean }) =>
+      options?.head ? Promise.resolve({ count: 3, error: null }) : newsSelectBuilder,
+    );
     const tagsSelectBuilder = vi.fn().mockResolvedValue({ data: mockTagsData, error: null });
     const client = {
       from: vi.fn((table: string) => {
         if (table === 'news') {
           return {
-            select: vi.fn().mockReturnValue(newsSelectBuilder),
+            select: newsSelect,
           };
         }
         if (table === 'tags') {
@@ -64,5 +71,12 @@ describe('_.admin.news route loader', () => {
     expect(result.news[0].hasPoll).toBe(true);
     expect(result.news[0].authorDisplayName).toBe('Author Name');
     expect(result.news[0].authorUserName).toBe('author');
+    expect(result.states).toEqual(['published']);
+    expect(newsSelectBuilder.or).toHaveBeenCalledWith(
+      'and(is_draft.not.is.true,deleted.not.is.true)',
+    );
+    expect(newsSelectBuilder.range).toHaveBeenCalledWith(0, 19);
+    expect(result.totalCount).toBe(1);
+    expect(result.unfilteredCount).toBe(3);
   });
 });

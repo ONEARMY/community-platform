@@ -1,4 +1,5 @@
 import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as AdminFilterMenuStories from './admin-filter-menu.stories';
 import * as AdminSectionStories from './admin-section.stories';
 import * as AudienceSegmentDetailsStories from './audience-segment-details.stories';
 import * as CommentStories from './comment.stories';
@@ -34,6 +35,7 @@ Patterns use only components from this library. Where a page still uses a piece 
 - [Page alert](?path=/docs/patterns-pagealert--docs) mirrors the banners under the header. Built from Banner and Button.
 - [Site header](?path=/docs/patterns-siteheader--docs) mirrors the header on every page, and the tab bar on mobile. It has a version for admin pages. Built from DropdownMenu, Button and Avatar.
 - [Admin section](?path=/docs/patterns-adminsection--docs) mirrors the sidebar and breadcrumb around every admin page. Built from Sidebar, Breadcrumb, Badge and Tooltip.
+- [Admin filter menu](?path=/docs/patterns-adminfiltermenu--docs) mirrors the Filter button on the admin content pages. Built from Popover, Checkbox, Label, Select, Badge and Button.
 - [Sensitive content gate](?path=/docs/patterns-sensitivecontentgate--docs) mirrors the warning before the private messages in admin. Built from Card and Button.
 - [New member checklist](?path=/docs/patterns-newmemberchecklist--docs) mirrors the checklist beside the news list and the Get started entry in the user menu. Built from Card, Collapsible and Button.
 - [Audience segment details](?path=/docs/patterns-audiencesegmentdetails--docs) mirrors the panel for each segment on Users › Audience. Renders the page's own panels.
@@ -84,6 +86,10 @@ Whole pages built from these live in [Layouts](?path=/docs/layouts-introduction-
 ## Admin section
 
 <Canvas of={AdminSectionStories.Default} />
+
+## Admin filter menu
+
+<Canvas of={AdminFilterMenuStories.WithModeration} />
 
 ## Sensitive content gate
 

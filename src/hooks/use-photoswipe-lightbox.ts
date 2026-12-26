@@ -4,8 +4,13 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import 'photoswipe/style.css';
 
+export interface LightboxImage {
+  src: string;
+  alt?: string;
+}
+
 export interface UsePhotoSwipeLightboxProps {
-  images: { src: string; alt?: string }[];
+  images: LightboxImage[];
   photoSwipeOptions?: PhotoSwipeOptions;
 }
 
@@ -15,12 +20,13 @@ export const usePhotoSwipeLightbox = ({
 }: UsePhotoSwipeLightboxProps) => {
   const lightboxRef = useRef<PhotoSwipeLightbox | null>(null);
 
+  const imagesKey = images.map((image) => `${image.src}\0${image.alt ?? ''}`).join('\n');
+
   useEffect(() => {
     if (typeof window === 'undefined' || !images.length) {
       return;
     }
 
-    // Initializes the Photoswipe lightbox to use the provided images
     lightboxRef.current = new PhotoSwipeLightbox({
       dataSource: images.map((image) => ({
         src: image.src,
@@ -30,8 +36,8 @@ export const usePhotoSwipeLightbox = ({
       ...(photoSwipeOptions ?? {}),
     });
 
-    // Before opening the lightbox, calculates the image sizes and
-    // refreshes lightbox slide to adapt to these updated dimensions
+    // Before opening the lightbox, load each image to get its real dimensions
+    // so PhotoSwipe can size the slides correctly.
     lightboxRef.current.on('beforeOpen', () => {
       const photoswipe = lightboxRef.current?.pswp;
       const dataSource = photoswipe?.options?.dataSource;
@@ -55,7 +61,7 @@ export const usePhotoSwipeLightbox = ({
       lightboxRef.current?.destroy();
       lightboxRef.current = null;
     };
-  }, [images]);
+  }, [imagesKey, photoSwipeOptions]);
 
   // Prevent native hash scrolling and handle it ourselves
   useEffect(() => {

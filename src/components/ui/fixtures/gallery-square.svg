@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <rect width="1000" height="1000" fill="#d7e8d0"/>
+  <rect x="220" y="240" width="560" height="560" rx="90" fill="#5f8d6b"/>
+  <circle cx="500" cy="520" r="170" fill="#f2e8a0"/>
+  <text x="500" y="130" text-anchor="middle" font-family="Arial, sans-serif" font-size="48" font-weight="700" fill="#2c5236">Square 1:1</text>
+</svg>

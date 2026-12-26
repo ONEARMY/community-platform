@@ -1,13 +1,13 @@
 import type { PhotoSwipeOptions } from 'photoswipe/lightbox';
 import { useEffect } from 'react';
-import { usePhotoSwipeLightbox } from './usePhotoSwipeLightbox';
+import { type LightboxImage, usePhotoSwipeLightbox } from './use-photoswipe-lightbox';
 
-interface Props {
-  images: { src: string; alt?: string }[];
+interface UseImageLightboxProps {
+  images: LightboxImage[];
   photoSwipeOptions?: PhotoSwipeOptions;
 }
 
-export const useImageLightbox = ({ images, photoSwipeOptions }: Props) => {
+export const useImageLightbox = ({ images, photoSwipeOptions }: UseImageLightboxProps) => {
   const { open } = usePhotoSwipeLightbox({
     images,
     photoSwipeOptions,

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
+import { AdminLoadError } from 'src/pages/Admin/AdminLoadError';
 import { Badge } from '../badge';
 import {
   Breadcrumb,
@@ -126,7 +127,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The sidebar and breadcrumb around every admin page. The sidebar only lists the pages of the section the page belongs to. An eye with a View only tooltip marks the pages where nothing can be changed. A number counts what is waiting for a review. On small screens the sidebar opens from the button. Mirrors `AdminLayout` in `src/routes/_.admin.tsx` and `AdminSidebar` in `src/pages/Admin`. The sections and their pages come from `adminSections.ts`. The grey block stands in for the page.',
+          'The sidebar and breadcrumb around every admin page. The sidebar only lists the pages of the section the page belongs to. An eye with a View only tooltip marks the pages where nothing can be changed. A number counts what is waiting for a review. On small screens the sidebar opens from the button. Mirrors `AdminLayout` in `src/routes/_.admin.tsx` and `AdminSidebar` in `src/pages/Admin`. The sections and their pages come from `adminSections.ts`. The error mirrors `AdminLoadError` on the News page. The grey block stands in for the page.',
       },
     },
   },
@@ -144,6 +145,16 @@ export const WaitingForReview: Story = {
     page: 'Organisations',
     viewOnlyPages: ['Overview', 'Segments', 'Onboarding', 'Supporters', 'Ambassadors'],
     counts: { Organisations: 3 },
+  },
+};
+
+export const LoadError: Story = {
+  args: {
+    section: 'Content',
+    pages: ['News', 'Projects', 'Remakes', 'Research', 'Questions', 'Map pins', 'Categories', 'Tags'],
+    page: 'News',
+    viewOnlyPages: ['News', 'Projects', 'Remakes', 'Research', 'Map pins'],
+    children: <AdminLoadError />,
   },
 };
 

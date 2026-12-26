@@ -81,7 +81,7 @@ Every screen has a line under its title that says what it's for. Hover over a mo
 
 | Screen | What it's for |
 | --- | --- |
-| **Overview** (`/admin/users`) | How many members there are of each profile type, and how many hold each supporter badge. |
+| **Overview** (`/admin/users`) | Totals for accounts, new accounts in 30 days, supporters and organisations to review; new accounts each week for 12 weeks; onboarding steps; profile types; supporters by tier. |
 | **Segments** (`/admin/audience`) | Every account, sorted into core team, members, active community or casual community. Counts are worked out when the page loads. See [Audience segments](./audience.md). |
 | **Onboarding** (`/admin/onboarding`) | How many new members complete each step of the checklist on the news page. Counts members who joined since it started on 17 December 2026, without organisations. |
 | **Supporters** (`/admin/supporters`) | Paying members, with their email and tier. |

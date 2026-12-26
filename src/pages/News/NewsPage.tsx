@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react';
-import { Category, useImageLightbox } from 'oa-components';
+import { Category } from 'oa-components';
 import { type News, UserRole } from 'oa-shared';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
@@ -17,6 +17,7 @@ import EyeIcon from '@/components/ui/icons/eye.svg?react';
 import ThunderboltIcon from '@/components/ui/icons/thunderbolt.svg?react';
 import { ProfileBadgeContentLabel } from '@/components/ui/profile-badge-label';
 import { TagList } from '@/components/ui/tag-list';
+import { useImageLightbox } from '@/hooks/use-image-lightbox';
 import { CommentSection } from '../common/Comments/CommentSection';
 import { DraftTag } from '../common/Drafts/DraftTag';
 import { PollDisplay } from '../common/Polls/PollDisplay';

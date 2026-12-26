@@ -19,7 +19,7 @@ const routes = [
     empty: { profileTypes: [], profiles: new Set() },
   },
   { loader: questions, queries: ['questions'], empty: { questions: [] } },
-  { loader: supporters, queries: ['get_supporters'], empty: { supporters: [] } },
+  { loader: supporters, queries: ['get_supporters'], empty: { supporters: [], page: 1, totalPages: 1 } },
   { loader: tags, queries: ['tags'], empty: { tags: [] } },
   {
     loader: users,

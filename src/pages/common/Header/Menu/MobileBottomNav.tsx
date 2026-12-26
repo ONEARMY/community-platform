@@ -1,7 +1,7 @@
 import { theme } from 'oa-themes';
-import { useLocation } from 'react-router';
 import { type INavMenuEntry, isNavEntryActive } from 'src/pages/PageList';
 import { Flex } from 'theme-ui';
+import { useTargetPathname } from '@/hooks/use-target-pathname';
 import { MOBILE_NAV_HEIGHT } from '../navLayout';
 import { NavDivider } from './NavDivider';
 import { NavDropdown } from './NavDropdown';
@@ -15,7 +15,7 @@ interface IProps {
 }
 
 export const MobileBottomNav = ({ navigation, label, compact }: IProps) => {
-  const { pathname } = useLocation();
+  const pathname = useTargetPathname();
   const navRef = useScrollToCurrentPage();
   const anyActive = navigation.some((entry) => isNavEntryActive(entry, pathname));
 

@@ -24,6 +24,20 @@ describe('[Questions]', () => {
       cy.get('[data-cy=question-list-item]').should('have.length', 1);
       cy.go('back');
       cy.url().should('not.include', 'q=deal');
+
+      cy.step('On a phone, sorting is in a dialog');
+      cy.viewport(375, 812);
+      cy.visit('/questions');
+      cy.contains('[data-cy=question-list-item]', 'Intro screenings question');
+      cy.sortListOnPhone('Most Comments');
+      cy.location('search').should('include', 'sort=Comments');
+      cy.contains('[data-cy=question-list-item]', 'Intro screenings question').should('not.exist');
+      cy.get('[data-cy=question-list-item]').should('have.length', 20);
+
+      cy.step('On a phone, search opens from an icon');
+      cy.searchListOnPhone('deal');
+      cy.contains('1 item for "deal"');
+      cy.get('[data-cy=question-list-item]').should('have.length', 1).and('contain', 'Intro screenings question');
     });
 
     it('Filters', () => {

@@ -3,6 +3,10 @@ export {};
 declare global {
   namespace Cypress {
     interface Chainable {
+      markAllNotificationsRead(): Chainable<void>;
+      showAllNotifications(): Chainable<void>;
+      expectNotificationInList(content: string): Chainable<void>;
+      expectNoUnreadNotifications(): Chainable<void>;
       toggleNotification(name: string): Chainable<void>;
       expectNotificationOn(name: string): Chainable<void>;
       expectNotificationOff(name: string): Chainable<void>;
@@ -22,6 +26,31 @@ const notificationSwitch = (name: string) =>
 
 const newsFrequency = (frequency: string) =>
   cy.contains('label', new RegExp(`^${frequency}`), quiet).find(NEWS_FREQUENCY, quiet);
+
+Cypress.Commands.add('markAllNotificationsRead', () => {
+  Cypress.log({ displayName: 'markAllNotificationsRead', message: 'Mark all read' });
+
+  cy.contains('[data-cy=NotificationListSupabase] button', 'Mark all read', quiet).click(quiet);
+});
+
+Cypress.Commands.add('showAllNotifications', () => {
+  Cypress.log({ displayName: 'showAllNotifications', message: 'Show read notifications too' });
+
+  cy.get('[data-testid=NotificationListSupabase-ShowAll]', quiet).click(quiet);
+});
+
+Cypress.Commands.add('expectNotificationInList', (content: string) => {
+  Cypress.log({ displayName: 'expectNotificationInList', message: `Expect notification: ${content}` });
+
+  cy.contains('[data-cy=NotificationListSupabase]', content, quiet).should('be.visible');
+});
+
+Cypress.Commands.add('expectNoUnreadNotifications', () => {
+  Cypress.log({ displayName: 'expectNoUnreadNotifications', message: 'Expect everything to be read' });
+
+  cy.contains('[data-cy=NotificationListSupabase]', "You're all caught up. No unread notifications.", quiet).should('be.visible');
+  cy.contains('[data-cy=NotificationListSupabase] button', 'Mark all read', quiet).should('not.exist');
+});
 
 Cypress.Commands.add('toggleNotification', (name: string) => {
   Cypress.log({ displayName: 'toggleNotification', message: `Toggle ${name}` });

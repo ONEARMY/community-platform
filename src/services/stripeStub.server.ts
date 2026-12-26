@@ -1,23 +1,28 @@
-import type Stripe from 'stripe';
+import Stripe from 'stripe';
 
 const CUSTOMER_PREFIX = 'cus_test_';
+const ENDED_CUSTOMER_PREFIX = `${CUSTOMER_PREFIX}canceled_`;
 const SUBSCRIPTION_PREFIX = 'sub_test_';
 const SCHEDULE_PREFIX = 'sched_test_';
 const PERIOD_SECONDS = 30 * 24 * 60 * 60;
 
 const plannedPauses = new Map<string, number>();
 
+const hasEnded = (customerId: string) => customerId.startsWith(ENDED_CUSTOMER_PREFIX);
+
 const getCustomer = async (customerId: string) => {
   if (!customerId.startsWith(CUSTOMER_PREFIX)) {
     throw new Error(`No such customer: ${customerId}`);
   }
 
-  return { id: customerId, email: customerId.slice(CUSTOMER_PREFIX.length), name: null };
+  const prefix = hasEnded(customerId) ? ENDED_CUSTOMER_PREFIX : CUSTOMER_PREFIX;
+
+  return { id: customerId, email: customerId.slice(prefix.length), name: null };
 };
 
 const getSubscription = (customerId: string) => ({
   id: `${SUBSCRIPTION_PREFIX}${customerId}`,
-  status: 'active',
+  status: hasEnded(customerId) ? 'canceled' : 'active',
   customer: customerId,
   cancel_at: null,
   cancel_at_period_end: false,
@@ -33,6 +38,7 @@ const getSubscription = (customerId: string) => ({
 });
 
 export const stripeStub = {
+  webhooks: Stripe.webhooks,
   customers: { retrieve: getCustomer, update: getCustomer },
   subscriptions: {
     list: async ({ customer, status }: { customer: string; status?: string }) => ({

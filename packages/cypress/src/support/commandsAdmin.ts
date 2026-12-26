@@ -1,6 +1,6 @@
 export {};
 
-type AdminAction = 'Edit' | 'Delete' | 'Disable' | 'Enable' | 'Moderate';
+type AdminAction = 'Archive' | 'Edit' | 'Delete' | 'Disable' | 'Enable' | 'Moderate';
 
 declare global {
   namespace Cypress {
@@ -9,6 +9,7 @@ declare global {
       adminRowAction(action: AdminAction, rowText: string): Chainable<void>;
       expectRowActionsDisabled(rowText: string): Chainable<void>;
       expectModerationStatus(rowText: string, status: string): Chainable<void>;
+      expectStatusChange(rowText: string, from: string, to: string): Chainable<void>;
       expectTableRows(count: number): Chainable<void>;
       expectStat(label: string, value: number): Chainable<void>;
       expectSegment(name: string, count: number): Chainable<void>;
@@ -122,6 +123,18 @@ Cypress.Commands.add('expectModerationStatus', (rowText: string, status: string)
   logStep('expectModerationStatus', `Expect "${status}" on the row with: ${rowText}`);
 
   cy.contains('tr', rowText, quiet).find(MODERATION_BADGE, quiet).should('have.text', status);
+});
+
+Cypress.Commands.add('expectStatusChange', (rowText: string, from: string, to: string) => {
+  logStep('expectStatusChange', `Expect "${from}" to "${to}" on the row with: ${rowText}`);
+
+  cy.contains('tr', rowText, quiet)
+    .contains('dt', 'Status', quiet)
+    .next(quiet)
+    .find(MODERATION_BADGE, quiet)
+    .should(($badges) => {
+      expect($badges.toArray().map((badge) => badge.textContent)).to.deep.equal([from, to]);
+    });
 });
 
 Cypress.Commands.add('expectTableRows', (count: number) => {

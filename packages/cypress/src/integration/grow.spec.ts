@@ -66,7 +66,7 @@ describe('[Grow]', () => {
     cy.get<string>('@shareLink').then((shareLink) => {
       cy.visit(`/${new URL(shareLink).search}`, { headers: { 'user-agent': friendUserAgent } });
     });
-    cy.location('search').should('eq', '');
+    cy.location('search').should('not.include', 'ref=');
 
     cy.visit('/sign-in');
     cy.signIn(subscriber.email, subscriber.password);

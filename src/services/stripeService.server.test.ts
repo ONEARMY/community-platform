@@ -751,6 +751,15 @@ describe('test build without Stripe', () => {
     expect((await Service.getSubscription('cus_test_new@example.com'))?.status).toBe('active');
   });
 
+  it('reads an ended membership from the test customer id', async () => {
+    const Service = await loadService();
+    const customerId = 'cus_test_canceled_old@example.com';
+
+    expect((await Service.getStripeCustomer(customerId))?.email).toBe('old@example.com');
+    expect(await Service.getSubscription(customerId)).toBeNull();
+    expect(await Service.getAllSubscriptions(customerId)).toMatchObject([{ status: 'canceled' }]);
+  });
+
   it('includes the stub subscription when listing all of them', async () => {
     const Service = await loadService();
 

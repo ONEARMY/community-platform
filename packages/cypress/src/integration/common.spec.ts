@@ -58,6 +58,24 @@ describe('[Common]', () => {
       cy.get('[data-cy=login]', { timeout: 20000 }).should('not.exist');
       cy.get('[data-cy=join]').should('not.exist');
 
+      cy.step('On a phone, the bottom navigation reaches each section');
+      cy.viewport(375, 812);
+      cy.tapBottomNav('Questions');
+      cy.location('pathname').should('eq', '/questions');
+      cy.get('[data-cy=question-list-item]').should('be.visible');
+      cy.tapBottomNav('Updates');
+      cy.location('pathname').should('eq', '/news');
+      cy.get('[data-cy=news-list-item]').should('be.visible');
+      cy.tapBottomNav('Projects');
+      cy.tapBottomNav('Research');
+      cy.location('pathname').should('eq', '/research');
+      cy.get('[data-cy=ResearchListItem]').should('be.visible');
+      cy.tapBottomNav('Projects');
+      cy.tapBottomNav('Library');
+      cy.location('pathname').should('eq', '/library');
+      cy.get('[data-cy=card]').should('be.visible');
+      cy.viewport(1000, 1000);
+
       cy.step('User Menu is toggle');
       cy.toggleUserMenuOn();
       cy.get('[data-cy=user-menu-list]').should('be.visible');

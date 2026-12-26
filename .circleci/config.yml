@@ -348,9 +348,6 @@ workflows:
           name: e2e-<< matrix.CI_BROWSER >>
           requires:
             - 'Build Application'
-            - 'Unit tests'
-            - 'Component tests'
-            - 'Build Storybook'
           context:
             - e2e-tests
           matrix:
@@ -362,6 +359,9 @@ workflows:
           name: 'Approve Production deployment'
           requires:
             - test_e2e
+            - 'Unit tests'
+            - 'Component tests'
+            - 'Build Storybook'
           <<: *filter_only_default_branch
       #---------------------- Deploy ----------------------
       # - deploy-supabase:

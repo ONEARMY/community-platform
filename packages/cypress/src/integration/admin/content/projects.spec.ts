@@ -31,11 +31,13 @@ describe('[Admin - Content - Projects]', () => {
     cy.step('The moderation filter shows projects in that status');
     cy.contains('button', 'Filter').click();
     cy.selectOption('Moderation', 'Improvements needed');
+    cy.location('search').should('eq', '?status=improvements-needed');
     cy.contains('tr', projectNeedingImprovements.title);
     cy.contains('tr', project.title).should('not.exist');
 
     cy.step('Removing the state chip shows deleted projects too');
     cy.contains('button', 'Reset to default').click();
+    cy.location('search').should('eq', '');
     cy.get('body').type('{esc}');
     cy.get('[aria-label="Remove State: Published"]').click();
     cy.location('search').should('eq', '?state=all');

@@ -32,6 +32,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { label: 'Overview', href: '/admin/users', isViewOnly: true },
       { label: 'Segments', href: '/admin/audience', isViewOnly: true },
       { label: 'Onboarding', href: '/admin/onboarding', isViewOnly: true },
+      { label: 'Profiles', href: '/admin/profiles', isViewOnly: true },
       { label: 'Supporters', href: '/admin/supporters', isViewOnly: true },
       { label: 'Ambassadors', href: '/admin/ambassadors', isViewOnly: true },
       { label: 'Organisations', href: '/admin/organisations', hasReviewCount: true },

@@ -1,7 +1,7 @@
 import { faker } from '@faker-js/faker';
 
 import type { DBProfile } from 'oa-shared';
-import { AdminOrganisation } from 'oa-shared';
+import { AdminOrganisation, AdminProfile } from 'oa-shared';
 
 export const FactoryDBProfile = (dbProfileOverloads: Partial<DBProfile> = {}): DBProfile => ({
   id: faker.number.int(),
@@ -56,5 +56,23 @@ export const FactoryAdminOrganisation = (
     moderation: 'awaiting-moderation',
     moderationFeedback: null,
     createdAt: faker.date.past(),
+    ...overloads,
+  });
+
+export const FactoryAdminProfile = (overloads: Partial<AdminProfile> = {}): AdminProfile =>
+  new AdminProfile({
+    id: faker.number.int(),
+    createdAt: faker.date.past(),
+    displayName: faker.person.fullName(),
+    username: faker.internet.username(),
+    country: faker.location.country(),
+    about: faker.lorem.sentence(),
+    roles: [],
+    email: faker.internet.email(),
+    emailConfirmed: true,
+    lastSignInAt: faker.date.recent(),
+    profileTypeId: 1,
+    profileTypeName: 'Member',
+    badges: [],
     ...overloads,
   });

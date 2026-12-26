@@ -32,8 +32,20 @@ const routes = [
   { loader: tags, queries: ['tags'], empty: { tags: [] } },
   {
     loader: users,
-    queries: ['get_profile_type_counts', 'get_supporter_badge_counts'],
-    empty: { profileTypeCounts: [], supporterBadgeCounts: [] },
+    queries: [
+      'get_profile_type_counts',
+      'get_supporter_badge_counts',
+      'get_admin_checklist_stats',
+      'profiles',
+    ],
+    empty: {
+      profileTypeCounts: [],
+      supporterBadgeCounts: [],
+      checklist: [],
+      accounts: 0,
+      recentAccounts: 0,
+      weekly: expect.any(Array),
+    },
   },
 ];
 
@@ -42,6 +54,7 @@ const args = { request: new Request('https://example.com/admin') } as LoaderFunc
 function mockSupabase(failedQuery?: string) {
   vi.stubEnv('SUPABASE_API_URL', 'https://supabase.example');
   vi.stubEnv('SUPABASE_KEY', 'test-key');
+  vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'test-key');
   vi.stubGlobal('fetch', async (url: string) =>
     new URL(url).pathname.split('/').pop() === failedQuery
       ? Response.json({ message: 'Query failed' }, { status: 400 })

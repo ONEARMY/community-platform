@@ -1,9 +1,8 @@
 import type { ChecklistStats } from 'oa-shared';
 import { useLoaderData } from 'react-router';
+import { CHECKLIST_STARTED } from 'src/pages/Admin/Onboarding/checklistSteps';
 import { OnboardingPage } from 'src/pages/Admin/Onboarding/OnboardingPage';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
-
-const CHECKLIST_STARTED = '2026-12-17T00:00:00Z';
 
 export async function loader() {
   const client = createSupabaseAdminServerClient();

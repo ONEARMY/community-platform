@@ -8,6 +8,7 @@ import {
   UserRole,
 } from 'oa-shared';
 import { logger } from 'src/logger';
+import { type ContentState, isEveryValue, PROJECT_STATES } from 'src/utils/contentState';
 import { forbiddenError, notFoundError, validationError } from 'src/utils/httpException';
 import { ImageServiceServer } from './imageService.server';
 
@@ -20,6 +21,24 @@ const REMAKE_SELECT = `
   description,
   images,
   profile:profiles(id, display_name, username, photo, country)
+`;
+
+const ADMIN_REMAKE_SELECT = `
+  id,
+  created_at,
+  description,
+  images,
+  project:projects(slug, title, deleted),
+  profile:profiles(username, display_name)
+`;
+
+const ADMIN_REMAKE_SELECT_BY_PROJECT = `
+  id,
+  created_at,
+  description,
+  images,
+  project:projects!inner(slug, title, deleted),
+  profile:profiles(username, display_name)
 `;
 
 export class RemakeServiceServer {
@@ -43,50 +62,52 @@ export class RemakeServiceServer {
     return (data as unknown as DBRemake[]).map((remake) => this.toRemake(remake));
   }
 
-  async getAll(): Promise<AdminRemake[]> {
-    const remakes: AdminRemake[] = [];
-    let cursor: Pick<DBAdminRemake, 'created_at' | 'id'> | undefined;
+  async getAdminPage(
+    page: number,
+    pageSize: number,
+    projectStates: readonly ContentState[] = PROJECT_STATES,
+  ) {
+    const from = (page - 1) * pageSize;
+    const isFiltered = !isEveryValue(projectStates, PROJECT_STATES);
+    let query = this.client
+      .from('remakes')
+      .select(isFiltered ? ADMIN_REMAKE_SELECT_BY_PROJECT : ADMIN_REMAKE_SELECT, {
+        count: 'exact',
+      });
 
-    while (true) {
-      let query = this.client
-        .from('remakes')
-        .select(`
-          id,
-          created_at,
-          description,
-          images,
-          project:projects(slug, title, deleted),
-          profile:profiles(username, display_name)
-        `)
+    if (isFiltered) {
+      query = projectStates.includes('deleted')
+        ? query.eq('project.deleted', true)
+        : query.not('project.deleted', 'is', true);
+    }
+
+    const [{ data, count, error }, unfiltered] = await Promise.all([
+      query
         .order('created_at', { ascending: false })
         .order('id', { ascending: false })
-        .limit(1000);
+        .range(from, from + pageSize - 1),
+      this.client.from('remakes').select('id', { count: 'exact', head: true }),
+    ]);
 
-      if (cursor) {
-        query = query.or(
-          `created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.id})`,
-        );
-      }
-
-      const { data, error } = await query;
-
-      if (error) {
-        throw error;
-      }
-
-      const batch = data as unknown as DBAdminRemake[];
-
-      if (batch.length === 0) {
-        return remakes;
-      }
-
-      for (const remake of batch) {
-        remakes.push(
-          AdminRemake.fromDB(remake, this.imageService.getPublicUrl(remake.images?.[0] ?? null)),
-        );
-      }
-      cursor = batch.at(-1);
+    if (unfiltered.error) {
+      throw unfiltered.error;
     }
+
+    if (error?.code === 'PGRST103') {
+      return { remakes: [], totalCount: 0, unfilteredCount: unfiltered.count ?? 0 };
+    }
+
+    if (error) {
+      throw error;
+    }
+
+    return {
+      remakes: (data as unknown as DBAdminRemake[]).map((remake) =>
+        AdminRemake.fromDB(remake, this.imageService.getPublicUrl(remake.images?.[0] ?? null)),
+      ),
+      totalCount: count ?? 0,
+      unfilteredCount: unfiltered.count ?? 0,
+    };
   }
 
   async getCountByProjectId(projectId: number): Promise<number> {

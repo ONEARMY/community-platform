@@ -49,7 +49,7 @@ const DIALOG_FILE_INPUT = `${DIALOG} input[type=file]`;
 const CONFIRM_MODAL_BUTTONS = '[data-slot=confirm-modal] button';
 const SELECT_OPTIONS = '[data-slot=select-item]';
 const TOAST_MESSAGE = '[data-cy=toast-message]';
-const MODERATION_BADGE = '[data-slot=badge]';
+const MODERATION_BADGE = '[data-slot=tooltip-trigger] [data-slot=badge]';
 const TABLE_ROWS = '[data-slot=table-body] [data-slot=table-row]';
 const PAGE_SUBMIT_BUTTON = 'form button[type=submit]';
 const RICH_TEXT = '.ProseMirror';

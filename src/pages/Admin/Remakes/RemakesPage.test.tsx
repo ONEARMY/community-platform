@@ -4,6 +4,7 @@ import type { AdminRemake } from 'oa-shared';
 import { MemoryRouter } from 'react-router';
 import { FactoryAdminRemake } from 'src/test/factories/Remake';
 import { describe, expect, it } from 'vitest';
+import type { ContentState } from 'src/utils/contentState';
 import { RemakesPage } from './RemakesPage';
 
 const remake = FactoryAdminRemake({
@@ -14,10 +15,21 @@ const remake = FactoryAdminRemake({
   author: { username: 'maker', displayName: 'Maker One' },
 });
 
-const renderPage = (remakes: AdminRemake[]) =>
+const renderPage = (
+  remakes: AdminRemake[],
+  states: ContentState[] = ['published'],
+  unfilteredCount = remakes.length,
+) =>
   render(
     <MemoryRouter>
-      <RemakesPage remakes={remakes} />
+      <RemakesPage
+        remakes={remakes}
+        states={states}
+        page={1}
+        totalPages={1}
+        totalCount={remakes.length}
+        unfilteredCount={unfilteredCount}
+      />
     </MemoryRouter>,
   );
 
@@ -110,9 +122,20 @@ describe('RemakesPage', () => {
     expect(screen.getByText('No remakes yet.')).toBeInTheDocument();
   });
 
+  it('filters by project state and says so when nothing matches', () => {
+    renderPage([], ['deleted'], 3);
+
+    expect(screen.getByText('Project state: Deleted')).toBeInTheDocument();
+    expect(screen.getByText('No remakes match this filter.')).toBeInTheDocument();
+    expect(screen.getByText('0 of 3')).toBeInTheDocument();
+  });
+
   it('has no create, edit or delete controls', () => {
     renderPage([remake]);
 
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Filter',
+      '',
+    ]);
   });
 });

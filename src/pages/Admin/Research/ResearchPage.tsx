@@ -1,8 +1,12 @@
-import { ChevronLeftIcon, ChevronRightIcon, UsersIcon } from 'lucide-react';
+import { UsersIcon } from 'lucide-react';
 import { Link } from 'react-router';
+import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
+import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
+import type { ContentState } from 'src/utils/contentState';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
   TableBody,
@@ -11,10 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-
-const PREVIOUS = 'Previous';
-
-const NEXT = 'Next';
+import { usePageHref } from '@/hooks/use-page-href';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium',
@@ -46,9 +47,11 @@ export interface AdminResearchItem {
 
 export interface ResearchPageProps {
   research: AdminResearchItem[];
+  states: ContentState[];
   page: number;
   totalPages: number;
   totalCount: number;
+  unfilteredCount: number;
 }
 
 function StatusBadge({ status }: { status: string | null }) {
@@ -61,30 +64,29 @@ function StatusBadge({ status }: { status: string | null }) {
   return <Badge variant={variant}>{STATUS_LABELS[status] ?? status}</Badge>;
 }
 
-function PublicationBadge({ item }: { item: AdminResearchItem }) {
-  if (item.deleted) {
-    return <Badge variant="destructive">Deleted</Badge>;
-  }
-
-  return item.isDraft ? (
-    <Badge variant="warning">Draft</Badge>
-  ) : (
-    <Badge variant="success">Published</Badge>
-  );
-}
-
-export function ResearchPage({ research, page, totalPages, totalCount }: ResearchPageProps) {
-  const hasPrevious = page > 1;
-  const hasNext = page < totalPages;
+export function ResearchPage({
+  research,
+  states,
+  page,
+  totalPages,
+  totalCount,
+  unfilteredCount,
+}: ResearchPageProps) {
+  const getPageHref = usePageHref();
 
   return (
     <div className="flex flex-col gap-4">
       <AdminPageHeader
         title="Research"
-        description="Every research, including drafts and deleted ones."
+        description="Every research, with its updates, collaborators and useful votes. Drafts and deleted research are hidden until you choose them in Filter."
         isChangedOnLiveSite
       >
-        <span className="text-sm text-muted-foreground">Total: {totalCount}</span>
+        <AdminFilterMenu
+          id="research-filters"
+          filters={[contentStateFilter(states)]}
+          shownCount={totalCount}
+          totalCount={unfilteredCount}
+        />
       </AdminPageHeader>
 
       <Table>
@@ -106,7 +108,7 @@ export function ResearchPage({ research, page, totalPages, totalCount }: Researc
           {research.length === 0 ? (
             <TableRow>
               <TableCell colSpan={10} variant="muted" className="h-24 text-center">
-                No research found.
+                {unfilteredCount === 0 ? 'No research yet.' : 'No research matches this filter.'}
               </TableCell>
             </TableRow>
           ) : (
@@ -133,7 +135,7 @@ export function ResearchPage({ research, page, totalPages, totalCount }: Researc
                   <StatusBadge status={item.status} />
                 </TableCell>
                 <TableCell>
-                  <PublicationBadge item={item} />
+                  <ContentStateBadge isDraft={item.isDraft} deleted={item.deleted} />
                 </TableCell>
                 <TableCell>{item.totalViews}</TableCell>
                 <TableCell>{item.totalUseful}</TableCell>
@@ -160,47 +162,7 @@ export function ResearchPage({ research, page, totalPages, totalCount }: Researc
         </TableBody>
       </Table>
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between py-2">
-          <span className="text-sm text-muted-foreground">
-            Page {page} of {totalPages}
-          </span>
-          <div className="flex items-center gap-2">
-            {hasPrevious ? (
-              <Button
-                variant="outline"
-                size="sm"
-                nativeButton={false}
-                render={<Link to={`/admin/research?page=${page - 1}`} />}
-              >
-                <ChevronLeftIcon className="size-4 mr-1" />
-                {PREVIOUS}
-              </Button>
-            ) : (
-              <Button variant="outline" size="sm" disabled>
-                <ChevronLeftIcon className="size-4 mr-1" />
-                {PREVIOUS}
-              </Button>
-            )}
-            {hasNext ? (
-              <Button
-                variant="outline"
-                size="sm"
-                nativeButton={false}
-                render={<Link to={`/admin/research?page=${page + 1}`} />}
-              >
-                {NEXT}
-                <ChevronRightIcon className="size-4 ml-1" />
-              </Button>
-            ) : (
-              <Button variant="outline" size="sm" disabled>
-                {NEXT}
-                <ChevronRightIcon className="size-4 ml-1" />
-              </Button>
-            )}
-          </div>
-        </div>
-      )}
+      <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
     </div>
   );
 }

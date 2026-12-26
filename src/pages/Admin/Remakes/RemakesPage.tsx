@@ -1,7 +1,12 @@
 import type { AdminRemake } from 'oa-shared';
 import { Link } from 'react-router';
+import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
+import { adminLabels } from 'src/pages/Admin/labels';
 import { Thumbnail } from 'src/pages/Admin/Thumbnail';
+import { type ContentState, PROJECT_STATES } from 'src/utils/contentState';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
   TableBody,
@@ -10,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { usePageHref } from '@/hooks/use-page-href';
 
 const CREATED_AT_FORMAT = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium',
@@ -18,16 +24,37 @@ const CREATED_AT_FORMAT = new Intl.DateTimeFormat('en-GB', {
 
 interface IProps {
   remakes: AdminRemake[];
+  states: ContentState[];
+  page: number;
+  totalPages: number;
+  totalCount: number;
+  unfilteredCount: number;
 }
 
-export function RemakesPage({ remakes }: IProps) {
+export function RemakesPage({
+  remakes,
+  states,
+  page,
+  totalPages,
+  totalCount,
+  unfilteredCount,
+}: IProps) {
+  const getPageHref = usePageHref();
+
   return (
     <div className="flex flex-col gap-4">
       <AdminPageHeader
         title="Remakes"
-        description="Every remake, and the project it's of."
+        description="Every remake, and the project it's of. Remakes of deleted projects are hidden until you choose them in Filter."
         isChangedOnLiveSite
-      />
+      >
+        <AdminFilterMenu
+          id="remake-filters"
+          filters={[contentStateFilter(states, PROJECT_STATES, adminLabels.filters.projectState)]}
+          shownCount={totalCount}
+          totalCount={unfilteredCount}
+        />
+      </AdminPageHeader>
 
       <Table>
         <TableHeader>
@@ -43,7 +70,7 @@ export function RemakesPage({ remakes }: IProps) {
           {remakes.length === 0 ? (
             <TableRow>
               <TableCell colSpan={5} variant="muted" className="h-24 text-center">
-                No remakes yet.
+                {unfilteredCount === 0 ? 'No remakes yet.' : 'No remakes match this filter.'}
               </TableCell>
             </TableRow>
           ) : (
@@ -97,6 +124,8 @@ export function RemakesPage({ remakes }: IProps) {
           )}
         </TableBody>
       </Table>
+
+      <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
     </div>
   );
 }

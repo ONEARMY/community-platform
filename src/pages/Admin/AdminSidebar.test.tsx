@@ -90,4 +90,15 @@ describe('AdminSidebar', () => {
 
     expect(itemFor('Organisations').queryByText('to review')).not.toBeInTheDocument();
   });
+
+  it('shows a decorative icon for every page alongside eyes and counts', () => {
+    renderAt('/admin/users', 3);
+
+    for (const link of screen.getAllByRole('link')) {
+      expect(link.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument();
+    }
+
+    expect(itemFor('Overview').getByRole('img', { name: adminLabels.viewOnly })).toBeInTheDocument();
+    expect(itemFor('Organisations').getByText('3')).toHaveTextContent('3 to review');
+  });
 });

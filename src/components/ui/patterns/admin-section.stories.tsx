@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { AdminLoadError } from 'src/pages/Admin/AdminLoadError';
+import { ADMIN_SECTIONS } from 'src/pages/Admin/adminSections';
 import { Badge } from '../badge';
 import {
   Breadcrumb,
@@ -35,6 +36,11 @@ type AdminSectionProps = {
   children?: ReactNode;
 };
 
+const pageIcon = (sectionLabel: string, pageLabel: string) =>
+  ADMIN_SECTIONS.find((section) => section.label === sectionLabel)?.pages.find(
+    (page) => page.label === pageLabel,
+  )?.icon;
+
 export function AdminSection({
   section,
   pages,
@@ -54,32 +60,36 @@ export function AdminSection({
             <SidebarGroupContent>
               <nav aria-label={section}>
                 <SidebarMenu>
-                  {pages.map((label) => (
-                    <SidebarMenuItem key={label}>
-                      <SidebarMenuButton isActive={label === page}>
-                        <span>{label}</span>
-                        {viewOnlyPages.includes(label) && (
-                          <Tooltip>
-                            <TooltipTrigger
-                              render={<span />}
-                              className="ml-auto text-muted-foreground"
-                            >
-                              <Eye role="img" aria-label="View only" />
-                            </TooltipTrigger>
-                            <TooltipContent side="right">View only</TooltipContent>
-                          </Tooltip>
+                  {pages.map((label) => {
+                    const Icon = pageIcon(section, label);
+                    return (
+                      <SidebarMenuItem key={label}>
+                        <SidebarMenuButton isActive={label === page}>
+                          {Icon && <Icon aria-hidden="true" />}
+                          <span className="truncate">{label}</span>
+                          {viewOnlyPages.includes(label) && (
+                            <Tooltip>
+                              <TooltipTrigger
+                                render={<span />}
+                                className="ml-auto shrink-0 text-muted-foreground"
+                              >
+                                <Eye role="img" aria-label="View only" />
+                              </TooltipTrigger>
+                              <TooltipContent side="right">View only</TooltipContent>
+                            </Tooltip>
+                          )}
+                        </SidebarMenuButton>
+                        {counts[label] > 0 && (
+                          <SidebarMenuBadge>
+                            <Badge variant="warning">
+                              {counts[label]}
+                              <span className="sr-only"> to review</span>
+                            </Badge>
+                          </SidebarMenuBadge>
                         )}
-                      </SidebarMenuButton>
-                      {counts[label] > 0 && (
-                        <SidebarMenuBadge>
-                          <Badge variant="warning">
-                            {counts[label]}
-                            <span className="sr-only"> to review</span>
-                          </Badge>
-                        </SidebarMenuBadge>
-                      )}
-                    </SidebarMenuItem>
-                  ))}
+                      </SidebarMenuItem>
+                    );
+                  })}
                 </SidebarMenu>
               </nav>
             </SidebarGroupContent>

@@ -32,7 +32,7 @@ export function AdminSidebar({ section, page, organisationCount }: IProps) {
           <SidebarGroupContent>
             <nav aria-label={section.label}>
               <SidebarMenu>
-                {section.pages.map(({ label, href, isViewOnly, hasReviewCount }) => (
+                {section.pages.map(({ label, href, icon: Icon, isViewOnly, hasReviewCount }) => (
                   <SidebarMenuItem key={href}>
                     <SidebarMenuButton
                       isActive={href === page.href}
@@ -44,12 +44,13 @@ export function AdminSidebar({ section, page, organisationCount }: IProps) {
                         />
                       }
                     >
-                      <span>{label}</span>
+                      <Icon aria-hidden="true" />
+                      <span className="truncate">{label}</span>
                       {isViewOnly && (
                         <Tooltip>
                           <TooltipTrigger
                             render={<span />}
-                            className="ml-auto text-muted-foreground"
+                            className="ml-auto shrink-0 text-muted-foreground"
                           >
                             <Eye role="img" aria-label={adminLabels.viewOnly} />
                           </TooltipTrigger>

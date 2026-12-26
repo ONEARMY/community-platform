@@ -30,6 +30,26 @@ describe('adminSections', () => {
     expect(new Set(pageHrefs).size).toBe(pageHrefs.length);
   });
 
+  it('gives every page an icon', () => {
+    for (const section of ADMIN_SECTIONS) {
+      for (const page of section.pages) {
+        expect(page.icon).toBeDefined();
+      }
+    }
+  });
+
+  it('reuses the page icon for matching guides', () => {
+    expect(findAdminPage('/admin/guides/reviewing-organisations')?.page.icon).toBe(
+      findAdminPage('/admin/organisations')?.page.icon,
+    );
+    expect(findAdminPage('/admin/guides/audience-segments')?.page.icon).toBe(
+      findAdminPage('/admin/audience')?.page.icon,
+    );
+    expect(findAdminPage('/admin/guides/badges')?.page.icon).toBe(
+      findAdminPage('/admin/badges')?.page.icon,
+    );
+  });
+
   it('starts the menu with Home and puts a divider before the guides', () => {
     expect(ADMIN_NAVIGATION[0]).toMatchObject({ leaf: { title: 'Home', path: '/admin' } });
     expect(ADMIN_NAVIGATION.map(({ kind }) => kind)).toEqual([

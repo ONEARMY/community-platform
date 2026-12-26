@@ -315,6 +315,9 @@ If needed you can [drop us a line here](mailto:platform@onearmy.earth?subject=co
       <td align="center" valign="top" width="14.28%"><a href="http://adsb.cc"><img src="https://avatars.githubusercontent.com/u/98435705?v=4&size=60" width="60px" height="60px" alt="WPTK"/><br /><sub><b>WPTK</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=WPTK" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://soubhagya-dev.vercel.app"><img src="https://avatars.githubusercontent.com/u/228096594?v=4&size=60" width="60px" height="60px" alt="Soubhagya Kumar Behera"/><br /><sub><b>Soubhagya Kumar Behera</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=soubhagya-behera" title="Code">💻</a></td>
     </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/leonardodslourenco"><img src="https://avatars.githubusercontent.com/u/361614559?v=4&size=60" width="60px" height="60px" alt="Leonardo Lourenço"/><br /><sub><b>Leonardo Lourenço</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=leonardodslourenco" title="Code">💻</a></td>
+    </tr>
   </tbody>
 </table>
 

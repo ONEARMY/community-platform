@@ -44,12 +44,17 @@ export function ImagePickerDialog({ open, path, onOpenChange, onSelect }: IProps
 
     setUploading(true);
 
-    const promise = imagePickerService.upload(path, file).finally(() => setUploading(false));
+    const promise = imagePickerService
+      .upload(path, file, { overwrite: true })
+      .finally(() => setUploading(false));
 
     toast.promise(promise, {
       loading: 'Uploading image…',
       success: (image) => {
-        setImages((prev) => [image, ...prev]);
+        setImages((prev) => [
+          image,
+          ...prev.filter(({ publicUrl }) => publicUrl !== image.publicUrl),
+        ]);
         onSelect(image.publicUrl);
         onOpenChange(false);
         return 'Image uploaded.';

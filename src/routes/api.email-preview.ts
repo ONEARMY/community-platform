@@ -1,13 +1,29 @@
+import type { JSONContent } from '@tiptap/core';
 import { HTTPException } from 'hono/http-exception';
-import { DBMedia, News, Notification, NotificationDisplay } from 'oa-shared';
+import { DBMedia, News, Notification, NotificationDisplay, toContentReach } from 'oa-shared';
 import { data, type LoaderFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { NewsServiceServer } from 'src/services/newsService.server';
 import { NotificationEmailServiceServer } from 'src/services/notificationEmailService.server';
 import { TagsServiceServer } from 'src/services/tagsService.server';
+import { extractPlainTextFromTiptapJson } from 'src/utils/extractPlainTextFromTiptapJson';
 import { getSummaryFromTiptapJson } from 'src/utils/getSummaryFromTiptapJson';
 import { methodNotAllowedError, unauthorizedError } from 'src/utils/httpException';
+
+const EMPTY_BODY: JSONContent = {
+  type: 'doc',
+  content: [{ type: 'paragraph', content: [{ type: 'text', text: '[empty]' }] }],
+};
+
+const previewBody = (body: FormDataEntryValue | null): JSONContent => {
+  const doc: JSONContent | null = body ? JSON.parse(body as string) : null;
+  const isEmpty =
+    !extractPlainTextFromTiptapJson(doc) &&
+    (doc?.content ?? []).every((node) => node.type === 'paragraph');
+
+  return doc && !isEmpty ? doc : EMPTY_BODY;
+};
 
 export const action = async ({ request }: LoaderFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
@@ -22,20 +38,21 @@ export const action = async ({ request }: LoaderFunctionArgs) => {
   const tagIds = formData.has('tags') ? formData.getAll('tags').map((x) => Number(x)) : [];
   const tags = tagIds.length > 0 ? await new TagsServiceServer(client).getTags(tagIds) : [];
 
+  const title = (formData.get('title') as string) || '[No title]';
+  const content = previewBody(formData.get('body'));
+
   const draftNews = {
     actionType: 'newNews',
     contentType: 'news',
     sourceContentType: 'news',
-    title: formData.has('title') ? (formData.get('title') as string) : '[No title]',
+    title,
     contentId: formData.has('id') ? Number(formData.get('id')) : undefined,
     content: new News({
       id: formData.has('id') ? Number(formData.get('id')) : undefined,
-      title: formData.has('title') ? (formData.get('title') as string) : '[No title]',
+      title,
       body: '',
-      content: formData.has('body') ? JSON.parse(formData.get('body') as string) : null,
-      summary: formData.has('body')
-        ? getSummaryFromTiptapJson(JSON.parse(formData.get('body') as string))
-        : null,
+      content,
+      summary: getSummaryFromTiptapJson(content),
       createdAt: new Date(),
       heroImage,
       tags,
@@ -58,19 +75,29 @@ export const action = async ({ request }: LoaderFunctionArgs) => {
     const userProfile = await client
       .from('profiles')
       .select('id,created_at')
-      .eq('auth_id', claims.data.claims.sub);
+      .eq('auth_id', claims.data.claims.sub)
+      .single();
 
-    if (userProfile.data && userProfile.data[0]) {
-      await new NotificationEmailServiceServer(client).sendNewsPreview(
-        {
-          email: claims.data.claims.email!,
-          profileId: userProfile.data[0].id,
-          createdAt: userProfile.data[0].created_at,
-        },
-        draftNotificationDisplay,
-        new URL(request.url).origin,
-      );
+    if (!userProfile.data) {
+      throw unauthorizedError();
     }
+
+    const preferences = await client
+      .from('notifications_preferences')
+      .select('content_reach')
+      .eq('user_id', userProfile.data.id)
+      .maybeSingle();
+
+    await new NotificationEmailServiceServer(client).sendNewsPreview(
+      {
+        email: claims.data.claims.email!,
+        profileId: userProfile.data.id,
+        createdAt: userProfile.data.created_at,
+        contentReach: toContentReach(preferences.data?.content_reach),
+      },
+      draftNotificationDisplay,
+      new URL(request.url).origin,
+    );
 
     return data({}, { headers, status: 200 });
   } catch (error) {

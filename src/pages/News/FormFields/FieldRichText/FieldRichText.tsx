@@ -18,10 +18,19 @@ export interface IProps extends FieldProps {
   disabled?: boolean;
   children?: React.ReactNode;
   'data-cy'?: string;
+  'aria-labelledby'?: string;
 }
 
 export const FieldRichText = (props: IProps) => {
-  const { imageUploadHandler, input, meta, placeholder, disabled, ...rest } = props;
+  const {
+    imageUploadHandler,
+    input,
+    meta,
+    placeholder,
+    disabled,
+    'aria-labelledby': labelledBy,
+    ...rest
+  } = props;
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -29,6 +38,7 @@ export const FieldRichText = (props: IProps) => {
     content: input.value || null,
     editable: !disabled,
     editorProps: {
+      attributes: labelledBy ? { 'aria-labelledby': labelledBy } : undefined,
       handlePaste: (view, event) => handleImagePaste(view, event, imageUploadHandler),
     },
     onUpdate: ({ editor }) => {

@@ -39,6 +39,7 @@ function ReferralPreview({ initialStatus, initialInput = '', isLoading = false }
     error: null,
     accountExists: false,
     accountCreated: false,
+    accountAutoCreated: false,
     clientSecret: null,
     stripeInstance: null,
     stripeCustomerId: null,

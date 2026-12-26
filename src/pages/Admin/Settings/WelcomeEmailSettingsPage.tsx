@@ -16,11 +16,7 @@ interface IProps {
   defaultFromName: string;
 }
 
-const uploadImage = (file: File) => {
-  const uniqueFile = new File([file], `${crypto.randomUUID()}-${file.name}`, { type: file.type });
-
-  return imagePickerService.upload('settings/memberships', uniqueFile).catch(() => null);
-};
+const uploadImage = (file: File) => imagePickerService.upload('settings/memberships', file);
 
 export function WelcomeEmailSettingsPage(props: IProps) {
   const [form, setForm] = useState({
@@ -91,8 +87,9 @@ export function WelcomeEmailSettingsPage(props: IProps) {
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label>Body</Label>
+          <Label id="settings-welcome-email-body-label">Body</Label>
           <FieldRichText
+            aria-labelledby="settings-welcome-email-body-label"
             input={{
               name: 'welcomeEmailContent',
               value: form.welcomeEmailContent,

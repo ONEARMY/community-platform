@@ -4,6 +4,7 @@ import { startTransition, useMemo, useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { HydratedRouter } from 'react-router/dom';
 import { isProductionEnvironment, SENTRY_CONFIG } from './config/config';
+import { markAppDownloaded } from './pages/News/useNewMemberChecklist';
 import { ClientStyleContext } from './styles/context';
 import { createEmotionCache } from './styles/createEmotionCache';
 import { listenForInstallPrompt } from './utils/installPrompt';
@@ -12,7 +13,7 @@ if (isProductionEnvironment()) {
   Sentry.init({ ...SENTRY_CONFIG });
 }
 
-listenForInstallPrompt();
+listenForInstallPrompt(markAppDownloaded);
 
 const ClientCacheProvider = ({ children }) => {
   const [cache, setCache] = useState(createEmotionCache());

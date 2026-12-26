@@ -1,11 +1,12 @@
 import type { Editor } from '@tiptap/react';
 import { SquarePlay } from 'lucide-react';
-import { Button, Modal } from 'oa-components';
+import { Button } from 'oa-components';
 import { extractYouTubeId } from 'oa-shared';
 import { useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from 'src/components/ui/tooltip';
 import { contentLabels } from 'src/pages/common/labels';
 import { Box, Flex, Input } from 'theme-ui';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 const INSERT_VIDEO = 'Insert YouTube video';
 
@@ -53,31 +54,33 @@ export const AddYoutube = ({ editor }: IProps) => {
         <TooltipContent>{INSERT_VIDEO}</TooltipContent>
       </Tooltip>
 
-      <Modal isOpen={isOpen} width={420} onDismiss={close}>
-        <Flex sx={{ flexDirection: 'column', gap: 2 }}>
-          {error && <Box sx={{ color: 'error', fontSize: 1 }}>{error}</Box>}
-          <Input
-            autoFocus
-            value={url}
-            placeholder="https://www.youtube.com/watch?v=…"
-            onChange={(e) => setUrl(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                handleConfirm();
-              }
-            }}
-          />
-          <Flex sx={{ gap: 2, justifyContent: 'flex-end' }}>
-            <Button variant="secondary" type="button" onClick={close}>
-              {contentLabels.cancel}
-            </Button>
-            <Button variant="primary" type="button" onClick={handleConfirm}>
-              Add video
-            </Button>
+      <Dialog open={isOpen} onOpenChange={(open) => !open && close()}>
+        <DialogContent size="md" showCloseButton={false} aria-label={INSERT_VIDEO}>
+          <Flex sx={{ flexDirection: 'column', gap: 2 }}>
+            {error && <Box sx={{ color: 'error', fontSize: 1 }}>{error}</Box>}
+            <Input
+              autoFocus
+              value={url}
+              placeholder="https://www.youtube.com/watch?v=…"
+              onChange={(e) => setUrl(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleConfirm();
+                }
+              }}
+            />
+            <Flex sx={{ gap: 2, justifyContent: 'flex-end' }}>
+              <Button variant="secondary" type="button" onClick={close}>
+                {contentLabels.cancel}
+              </Button>
+              <Button variant="primary" type="button" onClick={handleConfirm}>
+                Add video
+              </Button>
+            </Flex>
           </Flex>
-        </Flex>
-      </Modal>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

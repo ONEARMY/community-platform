@@ -50,7 +50,7 @@ Comment, reply and research update emails include the source item, author, relev
 
 Every notification and news email carries `List-Unsubscribe` headers. The link contains a code signed with `TOKEN_SECRET`, so people can unsubscribe in one click without signing in. **Changing `TOKEN_SECRET` breaks those links in every email already sent.**
 
-Large sends go out in batches of 100, 200 ms apart, to stay under Resend's rate limit. They aren't awaited, so a failure is logged but doesn't fail the request that triggered it.
+Large sends go out in batches of 100, 200 ms apart, to stay under Resend's rate limit. They aren't awaited, so a failure is logged but doesn't fail the request that triggered it. The news preview is the exception: it waits, so the writer sees an error if it isn't sent.
 
 ## Branding and sender
 

@@ -1,13 +1,13 @@
 import '@testing-library/jest-dom/vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { TenantContext, type TenantSettingsContext } from 'src/pages/common/TenantContext';
 import { FactoryUser } from 'src/test/factories/User';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { checklist } from './labels';
 import { NewMemberChecklist } from './NewMemberChecklist';
-import { resetNewMemberChecklist } from './useNewMemberChecklist';
+import { markAppDownloaded, resetNewMemberChecklist } from './useNewMemberChecklist';
 
 const mocks = vi.hoisted(() => ({
   profile: undefined as unknown,
@@ -173,6 +173,16 @@ describe('NewMemberChecklist', () => {
     fireEvent.click(await findByRole('button', { name: new RegExp(checklist.actions.downloadApp) }));
 
     expect(await findByText('Precious Plastic')).toBeInTheDocument();
+  });
+
+  it('ticks off the app step when the browser installs the app', async () => {
+    const { findByText, getByText } = renderChecklist();
+    await findByText(checklist.title);
+
+    act(() => markAppDownloaded());
+
+    expect(mocks.service.complete).toHaveBeenCalledWith('download_app');
+    expect(getByText(checklist.actions.downloadApp)).toHaveClass('line-through');
   });
 
   it('saves the app download when opened as an installed app', async () => {

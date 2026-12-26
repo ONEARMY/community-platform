@@ -35,7 +35,6 @@ type Copied = 'message' | 'link' | null;
 type GrowPageProps = {
   photos: number;
   copied: Copied;
-  shares: number;
   visits: number;
 };
 
@@ -126,39 +125,34 @@ function ShareCard({ copied }: { copied: Copied }) {
   );
 }
 
-const formatCount = (count: number) => count.toLocaleString('en-GB');
-
-function PostcardsSent({ shares, visits }: { shares: number; visits: number }) {
-  const sent = `${formatCount(shares)} ${shares === 1 ? 'postcard' : 'postcards'} sent`;
-  const opened = visits === 1 ? 'once' : `${formatCount(visits)} times`;
+function LinkOpens({ visits }: { visits: number }) {
+  const opened = visits === 1 ? 'once' : `${visits.toLocaleString('en-GB')} times`;
 
   return (
     <div className="flex items-center gap-3 border-b-2 border-dashed border-outline pb-3">
       <div aria-hidden="true" className="flex flex-none items-center">
-        {STAMPS.slice(0, shares).map(({ fill, tilt }) => (
+        {STAMPS.slice(0, visits).map(({ fill, tilt }) => (
           <div key={tilt} className={cn('relative h-9 w-7.5 flex-none not-first:-ml-2.5', tilt)}>
             <StampIcon className={cn('size-full', fill)} />
             <NavShareIcon className="absolute inset-0 m-auto size-6.5 *:stroke-5" />
           </div>
         ))}
       </div>
-      <p className="text-sm font-medium text-balance">
-        {visits === 0 ? `${sent}. The post is on its way.` : `${sent}, opened ${opened}.`}
-      </p>
+      <p className="text-sm font-medium text-balance">Your link has been opened {opened}.</p>
     </div>
   );
 }
 
-function GrowPage({ photos, copied, shares, visits }: GrowPageProps) {
+function GrowPage({ photos, copied, visits }: GrowPageProps) {
   return (
     <div className="flex flex-col bg-background font-sans text-foreground">
       <Hero photos={photos} />
       <section className="px-3 pt-4 pb-4 lg:px-8 lg:pt-8 lg:pb-10">
         <div className="mx-auto flex max-w-240 flex-col gap-3 lg:grid lg:grid-cols-5 lg:items-center lg:gap-x-10 lg:gap-y-3">
           <div className="flex flex-col gap-3 lg:col-span-2 lg:gap-3.5">
-            {shares > 0 && <PostcardsSent shares={shares} visits={visits} />}
+            {visits > 0 && <LinkOpens visits={visits} />}
             <div className="flex items-center gap-3 lg:flex-col lg:items-start lg:gap-3.5">
-              {shares === 0 && (
+              {visits === 0 && (
                 <NavShareIcon aria-hidden="true" className="size-10 flex-none lg:size-13" />
               )}
               <h2 className="font-heading text-3xl leading-tight lg:text-5xl">
@@ -185,7 +179,7 @@ function GrowPage({ photos, copied, shares, visits }: GrowPageProps) {
 const meta = {
   title: 'Layouts/GrowPage',
   component: GrowPage,
-  args: { photos: 6, copied: null, shares: 0, visits: 0 },
+  args: { photos: 6, copied: null, visits: 0 },
   argTypes: {
     photos: { control: { type: 'range', min: 0, max: 6 } },
     copied: { control: 'inline-radio', options: [null, 'message', 'link'] },
@@ -195,7 +189,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The grow page, where members invite a friend to join. A hero in the brand colour with scattered photos, then the share card: an editable postcard with Share message and Copy link. Share message opens the share sheet where there is one, and otherwise copies the message and link and says "Copied, ready to paste". Copy link says "Copied". Both go back after two seconds. Both fire confetti. Each member has their own link. Once they share it, a row of stamps replaces the share icon, one for each share and five at most, with the number of postcards sent and how often the link was opened beside it. A new stamp drops into place, unless the device asks for less motion. Signed-out visitors get the plain community link and no stamps. On small screens the stamps sit above the heading, the share icon sits beside it, the postcard stacks and only the first three photos show. Mirrors `GrowPage`, `GrowHero`, `PostcardsSent` and `ShareCard` in `src/pages/Grow` (`/grow`). Built from Button, Label and Textarea. Admins choose the photos and the message at `/admin/settings/grow`; the grey frames stand in for the photos.',
+          'The grow page, where members invite a friend to join. A hero in the brand colour with scattered photos, then the share card: an editable postcard with Share message and Copy link. Share message opens the share sheet where there is one, and otherwise copies the message and link and says "Copied, ready to paste". Copy link says "Copied". Both go back after two seconds. Both fire confetti. Each member has their own link. Once someone opens it, a row of stamps replaces the share icon, one for each open and five at most, with how often the link was opened beside it. Signed-out visitors get the plain community link and no stamps. On small screens the stamps sit above the heading, the share icon sits beside it, the postcard stacks and only the first three photos show. Mirrors `GrowPage`, `GrowHero`, `LinkOpens` and `ShareCard` in `src/pages/Grow` (`/grow`). Built from Button, Label and Textarea. Admins choose the photos and the message at `/admin/settings/grow`; the grey frames stand in for the photos.',
       },
     },
   },
@@ -210,20 +204,20 @@ export const WithoutPhotos: Story = {
   args: { photos: 0 },
 };
 
-export const FirstShare: Story = {
-  args: { shares: 1 },
+export const OpenedOnce: Story = {
+  args: { visits: 1 },
 };
 
-export const WithShares: Story = {
-  args: { shares: 3, visits: 2 },
+export const WithOpens: Story = {
+  args: { visits: 3 },
 };
 
-export const FiveShares: Story = {
-  args: { shares: 5, visits: 12 },
+export const FiveOpens: Story = {
+  args: { visits: 5 },
 };
 
-export const ManyShares: Story = {
-  args: { shares: 128, visits: 1024 },
+export const ManyOpens: Story = {
+  args: { visits: 1024 },
 };
 
 export const MessageCopied: Story = {
@@ -238,7 +232,7 @@ export const Mobile: Story = {
   globals: { viewport: { value: 'mobile' } },
 };
 
-export const MobileWithShares: Story = {
-  args: { shares: 5, visits: 12 },
+export const MobileWithOpens: Story = {
+  args: { visits: 12 },
   globals: { viewport: { value: 'mobile' } },
 };

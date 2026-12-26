@@ -7,7 +7,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { FactoryLibraryItem } from 'src/test/factories/Library';
 import { FactoryRemake } from 'src/test/factories/Remake';
 import { ThemeProvider } from '@theme-ui/core';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RemakeFormModal } from './RemakeFormModal';
 
@@ -55,11 +55,6 @@ const getWrapper = (remake: Remake | null = null) => {
 };
 
 describe('RemakeFormModal', () => {
-  beforeAll(() => {
-    HTMLDialogElement.prototype.showModal = vi.fn();
-    HTMLDialogElement.prototype.close = vi.fn();
-  });
-
   afterEach(() => {
     vi.clearAllMocks();
   });
@@ -72,7 +67,7 @@ describe('RemakeFormModal', () => {
 
     expect(wrapper.getByText('Add your remake')).toBeInTheDocument();
 
-    await userEvent.click(wrapper.container.querySelector('[data-cy=remake-submit]'));
+    await userEvent.click(wrapper.baseElement.querySelector('[data-cy=remake-submit]'));
 
     await waitFor(() => {
       expect(wrapper.getByText('Add at least one image.')).toBeInTheDocument();
@@ -90,7 +85,7 @@ describe('RemakeFormModal', () => {
     expect(wrapper.getByText('0/1000')).toBeInTheDocument();
 
     await userEvent.type(
-      wrapper.container.querySelector('[data-cy=remake-description-input]'),
+      wrapper.baseElement.querySelector('[data-cy=remake-description-input]'),
       'Made this!',
     );
 
@@ -108,7 +103,7 @@ describe('RemakeFormModal', () => {
     });
 
     expect(wrapper.getByText('Edit remake')).toBeInTheDocument();
-    expect(wrapper.container.querySelector('[data-cy=remake-form-delete]')).toBeInTheDocument();
+    expect(wrapper.baseElement.querySelector('[data-cy=remake-form-delete]')).toBeInTheDocument();
     expect(wrapper.getByText('Save')).toBeInTheDocument();
   });
 
@@ -118,7 +113,7 @@ describe('RemakeFormModal', () => {
       wrapper = getWrapper();
     });
 
-    expect(wrapper.container.querySelector('[data-cy=remake-form-delete]')).not.toBeInTheDocument();
+    expect(wrapper.baseElement.querySelector('[data-cy=remake-form-delete]')).not.toBeInTheDocument();
     expect(wrapper.getByText('Publish')).toBeInTheDocument();
   });
 });

@@ -3,6 +3,33 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      academy_content: {
+        Row: {
+          content: Json | null;
+          created_at: string;
+          id: number;
+          tenant_id: string;
+          title: string;
+          updated_at: string;
+        };
+        Insert: {
+          content?: Json | null;
+          created_at?: string;
+          id?: number;
+          tenant_id: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Update: {
+          content?: Json | null;
+          created_at?: string;
+          id?: number;
+          tenant_id?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       ambassador_codes: {
         Row: {
           active: boolean;
@@ -41,7 +68,6 @@ export type Database = {
       audience_snapshots: {
         Row: {
           created_at: string;
-          highlights: Json;
           id: number;
           snapshot_date: string;
           summary: Json;
@@ -49,7 +75,6 @@ export type Database = {
         };
         Insert: {
           created_at?: string;
-          highlights: Json;
           id?: number;
           snapshot_date: string;
           summary: Json;
@@ -57,7 +82,6 @@ export type Database = {
         };
         Update: {
           created_at?: string;
-          highlights?: Json;
           id?: number;
           snapshot_date?: string;
           summary?: Json;
@@ -199,6 +223,47 @@ export type Database = {
           {
             foreignKeyName: 'comment_created_by_fkey';
             columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      email_preference_changes: {
+        Row: {
+          created_at: string;
+          from_reach: string | null;
+          id: number;
+          profile_id: number;
+          source_id: number;
+          source_type: string;
+          tenant_id: string;
+          to_reach: string;
+        };
+        Insert: {
+          created_at?: string;
+          from_reach?: string | null;
+          id?: number;
+          profile_id: number;
+          source_id: number;
+          source_type: string;
+          tenant_id: string;
+          to_reach: string;
+        };
+        Update: {
+          created_at?: string;
+          from_reach?: string | null;
+          id?: number;
+          profile_id?: number;
+          source_id?: number;
+          source_type?: string;
+          tenant_id?: string;
+          to_reach?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'email_preference_changes_profile_id_fkey';
+            columns: ['profile_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -2030,12 +2095,36 @@ export type Database = {
           username: string;
         }[];
       };
+      get_admin_ambassador_stats: {
+        Args: { p_limit?: number; p_offset?: number; p_tenant_id: string };
+        Returns: Json;
+      };
+      get_admin_checklist_stats: {
+        Args: { p_since: string; p_tenant_id: string };
+        Returns: Json;
+      };
       get_admin_notification_stats: {
         Args: { p_tenant_id: string; p_weeks?: number };
         Returns: Json;
       };
+      get_admin_share_stats: {
+        Args: { p_tenant_id: string };
+        Returns: Json;
+      };
+      get_audience_active_details: {
+        Args: { p_tenant_id: string };
+        Returns: Json;
+      };
+      get_audience_core_details: {
+        Args: { p_tenant_id: string };
+        Returns: Json;
+      };
       get_audience_details: {
         Args: { p_segment: string; p_tenant_id: string };
+        Returns: Json;
+      };
+      get_audience_members_details: {
+        Args: { p_tenant_id: string };
         Returns: Json;
       };
       get_audience_segments: {
@@ -2442,6 +2531,7 @@ export type Database = {
       };
       read_secret: { Args: { secret_name: string }; Returns: string };
       record_share_visit: { Args: { p_code: string }; Returns: undefined };
+      save_audience_snapshots: { Args: never; Returns: undefined };
     };
     Enums: {
       content_reach: 'all' | 'important' | 'none';

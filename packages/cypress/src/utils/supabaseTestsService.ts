@@ -668,6 +668,20 @@ export class SupabaseTestsService {
       });
     }
 
+    if (user.subscriptionStatus) {
+      await this.seedDatabase({
+        stripe_subscriptions: [
+          {
+            auth_id: authId,
+            stripe_customer_id: `cus_test_${user.email}`,
+            stripe_subscription_id: `sub_test_${user.email}`,
+            status: user.subscriptionStatus,
+            tenant_id: this.tenantId,
+          },
+        ],
+      });
+    }
+
     return profile;
   }
 

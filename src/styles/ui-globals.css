@@ -47,6 +47,7 @@
   --color-background: var(--background);
   --color-green: var(--green);
   --color-softblue: var(--softblue);
+  --color-softyellow: var(--softyellow);
   --color-blue: var(--blue);
   --color-grey: var(--grey);
   --color-offwhite: var(--offwhite);
@@ -91,6 +92,7 @@
   --spacing-useful-control: 2.75rem;
   --spacing-useful-icon: 1rem;
   --container-dialog: calc(100% - 2rem);
+  --container-viewer: min(calc(100% - 7rem), 67rem);
   --aspect-hero: 2 / 1;
   --breakpoint-desktop-nav: 52em;
   --shadow-sidebar-ring: 0 0 0 1px var(--sidebar-border);
@@ -120,11 +122,11 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.75 0 0);
   --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --chart-1: #2941d9;
+  --chart-2: #e84c8f;
+  --chart-3: #1696ad;
+  --chart-4: #a769f2;
+  --chart-5: #6e3c73;
   --radius: 0.75rem;
   /* Clears the legacy theme-ui header, which sits at 3000 (oa-themes `zIndex.header`). */
   --z-above-header: 3001;
@@ -138,6 +140,7 @@
   --sidebar-ring: oklch(0.708 0 0);
   --green: #00c3a9;
   --softblue: #e2edf7;
+  --softyellow: #f5ede2;
   --blue: #83ceeb;
   --grey: #61646b;
   --offwhite: #ececec;
@@ -178,11 +181,11 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 30%);
   --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --chart-1: #1762f4;
+  --chart-2: #a25671;
+  --chart-3: #1b9dad;
+  --chart-4: #9581ef;
+  --chart-5: #b834c5;
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
@@ -219,6 +222,10 @@
   @media (min-width: 52em) {
     background-size: 80% auto;
   }
+}
+
+@utility not-prose {
+  max-width: none;
 }
 
 @utility z-above-header {

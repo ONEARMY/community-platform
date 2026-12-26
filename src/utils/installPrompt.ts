@@ -11,12 +11,15 @@ const setInstallPrompt = (event: InstallPromptEvent | null) => {
   listeners.forEach((listener) => listener());
 };
 
-export const listenForInstallPrompt = () => {
+export const listenForInstallPrompt = (onInstalled: () => void) => {
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     setInstallPrompt(event as InstallPromptEvent);
   });
-  window.addEventListener('appinstalled', () => setInstallPrompt(null));
+  window.addEventListener('appinstalled', () => {
+    setInstallPrompt(null);
+    onInstalled();
+  });
 };
 
 export const subscribeToInstallPrompt = (listener: () => void) => {

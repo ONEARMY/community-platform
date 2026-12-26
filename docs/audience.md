@@ -11,8 +11,8 @@ Every profile on a community goes into exactly one segment. The rules are checke
 | # | Segment | Rule |
 |---|---|---|
 | 1 | **Core team** | Has the `admin`, `beta-tester`, `editor` or `moderator` role. |
-| 2 | **Members** | Has a subscription that is active, paused, or set to end (until its end date), or holds the `pro` badge. |
-| 3 | **Active community** | Not a member, and either has a profile type other than `member`, or did something in the last 90 days (`last_active`). |
+| 2 | **Members** | Has a subscription that is active, paused, or set to end (until its end date), or holds the `pro` badge. A `past_due` subscription doesn't count. |
+| 3 | **Active community** | Not a member, and either has a profile type other than `member`, or did something in the last 90 days (`last_active`; exactly 90 days counts). |
 | 4 | **Casual community** | Everyone else. |
 
 Core team is checked first, so team members never inflate the community numbers. `research_creator` on its own doesn't make someone core team.
@@ -52,9 +52,17 @@ If you add an API route where a user does something, call `updateUserActivity()`
 
 - `get_audience_segments()`: one row per profile on the current community, with its segment. Admins only.
 - `get_audience_summary()`: counts per segment, and the total.
+- `get_audience_details()`: the figures inside one segment. Each segment has its own function, such as `get_audience_active_details()`. Admins only. All counts cover the last 90 days unless the page says otherwise.
+  - **Active community**: contributors created a question, project, research, research update or remake, or commented. Drafts and deleted content don't count. Quiet spaces have a profile type other than `member` and weren't active. An account with no profile type counts as `member`.
+  - **Members**: someone with more than one subscription counts once, and an active one wins over a paused one. If a subscription has no tier, the tier badge they hold is used. Time without a username runs from the first payment, or from when the profile was created if no payment is saved.
+  - **Core team**: longest inactive first. More than 90 days, or never active, is highlighted.
 - Membership status comes from `stripe_subscriptions`, with one row per membership. It isn't taken from badges, because paused members lose their tier badge.
   - `StripeAdminService.syncSubscription()` reads the current state from Stripe and saves it. It skips subscriptions that aren't memberships and have no row yet, such as abandoned checkouts. `api.stripe.webhook.ts` calls it when a subscription changes or a payment succeeds. `api.stripe.create-account.ts` and `api.stripe.link-account.ts` call it for people who paid before they had an account.
-  - `status` is Stripe's own status. `active`, `paused` and `past_due` count as Members. `past_due` is included so a failed card doesn't drop someone while Stripe retries it.
+  - `status` is Stripe's own status. `active` (until `cancel_at`, if set) and `paused` count as Members. `past_due` is saved but doesn't count, because the payment failed.
   - `scripts/backfill-stripe-subscriptions.ts` adds subscriptions from before the webhook saved them. Run it once per community with `bun scripts/backfill-stripe-subscriptions.ts`.
 
-Counts are worked out when the page loads. Nothing is stored over time yet, so the page can't show trends.
+Counts are worked out when the page loads.
+
+## Snapshots
+
+- `save_audience_snapshots()` runs every day at 00:05 (UTC) through `pg_cron`. It saves one row per community in `audience_snapshots`, with the result of `get_audience_summary()`. Running it again on the same day keeps the first row.

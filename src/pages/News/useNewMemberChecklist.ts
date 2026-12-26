@@ -83,6 +83,8 @@ export const resetNewMemberChecklist = () => setState(initialState);
 
 export const markCommunityShared = () => addRecord('share_community');
 
+export const markAppDownloaded = () => addRecord('download_app');
+
 export const getAppPlatform = (userAgent: string): AppPlatform =>
   /android/i.test(userAgent) ? 'android' : 'ios';
 
@@ -144,6 +146,6 @@ export const useNewMemberChecklist = () => {
     dismiss: () => addRecord('dismissed'),
     canInstallApp,
     installApp: showInstallPrompt,
-    markAppDownloaded: () => addRecord('download_app'),
+    markAppDownloaded,
   };
 };

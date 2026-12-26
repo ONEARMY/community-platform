@@ -45,12 +45,6 @@ const getWrapper = (
 describe('RemakeViewModal', () => {
   beforeEach(() => {
     mockUseProfileStore.mockReturnValue({ profile: null });
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function () {
-      this.open = false;
-    };
   });
 
   it('moves through the images with the arrow keys', async () => {
@@ -146,7 +140,7 @@ describe('RemakeViewModal', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Show actions' }));
 
     const action = await screen.findByRole('menuitem', { name: 'Edit' });
-    expect(document.querySelector('dialog')?.contains(action)).toBe(true);
+    expect(document.querySelector('[role="dialog"]')?.contains(action)).toBe(true);
   });
 
   it.each(['Edit', 'Delete'])('invokes the %s action with the current remake', async (action) => {

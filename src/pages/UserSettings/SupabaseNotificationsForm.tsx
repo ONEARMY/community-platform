@@ -1,12 +1,12 @@
-import { FieldSwitch } from 'oa-components';
 import type { NotificationsPreferencesFormData } from 'oa-shared';
 import { useContext, useState } from 'react';
-import { Field, Form } from 'react-final-form';
+import { Field, type FieldRenderProps, Form } from 'react-final-form';
 import { Link } from 'react-router';
 import { Button, Flex } from 'theme-ui';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import InformationIcon from '@/components/ui/icons/information.svg?react';
 import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { TenantContext } from '../common/TenantContext';
 import { ContentReachRadioOptions } from './content/fields/ContentReachPreferenceField';
@@ -17,18 +17,15 @@ const SERVICE_REQUIRED = "We have to send these, so you can't turn them off.";
 
 const formId = 'SupabaseNotifications';
 
-const StyledFieldSwitch = (props) => {
-  return (
-    <FieldSwitch
-      {...props}
-      sx={{
-        'input:checked ~ &': {
-          backgroundColor: '#20b7eb',
-        },
-      }}
-    />
-  );
-};
+const NotificationSwitch = ({ input, meta: _, ...rest }: FieldRenderProps<boolean>) => (
+  <Switch
+    {...rest}
+    variant="highlight"
+    className="mr-2"
+    checked={!!input.value}
+    onCheckedChange={input.onChange}
+  />
+);
 
 interface IProps {
   initialValues: NotificationsPreferencesFormData | null;
@@ -79,7 +76,7 @@ export const SupabaseNotificationsForm = (props: IProps) => {
                 description="Top-level comments on your contributions or ones you follow"
                 control={
                   <Field
-                    component={StyledFieldSwitch}
+                    component={NotificationSwitch}
                     data-cy={`${formId}-field-comments`}
                     name="comments"
                   />
@@ -93,7 +90,7 @@ export const SupabaseNotificationsForm = (props: IProps) => {
                 description="Replies to your comments or threads you follow. You can follow or unfollow any thread from its comment options."
                 control={
                   <Field
-                    component={StyledFieldSwitch}
+                    component={NotificationSwitch}
                     data-cy={`${formId}-field-replies`}
                     name="replies"
                   />
@@ -107,7 +104,7 @@ export const SupabaseNotificationsForm = (props: IProps) => {
                 description="Updates on research you follow."
                 control={
                   <Field
-                    component={StyledFieldSwitch}
+                    component={NotificationSwitch}
                     data-cy={`${formId}-field-research_updates`}
                     name="researchUpdates"
                   />

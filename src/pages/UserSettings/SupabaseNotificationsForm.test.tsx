@@ -19,7 +19,7 @@ const renderForm = (contentReach: NotificationsPreferences['contentReach']) => {
     contentReach,
   });
 
-  const { container } = render(
+  render(
     <ThemeProvider theme={theme}>
       <MemoryRouter>
         <SupabaseNotificationsForm
@@ -32,7 +32,7 @@ const renderForm = (contentReach: NotificationsPreferences['contentReach']) => {
     </ThemeProvider>,
   );
 
-  const newsSwitch = container.querySelector('input[type="checkbox"]') as HTMLInputElement;
+  const newsSwitch = screen.getAllByRole('switch')[0];
   return { onSubmit, newsSwitch };
 };
 
@@ -42,7 +42,7 @@ describe('news emails setting', () => {
 
     expect(newsSwitch).toBeChecked();
     expect(document.querySelector('input[type="radio"][value="important"]')).toBeChecked();
-    expect(screen.getByText('Keep me close')).toBeInTheDocument();
+    expect(screen.getByText('All updates')).toBeInTheDocument();
   });
 
   it('shows No emails as off', () => {

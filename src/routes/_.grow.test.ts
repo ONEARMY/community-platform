@@ -31,7 +31,7 @@ const setup = (shareMessage?: string, code: string | null = 'DAVE-X4K2') => {
   (ShareServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
     return {
       getOrCreateCode: getOrCreateCode.mockResolvedValue(code ? { profile_id: 1, code } : null),
-      getStats: vi.fn().mockResolvedValue({ shares: 3, visits: 1 }),
+      countVisits: vi.fn().mockResolvedValue(2),
     };
   });
 
@@ -68,7 +68,6 @@ describe('grow page', () => {
 
     expect(res.data).toMatchObject({
       link: 'https://community.example.com',
-      shares: 0,
       visits: 0,
       isTracked: false,
     });
@@ -84,8 +83,7 @@ describe('grow page', () => {
       link: 'https://community.example.com/?ref=DAVE-X4K2',
       message: 'Come and see',
       photos: ['https://example.com/photo.jpg'],
-      shares: 3,
-      visits: 1,
+      visits: 2,
       isTracked: true,
     });
     expect(getOrCreateCode).toHaveBeenCalledWith(1);
@@ -105,6 +103,6 @@ describe('grow page', () => {
     const res = (await load()) as any;
 
     expect(res.data.link).toBe('https://community.example.com');
-    expect(res.data).toMatchObject({ shares: 0, visits: 0, isTracked: false });
+    expect(res.data).toMatchObject({ visits: 0, isTracked: false });
   });
 });

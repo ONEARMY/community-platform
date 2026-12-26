@@ -45,6 +45,7 @@ export type SupporterState = {
   error: string | null;
   accountExists: boolean;
   accountCreated: boolean;
+  accountAutoCreated: boolean;
 
   clientSecret: string | null;
   stripeInstance: Promise<StripeType | null> | null;

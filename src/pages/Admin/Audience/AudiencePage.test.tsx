@@ -1,10 +1,14 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { AudienceSummary } from 'oa-shared';
+import type { AudienceSummary, CasualDetails } from 'oa-shared';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import {
+  activeDetails,
+  casualDetails,
+  coreDetails,
+  membersDetails,
   summaryEverythingOn,
   summaryNoMembers,
   summarySingleProfileType,
@@ -14,10 +18,10 @@ import { audienceLabels } from './labels';
 
 const { segmentRules } = audienceLabels;
 
-const renderPage = (summary: AudienceSummary) =>
+const renderPage = (summary: AudienceSummary, casual?: CasualDetails) =>
   render(
     <MemoryRouter>
-      <AudiencePage summary={summary} />
+      <AudiencePage summary={summary} casualDetails={casual} />
     </MemoryRouter>,
   );
 
@@ -57,12 +61,6 @@ describe('AudiencePage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(audienceLabels.coreNote)).toBeInTheDocument();
     expect(screen.getByText(audienceLabels.chooseSegment)).toBeInTheDocument();
-  });
-
-  it('says the page is a demo', () => {
-    renderPage(summaryEverythingOn);
-
-    expect(screen.getByRole('note')).toHaveTextContent(audienceLabels.demoNote);
   });
 
   it('opens Active community first, with its rule', () => {
@@ -169,6 +167,78 @@ describe('AudiencePage', () => {
     expect(screen.getByRole('heading', { name: audienceLabels.title })).toBeInTheDocument();
     expect(screen.queryAllByRole('tab')).toHaveLength(0);
     expect(screen.getByText(audienceLabels.activeHeading)).toBeInTheDocument();
+  });
+
+  it('shows the casual details under the Casual community rule', async () => {
+    const user = userEvent.setup();
+    renderPage(summaryEverythingOn, casualDetails);
+
+    expect(
+      screen.queryByRole('heading', { name: audienceLabels.whoHeading }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Casual community/ }));
+
+    expect(
+      screen.getByRole('heading', { name: audienceLabels.whoHeading }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: audienceLabels.messagesHeading }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows only the rule when there are no casual details', async () => {
+    const user = userEvent.setup();
+    renderPage(summaryEverythingOn);
+
+    await user.click(screen.getByRole('tab', { name: /Casual community/ }));
+
+    expect(screen.getByText(audienceLabels.rule(4, 4))).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: audienceLabels.whoHeading }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('hides casual messages when the community has no messaging', async () => {
+    const user = userEvent.setup();
+    renderPage({ ...summaryEverythingOn, has_messaging: false }, casualDetails);
+
+    await user.click(screen.getByRole('tab', { name: /Casual community/ }));
+
+    expect(
+      screen.getByRole('heading', { name: audienceLabels.whoHeading }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: audienceLabels.messagesHeading }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the details of each segment when it is chosen', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <AudiencePage
+          summary={summaryEverythingOn}
+          activeDetails={activeDetails}
+          coreDetails={coreDetails}
+          membersDetails={membersDetails}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole('heading', { name: audienceLabels.active.aboutProfileTypes.heading }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Members/ }));
+    expect(
+      screen.getByRole('heading', { name: audienceLabels.members.aboutHeading }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Core team/ }));
+    expect(
+      screen.getByRole('heading', { name: audienceLabels.core.aboutHeading }),
+    ).toBeInTheDocument();
   });
 
   it('explains what counts as active', () => {

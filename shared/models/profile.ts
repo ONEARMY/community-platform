@@ -5,6 +5,7 @@ import type { IDBDocSB, IDoc } from './document';
 import type { DBMedia, MediaWithPublicUrl } from './media';
 import type { IDBModeration, IModeration, Moderation } from './moderation';
 import { News } from './news';
+import type { ContentReach } from './notificationPreferences';
 import type { DBProfileBadgeJoin } from './profileBadge';
 import { ProfileBadge } from './profileBadge';
 import type { DBProfileTagJoin } from './profileTag';
@@ -579,6 +580,7 @@ export type SubscribedUser = {
   replies: boolean;
   comments: boolean;
   research_updates: boolean;
+  content_reach?: ContentReach;
 };
 
 export type DBAdminOrganisation = Pick<

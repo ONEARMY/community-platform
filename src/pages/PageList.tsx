@@ -1,3 +1,4 @@
+import { UserRole } from 'oa-shared';
 import type { FunctionComponent, SVGProps } from 'react';
 import { MODULE } from 'src/modules';
 import NavAcademy from '@/components/ui/icons/nav-academy.svg?react';
@@ -81,6 +82,7 @@ export interface INavLink {
 
 export interface INavLeaf extends INavLink {
   module: MODULE;
+  requiredRoles?: UserRole[];
 }
 
 export interface INavGroup {
@@ -115,6 +117,8 @@ export const isNavEntryActive = (entry: INavMenuEntry, pathname: string) => {
   return paths.some((path) => isUnderPath(pathname, path));
 };
 
+export const ACADEMY_BETA_ROLES = [UserRole.BETA_TESTER, UserRole.ADMIN];
+
 const NAVIGATION: INavEntry[] = [
   {
     kind: 'leaf',
@@ -123,6 +127,16 @@ const NAVIGATION: INavEntry[] = [
   {
     kind: 'leaf',
     leaf: { module: MODULE.ACADEMY, path: '/academy', title: 'Academy', icon: NavAcademy },
+  },
+  {
+    kind: 'leaf',
+    leaf: {
+      module: MODULE.ACADEMY,
+      path: '/academy-v2',
+      title: 'Academy (Beta)',
+      icon: NavAcademy,
+      requiredRoles: ACADEMY_BETA_ROLES,
+    },
   },
   {
     kind: 'group',
@@ -163,16 +177,22 @@ const NAVIGATION: INavEntry[] = [
   },
 ];
 
-export const getNavigation = (supportedModules: MODULE[], hiddenModules?: string): INavEntry[] => {
+export const getNavigation = (
+  supportedModules: MODULE[],
+  hiddenModules?: string,
+  userRoles: string[] = [],
+): INavEntry[] => {
   const hidden = hiddenModules ? hiddenModules.split(',').map((s) => s.trim()) : [];
-  const isVisible = (module: MODULE) =>
-    supportedModules.includes(module) && !hidden.includes(module);
+  const isVisible = ({ module, requiredRoles }: INavLeaf) =>
+    supportedModules.includes(module) &&
+    !hidden.includes(module) &&
+    (!requiredRoles || requiredRoles.some((role) => userRoles.includes(role)));
 
   return NAVIGATION.flatMap((entry): INavEntry[] => {
     if (entry.kind === 'leaf') {
-      return isVisible(entry.leaf.module) ? [entry] : [];
+      return isVisible(entry.leaf) ? [entry] : [];
     }
-    const children = entry.group.children.filter((child) => isVisible(child.module));
+    const children = entry.group.children.filter(isVisible);
     if (children.length === 0) {
       return [];
     }

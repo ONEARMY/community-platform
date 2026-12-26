@@ -30,9 +30,10 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     pages: [
       { label: 'Overview', href: '/admin/users', isViewOnly: true },
       { label: 'Segments', href: '/admin/audience', isViewOnly: true },
+      { label: 'Onboarding', href: '/admin/onboarding', isViewOnly: true },
       { label: 'Supporters', href: '/admin/supporters', isViewOnly: true },
+      { label: 'Ambassadors', href: '/admin/ambassadors', isViewOnly: true },
       { label: 'Organisations', href: '/admin/organisations', hasReviewCount: true },
-      { label: 'Audit log', href: '/admin/audit-log', isViewOnly: true },
       { label: 'Profile types', href: '/admin/profile-types' },
       { label: 'Badges', href: '/admin/badges' },
       { label: 'Impact', href: '/admin/settings/impact' },
@@ -64,6 +65,8 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { label: 'Comments', href: '/admin/comments' },
       { label: 'Messages', href: '/admin/messages', isViewOnly: true },
       { label: 'Notifications', href: '/admin/notifications', isViewOnly: true },
+      { label: 'Shares', href: '/admin/shares', isViewOnly: true },
+      { label: 'Audit log', href: '/admin/audit-log', isViewOnly: true },
     ],
   },
   {

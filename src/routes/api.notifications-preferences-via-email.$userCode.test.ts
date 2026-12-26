@@ -13,6 +13,14 @@ vi.hoisted(() => {
 vi.mock('src/repository/supabase.server');
 vi.mock('src/logger', () => ({ logger: { error: vi.fn() } }));
 
+const mockLogInsert = vi.fn().mockResolvedValue({ error: null });
+
+vi.mock('src/repository/supabaseAdmin.server', () => ({
+  createSupabaseAdminServerClient: () => ({
+    from: (table: string) => ({ insert: (row: unknown) => mockLogInsert(table, row) }),
+  }),
+}));
+
 const profile = { id: 7, created_at: '2026-01-01T00:00:00+00:00' };
 const code = tokens.generate(profile.id, profile.created_at);
 
@@ -50,14 +58,16 @@ const getPreferences = (userCode: string) =>
     context: {},
   } as any) as Promise<Response>;
 
-const postPreferences = (userCode: string, fields: Record<string, string>) => {
+const fromNews = '?source_type=news&source_id=42';
+
+const postPreferences = (userCode: string, fields: Record<string, string>, query = '') => {
   const body = new FormData();
   for (const [key, value] of Object.entries(fields)) {
     body.append(key, value);
   }
 
   return action({
-    request: new Request(`http://localhost/api/notifications-preferences-via-email/${userCode}`, {
+    request: new Request(`http://localhost/api/notifications-preferences-via-email/${userCode}${query}`, {
       method: 'POST',
       body,
     }),
@@ -205,10 +215,128 @@ describe('notifications preferences via email', () => {
       );
     });
 
+    it('logs an unsubscribe that comes from a news email', async () => {
+      setup(profile, { content_reach: 'important', is_unsubscribed: false });
+
+      await postPreferences(code, { 'List-Unsubscribe': 'One-Click' }, fromNews);
+
+      expect(mockLogInsert).toHaveBeenCalledWith('email_preference_changes', {
+        tenant_id: 'test-tenant',
+        profile_id: profile.id,
+        from_reach: 'important',
+        to_reach: 'unsubscribed',
+        source_type: 'news',
+        source_id: 42,
+      });
+    });
+
+    it('logs nothing for an unsubscribe that does not come from a news email', async () => {
+      setup(profile, { content_reach: 'important' });
+
+      await postPreferences(code, { 'List-Unsubscribe': 'One-Click' });
+      await postPreferences(code, { 'List-Unsubscribe': 'One-Click' }, '?source_type=comment&source_id=4');
+
+      expect(mockLogInsert).not.toHaveBeenCalled();
+    });
+
     it('saves nothing for a profile that no longer matches', async () => {
       const { notifications_preferences } = setup(null);
 
       const res = await postPreferences(code, { 'List-Unsubscribe': 'One-Click' });
+
+      expect(res.status).toBe(500);
+      expect(notifications_preferences.upsert).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('switching reach from a news email', () => {
+    const saved = {
+      comments: false,
+      replies: true,
+      research_updates: false,
+      content_reach: 'important',
+      is_unsubscribed: false,
+    };
+
+    it('changes only the reach', async () => {
+      const { notifications_preferences } = setup(profile, saved);
+
+      const res = await postPreferences(code, { intent: 'setReach', reach: 'all' }, fromNews);
+
+      expect(res.status).toBe(200);
+      expect(notifications_preferences.upsert).toHaveBeenCalledWith(
+        { ...saved, content_reach: 'all', user_id: profile.id, tenant_id: 'test-tenant' },
+        { onConflict: 'user_id' },
+      );
+    });
+
+    it('logs the change with the news it came from', async () => {
+      setup(profile, saved);
+
+      await postPreferences(code, { intent: 'setReach', reach: 'all' }, fromNews);
+
+      expect(mockLogInsert).toHaveBeenCalledWith('email_preference_changes', {
+        tenant_id: 'test-tenant',
+        profile_id: profile.id,
+        from_reach: 'important',
+        to_reach: 'all',
+        source_type: 'news',
+        source_id: 42,
+      });
+    });
+
+    it('logs a reader who never chose as coming from no setting', async () => {
+      setup(profile);
+
+      await postPreferences(code, { intent: 'setReach', reach: 'all' }, fromNews);
+
+      expect(mockLogInsert).toHaveBeenCalledWith(
+        'email_preference_changes',
+        expect.objectContaining({ from_reach: null, to_reach: 'all' }),
+      );
+    });
+
+    it('keeps an unsubscribed reader unsubscribed', async () => {
+      const { notifications_preferences } = setup(profile, { ...saved, is_unsubscribed: true });
+
+      await postPreferences(code, { intent: 'setReach', reach: 'important' }, fromNews);
+
+      expect(notifications_preferences.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({ content_reach: 'important', is_unsubscribed: true }),
+        { onConflict: 'user_id' },
+      );
+    });
+
+    it('switches to no news updates, keeping the other emails', async () => {
+      const { notifications_preferences } = setup(profile, saved);
+
+      const res = await postPreferences(code, { intent: 'setReach', reach: 'none' }, fromNews);
+
+      expect(res.status).toBe(200);
+      expect(notifications_preferences.upsert).toHaveBeenCalledWith(
+        { ...saved, content_reach: 'none', user_id: profile.id, tenant_id: 'test-tenant' },
+        { onConflict: 'user_id' },
+      );
+      expect(mockLogInsert).toHaveBeenCalledWith(
+        'email_preference_changes',
+        expect.objectContaining({ from_reach: 'important', to_reach: 'none' }),
+      );
+    });
+
+    it.each(['', 'everything', 'unsubscribed'])('refuses the reach "%s"', async (reach) => {
+      const { notifications_preferences } = setup(profile, saved);
+
+      const res = await postPreferences(code, { intent: 'setReach', reach }, fromNews);
+
+      expect(res.status).toBe(400);
+      expect(notifications_preferences.upsert).not.toHaveBeenCalled();
+      expect(mockLogInsert).not.toHaveBeenCalled();
+    });
+
+    it('saves nothing for a profile that no longer matches', async () => {
+      const { notifications_preferences } = setup(null);
+
+      const res = await postPreferences(code, { intent: 'setReach', reach: 'all' }, fromNews);
 
       expect(res.status).toBe(500);
       expect(notifications_preferences.upsert).not.toHaveBeenCalled();

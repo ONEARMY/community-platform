@@ -1,21 +1,35 @@
 import type { NotificationActionType, NotificationContentType, SubscribedUser } from 'oa-shared';
 import { DBNotification } from 'oa-shared';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sendBatchEmails } from 'src/.server/resend';
 import type { NotificationEmailContext } from 'src/.server/templates/notification-email-context';
 import { NotificationEmailContextServiceServer } from 'src/services/notificationEmailContextService.server';
-import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { tokens } from 'src/utils/tokens.server';
+
+import { NotificationEmailServiceServer } from '../../services/notificationEmailService.server';
 
 vi.hoisted(() => {
   process.env.TOKEN_SECRET = 'test-token-secret';
   process.env.TENANT_ID = 'test-tenant';
 });
 
-import { NotificationEmailServiceServer } from '../../services/notificationEmailService.server';
-
 vi.mock('src/.server/resend', () => ({ sendBatchEmails: vi.fn() }));
 vi.mock('src/logger', () => ({ logger: { error: vi.fn() } }));
+vi.mock('../../services/tenantSettingsService.server', () => ({
+  TenantSettingsService: class {
+    get = () =>
+      Promise.resolve({
+        siteUrl: 'https://community.example.org',
+        messageSignOff: 'One Army',
+        emailFrom: 'platform@example.org',
+      });
+  },
+}));
+vi.mock('../../services/notificationMapperService.server', () => ({
+  NotificationMapperServiceServer: class {
+    transformNotification = () => Promise.resolve({ email: { subject: 'Version 5 is out' } });
+  },
+}));
 
 const subscriber = (profile_id: number, extra: Partial<SubscribedUser> = {}): SubscribedUser => ({
   profile_id,
@@ -95,24 +109,20 @@ describe('subscribersToEmail', () => {
   });
 });
 
+const context: NotificationEmailContext = {
+  action: 'comment',
+  kind: 'library',
+  title: 'New shredder',
+  body: 'A comment',
+  actor: { id: 1, name: 'Commenter' },
+  author: { id: 2, name: 'Author' },
+  link: '/redirect?id=10&ct=comments',
+  subscription: { type: 'projects', id: 12 },
+};
+
 describe('notification email delivery', () => {
   it('sends recipient-specific subjects and scoped subscription codes in the same batch', async () => {
-    const context: NotificationEmailContext = {
-      action: 'comment',
-      kind: 'library',
-      title: 'New shredder',
-      body: 'A comment',
-      actor: { id: 1, name: 'Commenter' },
-      author: { id: 2, name: 'Author' },
-      link: '/redirect?id=10&ct=comments',
-      subscription: { type: 'projects', id: 12 },
-    };
     const contextSpy = vi.spyOn(NotificationEmailContextServiceServer.prototype, 'getContext').mockResolvedValue(context);
-    const settingsSpy = vi.spyOn(TenantSettingsService.prototype, 'get').mockResolvedValue({
-      siteUrl: 'https://community.example.org',
-      messageSignOff: 'Team',
-      emailFrom: 'hello@community.example.org',
-    } as never);
     try {
       await new NotificationEmailServiceServer({} as never).sendInstantNotificationEmails({
         emailSubscribers: [subscriber(2), subscriber(3)],
@@ -137,7 +147,79 @@ describe('notification email delivery', () => {
       }
     } finally {
       contextSpy.mockRestore();
-      settingsSpy.mockRestore();
     }
+  });
+});
+
+describe('sendInstantNotificationEmails', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const newsNotification = new DBNotification({
+    action_type: 'newNews',
+    content_type: 'news',
+    content_id: 42,
+    triggered_by_id: 1,
+  });
+
+  const sentEmails = () =>
+    (sendBatchEmails as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0].emails;
+
+  it("gives each news email the reader's own setting and the news id", async () => {
+    await new NotificationEmailServiceServer({} as any).sendInstantNotificationEmails({
+      emailSubscribers: [
+        subscriber(2, { content_reach: 'all' }),
+        subscriber(3, { content_reach: null }),
+        subscriber(4),
+      ],
+      dbNotification: newsNotification,
+      requestOrigin: 'https://community.example.org',
+      isNews: true,
+      excludeTriggerer: false,
+    });
+
+    const emails = sentEmails();
+    expect(emails.map((email: any) => email.template.props.contentReach)).toEqual([
+      'all',
+      null,
+      null,
+    ]);
+    expect(emails.every((email: any) => email.template.props.newsId === 42)).toBe(true);
+  });
+
+  it('adds the news to the one-click unsubscribe link', async () => {
+    await new NotificationEmailServiceServer({} as any).sendInstantNotificationEmails({
+      emailSubscribers: [subscriber(2)],
+      dbNotification: newsNotification,
+      requestOrigin: 'https://community.example.org',
+      isNews: true,
+      excludeTriggerer: false,
+    });
+
+    expect(sentEmails()[0].headers['List-Unsubscribe']).toMatch(
+      /^<https:\/\/community\.example\.org\/api\/notifications-preferences-via-email\/[^?]+\?source_type=news&source_id=42>$/,
+    );
+  });
+
+  it('keeps other notification emails as they were', async () => {
+    const contextSpy = vi
+      .spyOn(NotificationEmailContextServiceServer.prototype, 'getContext')
+      .mockResolvedValue(context);
+
+    await new NotificationEmailServiceServer({} as any).sendInstantNotificationEmails({
+      emailSubscribers: [subscriber(2, { content_reach: 'all' })],
+      dbNotification: new DBNotification({
+        action_type: 'newComment',
+        content_type: 'comments',
+        content_id: 7,
+        triggered_by_id: 1,
+      }),
+      requestOrigin: 'https://community.example.org',
+    });
+
+    contextSpy.mockRestore();
+
+    const [email] = sentEmails();
+    expect(email.template.props.newsId).toBeUndefined();
+    expect(email.headers['List-Unsubscribe']).not.toContain('source_type');
   });
 });

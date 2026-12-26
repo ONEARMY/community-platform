@@ -3,10 +3,15 @@ import {
   NotificationsPreferences,
   NotificationsPreferencesDefaults,
   toContentReach,
+  toEmailReach,
 } from 'oa-shared';
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import {
+  emailSourceFrom,
+  logEmailPreferenceChange,
+} from 'src/services/emailPreferenceChangesService.server';
 import { methodNotAllowedError, unauthorizedError, validationError } from 'src/utils/httpException';
 import { tokens } from 'src/utils/tokens.server';
 
@@ -80,30 +85,49 @@ export const action = async ({ params, request }: ActionFunctionArgs) => {
     await validateRequest(request, userId);
 
     const formData = await request.formData();
-    const content_reach = toContentReach(formData.get('contentReach'));
+    const source = emailSourceFrom(new URL(request.url));
+    const saved = await savedPreferences(client, userId);
+    const fromReach = saved.content_reach ?? null;
+
+    if (formData.get('intent') === 'setReach') {
+      const reach = toEmailReach(formData.get('reach'));
+
+      if (!reach) {
+        return Response.json(
+          { error: 'Choose how many news emails you want.' },
+          { headers, status: 400 },
+        );
+      }
+
+      await savePreferences(client, userId, { ...saved, content_reach: reach });
+
+      if (source) {
+        await logEmailPreferenceChange({ profileId: userId, fromReach, toReach: reach, source });
+      }
+
+      return Response.json({}, { headers, status: 200 });
+    }
+
     const preferences =
       formData.get('List-Unsubscribe') === 'One-Click'
-        ? { ...(await savedPreferences(client, userId)), is_unsubscribed: true }
+        ? { ...saved, is_unsubscribed: true }
         : {
             comments: formData.get('comments') === 'true',
-            content_reach,
+            content_reach: toContentReach(formData.get('contentReach')),
             replies: formData.get('replies') === 'true',
             research_updates: formData.get('researchUpdates') === 'true',
             is_unsubscribed: formData.get('isUnsubscribed') === 'true',
           };
 
-    const result = await client.from('notifications_preferences').upsert(
-      {
-        ...NotificationsPreferencesDefaults,
-        ...preferences,
-        user_id: userId,
-        tenant_id: process.env.TENANT_ID!,
-      },
-      { onConflict: 'user_id' },
-    );
+    await savePreferences(client, userId, preferences);
 
-    if (result.error) {
-      throw new Error(result.error.code + ': ' + result.error.message + result.error.details);
+    if (source && preferences.is_unsubscribed && !saved.is_unsubscribed) {
+      await logEmailPreferenceChange({
+        profileId: userId,
+        fromReach,
+        toReach: 'unsubscribed',
+        source,
+      });
     }
 
     return Response.json({}, { headers, status: 200 });
@@ -113,17 +137,36 @@ export const action = async ({ params, request }: ActionFunctionArgs) => {
   }
 };
 
-async function savedPreferences(
-  client: ReturnType<typeof createSupabaseServerClient>['client'],
-  userId: number,
-) {
+type Client = ReturnType<typeof createSupabaseServerClient>['client'];
+
+async function savedPreferences(client: Client, userId: number) {
   const { data } = await client
     .from('notifications_preferences')
-    .select('comments,content_reach,replies,research_updates')
+    .select('comments,content_reach,replies,research_updates,is_unsubscribed')
     .eq('user_id', userId)
     .maybeSingle();
 
-  return data ?? {};
+  return (data ?? {}) as Partial<NonNullable<typeof data>>;
+}
+
+async function savePreferences(
+  client: Client,
+  userId: number,
+  preferences: Partial<Omit<DBNotificationsPreferences, 'id' | 'user_id'>>,
+) {
+  const result = await client.from('notifications_preferences').upsert(
+    {
+      ...NotificationsPreferencesDefaults,
+      ...preferences,
+      user_id: userId,
+      tenant_id: process.env.TENANT_ID!,
+    },
+    { onConflict: 'user_id' },
+  );
+
+  if (result.error) {
+    throw new Error(result.error.code + ': ' + result.error.message + result.error.details);
+  }
 }
 
 async function validateRequest(request: Request, userId: number) {

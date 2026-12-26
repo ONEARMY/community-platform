@@ -18,6 +18,11 @@ describe('[News.Write]', () => {
     const updatedTitle = `Still an amazing thing ${initialRandomId}`;
     const updatedExpectedSlug = `news/still-an-amazing-thing-${initialRandomId}`;
     const updatedNewsBody = 'PLUS sparkles!';
+    const pollTitle = 'What do you prefer?';
+    const pollOption1 = 'This one!';
+    const pollOption2 = 'No, that one!';
+    const pollOption3 = 'Both are great.';
+    const updatedPollTitle = 'Which one is best?';
 
     cy.visit('/news');
     const user = getTenantUser(users.admin);
@@ -59,10 +64,28 @@ describe('[News.Write]', () => {
     cy.selectCard(category, '[data-cy=category-select]');
     cy.selectTag(tag1, '[data-cy="tag-select"]');
     cy.selectTag(tag2, '[data-cy="tag-select"]');
-    cy.selectByValue('important', '[data-cy=contentReach-select]');
+
+    cy.step('Can add a poll');
+    cy.get('[data-cy=add-news]').click();
+    cy.get('[data-cy=field-poll-title]').type(pollTitle).blur({ force: true });
+    cy.get('[data-cy=field-poll-option-0]').type(pollOption1).blur({ force: true });
+    cy.get('[data-cy=field-poll-option-1]').type(pollOption2).blur({ force: true });
+    cy.get('[data-cy=field-poll-option-2]').type(pollOption3).blur({ force: true });
+
+    cy.step('Can check who gets what');
+    cy.contains('button', 'Who gets what').click();
+    cy.get('[data-slot=dialog-content] table').should('be.visible');
+    cy.focused().should('contain', 'Close').type('{esc}');
+    cy.get('[data-slot=dialog-content]').should('not.exist');
+
+    cy.step('Cannot publish without choosing how big the update is');
+    cy.get('[data-cy=existingHeroImage]').should('exist');
+    cy.get('[data-cy=submit]').click();
+    cy.get('[data-cy=errors-container]').should('contain', 'Choose how big this update is.');
+    cy.contains('button', 'Big update').click();
+    cy.get('[data-cy=news-reach-count]').contains(/This email goes to [\d,]+ (person|people)\./);
 
     cy.get('[data-cy=errors-container]').should('not.exist');
-    cy.get('[data-cy=existingHeroImage]').should('exist');
     cy.get('[data-cy=submit]').click();
     cy.expectToast('News published');
     cy.openToastLink('View news');
@@ -81,6 +104,15 @@ describe('[News.Write]', () => {
     cy.contains(tag1);
     cy.contains(tag2);
     // contains images
+
+    cy.step('Can vote on the poll');
+    cy.contains(pollTitle);
+    cy.contains(pollOption2);
+    cy.contains(pollOption3);
+    cy.get('[data-cy=poll-option-0]').should('contain', pollOption1).click();
+    cy.get('[data-cy=submit-vote]').click();
+    cy.contains('100%');
+    cy.contains('1 vote');
 
     cy.step('All ready for a discussion');
     cy.get('[data-cy=DiscussionTitle]').contains('Start the discussion');
@@ -113,8 +145,12 @@ describe('[News.Write]', () => {
     cy.get('[data-cy=heroImage-upload]').find(':file').selectFile('src/fixtures/images/howto-step-pic2.jpg', { force: true });
     cy.get('[data-cy=delete-image]').should('exist');
 
-    // Email reach field disabled
-    // cy.get('[data-cy=contentReach-select]').find('[class=data-cy--is-disabled]')
+    cy.step('Change the poll');
+    cy.get('[data-cy=field-poll-title]').clear().type(updatedPollTitle).blur({ force: true });
+
+    cy.step('Cannot change who gets it after publishing');
+    cy.contains('button', 'Members only').should('be.disabled');
+    cy.contains('button', 'Big update').should('be.disabled').and('have.attr', 'aria-pressed', 'true');
 
     cy.step('Updated news details shown');
     cy.get('[data-cy=existingHeroImage]').should('exist');
@@ -130,6 +166,10 @@ describe('[News.Write]', () => {
     cy.contains(initialNewsBodyTwo);
     cy.contains(initialNewsBodyThree);
     cy.get('[data-cy=follow-button]').first().should('contain', 'Following comments');
+
+    cy.step('Changing the poll keeps its votes');
+    cy.contains(updatedPollTitle);
+    cy.contains('1 vote');
 
     cy.step('Can access the news with the previous slug');
     cy.visit(initialExpectedSlug);
@@ -161,8 +201,10 @@ describe('[News.Write]', () => {
     cy.get('[data-cy=field-title]').clear().type(title).blur({ force: true });
     cy.get('[data-cy=heroImage-upload]').find(':file').selectFile('src/fixtures/images/howto-step-pic1.jpg', { force: true });
     cy.addToRichTextField(content);
-    cy.selectTag('PRO', '[data-cy=profileBadges-select]');
-    cy.selectByValue('important', '[data-cy=contentReach-select]');
+    cy.contains('button', 'Members only').click();
+    cy.contains('label', 'Supporter').click();
+    cy.contains('label', 'PRO').find('[role=checkbox]').should('have.attr', 'aria-checked', 'true');
+    cy.contains('button', 'Big update').click();
 
     cy.get('[data-cy=errors-container]').should('not.exist');
     cy.get('[data-cy=existingHeroImage]').should('exist');
@@ -263,6 +305,7 @@ describe('[Delete a news item]', () => {
     cy.get('[data-cy=field-title]').clear().type(title).blur({ force: true });
     cy.get('[data-cy=heroImage-upload]').find(':file').selectFile('src/fixtures/images/howto-step-pic1.jpg', { force: true });
     cy.addToRichTextField('This news will be deleted.');
+    cy.contains('button', 'No email').click();
     cy.get('[data-cy=existingHeroImage]').should('exist');
     cy.get('[data-cy=submit]').click();
     cy.expectToast('News published');

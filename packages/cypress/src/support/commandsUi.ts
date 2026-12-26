@@ -70,7 +70,6 @@ declare global {
       visitToastLink(label: string): Chainable<void>;
       selectTag(tagName: string, selector?: string): Chainable<void>;
       selectCard(label: string, selector?: string): Chainable<void>;
-      selectByValue(value: string, selector: string): Chainable<void>;
       sendMessage(message: string): Chainable<void>;
       visitWithUsefulVote(path: string): Chainable<void>;
       clickUseful(): Chainable<void>;
@@ -318,12 +317,6 @@ Cypress.Commands.add('selectTag', (tagName: string, selector = '[data-cy=tag-sel
 Cypress.Commands.add('selectCard', (label: string, selector = '[data-cy=category-select]') => {
   cy.log('Select card', label);
   cy.get(selector).contains('h3', label).click();
-});
-
-Cypress.Commands.add('selectByValue', (value: string, selector: string) => {
-  cy.log('Select by value', value);
-  cy.get(`${selector} input`).click({ force: true });
-  cy.get(`${selector} .data-cy__menu-list [data-value="${value}"]`).click();
 });
 
 Cypress.Commands.add('addComment', (newComment: string) => {

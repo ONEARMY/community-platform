@@ -179,4 +179,47 @@ describe('notificationsPreferencesViaEmailService', () => {
 
     expect((fetch as any).mock.calls[0][1].body.get('contentReach')).toBe('none');
   });
+
+  it('sends the news an unsubscribe came from', async () => {
+    global.fetch = vi.fn().mockResolvedValue(createFetchResponse({ success: true }));
+
+    await notificationsPreferencesViaEmailService.unsubscribe(
+      'user123',
+      'source_type=news&source_id=42',
+    );
+
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/notifications-preferences-via-email/user123?source_type=news&source_id=42',
+      expect.anything(),
+    );
+  });
+
+  describe('setReach', () => {
+    it('sends only the reach, with the news it came from', async () => {
+      global.fetch = vi.fn().mockResolvedValue(createFetchResponse({}));
+
+      await notificationsPreferencesViaEmailService.setReach(
+        'user123',
+        'all',
+        'source_type=news&source_id=42',
+      );
+
+      const [url, options] = (fetch as any).mock.calls[0];
+      expect(url).toBe(
+        '/api/notifications-preferences-via-email/user123?source_type=news&source_id=42',
+      );
+      expect([...options.body.entries()]).toEqual([
+        ['intent', 'setReach'],
+        ['reach', 'all'],
+      ]);
+    });
+
+    it('throws when the change is not saved', async () => {
+      global.fetch = vi.fn().mockResolvedValue(createFetchResponse({}, false, 400));
+
+      await expect(
+        notificationsPreferencesViaEmailService.setReach('user123', 'all'),
+      ).rejects.toThrow("We couldn't save your choice. Try again.");
+    });
+  });
 });

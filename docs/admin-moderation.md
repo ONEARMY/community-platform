@@ -142,7 +142,7 @@ To add a guide, add it to `guides.ts` and write its content in `Guides/content`.
 
 ## Adding an admin screen
 
-1. Add a route `src/routes/_.admin.<name>.tsx`. It sits under `_.admin.tsx`, so it's already admin-only.
+1. Add a route `src/routes/_.admin.<name>.tsx`. It sits under `_.admin.tsx`, so it's already admin-only. In the loader, check every Supabase result for an `error`, including each result from `Promise.all`. Throw the error before using the data. Export `AdminLoadError` as the route `ErrorBoundary`. Only show an empty state when the request succeeds.
 2. Put the page in `src/pages/Admin/<Name>/` and use `Pagination` from `@/components/ui/pagination` for long tables.
 3. Add it to the section it belongs to in `src/pages/Admin/adminSections.ts`. The header menu, the sidebar and the breadcrumb all come from that list. Add it to the matching table above too. If nothing can be changed on the screen, set `isViewOnly`.
 4. Start the page with `AdminPageHeader`, and give it a one-line description. If something isn't possible or finished yet, say so in its `note`.

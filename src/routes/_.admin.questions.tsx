@@ -5,10 +5,12 @@ import { useLoaderData } from 'react-router';
 import { QuestionsPage } from 'src/pages/Admin/Questions/QuestionsPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 
+export { AdminLoadError as ErrorBoundary } from 'src/pages/Admin/AdminLoadError';
+
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client } = createSupabaseServerClient(request);
 
-  const { data } = await client
+  const { data, error } = await client
     .from('questions')
     .select(
       `title,
@@ -25,6 +27,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
       profiles(display_name,username)`,
     )
     .order('published_at', { ascending: false });
+
+  if (error) {
+    throw error;
+  }
 
   const questions = (data || []).map((question) =>
     AdminQuestion.fromDB(question as unknown as DBAdminQuestion),

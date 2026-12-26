@@ -1,6 +1,7 @@
 import type { Moderation } from 'oa-shared';
 
 export const adminLabels = {
+  loadError: 'We could not load this page. Refresh the page to try again.',
   guides: 'Guides for Admins',
   viewOnly: 'View only',
   moderationMeanings: {

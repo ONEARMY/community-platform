@@ -149,12 +149,7 @@ One issue per PR. Don't mix in refactors, reformatting, renames or dependency bu
 
 ### Screenshots are required for UI changes
 
-If your PR touches anything under `src/pages`, `src/components`, `packages/components`, `packages/themes`, or any `.css` file, run the app and look at your change before you submit it. Then attach to the PR description:
-
-- a **before** and **after** screenshot
-- the same view at **mobile width** (375px)
-
-A UI change with no screenshot gets closed.
+If your PR changes what people see, attach one screenshot of the result. [AGENTS.md](./AGENTS.md#ui-changes-show-what-changed) says when to add a before, mobile or Storybook one.
 
 ### Write a short description
 

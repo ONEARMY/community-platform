@@ -1,4 +1,5 @@
 import { type INavMenuEntry, isUnderPath, type NavIcon } from 'src/pages/PageList';
+import DownloadIcon from '@/components/ui/icons/download.svg?react';
 import NavAcademy from '@/components/ui/icons/nav-academy.svg?react';
 import NavActivity from '@/components/ui/icons/nav-activity.svg?react';
 import NavAmbassadors from '@/components/ui/icons/nav-ambassadors.svg?react';
@@ -82,6 +83,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
         icon: NavOrganisations,
         hasReviewCount: true,
       },
+      { label: 'Export', href: '/admin/users/export', icon: DownloadIcon },
       { label: 'Profile types', href: '/admin/profile-types', icon: NavProfileTypes },
       { label: 'Badges', href: '/admin/badges', icon: NavBadges },
       { label: 'Impact', href: '/admin/settings/impact', icon: NavImpact },

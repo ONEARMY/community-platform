@@ -12,7 +12,7 @@ import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.se
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { UserExportServiceServer } from 'src/services/userExportService.server';
 
-export const handle = { breadcrumb: 'Export', breadcrumbParent: 'Users' };
+export { AdminLoadError as ErrorBoundary } from 'src/pages/Admin/AdminLoadError';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client } = createSupabaseServerClient(request);

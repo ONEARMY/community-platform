@@ -56,6 +56,7 @@ function AdminAmbassadorsPage({
           'Supporters',
           'Ambassadors',
           'Organisations',
+          'Export',
           'Profile types',
           'Badges',
           'Impact',

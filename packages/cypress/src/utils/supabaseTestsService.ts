@@ -540,18 +540,7 @@ export class SupabaseTestsService {
   }
 
   async seedMembership(profileBadges, profiles: DBProfile[]) {
-    const tierBadge = profileBadges[0];
-
-    await this.seedDatabase({
-      stripe_tier_config: [
-        {
-          badge_id: tierBadge.id,
-          description: 'Supports the community every month.',
-          color: '#fee77b',
-          tenant_id: this.tenantId,
-        },
-      ],
-    });
+    const tierBadge = profileBadges.find((badge) => badge.name === 'pro');
 
     await this.seedDatabase({
       stripe_subscriptions: MOCK_DATA.subscriptions.map((subscription, index) => {

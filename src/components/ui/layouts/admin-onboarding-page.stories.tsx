@@ -41,6 +41,7 @@ function AdminOnboardingPage({ members, finished, closed, steps }: AdminOnboardi
           'Supporters',
           'Ambassadors',
           'Organisations',
+          'Export',
           'Profile types',
           'Badges',
           'Impact',

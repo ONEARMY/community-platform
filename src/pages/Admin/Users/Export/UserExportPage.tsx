@@ -28,6 +28,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { AdminPageHeader } from '../../AdminPageHeader';
 import type { ExportFieldOption } from './exportFields';
 import { EXPORT_FIELD_GROUPS, getPresetKeys, STANDARD_EXPORT } from './exportFields';
 import type { ActiveMode } from './exportQuery';
@@ -370,12 +371,10 @@ export function UserExportPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-lg font-semibold">Export</h1>
-        <p className="text-sm text-muted-foreground">
-          Choose who and what to include, then download a CSV file. Every export is logged.
-        </p>
-      </div>
+      <AdminPageHeader
+        title="Export"
+        description="Choose who and what to include, then download a CSV file. Every export is logged."
+      />
 
       <Card>
         <CardHeader>

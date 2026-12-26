@@ -12,7 +12,7 @@ export const workspaces = accounts.filter(({ profileType }) => profileType === '
 export const joinedBefore2022 = accounts.filter(
   ({ createdAt }) => createdAt && new Date(createdAt) < new Date('2022-01-01'),
 );
-export const badgeHolders = [member];
+export const badgeHolders = [member, MOCK_DATA.users.linked_supporter];
 export const notContactable = accounts.filter(({ isContactable }) => isContactable === false);
 export const workspace = MOCK_DATA.users.settings_workplace_new;
 const firstImpactYear = Math.min(...Object.keys(workspace.impact ?? {}).map(Number));

@@ -57,7 +57,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A short list of options to tick, under a small heading. The options wrap onto more lines when space runs out. Use it to filter by a few known values. For one yes or no choice, use a single Checkbox or a Switch. For a long list, use a Select. Mirrors `OptionList`, the Profile type and Badge held filters on Users › Export (`/admin/users/export`).',
+          'A short list of options to tick, under a small heading. The options wrap onto more lines when space runs out. Use it to filter by a few known values. For one yes or no choice, use a single Checkbox or a Switch. For a long list, use a Select. Mirrors `OptionList`, the Profile type and Badge held filters on Audience › Export (`/admin/users/export`).',
       },
     },
   },

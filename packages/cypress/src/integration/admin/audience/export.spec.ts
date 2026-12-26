@@ -1,4 +1,4 @@
-import { MOCK_DATA } from '../../data';
+import { MOCK_DATA } from '../../../data';
 import {
   admin,
   badgeHolders,
@@ -17,9 +17,9 @@ import {
   workspaceFirstPlastic,
   workspaceImpactField,
   workspaces,
-} from '../../utils/userExport';
+} from '../../../utils/userExport';
 
-describe('[Admin - User export]', () => {
+describe('[Admin - Audience - Export]', () => {
   beforeEach(() => {
     cy.signIn(admin.email, admin.password);
     cy.visit('/admin/users/export');

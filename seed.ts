@@ -776,7 +776,12 @@ const main = async () => {
       tenant_id,
     ),
   );
-  await seed.notifications_preferences(seedNotificationPreferences(profiles, tenant_id));
+  await seed.notifications_preferences(
+    seedNotificationPreferences(
+      profiles.filter(({ username }) => !(username! in EMAIL_CHOICES)),
+      tenant_id,
+    ),
+  );
 
   await seed.map_pins(seedMapPins(profiles));
   const { tags } = await seed.tags(seedTags());

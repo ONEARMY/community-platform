@@ -1,6 +1,6 @@
 # User export
 
-**Users › Export** (`/admin/users/export`) lets admins download a CSV of the people on their community. It replaces the Retool workflow.
+**Audience › Export** (`/admin/users/export`) lets admins download a CSV of the people on their community. It replaces the Retool workflow.
 
 ## How it works
 
@@ -20,7 +20,7 @@ Filters and fields live in the URL, so a bookmark or link reopens the same expor
 | Joined | Signed up between two dates, both included. Shows 2010 until today unless you change it. |
 | Contactable | Email verified, not unsubscribed (no `notifications_preferences` row counts as subscribed), and `profiles.is_contactable` is true. |
 
-There's no audience segment filter yet, because `get_audience_segments()` is still a stub.
+There's no audience segment filter yet.
 
 ### Standard export
 

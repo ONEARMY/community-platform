@@ -7,8 +7,8 @@ const ROUTES_WITHOUT_A_PAGE = ['/admin/_index', '/admin/guides/_index', '/admin/
 
 const routePaths = Object.keys(import.meta.glob('/src/routes/_.admin.*.tsx'))
   .map((file) => file.replace('/src/routes/_.', '/').replace('.tsx', '').replaceAll('.', '/'))
-  .map((path) => path.replace('/admin/settings/_index', '/admin/settings'))
-  .filter((path) => !ROUTES_WITHOUT_A_PAGE.includes(path));
+  .filter((path) => !ROUTES_WITHOUT_A_PAGE.includes(path))
+  .map((path) => path.replace('/_index', ''));
 
 const pageHrefs = ADMIN_SECTIONS.flatMap(({ pages }) => pages.map(({ href }) => href));
 

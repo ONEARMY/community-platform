@@ -84,7 +84,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'One step of a page that has several, in a card. The heading and a short summary sit top left, with buttons that act on the whole section top right. A line separates the header from the body. A less used action can sit under the other buttons. Mirrors the three numbered steps on Users › Export (`/admin/users/export`).',
+          'One step of a page that has several, in a card. The heading and a short summary sit top left, with buttons that act on the whole section top right. A line separates the header from the body. A less used action can sit under the other buttons. Mirrors the three numbered steps on Audience › Export (`/admin/users/export`).',
       },
     },
   },

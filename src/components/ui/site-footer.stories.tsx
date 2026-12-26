@@ -4,6 +4,14 @@ import { SiteFooter } from './site-footer';
 const meta: Meta<typeof SiteFooter> = {
   title: 'Platform/SiteFooter',
   component: SiteFooter,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'The footer at the bottom of most pages. Credits One Army and links to the Terms of Service and Privacy Policy.',
+      },
+    },
+  },
 };
 export default meta;
 

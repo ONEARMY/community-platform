@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import oneArmyLogo from '@/assets/icons/icon-star-active.svg';
 import { cn } from '@/lib/utils';
 
@@ -13,7 +14,7 @@ function SiteFooter({ className, siteName, ...props }: SiteFooterProps) {
         'relative mt-9 flex flex-col items-center bg-footer px-5 py-9 text-center text-white',
         // right padding keeps the text clear of the fixed StickyButton
         'min-[52rem]:items-start min-[52rem]:py-7 min-[52rem]:pr-62 min-[52rem]:pl-13 min-[52rem]:text-left',
-        'min-[70rem]:flex-row min-[70rem]:items-center min-[70rem]:py-9 min-[70rem]:pl-5',
+        'min-[70rem]:flex-row min-[70rem]:flex-wrap min-[70rem]:items-center min-[70rem]:gap-y-2 min-[70rem]:py-9 min-[70rem]:pl-5',
         className,
       )}
       {...props}
@@ -29,6 +30,13 @@ function SiteFooter({ className, siteName, ...props }: SiteFooterProps) {
       <p className="mt-2 min-[52rem]:mt-0">
         Help us build the <FooterLink href="https://platform.onearmy.earth/">software</FooterLink>.
       </p>
+      <nav
+        aria-label="Legal"
+        className="mt-2 flex flex-wrap justify-center gap-x-6 min-[52rem]:justify-start min-[70rem]:mt-0 min-[70rem]:ml-6"
+      >
+        <LegalLink to="/terms">Terms of Service</LegalLink>
+        <LegalLink to="/privacy">Privacy Policy</LegalLink>
+      </nav>
     </footer>
   );
 }
@@ -39,6 +47,15 @@ function FooterLink({ className, ...props }: React.ComponentProps<'a'>) {
       target="_blank"
       rel="noopener noreferrer"
       className={cn('whitespace-nowrap text-white underline', className)}
+      {...props}
+    />
+  );
+}
+
+function LegalLink(props: Pick<React.ComponentProps<typeof Link>, 'to' | 'children'>) {
+  return (
+    <Link
+      className="inline-flex min-h-9 items-center whitespace-nowrap text-white underline min-[52rem]:min-h-0"
       {...props}
     />
   );

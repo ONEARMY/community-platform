@@ -25,5 +25,6 @@ describe('[Admin - Guides]', () => {
     openGuide('Audience segments');
     openGuide('Badges');
     openGuide('Emails we send');
+    openGuide('Our design guide');
   });
 });

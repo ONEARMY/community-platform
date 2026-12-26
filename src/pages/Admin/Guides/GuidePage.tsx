@@ -5,6 +5,7 @@ import { Badges } from './content/Badges';
 import { EmailsWeSend } from './content/EmailsWeSend';
 import { HandleWithCare } from './content/HandleWithCare';
 import { NotInTheAppYet } from './content/NotInTheAppYet';
+import { OurDesignGuide } from './content/OurDesignGuide';
 import { ReviewingOrganisations } from './content/ReviewingOrganisations';
 import { WhoCanDoWhat } from './content/WhoCanDoWhat';
 import type { AdminGuide, AdminGuideSlug } from './guides';
@@ -17,6 +18,7 @@ const GUIDE_CONTENT: Record<AdminGuideSlug, ComponentType> = {
   'audience-segments': AudienceSegments,
   badges: Badges,
   'emails-we-send': EmailsWeSend,
+  'our-design-guide': OurDesignGuide,
 };
 
 interface IProps {

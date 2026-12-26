@@ -2006,7 +2006,7 @@ export type Database = {
         Returns: string[];
       };
       get_admin_comments: {
-        Args: { p_limit: number; p_offset: number };
+        Args: { p_limit: number; p_offset: number; p_states: string[] };
         Returns: {
           comment: string;
           created_at: string;

@@ -22,7 +22,7 @@ const renderHeader = () => {
   const router = createMemoryRouter([
     {
       path: '/',
-      element: <NewsListHeader draftCount={0} handleShowDrafts={vi.fn()} showDrafts={false} />,
+      element: <NewsListHeader draftCount={0} handleShowDrafts={vi.fn()} showDrafts={false} filter={vi.fn()} />,
     },
   ]);
   return render(

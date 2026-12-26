@@ -22,6 +22,7 @@ export const NewsListing = () => {
     getDrafts: newsContentService.getDrafts,
   });
   const [total, setTotal] = useState<number>(0);
+  const [newsFilter, setNewsFilter] = useState<string>('');
 
   const [searchParams, setSearchParams] = useSearchParams();
   const getPageHref = usePageHref();
@@ -66,17 +67,44 @@ export const NewsListing = () => {
 
   const newsList = showDrafts ? drafts : news;
 
+  const filteredNewsList: News[] =
+    newsFilter === 'Members'
+      ? newsList.filter((item: News) => item.profileBadges!.length > 0)
+      : newsFilter === 'Public'
+        ? newsList.filter((item: News) => item.profileBadges!.length === 0)
+        : [];
+
   return (
     <Flex sx={{ flexDirection: 'column', alignItems: 'center', padding: [2, 0, 0] }}>
       <NewsListHeader
         draftCount={draftCount}
         handleShowDrafts={handleShowDrafts}
         showDrafts={showDrafts}
+        filter={setNewsFilter}
       />
 
       <div className="flex w-full flex-col items-center xl:flex-row xl:items-start">
         <div className="hidden xl:block xl:flex-1" />
 
+        {newsList && newsList.length > 0 && (
+          <Flex
+            as="ul"
+            sx={{
+              listStyle: 'none',
+              padding: 0,
+              margin: 0,
+              flexDirection: 'column',
+              gap: [2, 4],
+            }}
+            variant="responsive"
+          >
+            {filteredNewsList.length > 0
+              ? filteredNewsList.map((news, index) => (
+                  <NewsListItem key={index} news={news} query={q} />
+                ))
+              : newsList.map((news, index) => <NewsListItem key={index} news={news} query={q} />)}
+          </Flex>
+        )}
         <Flex
           sx={{
             flexDirection: 'column',

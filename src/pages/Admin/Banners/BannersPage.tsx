@@ -4,7 +4,9 @@ import { type FormEvent, useEffect, useState } from 'react';
 import { useRevalidator } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
 import { bannerService } from 'src/pages/common/banner.service';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import Information from '@/components/ui/icons/information.svg?react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -74,6 +76,16 @@ export function BannersPage({ banner }: IProps) {
           </Button>
         )}
       </AdminPageHeader>
+
+      {isEditing && (
+        <Alert variant="muted" role="note" className="w-fit">
+          <Information />
+          <AlertDescription size="sm">
+            People who closed this banner won't see your changes. For a new announcement, delete
+            this banner and create a new one.
+          </AlertDescription>
+        </Alert>
+      )}
 
       <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-4">
         <div className="flex flex-col gap-2">

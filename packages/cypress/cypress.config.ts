@@ -1,16 +1,15 @@
 // cypress.config.ts
-import fs from 'node:fs';
-
 import { defineConfig } from 'cypress';
 import jwt from 'jsonwebtoken';
 
+import { sendStripeEvent, type StripeEvent } from './src/utils/stripeEvents';
 import { SupabaseTestsService } from './src/utils/supabaseTestsService';
 
 export default defineConfig({
   defaultCommandTimeout: 15000,
   watchForFileChanges: true,
   chromeWebSecurity: false,
-  video: true,
+  video: false,
   reporter: 'junit',
   reporterOptions: {
     mochaFile: 'coverage/out-[hash].xml',
@@ -18,7 +17,6 @@ export default defineConfig({
   downloadsFolder: 'src/downloads',
   fixturesFolder: 'src/fixtures',
   screenshotsFolder: 'src/screenshots',
-  videosFolder: 'src/videos',
   projectId: '4s5zgo',
   viewportWidth: 1000,
   viewportHeight: 1000,
@@ -31,15 +29,6 @@ export default defineConfig({
       const supabaseUrl = config.env.SUPABASE_API_URL;
       const supabaseKey = config.env.SUPABASE_SERVICE_ROLE_KEY;
       const tenantId = config.env.TENANT_ID;
-
-      on('after:spec', (_spec, results) => {
-        const failed = results?.tests?.some((test) =>
-          test.attempts.some((attempt) => attempt.state === 'failed'),
-        );
-        if (results?.video && !failed) {
-          fs.rmSync(results.video, { force: true });
-        }
-      });
 
       on('task', {
         log(message) {
@@ -76,6 +65,18 @@ export default defineConfig({
         async 'countListedItems'(table: 'projects' | 'questions' | 'research') {
           const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
           return await supabaseService.countListedItems(table);
+        },
+
+        async 'sentEmails'(address: string) {
+          const response = await fetch(
+            `${config.env.RESEND_BASE_URL}/sent?to=${encodeURIComponent(address)}`,
+          );
+          return await response.json();
+        },
+
+        async 'sendStripeEvent'(event: StripeEvent) {
+          await sendStripeEvent(event, config.baseUrl, config.env.STRIPE_WEBHOOK_SECRET);
+          return null;
         },
 
         async 'seed database'() {
@@ -151,6 +152,7 @@ export default defineConfig({
               'new_member_checklist',
               'share_events',
               'academy_content',
+              'banners',
               'profiles',
             ],
             tenantId,

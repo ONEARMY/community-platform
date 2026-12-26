@@ -29,5 +29,12 @@ describe('[Map - Embed]', () => {
     cy.expectMapPin(MOCK_DATA.users.settings_machine_new.username);
     cy.expectNoMapPin(MOCK_DATA.users.subscriber.username);
     cy.expectNoMapPin(MOCK_DATA.users.howto_creator.username);
+
+    cy.step('Turning on clusters in the link groups the Mexico City pins');
+    cy.visit('/map-embed?clusters=true');
+    cy.expectMapCluster(3);
+    cy.expectNoMapPin(MOCK_DATA.users.settings_member_new.username);
+    cy.expectNoMapPin(MOCK_DATA.users.settings_workplace_empty.username);
+    cy.expectNoMapPin(MOCK_DATA.users.settings_workplace_new.username);
   });
 });

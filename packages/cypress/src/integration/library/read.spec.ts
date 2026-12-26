@@ -48,6 +48,19 @@ describe('[Library]', () => {
       cy.get('[data-cy=CategoryHorizonalList-Item-active]');
       cy.get('[data-cy=category]').contains('Machines');
       cy.get('[data-cy=category]').contains('Moulds').should('not.exist');
+
+      cy.step('On a phone, sorting is in a dialog');
+      cy.viewport(375, 812);
+      cy.visit('/library');
+      cy.location('search').should('include', 'sort=MostUsefulLastWeek');
+      cy.sortListOnPhone('Most Comments');
+      cy.location('search').should('include', 'sort=MostComments');
+      cy.get('[data-cy=card]').first().should('contain', project.title);
+
+      cy.step('On a phone, search opens from an icon');
+      cy.searchListOnPhone('brick');
+      cy.contains('1 item for "brick"');
+      cy.get('[data-cy=card]').should('have.length', 1).and('contain', project.title);
     });
 
     it('[Pagination resets after search]', () => {

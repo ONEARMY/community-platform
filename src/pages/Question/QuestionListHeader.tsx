@@ -239,6 +239,7 @@ export const QuestionListHeader = (props: IProps) => {
     <Flex sx={{ display: ['flex', 'flex', 'none'], gap: '5px' }}>
       <Flex sx={{ position: 'relative' }}>
         <ButtonIcon
+          data-cy="mobile-sort"
           onClick={handleOpenSortModal}
           icon="sliders"
           sx={{
@@ -272,6 +273,7 @@ export const QuestionListHeader = (props: IProps) => {
         )}
       </Flex>
       <ButtonIcon
+        data-cy="mobile-search"
         onClick={handleToggleSearchOpen}
         icon="search"
         sx={{

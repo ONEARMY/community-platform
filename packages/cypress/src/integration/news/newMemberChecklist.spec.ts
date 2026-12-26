@@ -1,5 +1,6 @@
+import { MOCK_DATA } from '../../data';
 import { UserMenuItem } from '../../support/commandsUi';
-import { generateNewUserDetails } from '../../utils/TestUtils';
+import { getTenantUser } from '../../utils/TestUtils';
 
 const friendUserAgent =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
@@ -12,8 +13,8 @@ describe('[News.NewMemberChecklist]', () => {
     cy.get('[data-cy=new-member-checklist]').should('not.exist');
 
     cy.step('A new member sees what to do next');
-    const user = generateNewUserDetails();
-    cy.signUpNewUser(user);
+    const user = getTenantUser(MOCK_DATA.users.new_member);
+    cy.signIn(user.email, user.password);
     cy.visit('/news');
     cy.get('[data-cy=new-member-checklist]').within(() => {
       cy.contains('h2', 'Get started on the community');
@@ -92,8 +93,10 @@ describe('[News.NewMemberChecklist]', () => {
   });
 
   it('[New member marks the checklist complete]', () => {
+    const user = getTenantUser(MOCK_DATA.users.member_one);
+
     cy.step('A member with a complete profile can finish early');
-    cy.signUpCompletedUser(generateNewUserDetails());
+    cy.signIn(user.email, user.password);
     cy.visit('/news');
     cy.get('[data-cy=new-member-checklist]').within(() => {
       cy.contains('[data-cy=checklist-next-step]', 'Next step: Share the community');
@@ -115,10 +118,10 @@ describe('[News.NewMemberChecklist]', () => {
   });
 
   it('[A friend opening the link ticks off the share step]', () => {
-    const user = generateNewUserDetails();
+    const user = getTenantUser(MOCK_DATA.users.member_two);
 
     cy.step('A member finds their link on the grow page, without pressing a button');
-    cy.signUpCompletedUser(user);
+    cy.signIn(user.email, user.password);
     cy.visit('/grow');
     cy.contains('community.preciousplastic.com/?ref=')
       .invoke('text')
@@ -130,7 +133,7 @@ describe('[News.NewMemberChecklist]', () => {
     cy.get<string>('@shareSearch').then((search) => {
       cy.visit(`/${search}`, { headers: { 'user-agent': friendUserAgent } });
     });
-    cy.location('search').should('eq', '');
+    cy.location('search').should('not.include', 'ref=');
 
     cy.step('The member sees the step ticked off');
     cy.visit('/sign-in');

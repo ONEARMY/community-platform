@@ -21,6 +21,7 @@ const settings_member_new = getTenantUser(MOCK_DATA.users.settings_member_new);
 const linkedSupporter = getTenantUser(MOCK_DATA.users.linked_supporter);
 const newMember = getTenantUser(MOCK_DATA.users.new_member);
 const member = getTenantUser(MOCK_DATA.users.member_one);
+const betaTester = getTenantUser(MOCK_DATA.users['beta-tester']);
 
 describe('[Settings]', () => {
   beforeEach(() => {
@@ -295,6 +296,34 @@ describe('[Precious Plastic]', () => {
     cy.saveSettingsForm();
     cy.visit(`u/${user.username}`);
     cy.get('[data-cy=tag-openToVisitors]').should('not.exist');
+  });
+});
+
+describe('[Ambassador]', () => {
+  it('[Beta testers have their own link to share]', () => {
+    cy.step('A beta tester sees their link');
+    cy.signIn(betaTester.email, betaTester.password);
+    cy.visit('/settings/ambassador');
+    cy.get('[data-cy=AmbassadorLink]')
+      .invoke('text')
+      .should('match', /\/support\?ref=[A-Z]+-[A-Z2-9]{4}$/)
+      .as('link', { type: 'static' });
+    cy.logout();
+
+    cy.step('A member without the role is sent to their profile settings');
+    cy.signIn(member.email, member.password);
+    cy.visit('/settings/ambassador');
+    cy.location('pathname').should('eq', '/settings/profile');
+    cy.get('[data-cy=tab-Profile]').should('be.visible');
+    cy.get('[data-cy=tab-Ambassador]').should('not.exist');
+    cy.logout();
+
+    cy.step('The beta tester has the same link next time');
+    cy.signIn(betaTester.email, betaTester.password);
+    cy.visit('/settings/ambassador');
+    cy.get<string>('@link').then((link) => {
+      cy.get('[data-cy=AmbassadorLink]').should('have.text', link);
+    });
   });
 });
 

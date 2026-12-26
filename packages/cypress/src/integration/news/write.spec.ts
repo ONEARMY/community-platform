@@ -11,7 +11,7 @@ describe('[News.Write]', () => {
     const initialExpectedSlug = `/news/${initialRandomId}-amazing-new-thing`;
     const initialNewsBodyOne = 'Yo.';
     const initialNewsBodyTwo = 'HiHi!';
-    const initialNewsBodyThree = 'We did good.';
+    const initialNewsBodyThree = `We did good. ${initialRandomId}`;
     const category = 'Moulds';
     const tag1 = 'product';
     const tag2 = 'workshop';
@@ -24,8 +24,31 @@ describe('[News.Write]', () => {
     const pollOption3 = 'Both are great.';
     const updatedPollTitle = 'Which one is best?';
 
-    cy.visit('/news');
     const user = getTenantUser(users.admin);
+    const keenReader = getTenantUser(users.linked_supporter);
+    const quietReader = getTenantUser(users.subscriber);
+
+    cy.step('A reader asks for every news email');
+    cy.signIn(keenReader.email, keenReader.password);
+    cy.visit('/settings/notifications');
+    cy.expectNewsFrequency('Big updates');
+    cy.chooseNewsFrequency('All updates');
+    cy.expectNewsFrequency('All updates');
+    cy.get('[data-cy=save-notifications-preferences]').click();
+    cy.expectToast("Preferences saved. We'll email you based on these.");
+
+    cy.step('Another reader turns news emails off');
+    cy.logout();
+    cy.signIn(quietReader.email, quietReader.password);
+    cy.visit('/settings/notifications');
+    cy.expectNotificationOn('News updates');
+    cy.toggleNotification('News updates');
+    cy.expectNotificationOff('News updates');
+    cy.get('[data-cy=save-notifications-preferences]').click();
+    cy.expectToast("Preferences saved. We'll email you based on these.");
+    cy.logout();
+
+    cy.visit('/news');
     cy.signIn(user.email, user.password);
 
     cy.step('Create a news item');
@@ -91,6 +114,10 @@ describe('[News.Write]', () => {
     cy.openToastLink('View news');
     cy.url().should('include', initialExpectedSlug);
 
+    cy.step('Only the reader who wants news emails gets one');
+    cy.expectEmail(keenReader.email, initialTitle, initialNewsBodyThree);
+    cy.expectNoEmail(quietReader.email, initialNewsBodyThree);
+
     cy.step('All news fields shown');
     cy.visit('/news');
     cy.get('[data-cy=news-list-item-summary]').first().contains(initialNewsBodyOne);
@@ -125,7 +152,16 @@ describe('[News.Write]', () => {
       path: initialExpectedSlug,
       title: initialTitle,
     });
-    cy.get('[data-cy="NotificationListSupabase-CloseButton"]').click();
+
+    cy.step('Marking all as read moves it out of the unread list');
+    cy.markAllNotificationsRead();
+    cy.expectNoUnreadNotifications();
+    cy.showAllNotifications();
+    cy.expectNotificationInList(initialTitle);
+
+    cy.step('Nothing is unread after a reload');
+    cy.reload();
+    cy.expectNoNewNotification();
 
     cy.step('Edit fields');
     cy.get('[data-cy=edit]').click();

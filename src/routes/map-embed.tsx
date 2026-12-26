@@ -80,6 +80,7 @@ function MapEmbed() {
     zoom,
     setLocation,
     selectPin: setSelectedPin,
+    selectPinWithClusterCheck: setSelectedPin,
     setZoom,
     setView: (loc: ILatLng, z: number) => {
       setLocation(loc);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ADMIN_NAVIGATION, ADMIN_SECTIONS, findAdminPage } from './adminSections';
+import { ADMIN_NAVIGATION, ADMIN_SECTIONS, findAdminPage, getAdminTitle } from './adminSections';
 import { adminLabels } from './labels';
 
 const ROUTES_WITHOUT_A_PAGE = ['/admin/_index', '/admin/guides/_index', '/admin/guides/$slug'];
@@ -60,5 +60,18 @@ describe('findAdminPage', () => {
 
   it('finds nothing for the admin home page', () => {
     expect(findAdminPage('/admin')).toBeUndefined();
+  });
+});
+
+describe('getAdminTitle', () => {
+  it('names the page and the admin area', () => {
+    expect(getAdminTitle('/admin/research')).toBe('Research - Admin');
+    expect(getAdminTitle('/admin/guides/badges')).toBe('Guide: Badges - Admin');
+  });
+
+  it('gives every page its own title', () => {
+    const titles = ['/admin', ...pageHrefs].map(getAdminTitle);
+
+    expect(new Set(titles).size).toBe(titles.length);
   });
 });

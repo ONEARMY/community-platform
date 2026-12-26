@@ -12,6 +12,7 @@ import { adminLabels } from './labels';
 interface AdminPage {
   label: string;
   href: string;
+  tabTitle?: string;
   isViewOnly?: boolean;
   hasReviewCount?: boolean;
 }
@@ -86,7 +87,11 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     hasDividerBefore: true,
     pages: [
       { label: 'All guides', href: GUIDES_PATH },
-      ...ADMIN_GUIDES.map(({ slug, title }) => ({ label: title, href: getGuideHref(slug) })),
+      ...ADMIN_GUIDES.map(({ slug, title }) => ({
+        label: title,
+        href: getGuideHref(slug),
+        tabTitle: `Guide: ${title}`,
+      })),
     ],
   },
 ];
@@ -113,3 +118,9 @@ export const findAdminPage = (pathname: string) =>
     .filter(({ page }) => isUnderPath(pathname, page.href))
     .sort((a, b) => b.page.href.length - a.page.href.length)
     .at(0);
+
+export const getAdminTitle = (pathname: string) => {
+  const page = findAdminPage(pathname)?.page;
+
+  return page ? `${page.tabTitle ?? page.label} - Admin` : 'Admin';
+};

@@ -302,4 +302,38 @@ export const projects = [
     title: 'Rubbish Title',
     steps: [],
   },
+  {
+    createdAt: '2023-02-27T22:08:25.999Z',
+    createdBy: 'howto_creator',
+    deleted: false,
+    modifiedAt: '2023-03-01T19:12:11.271Z',
+    description: 'Press melted plastic into wall tiles.',
+    time: '1-2 weeks',
+    difficultyLevel: 'medium',
+    slug: 'press-wall-tiles',
+    previousSlugs: [],
+    moderation: 'awaiting-moderation',
+    title: 'Press wall tiles',
+    coverImage: 'howto-intro.jpg',
+    steps: [
+      {
+        title: 'Shred the plastic',
+        description:
+          'Description for step 1. This description should be between the minimum and maximum description length for a step',
+        video_url: 'https://www.youtube.com/watch?v=Os7dREQ00l4',
+      },
+      {
+        title: 'Melt the plastic',
+        description:
+          'Description for step 2. This description should be between the minimum and maximum description length for a step',
+        video_url: 'https://www.youtube.com/watch?v=Os7dREQ00l4',
+      },
+      {
+        title: 'Press the tile',
+        description:
+          'Description for step 3. This description should be between the minimum and maximum description length for a step',
+        video_url: 'https://www.youtube.com/watch?v=Os7dREQ00l4',
+      },
+    ],
+  },
 ];

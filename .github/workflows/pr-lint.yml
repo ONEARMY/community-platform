@@ -27,6 +27,7 @@ jobs:
               /^packages\/themes\/src\//,
               /\.s?css$/,
             ];
+            const TEST_FILE = /\.test\.tsx?$/;
 
             const pr = context.payload.pull_request;
             const { owner, repo } = context.repo;
@@ -71,7 +72,7 @@ jobs:
             const touchedUi = files
               .filter((f) => f.status !== 'removed')
               .map((f) => f.filename)
-              .filter((name) => UI_PATHS.some((re) => re.test(name)));
+              .filter((name) => !TEST_FILE.test(name) && UI_PATHS.some((re) => re.test(name)));
 
             const hasImage =
               /!\[[^\]]*\]\(/.test(visible) ||
@@ -84,7 +85,7 @@ jobs:
               const sample = touchedUi.slice(0, 5).map((f) => `\`${f}\``).join(', ');
               errors.push(
                 `This PR changes UI (${sample}${touchedUi.length > 5 ? ', …' : ''}) but has no screenshot. ` +
-                  'Add before/after screenshots and one at mobile width (375px).',
+                  'Add one of the result, or write "No UI change" if nothing looks different.',
               );
             }
 

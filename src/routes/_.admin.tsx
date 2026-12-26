@@ -1,14 +1,20 @@
 import { UserRole } from 'oa-shared';
-import type { LoaderFunctionArgs, MiddlewareFunction } from 'react-router';
-import { Outlet, useLoaderData, useLocation } from 'react-router';
+import type {
+  LoaderFunctionArgs,
+  MiddlewareFunction,
+  ShouldRevalidateFunctionArgs,
+} from 'react-router';
+import { Outlet, useLoaderData } from 'react-router';
 import { requireRole } from 'src/middleware/requireRole.server';
 import { sessionMiddleware } from 'src/middleware/session.server';
+import { AdminPageArea } from 'src/pages/Admin/AdminPageArea';
 import { AdminSidebar } from 'src/pages/Admin/AdminSidebar';
-import { findAdminPage } from 'src/pages/Admin/adminSections';
+import { findAdminPage, getAdminTitle } from 'src/pages/Admin/adminSections';
 import Main from 'src/pages/common/Layout/Main';
 import { ForbiddenPage } from 'src/pages/Forbidden/labels';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
+import { pageMeta } from 'src/utils/seo.utils';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -17,6 +23,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { useTargetPathname } from '@/hooks/use-target-pathname';
 
 export const middleware: MiddlewareFunction<Response>[] = [
   sessionMiddleware,
@@ -36,15 +43,29 @@ export async function loader({ request }: LoaderFunctionArgs) {
   return { organisationCount: totalCount };
 }
 
+export const meta = pageMeta(({ location }) => ({ title: getAdminTitle(location.pathname) }));
+
+export function shouldRevalidate({
+  currentUrl,
+  nextUrl,
+  formMethod,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+  const isPageChange = !formMethod && currentUrl.href !== nextUrl.href;
+
+  return isPageChange ? false : defaultShouldRevalidate;
+}
+
 export default function AdminLayout() {
   const { organisationCount } = useLoaderData<typeof loader>();
-  const { pathname } = useLocation();
-  const current = findAdminPage(pathname);
+  const current = findAdminPage(useTargetPathname());
 
   if (!current) {
     return (
       <Main style={{ flex: 1 }} ignoreMaxWidth>
-        <Outlet />
+        <AdminPageArea className="flex w-full flex-1 flex-col">
+          <Outlet />
+        </AdminPageArea>
       </Main>
     );
   }
@@ -72,9 +93,9 @@ export default function AdminLayout() {
               </BreadcrumbList>
             </Breadcrumb>
           </header>
-          <div className="flex-1 overflow-auto p-4">
+          <AdminPageArea className="flex-1 overflow-auto p-4">
             <Outlet />
-          </div>
+          </AdminPageArea>
         </SidebarInset>
       </SidebarProvider>
     </Main>

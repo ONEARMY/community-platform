@@ -1,5 +1,6 @@
 import type { Supporter } from 'oa-shared';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
   TableBody,
@@ -8,12 +9,17 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { usePageHref } from '@/hooks/use-page-href';
 
 interface IProps {
   supporters: Supporter[];
+  page: number;
+  totalPages: number;
 }
 
-export function SupportersPage({ supporters }: IProps) {
+export function SupportersPage({ supporters, page, totalPages }: IProps) {
+  const getPageHref = usePageHref();
+
   return (
     <div className="flex flex-col gap-4">
       <AdminPageHeader
@@ -41,6 +47,8 @@ export function SupportersPage({ supporters }: IProps) {
           ))}
         </TableBody>
       </Table>
+
+      <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
     </div>
   );
 }

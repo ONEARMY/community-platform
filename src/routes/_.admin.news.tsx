@@ -8,6 +8,8 @@ import { contentStateQuery, parseStates } from 'src/utils/contentState';
 
 const PAGE_SIZE = 20;
 
+export { AdminLoadError as ErrorBoundary } from 'src/pages/Admin/AdminLoadError';
+
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
@@ -46,8 +48,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
     client.from('tags').select('id, name'),
   ]);
 
-  if (newsResult.error && newsResult.error.code !== 'PGRST103') {
-    throw newsResult.error;
+  // PGRST103 is a page past the last one, which shows as an empty page.
+  const newsError = newsResult.error?.code === 'PGRST103' ? null : newsResult.error;
+  const error = newsError || unfiltered.error || tagsResult.error;
+  if (error) {
+    throw error;
   }
 
   const tagMap = new Map<number, string>((tagsResult.data || []).map((tag) => [tag.id, tag.name]));

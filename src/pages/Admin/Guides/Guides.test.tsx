@@ -31,4 +31,18 @@ describe('GuidePage', () => {
     expect(screen.getByRole('heading', { level: 1, name: guide.title })).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThan(1);
   });
+
+  it('opens the design guide in a new tab and says so', () => {
+    const guide = ADMIN_GUIDES.find(({ slug }) => slug === 'our-design-guide');
+
+    render(
+      <MemoryRouter>
+        <GuidePage guide={guide!} />
+      </MemoryRouter>,
+    );
+
+    const link = screen.getByRole('link', { name: 'The design guide (opens in a new tab)' });
+    expect(link).toHaveAttribute('href', 'https://storybook.onearmy.earth');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
 });

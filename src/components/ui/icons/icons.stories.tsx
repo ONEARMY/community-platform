@@ -14,10 +14,12 @@ import Close from './close.svg?react';
 import Comment from './comment.svg?react';
 import Contact from './contact.svg?react';
 import CopyLink from './copy-link.svg?react';
+import Delete from './delete.svg?react';
 import Donate from './donate.svg?react';
 import Download from './download.svg?react';
 import Edit from './edit.svg?react';
 import Eye from './eye.svg?react';
+import Image from './image.svg?react';
 import Impact from './impact.svg?react';
 import Information from './information.svg?react';
 import Lock from './lock.svg?react';
@@ -77,6 +79,7 @@ const icons = {
   Information,
   Lock,
   Eye,
+  Image,
   StarActive,
   Website,
   Contact,
@@ -86,6 +89,7 @@ const icons = {
   Send,
   NavShare,
   CopyLink,
+  Delete,
   Stamp,
   Success,
   Donate,

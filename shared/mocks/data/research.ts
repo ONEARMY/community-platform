@@ -2,6 +2,7 @@ import type { DBResearchItem } from '../../models/research';
 
 type ResearchSeed = Partial<DBResearchItem> & {
   created_by_username: string;
+  cover_image?: string;
 };
 
 export const research: ResearchSeed[] = [
@@ -186,5 +187,18 @@ export const research: ResearchSeed[] = [
     status: 'complete',
     title: 'A research test 12',
     is_draft: false,
+  },
+  {
+    created_at: new Date('2023-02-27T22:08:25.999Z').toISOString(),
+    created_by_username: 'research_creator',
+    deleted: false,
+    modified_at: new Date('2023-03-01T19:12:11.271Z').toISOString(),
+    description: 'How hot each plastic needs to be before it melts.',
+    slug: 'melting-points-of-mixed-plastic',
+    previous_slugs: [],
+    status: 'in-progress',
+    title: 'Melting points of mixed plastic',
+    is_draft: false,
+    cover_image: 'howto-step-pic1.jpg',
   },
 ];

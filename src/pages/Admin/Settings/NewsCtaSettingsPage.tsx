@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { AdminPageHeader } from '../AdminPageHeader';
 import { useSaveSettings } from './useSaveSettings';
 
 interface IProps {
@@ -31,11 +32,10 @@ export function NewsCtaSettingsPage(props: IProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-lg font-semibold">News CTA</h1>
-
-      <p className="text-sm text-muted-foreground">
-        Shown at the bottom of a members-only news preview, above the badge's action button.
-      </p>
+      <AdminPageHeader
+        title="News CTA"
+        description="Shown at the bottom of a members-only news preview, above the badge's action button."
+      />
 
       <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-4">
         <div className="flex flex-col gap-2">

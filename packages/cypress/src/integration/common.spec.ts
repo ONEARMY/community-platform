@@ -21,6 +21,25 @@ describe('[Common]', () => {
     cy.url().should('include', '/library');
   });
 
+  it('[Terms and Privacy]', () => {
+    cy.step('Terms of Service opens from the footer');
+    cy.visit('/library');
+    cy.contains('footer a', 'Terms of Service').click();
+    cy.location('pathname').should('eq', '/terms');
+    cy.contains('h1', 'Terms of Service');
+    cy.contains('Last updated');
+
+    cy.step('Privacy Policy opens from the footer');
+    cy.contains('footer a', 'Privacy Policy').click();
+    cy.location('pathname').should('eq', '/privacy');
+    cy.contains('h1', 'Privacy Policy');
+    cy.contains('Last updated');
+
+    cy.step('The privacy page links back to the terms');
+    cy.contains('main a', 'Terms of Service').click();
+    cy.location('pathname').should('eq', '/terms');
+  });
+
   describe('[User Menu]', () => {
     it('[By Anonymous]', () => {
       cy.step('Login and Join buttons are available');

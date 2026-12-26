@@ -22,6 +22,7 @@ const generateArticle = () => {
 const admin = getTenantUser(MOCK_DATA.users.admin);
 const author = getTenantUser(MOCK_DATA.users.event_reader);
 const deletableResearch = MOCK_DATA.research.find(({ slug }) => slug === 'a-research-test-11');
+const editableResearch = MOCK_DATA.research.find(({ slug }) => slug === 'melting-points-of-mixed-plastic');
 const researcher = getTenantUser(MOCK_DATA.users.research_creator);
 
 describe('[Research]', () => {
@@ -204,42 +205,6 @@ describe('[Research]', () => {
       cy.url().should('contain', '/sign-in');
     });
 
-    it('[By Authenticated - Replace cover image]', () => {
-      const randomId = generateAlphaNumeric(8).toLowerCase();
-      const title = `${randomId} Research for image edit test`;
-      const slug = `${randomId}-research-for-image-edit-test`;
-      const description = 'Testing image replacement during edit';
-      const updatedDescription = 'Updated description after image change';
-
-      cy.signIn(admin.email, admin.password);
-
-      cy.step('Create a research article with image');
-      cy.visit('/research/create');
-      cy.contains('Start your research');
-      cy.get('[data-cy=intro-title').clear().type(title).blur();
-      cy.get('[data-cy=intro-description]').clear().type(description).blur();
-      cy.get('[data-cy=image-input]').find(':file').selectFile('src/fixtures/images/howto-step-pic1.jpg', { force: true });
-      cy.get('[data-cy=delete-image]').should('exist');
-      cy.selectCard('Machines', '[data-cy=category-select]');
-      cy.get('[data-cy=submit]').click();
-      cy.openToastLink('View research');
-
-      cy.url().should('include', `/research/${slug}`);
-
-      cy.step('Edit research and replace cover image');
-      cy.get('[data-cy=edit]').click();
-      cy.get('[data-cy=intro-description]').clear().type(updatedDescription).blur();
-
-      cy.step('Delete existing image and upload new one');
-      cy.get('[data-cy=delete-image]').click({ force: true });
-      cy.get('[data-cy=image-input]').find(':file').selectFile('src/fixtures/images/howto-step-pic2.jpg', { force: true });
-      cy.get('[data-cy=delete-image]').should('exist');
-
-      cy.get('[data-cy=submit]').click();
-      cy.url().should('include', `/research/${slug}`);
-      cy.contains(updatedDescription);
-    });
-
     it('[Author deletes their research]', () => {
       const { slug, title } = deletableResearch;
       const searchUrl = `/research?q=${author.username}`;
@@ -392,28 +357,13 @@ describe('[Research]', () => {
     });
 
     it('[By Admin]', () => {
-      const randomId = generateAlphaNumeric(8).toLowerCase();
-      const title = `${randomId} Research edited by an admin`;
-      const slug = `${randomId}-research-edited-by-an-admin`;
+      const { slug } = editableResearch;
       const adminEdit = 'Edited by admin';
 
-      cy.step('Another user creates a research article');
-      cy.signIn(researcher.email, researcher.password);
-      cy.visit('/research/create');
-      cy.contains('Start your research');
-      cy.get('[data-cy=intro-title]').clear().type(title).blur();
-      cy.get('[data-cy=intro-description]').clear().type('Written by someone other than the admin').blur();
-      cy.get('[data-cy=image-input]').find(':file').selectFile('src/fixtures/images/howto-step-pic1.jpg', { force: true });
-      cy.get('[data-cy=delete-image]').should('exist');
-      cy.selectCard('Machines', '[data-cy=category-select]');
-      cy.get('[data-cy=submit]').click();
-      cy.openToastLink('View research');
-      cy.url().should('include', `/research/${slug}`);
-
       cy.step('Research is not authored by the admin');
-      cy.logout();
       cy.signIn(admin.email, admin.password);
       cy.visit(`/research/${slug}`);
+      cy.get('[data-cy=Username]').should('contain', researcher.username);
       cy.get('[data-cy=Username]').should('not.contain', admin.username);
 
       cy.step("Admin can see the edit button on another user's research");
@@ -436,10 +386,10 @@ describe('[Research]', () => {
       cy.contains(adminEdit);
     });
 
-    it('[Edit published update - Replace images and files]', () => {
+    it('[Author replaces images and files in their research and update]', () => {
       const randomId = generateAlphaNumeric(8).toLowerCase();
-      const researchTitle = `${randomId} Research with update`;
-      const researchSlug = `${randomId}-research-with-update`;
+      const researchSlug = editableResearch.slug;
+      const updatedResearchDescription = 'Updated description after image change';
       const updateTitle = `${randomId} Initial update`;
       const updatedTitle = `${randomId} Updated update`;
       const updateDescription = 'Initial update description';
@@ -447,18 +397,18 @@ describe('[Research]', () => {
 
       cy.signIn(researcher.email, researcher.password);
 
-      cy.step('Create research article');
-      cy.visit('/research/create');
-      cy.contains('Start your research');
-      cy.get('[data-cy=intro-title').clear().type(researchTitle).blur();
-      cy.get('[data-cy=intro-description]').clear().type('Research description').blur();
-      cy.get('[data-cy=image-input]').find(':file').selectFile('src/fixtures/images/howto-step-pic1.jpg', { force: true });
+      cy.step('Edit research and replace cover image');
+      cy.visit(`/research/${researchSlug}`);
+      cy.get('[data-cy=edit]').click();
+      cy.get('[data-cy=intro-description]').clear().type(updatedResearchDescription).blur();
+      cy.get('[data-cy=delete-image]').click({ force: true });
+      cy.get('[data-cy=image-input]').find(':file').selectFile('src/fixtures/images/howto-step-pic2.jpg', { force: true });
       cy.get('[data-cy=delete-image]').should('exist');
-      cy.selectCard('Machines', '[data-cy=category-select]');
-      cy.get('[data-cy=submit]').click();
 
+      cy.get('[data-cy=submit]').click();
       cy.openToastLink('View research');
-      cy.url().should('include', `/research/${researchSlug}`);
+      cy.location('pathname').should('eq', `/research/${researchSlug}`);
+      cy.contains(updatedResearchDescription);
 
       cy.step('Create update with image and file');
       cy.get('[data-cy=addResearchUpdateButton]').should('exist').click();

@@ -8,6 +8,8 @@ import { contentStateQuery, parseStates } from 'src/utils/contentState';
 
 const PAGE_SIZE = 20;
 
+export { AdminLoadError as ErrorBoundary } from 'src/pages/Admin/AdminLoadError';
+
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
@@ -36,7 +38,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     query = query.or(stateQuery);
   }
 
-  const [{ data, count, error }, unfiltered] = await Promise.all([
+  const [{ data, count, error: questionsError }, unfiltered] = await Promise.all([
     query
       .order('published_at', { ascending: false })
       .order('id', { ascending: false })
@@ -44,7 +46,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     client.from('questions').select('id', { count: 'exact', head: true }),
   ]);
 
-  if (error && error.code !== 'PGRST103') {
+  // PGRST103 is a page past the last one, which shows as an empty page.
+  const error = (questionsError?.code === 'PGRST103' ? null : questionsError) || unfiltered.error;
+  if (error) {
     throw error;
   }
 

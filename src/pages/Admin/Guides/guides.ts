@@ -36,6 +36,11 @@ export const ADMIN_GUIDES = [
     title: 'Emails we send',
     summary: 'Every email people can get from us, and when.',
   },
+  {
+    slug: 'our-design-guide',
+    title: 'Our design guide',
+    summary: 'What our sites are built from, and when to take a look.',
+  },
 ] as const;
 
 export type AdminGuide = (typeof ADMIN_GUIDES)[number];

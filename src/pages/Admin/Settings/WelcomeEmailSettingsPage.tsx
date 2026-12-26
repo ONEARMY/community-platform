@@ -7,6 +7,7 @@ import { imagePickerService } from 'src/services/imagePickerService';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { AdminPageHeader } from '../AdminPageHeader';
 import { useSaveSettings } from './useSaveSettings';
 
 interface IProps {
@@ -53,13 +54,10 @@ export function WelcomeEmailSettingsPage(props: IProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-lg font-semibold">Welcome email</h1>
-
-      <p className="text-sm text-muted-foreground">
-        Sent to new members once their first membership payment goes through. Leave the body empty
-        to stop sending it. Use {'{name}'} for their name. "Send test email to me" sends it only to
-        you.
-      </p>
+      <AdminPageHeader
+        title="Welcome email"
+        description='Sent to new members once their first membership payment goes through. Leave the body empty to stop sending it. Use {name} for their name. "Send test email to me" sends it only to you.'
+      />
 
       <form onSubmit={handleSubmit} className="flex max-w-3xl flex-col gap-4">
         <div className="flex flex-col gap-2">

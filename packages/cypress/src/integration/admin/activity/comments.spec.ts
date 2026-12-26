@@ -52,6 +52,14 @@ describe('[Admin - Activity - Comments]', () => {
     cy.adminRowAction('Delete', fixedQuestionComment);
     cy.confirmDialog();
     cy.expectToast('Comment deleted');
+    cy.contains('tr', fixedQuestionComment).should('not.exist');
+
+    cy.step('The deleted comment still shows under Deleted');
+    cy.contains('button', 'Filter').click();
+    cy.contains('label', 'Deleted').click();
+    cy.location('search').should('eq', '?state=all');
+    cy.get('body').type('{esc}');
+    cy.contains('tr', fixedQuestionComment).should('contain', 'Deleted');
     cy.expectRowActionsDisabled(fixedQuestionComment);
 
     cy.step('The deleted comment is gone from the question');
@@ -66,6 +74,9 @@ describe('[Admin - Activity - Comments]', () => {
     cy.adminRowAction('Delete', newsComment);
     cy.confirmDialog();
     cy.expectToast('Comment deleted');
+    cy.contains('tr', newsComment).should('not.exist');
+    cy.visit('/admin/comments?state=deleted');
+    cy.contains('tr', newsComment).should('contain', 'Deleted');
     cy.expectRowActionsDisabled(newsComment);
 
     cy.step('The news post marks the comment as deleted and keeps the reply');

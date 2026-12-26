@@ -4,6 +4,8 @@ export type ContentState = (typeof CONTENT_STATES)[number];
 
 export const PROJECT_STATES = ['published', 'deleted'] as const satisfies readonly ContentState[];
 
+export const COMMENT_STATES = ['published', 'deleted'] as const satisfies readonly ContentState[];
+
 export const DEFAULT_STATES: ContentState[] = ['published'];
 
 export const STATE_PARAM = 'state';

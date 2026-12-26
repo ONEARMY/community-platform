@@ -116,7 +116,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 
 | Screen | What it's for |
 | --- | --- |
-| **Comments** (`/admin/comments`) | Every comment. You can delete a comment here. Deleted comments stay in the list, greyed out. |
+| **Comments** (`/admin/comments`) | Every comment with its state. You can edit or delete a comment here. Deleted comments are hidden until you choose them in Filter. |
 | **Messages** (`/admin/messages`) | Every member-to-member message, with sender and receiver. **These are private messages**, so they stay hidden until you choose **Show messages**. Only open them to deal with a report of abuse or spam. |
 | **Notifications** (`/admin/notifications`) | How many notifications went out each week by type, and how many were read. A notification is read once the member opens it or chooses **Mark all read**. |
 | **Shares** (`/admin/shares`) | How often members share their link from the grow page, how often those links are opened, and the 10 members whose links are opened most. |

@@ -9,7 +9,7 @@ import { FactoryLibraryItem } from 'src/test/factories/Library';
 import { FactoryRemake } from 'src/test/factories/Remake';
 import { FactoryUser } from 'src/test/factories/User';
 import { ThemeProvider } from '@theme-ui/core';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SessionContext } from 'src/pages/common/SessionContext';
 
@@ -70,11 +70,6 @@ const getWrapper = (
   );
 
 describe('RemakesSection', () => {
-  beforeAll(() => {
-    HTMLDialogElement.prototype.showModal = vi.fn();
-    HTMLDialogElement.prototype.close = vi.fn();
-  });
-
   afterEach(() => {
     vi.clearAllMocks();
   });
@@ -484,7 +479,7 @@ describe('RemakesSection', () => {
     await userEvent.click(wrapper.container.querySelector('[data-cy=remake-card]'));
 
     await waitFor(() => {
-      expect(wrapper.container.querySelector('[data-cy=remake-view-modal]')).toBeInTheDocument();
+      expect(wrapper.baseElement.querySelector('[data-cy=remake-view-modal]')).toBeInTheDocument();
       expect(wrapper.getByText('My remake description')).toBeInTheDocument();
     });
   });

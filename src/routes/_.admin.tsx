@@ -4,11 +4,12 @@ import { Outlet, useLoaderData, useLocation } from 'react-router';
 import { requireRole } from 'src/middleware/requireRole.server';
 import { sessionMiddleware } from 'src/middleware/session.server';
 import { AdminSidebar } from 'src/pages/Admin/AdminSidebar';
-import { findAdminPage } from 'src/pages/Admin/adminSections';
+import { findAdminPage, getAdminTitle } from 'src/pages/Admin/adminSections';
 import Main from 'src/pages/common/Layout/Main';
 import { ForbiddenPage } from 'src/pages/Forbidden/labels';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
+import { pageMeta } from 'src/utils/seo.utils';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -35,6 +36,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   return { organisationCount: totalCount };
 }
+
+export const meta = pageMeta(({ location }) => ({ title: getAdminTitle(location.pathname) }));
 
 export default function AdminLayout() {
   const { organisationCount } = useLoaderData<typeof loader>();

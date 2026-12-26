@@ -21,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { AdminPageHeader } from '../AdminPageHeader';
 import { ImpactMetricFormDialog, type ImpactMetricFormValues } from './ImpactMetricFormDialog';
 import { useSaveSettings } from './useSaveSettings';
 
@@ -88,12 +89,10 @@ export function ImpactSettingsPage(props: IProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-lg font-semibold">Impact</h1>
-        <p className="text-sm text-muted-foreground">
-          Spaces can add yearly figures about their work. Choose what they can report.
-        </p>
-      </div>
+      <AdminPageHeader
+        title="Impact"
+        description="Spaces can add yearly figures about their work. Choose what they can report."
+      />
 
       <div className="flex items-center gap-3">
         <Switch

@@ -37,6 +37,7 @@ interface IProps {
   onLoaded?: () => void;
 }
 const commentPageSize = 10;
+const minCommentsToSort = 2;
 
 export const CommentSection = observer((props: IProps) => {
   const { authors, sourceId, sourceType, pinnedCommentId, defaultSortBy, labels, onLoaded } = props;
@@ -303,7 +304,9 @@ export const CommentSection = observer((props: IProps) => {
               onFollowClick={toggleFollowReplies}
             />
           </Flex>
-          {comments.length >= 5 && <CommentSort sortBy={sortBy} onSortChange={setSortBy} />}
+          {comments.length >= minCommentsToSort && (
+            <CommentSort sortBy={sortBy} onSortChange={setSortBy} />
+          )}
         </Flex>
         {displayedComments.map((comment) => (
           <Box key={comment.id}>

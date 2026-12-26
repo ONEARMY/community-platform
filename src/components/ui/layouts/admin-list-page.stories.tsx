@@ -123,7 +123,7 @@ function AdminListPage({ rows, page, totalPages, isViewOnly }: AdminListPageProp
       )}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex max-w-160 flex-col gap-1">
-          <h1 className="text-lg font-semibold">{title}</h1>
+          <h1 className="font-heading text-2xl">{title}</h1>
           <p className="text-sm text-muted-foreground">
             {isViewOnly
               ? "Every library project, with its moderation status and how it's doing."

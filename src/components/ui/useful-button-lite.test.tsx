@@ -97,6 +97,12 @@ describe('UsefulButtonLite', () => {
     expect(onUsefulClick).not.toHaveBeenCalled();
   });
 
+  it('keeps its stacking inside its own wrapper so menus can cover it', () => {
+    const { container } = renderButton(defaultProps);
+
+    expect(container.firstChild).toHaveClass('isolate');
+  });
+
   it('re-enables the button when the vote request fails', async () => {
     onUsefulClick.mockRejectedValue(new Error('Network error'));
     renderButton(defaultProps);

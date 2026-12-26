@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { AdminPageHeader } from '../AdminPageHeader';
 import { AudienceSegments } from './content/AudienceSegments';
 import { Badges } from './content/Badges';
 import { EmailsWeSend } from './content/EmailsWeSend';
@@ -26,9 +27,11 @@ export function GuidePage({ guide }: IProps) {
   const Content = GUIDE_CONTENT[guide.slug];
 
   return (
-    <article className="prose pb-8 dark:prose-invert">
-      <h1>{guide.title}</h1>
-      <Content />
-    </article>
+    <div className="flex flex-col gap-4 pb-8">
+      <AdminPageHeader title={guide.title} description={guide.summary} />
+      <article className="prose dark:prose-invert">
+        <Content />
+      </article>
+    </div>
   );
 }

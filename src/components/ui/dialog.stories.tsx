@@ -122,6 +122,41 @@ export const AllVariants: Story = {
   ),
 };
 
+export const Sizes: Story = {
+  render: () => (
+    <div className="flex gap-3">
+      {(['default', 'md', 'lg', 'viewer'] as const).map((size) => (
+        <Dialog key={size}>
+          <DialogTrigger render={<Button variant="outline" />}>Open {size}</DialogTrigger>
+          <DialogContent size={size}>
+            <DialogHeader>
+              <DialogTitle>The {size} dialog</DialogTitle>
+              <DialogDescription>Pick a wider size for media, forms and viewers.</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button type="button">Save</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ))}
+    </div>
+  ),
+};
+
+export const DimBackdrop: Story = {
+  render: () => (
+    <Dialog>
+      <DialogTrigger render={<Button />}>Open viewer</DialogTrigger>
+      <DialogContent size="viewer" backdrop="dim">
+        <DialogHeader>
+          <DialogTitle>Image viewer</DialogTitle>
+          <DialogDescription>A darker backdrop keeps the focus on photos.</DialogDescription>
+        </DialogHeader>
+      </DialogContent>
+    </Dialog>
+  ),
+};
+
 export const Mobile: Story = {
   ...Default,
   globals: { viewport: { value: 'mobile' } },

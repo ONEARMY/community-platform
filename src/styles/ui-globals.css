@@ -47,6 +47,7 @@
   --color-background: var(--background);
   --color-green: var(--green);
   --color-softblue: var(--softblue);
+  --color-softyellow: var(--softyellow);
   --color-blue: var(--blue);
   --color-grey: var(--grey);
   --color-offwhite: var(--offwhite);
@@ -91,6 +92,7 @@
   --spacing-useful-control: 2.75rem;
   --spacing-useful-icon: 1rem;
   --container-dialog: calc(100% - 2rem);
+  --container-viewer: min(calc(100% - 7rem), 67rem);
   --aspect-hero: 2 / 1;
   --breakpoint-desktop-nav: 52em;
   --shadow-sidebar-ring: 0 0 0 1px var(--sidebar-border);
@@ -138,6 +140,7 @@
   --sidebar-ring: oklch(0.708 0 0);
   --green: #00c3a9;
   --softblue: #e2edf7;
+  --softyellow: #f5ede2;
   --blue: #83ceeb;
   --grey: #61646b;
   --offwhite: #ececec;
@@ -219,6 +222,10 @@
   @media (min-width: 52em) {
     background-size: 80% auto;
   }
+}
+
+@utility not-prose {
+  max-width: none;
 }
 
 @utility z-above-header {

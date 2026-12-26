@@ -1,21 +1,22 @@
 import {
+  type ActiveDetails,
   AUDIENCE_ACTIVE_WINDOW_DAYS,
   AUDIENCE_SEGMENT_ORDER,
   type AudienceSegment,
   type AudienceSummary,
+  type CasualDetails,
+  type CoreDetails,
+  type MembersDetails,
 } from 'oa-shared';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ActivePanel } from './ActivePanel';
+import { CasualPanel } from './CasualPanel';
+import { CorePanel } from './CorePanel';
+import { formatCount } from './formatCount';
 import { audienceLabels } from './labels';
-
-const NUMBER_FORMAT = new Intl.NumberFormat('en-GB');
-
-const SEGMENT_COLOURS: Record<AudienceSegment, string> = {
-  core: 'bg-grey',
-  members: 'bg-info',
-  active: 'bg-warning',
-  casual: 'bg-blue',
-};
+import { MembersPanel } from './MembersPanel';
+import { SEGMENT_COLOURS } from './segmentColours';
 
 const toShare = (count: number, total: number) => (total > 0 ? (count / total) * 100 : 0);
 
@@ -45,9 +46,19 @@ const getRule = (segment: AudienceSegment, summary: AudienceSummary) => {
 
 interface IProps {
   summary: AudienceSummary;
+  activeDetails?: ActiveDetails;
+  casualDetails?: CasualDetails;
+  coreDetails?: CoreDetails;
+  membersDetails?: MembersDetails;
 }
 
-export function AudiencePage({ summary }: IProps) {
+export function AudiencePage({
+  summary,
+  activeDetails,
+  casualDetails,
+  coreDetails,
+  membersDetails,
+}: IProps) {
   const { total } = summary;
   const inRuleOrder = [...summary.segments].sort(
     (a, b) => AUDIENCE_SEGMENT_ORDER.indexOf(a.segment) - AUDIENCE_SEGMENT_ORDER.indexOf(b.segment),
@@ -64,7 +75,7 @@ export function AudiencePage({ summary }: IProps) {
       <section className="flex flex-col gap-2 rounded-lg border p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-sm font-semibold">
-            {audienceLabels.allAccounts(NUMBER_FORMAT.format(total))}
+            {audienceLabels.allAccounts(formatCount(total))}
           </h2>
           <span className="text-xs text-muted-foreground">{audienceLabels.coreNote}</span>
         </div>
@@ -93,7 +104,7 @@ export function AudiencePage({ summary }: IProps) {
                   />
                   {audienceLabels.segmentNames[segment]}
                 </span>
-                <span className="text-3xl font-bold">{NUMBER_FORMAT.format(count)}</span>
+                <span className="text-3xl font-bold">{formatCount(count)}</span>
                 <span className="text-xs text-muted-foreground">{getShareLabel(count, total)}</span>
               </span>
             </TabsTrigger>
@@ -116,6 +127,20 @@ export function AudiencePage({ summary }: IProps) {
                   <span className="text-muted-foreground">{audienceLabels.ruleSuffix}</span>
                 </span>
               </div>
+              {segment === 'core' && coreDetails && <CorePanel details={coreDetails} />}
+              {segment === 'members' && membersDetails && (
+                <MembersPanel details={membersDetails} hasMessaging={summary.has_messaging} />
+              )}
+              {segment === 'active' && activeDetails && (
+                <ActivePanel
+                  details={activeDetails}
+                  hasMessaging={summary.has_messaging}
+                  hasProfileTypes={summary.has_profile_types}
+                />
+              )}
+              {segment === 'casual' && casualDetails && (
+                <CasualPanel details={casualDetails} hasMessaging={summary.has_messaging} />
+              )}
             </div>
           </TabsContent>
         ))}

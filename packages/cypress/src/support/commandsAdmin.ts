@@ -13,6 +13,9 @@ declare global {
       expectStat(label: string, value: number): Chainable<void>;
       expectSegment(name: string, count: number): Chainable<void>;
       selectSegment(name: string): Chainable<void>;
+      expectSegmentStat(label: string, count: number): Chainable<void>;
+      expectSegmentBar(label: string, count: number): Chainable<void>;
+      expectSegmentRow(name: string, cells: string[]): Chainable<void>;
       selectMessage(message: string): Chainable<void>;
       expectSelectedMessage(message: string): Chainable<void>;
       expectDeleteBlocked(name: string, reason: string): Chainable<void>;
@@ -52,6 +55,7 @@ const PAGE_SUBMIT_BUTTON = 'form button[type=submit]';
 const RICH_TEXT = '.ProseMirror';
 const STAT_LABELS = '[data-slot=card-content] span';
 const SEGMENT_TABS = '[role=tab]';
+const SEGMENT_PANEL = '[role=tabpanel]';
 const SELECTED_MESSAGE = '[aria-label="Selected message"]';
 
 const logStep = (displayName: string, message: string) => {
@@ -146,6 +150,36 @@ Cypress.Commands.add('selectSegment', (name: string) => {
   logStep('selectSegment', `Select the segment: ${name}`);
 
   cy.contains(SEGMENT_TABS, name, quiet).click(quiet);
+});
+
+Cypress.Commands.add('expectSegmentStat', (label: string, count: number) => {
+  logStep('expectSegmentStat', `Expect ${label}: ${count}`);
+
+  cy.get(`${SEGMENT_PANEL} span`, quiet)
+    .filter(hasText(label), quiet)
+    .should('have.length', 1)
+    .prev(quiet)
+    .should('have.text', String(count));
+});
+
+Cypress.Commands.add('expectSegmentBar', (label: string, count: number) => {
+  logStep('expectSegmentBar', `Expect ${label}: ${count}`);
+
+  cy.get(`${SEGMENT_PANEL} li span`, quiet)
+    .filter(hasText(label), quiet)
+    .should('have.length', 1)
+    .next(quiet)
+    .should('have.text', String(count));
+});
+
+Cypress.Commands.add('expectSegmentRow', (name: string, cells: string[]) => {
+  logStep('expectSegmentRow', `Expect ${name}: ${cells.join(', ')}`);
+
+  cy.contains(`${SEGMENT_PANEL} [data-slot=table-cell]`, name, quiet)
+    .nextAll(quiet)
+    .should(($cells) => {
+      expect($cells.toArray().map((cell) => cell.innerText.trim())).to.deep.equal(cells);
+    });
 });
 
 Cypress.Commands.add('selectMessage', (message: string) => {

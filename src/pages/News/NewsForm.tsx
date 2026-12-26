@@ -11,9 +11,7 @@ import { UnsavedChangesDialog } from 'src/common/Form/UnsavedChangesDialog';
 import { useToast } from 'src/common/Toast';
 import { logger } from 'src/logger';
 import { PollForm } from 'src/pages/common/FormFields';
-import { BadgeVisibilityField } from 'src/pages/common/FormFields/BadgeVisibilityField';
 import { CategoryField } from 'src/pages/common/FormFields/Category.field';
-import { ContentReachField } from 'src/pages/common/FormFields/ContentReachField';
 import { TagsField } from 'src/pages/common/FormFields/Tags.field';
 import { TitleField } from 'src/pages/common/FormFields/Title.field';
 import { draftToasts } from 'src/pages/common/labels';
@@ -29,6 +27,7 @@ import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { NEWS_MIN_TITLE_LENGTH } from './constants';
 import { NewsBodyField, NewsImageField } from './FormFields';
 import { NewsPreviewEmailButton } from './FormFields/NewsPreviewEmailButton';
+import { NewsReachSection } from './FormFields/NewsReach/NewsReachSection';
 
 interface IProps {
   'data-testid'?: string;
@@ -149,6 +148,10 @@ export const NewsForm = (props: IProps) => {
       errors['heroImage'] = 'Add a cover image.';
     }
 
+    if (!values.contentReach) {
+      errors['contentReach'] = 'Choose how big this update is.';
+    }
+
     if (values.poll) {
       const { title, options } = values.poll;
       if (
@@ -260,19 +263,7 @@ export const NewsForm = (props: IProps) => {
               <CategoryField type="news" title={fields.category.title} />
               <TagsField title={fields.tags.title} />
 
-              <BadgeVisibilityField
-                description={fields.profileBadge.description as string}
-                placeholder={fields.profileBadge.placeholder as string}
-                title={fields.profileBadge.title}
-                showPublicBadge={true}
-              />
-              <ContentReachField
-                placeholder={fields.contentReach.placeholder as string}
-                title={fields.contentReach.title}
-                shouldDisableContentReach={
-                  !!(props.id && props.formData?.contentReach && props.formData?.isDraft === false)
-                }
-              />
+              <NewsReachSection isPublished={isPublished} />
 
               <NewsBodyField imageUpload={imageUpload} />
               <PollForm

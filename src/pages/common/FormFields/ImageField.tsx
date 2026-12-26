@@ -1,4 +1,3 @@
-import { ImageInputV2 } from 'oa-components';
 import type { ProjectFormData } from 'oa-shared';
 import { commonStyles } from 'oa-themes';
 import { useState } from 'react';
@@ -9,6 +8,7 @@ import { uploadLabels } from 'src/pages/common/FormFields/labels';
 import { storageService } from 'src/services/storageService';
 import { required } from 'src/utils/validators';
 import { Box, Spinner, Text } from 'theme-ui';
+import { ImageInput } from '@/components/ui/image-input';
 
 type ImageFieldProps = {
   title: string;
@@ -61,9 +61,6 @@ export const ImageField = (props: ImageFieldProps) => {
               height: '200px',
               width: '370px',
               maxWidth: '100%',
-              ...(meta.touched && meta.error
-                ? { '.image-input__wrapper': { borderColor: 'error' } }
-                : {}),
             }}
             data-cy={isUploading ? 'image-uploading' : 'image-input'}
           >
@@ -82,10 +79,11 @@ export const ImageField = (props: ImageFieldProps) => {
                   <Text sx={{ ml: 2 }}>{uploadLabels.uploadingImage}</Text>
                 </>
               ) : (
-                <ImageInputV2
+                <ImageInput
                   onFilesChange={handleImageSelect}
                   onError={setUploadError}
                   image={input.value || undefined}
+                  aria-invalid={!!(meta.touched && meta.error)}
                 />
               )}
             </FieldContainer>

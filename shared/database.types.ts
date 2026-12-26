@@ -2038,8 +2038,20 @@ export type Database = {
         Args: { p_tenant_id: string };
         Returns: Json;
       };
+      get_audience_active_details: {
+        Args: { p_tenant_id: string };
+        Returns: Json;
+      };
+      get_audience_core_details: {
+        Args: { p_tenant_id: string };
+        Returns: Json;
+      };
       get_audience_details: {
         Args: { p_segment: string; p_tenant_id: string };
+        Returns: Json;
+      };
+      get_audience_members_details: {
+        Args: { p_tenant_id: string };
         Returns: Json;
       };
       get_audience_segments: {

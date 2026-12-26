@@ -34,7 +34,7 @@ export function UsefulButtonLite({
   };
 
   return (
-    <div className="relative flex items-center self-end">
+    <div className="relative isolate flex items-center self-end">
       {votedUsefulCount > 0 && (
         <span className="-mr-3.5 z-10 flex font-heading h-6 min-w-11 items-center rounded-l-sm bg-background py-1 pr-1 pl-2 text-sm">
           {votedUsefulCount}

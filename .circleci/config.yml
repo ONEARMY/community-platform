@@ -38,7 +38,7 @@ aliases:
   - &install_bun
     run:
       name: Install Bun
-      command: curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.4" && echo 'export PATH="$HOME/.bun/bin:$PATH"' >> $BASH_ENV
+      command: curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.4" && ln -sf bun "$HOME/.bun/bin/bunx" && echo 'export PATH="$HOME/.bun/bin:$PATH"' >> $BASH_ENV
   - &restore_bun_cache
     restore_cache:
       name: Restore bun cache
@@ -110,22 +110,25 @@ jobs:
     steps:
       - setup_repo
       - run:
-          # NOTE - run-in-band to try reduce memory leaks (https://github.com/facebook/jest/issues/7874)
-          command: bun run test:unit
+          name: Build packages
+          command: bun run build:themes && bun run build:components
       - run:
-          command: bun run test:components
-      - store_artifacts:
-          path: coverage
-      - store_artifacts:
-          path: packages/components/coverage
-      - store_artifacts:
-          path: packages/components/reports
-      - store_test_results:
-          path: packages/components/reports
-      - store_artifacts:
-          path: reports
-      - store_test_results:
-          path: reports
+          name: Run unit tests
+          command: circleci testsuite run "unit tests"
+
+  test_components:
+    docker: *docker
+    resource_class: medium+
+    environment:
+      CYPRESS_INSTALL_BINARY: 0
+    steps:
+      - setup_repo
+      - run:
+          name: Build packages
+          command: bun run build:shared && bun run build:themes && bun run build:components
+      - run:
+          name: Run component tests
+          command: cd packages/components && circleci testsuite run "component tests"
 
   build:
     <<: *docker_matrix
@@ -271,7 +274,7 @@ jobs:
   test_e2e:
     docker: *docker
     resource_class: medium+
-    parallelism: 4
+    parallelism: 8
     parameters:
       CI_BROWSER:
         type: string
@@ -333,6 +336,10 @@ workflows:
           name: 'Unit tests'
           requires:
             - 'Lint code'
+      - test_components:
+          name: 'Component tests'
+          requires:
+            - 'Lint code'
       - storybook:
           name: Build Storybook
           requires:
@@ -342,6 +349,7 @@ workflows:
           requires:
             - 'Build Application'
             - 'Unit tests'
+            - 'Component tests'
             - 'Build Storybook'
           context:
             - e2e-tests

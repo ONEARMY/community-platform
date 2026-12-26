@@ -28,19 +28,20 @@ bun run test:unit  # required
 
 E2E (Cypress) runs in CI. Do not run it locally unless asked. When asked, follow [Running specs headless locally](./packages/cypress/README.md#running-specs-headless-locally). Before writing or changing e2e tests, read [Writing tests](./packages/cypress/README.md#writing-tests).
 
-## UI changes: screenshots are mandatory
+## UI changes: show what changed
 
-If you changed anything under `src/pages/`, `src/components/`, `packages/components/`, `packages/themes/`, or any `.css` file, you **must**:
+If your PR changes what people see, run the app and look at it on desktop and at 375px. Then attach **one screenshot of the result**, cropped to the part that changed.
 
-1. Run the app and look at your change in a browser. Do not skip this.
-2. Attach to the PR description:
-   - a **before** and **after** screenshot,
-   - the same view at **mobile width** (375px),
-   - for `src/components/ui/`, a screenshot from Storybook (`bun run storybook:ui`, port 6008), including one at the `mobile` viewport.
+Add more only when one of these applies:
 
-The admin area (`src/pages/Admin/` and its stories) is the exception: take desktop screenshots only, even where the PR template asks for mobile.
+- **Before:** you changed the look of something that already existed. Skip it for new UI and text-only changes.
+- **Mobile (375px):** you added a page, or changed layout, spacing or sizing. Skip it for the admin area.
+- **Storybook:** you changed `src/components/ui/`. Use this instead of an app screenshot, not as well as one.
+- **Recording:** the change is movement or interaction, which a still can't show.
 
-A PR that changes UI with no screenshot will be closed. "It should work" is not acceptable.
+If nothing looks different (refactors, logic, tests), write "No UI change".
+
+A PR that changes what people see and has no screenshot will be closed.
 
 ## Storybook (`src/components/ui/`)
 
@@ -52,7 +53,7 @@ Storybook is the design reference for this library, not just a dev harness. Keep
 - **New page built from `src/components/ui/`, including a new admin or settings page:** add a `Layouts/` story for it, following [Adding a layout](./src/components/ui/layouts/introduction.mdx). This applies even when the page is used in only one place.
 - **Changed a token in `src/styles/ui-globals.css`:** update the matching page in `src/components/ui/docs/foundations/`.
 - **Added a tenant, or a new tenant colour:** add it to `.storybook/tenants.ts`.
-- **Changed a component used in a `Patterns/` or `Layouts/` story:** include that pattern or layout in your Storybook screenshot.
+- **Changed a component used in a `Patterns/` or `Layouts/` story:** check that story. Include a screenshot of it only if it looks different.
 - **Changed or added an email template or email component:** update its story in the `Emails/` group, and include a Storybook screenshot in the PR.
 
 `bun run test:unit` checks that every component has stories in a known sidebar group and that every colour token is documented. Fix the failure; do not add to the allowlist to get around it.

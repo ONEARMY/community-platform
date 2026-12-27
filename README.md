@@ -317,6 +317,7 @@ If needed you can [drop us a line here](mailto:platform@onearmy.earth?subject=co
     </tr>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/leonardodslourenco"><img src="https://avatars.githubusercontent.com/u/361614559?v=4&size=60" width="60px" height="60px" alt="Leonardo Lourenço"/><br /><sub><b>Leonardo Lourenço</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=leonardodslourenco" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Aeriss99"><img src="https://avatars.githubusercontent.com/u/115941001?v=4&size=60" width="60px" height="60px" alt="Lingga Ardyansyah"/><br /><sub><b>Lingga Ardyansyah</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=Aeriss99" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>

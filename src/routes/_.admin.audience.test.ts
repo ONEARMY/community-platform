@@ -1,5 +1,6 @@
 import {
   activeDetails,
+  casualDetails,
   coreDetails,
   membersDetails,
   summaryNoMembers,
@@ -13,7 +14,12 @@ vi.mock('src/pages/Admin/Audience/AudiencePage', () => ({ AudiencePage: () => nu
 
 const rpc = vi.fn();
 const error = { message: 'permission denied' };
-const details = { active: activeDetails, core: coreDetails, members: membersDetails };
+const details = {
+  active: activeDetails,
+  casual: casualDetails,
+  core: coreDetails,
+  members: membersDetails,
+};
 
 const mockRpc = (errors: Record<string, typeof error>) =>
   rpc.mockImplementation(async (name: string, args: { p_segment?: keyof typeof details }) => {
@@ -47,6 +53,7 @@ describe('_.admin.audience route loader', () => {
     expect(result).toEqual({
       summary: summaryNoMembers,
       activeDetails,
+      casualDetails,
       coreDetails,
       membersDetails,
     });

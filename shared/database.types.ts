@@ -2068,6 +2068,10 @@ export type Database = {
         Args: { p_tenant_id: string };
         Returns: Json;
       };
+      get_audience_casual_details: {
+        Args: { p_tenant_id: string };
+        Returns: Json;
+      };
       get_audience_core_details: {
         Args: { p_tenant_id: string };
         Returns: Json;

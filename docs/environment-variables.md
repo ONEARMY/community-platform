@@ -73,6 +73,7 @@ Set these as function secrets in Supabase (or in `supabase/.env` locally). See [
 | --- | --- | --- |
 | `FLY_API_TOKEN` | CircleCI `fly-deploy` context, GitHub secrets | Lets CI deploy to Fly. |
 | `MAXMIND_ACCOUNT_ID`, `MAXMIND_LICENSE_KEY` | CircleCI `fly-deploy` context | Downloads the GeoLite2 database used for geo-blocking (once a day, shared by all deploys). |
+| `CIRCLECI_CANCEL_TOKEN` | CircleCI `cancel-main-runs` context | A CircleCI personal API token. Lets a new run on `main` cancel older ones. |
 | `PREVIEW_DB_PASSWORD`, `PREVIEW_PROJECT_ID` | GitHub secrets | The Supabase project used by PR preview apps. |
 
 ## CircleCI contexts
@@ -88,6 +89,7 @@ Each production deploy job pulls from three contexts. The tenant context holds t
 | `fixing-fashion-prod` | Fixing Fashion (`community-platform-ff`) |
 | `e2e-tests` | Cypress runs |
 | `release-context` | Creating the GitHub release |
+| `cancel-main-runs` | Cancelling older runs on `main` |
 
 ## PR preview apps
 

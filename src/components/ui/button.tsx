@@ -10,6 +10,7 @@ const buttonVariants = cva(
         default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
         outline:
           'bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
+        filter: 'rounded-unit bg-background hover:bg-muted',
         secondary:
           'bg-secondary text-secondary-foreground hover:bg-secondary-hover aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
         soft: 'bg-softblue text-foreground hover:bg-highlight-hover',
@@ -32,6 +33,7 @@ const buttonVariants = cva(
         'icon-lg': 'size-9',
       },
     },
+    compoundVariants: [{ variant: 'filter', size: 'icon', className: 'h-9' }],
     defaultVariants: {
       variant: 'default',
       size: 'default',

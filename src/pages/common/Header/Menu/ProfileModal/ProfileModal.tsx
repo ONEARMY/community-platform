@@ -3,11 +3,11 @@ import styled from '@emotion/styled';
 import { countries } from 'countries-list';
 import { countryToAlpha2 } from 'country-to-iso';
 import { observer } from 'mobx-react';
-import { Icon, ReturnPathLink } from 'oa-components';
+import { Icon } from 'oa-components';
 import { UserRole } from 'oa-shared';
 import { theme } from 'oa-themes';
 import type { ReactNode } from 'react';
-import { NavLink } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import { AuthWrapper } from 'src/common/AuthWrapper';
 import { pageTitle as growPageTitle } from 'src/pages/Grow/labels';
 import { NewMemberChecklistMenuItem } from 'src/pages/News/NewMemberChecklistMenuItem';
@@ -24,6 +24,7 @@ import NavSettings from '@/components/ui/icons/nav-settings.svg?react';
 import NavShare from '@/components/ui/icons/nav-share.svg?react';
 import NavSupporter from '@/components/ui/icons/nav-supporter.svg?react';
 import { MemberBadge } from '@/components/ui/member-badge';
+import { useReturnPath } from '@/hooks/use-return-path';
 
 const rowStyles = ({ theme }: { theme: Theme }) => `
   display: flex;
@@ -53,7 +54,7 @@ const RowExternalLink = styled.a`
   ${rowStyles}
 `;
 
-const RowReturnLink = styled(ReturnPathLink)`
+const RowReturnLink = styled(Link)`
   font-family: ${({ theme }) => theme.fonts.nav};
   ${rowStyles}
   opacity: 0.55;
@@ -69,6 +70,7 @@ const RowContent = ({ icon: RowIcon, children }: { icon: NavIcon; children: Reac
 const RowDivider = () => <Divider sx={{ my: 0, borderColor: 'popoverBorder' }} />;
 
 export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
+  const logoutPath = useReturnPath('/logout');
   const { profile } = useProfileStore();
   const profilePath = profile?.username ? '/u/' + profile.username : '/settings/profile';
 
@@ -199,7 +201,7 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
           </RowExternalLink>
         </AuthWrapper>
         <RowDivider />
-        <RowReturnLink to="/logout" data-cy="menu-Logout">
+        <RowReturnLink to={logoutPath} data-cy="menu-Logout">
           <RowContent icon={NavLogout}>Log out</RowContent>
         </RowReturnLink>
       </Flex>

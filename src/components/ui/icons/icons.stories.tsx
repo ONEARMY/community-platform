@@ -73,6 +73,7 @@ import NotificationsActive from './notifications-active.svg?react';
 import Search from './search.svg?react';
 import Send from './send.svg?react';
 import Share from './share.svg?react';
+import Sliders from './sliders.svg?react';
 import Smartphone from './smartphone.svg?react';
 import Stamp from './stamp.svg?react';
 import StarActive from './star-active.svg?react';
@@ -94,6 +95,7 @@ const icons = {
   ChevronLeft,
   ChevronRight,
   Search,
+  Sliders,
   Notifications,
   NotificationsActive,
   Comment,

@@ -1,5 +1,4 @@
 import { observer } from 'mobx-react';
-import { Category } from 'oa-components';
 import type { Question } from 'oa-shared';
 import { PremiumTier } from 'oa-shared';
 import { useMemo, useState } from 'react';
@@ -16,6 +15,7 @@ import { formatImagesForGallery } from 'src/utils/formatImageListForGallery';
 import { buildStatisticsLabel, hasAdminRights } from 'src/utils/helpers';
 import { createUsefulStatistic } from 'src/utils/statistics';
 import { Box, Button, Card, Divider, Flex, Heading, Text } from 'theme-ui';
+import { Badge } from '@/components/ui/badge';
 import { ContentStatistics } from '@/components/ui/content-statistics';
 import { DisplayDate } from '@/components/ui/display-date';
 import CommentIcon from '@/components/ui/icons/comment.svg?react';
@@ -114,7 +114,11 @@ export const QuestionPage = observer(({ question }: IProps) => {
 
             {question.isDraft && <DraftTag />}
 
-            {question.category && <Category category={question.category} />}
+            {question.category && (
+              <Badge variant="category" data-cy="category">
+                {question.category.name}
+              </Badge>
+            )}
           </Flex>
 
           <Text variant="paragraph" data-cy="question-description" sx={{ whiteSpace: 'pre-line' }}>

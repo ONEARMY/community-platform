@@ -38,5 +38,7 @@ export const contentLabels = {
   delete: 'Delete',
   markedForDeletion: 'Marked for deletion',
   sort: 'Sort',
+  filter: 'Filter',
+  search: 'Search',
   supportAuthor: 'Support the author',
 };

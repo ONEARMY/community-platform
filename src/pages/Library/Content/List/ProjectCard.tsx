@@ -1,4 +1,3 @@
-import { Category } from 'oa-components';
 import { ModerationRecord, type Project, UserRole } from 'oa-shared';
 import { Link } from 'react-router';
 import { AuthWrapper } from 'src/common/AuthWrapper';
@@ -103,7 +102,9 @@ export const ProjectCard = ({ item, query }: ProjectCardProps) => {
           <Flex sx={{ justifyContent: 'flex-end' }}>
             {item.category && (
               <Flex sx={{ flex: 1 }}>
-                <Category category={item.category} sx={{ color: 'black' }} />
+                <Badge variant="category" data-cy="category">
+                  {item.category.name}
+                </Badge>
               </Flex>
             )}
 

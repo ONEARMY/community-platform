@@ -78,10 +78,6 @@ export class DBNews implements IDBContentDoc {
   }
 }
 
-export type EditNews = Omit<News, 'heroImage'> & {
-  heroImage: DBMedia | null;
-};
-
 export class News implements IContentDoc {
   id: number;
   author: Author | null;

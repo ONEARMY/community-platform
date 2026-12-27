@@ -21,7 +21,7 @@ export const Available: StoryFn<typeof Icon> = () => (
 );
 
 export const Colours: StoryFn<typeof Icon> = () => {
-  const colors: Colors[] = ['bluetag', 'silver', 'betaGreen', 'activeYellow'];
+  const colors: Colors[] = ['blue', 'red', 'betaGreen', 'activeYellow'];
 
   return (
     <>

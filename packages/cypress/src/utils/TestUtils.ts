@@ -20,11 +20,6 @@ export const generateAlphaNumeric = (length: number) => {
   return result;
 };
 
-export enum DbCollectionName {
-  users = 'users',
-  howtos = 'howtos',
-}
-
 export const generateNewUserDetails = (): IUserSignUpDetails => {
   const username = `CI_${generateAlphaNumeric(9)}`.toLocaleLowerCase();
   const tenantId = Cypress.env('TENANT_ID');

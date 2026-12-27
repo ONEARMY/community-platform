@@ -21,19 +21,3 @@ export function validateImage(image: File | null) {
 
   return { valid, error };
 }
-
-export function validateImages(images: File[]) {
-  const errors: Error[] = [];
-
-  for (const image of images) {
-    const { error } = validateImage(image);
-
-    if (error) {
-      errors.push(error);
-    }
-
-    continue;
-  }
-
-  return { valid: errors.length === 0, errors };
-}

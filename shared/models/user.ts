@@ -9,8 +9,6 @@ export enum UserRole {
 
 // Below are primarily used for PP
 
-export type WorkspaceType = 'shredder' | 'sheetpress' | 'extrusion' | 'injection' | 'mix';
-
 export const userVisitorPreferencePolicies = ['open', 'appointment', 'closed'] as const;
 
 export type UserVisitorPreferencePolicy = (typeof userVisitorPreferencePolicies)[number];

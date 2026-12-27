@@ -4,7 +4,7 @@ import styled from '@emotion/styled';
 import type { Colors } from 'oa-themes';
 import { IconContext } from 'react-icons';
 import { FaCloudUploadAlt } from 'react-icons/fa';
-import { MdAccountCircle, MdAdd, MdArrowBack, MdCheck, MdImage } from 'react-icons/md';
+import { MdAdd, MdArrowBack, MdCheck, MdImage } from 'react-icons/md';
 import type { SpaceProps } from 'styled-system';
 import { space } from 'styled-system';
 import type { ThemeUIStyleObject } from 'theme-ui';
@@ -23,8 +23,7 @@ export interface IProps extends React.ButtonHTMLAttributes<HTMLElement> {
   sx?: ThemeUIStyleObject | undefined;
 }
 
-export const glyphs: IGlyphs = {
-  'account-circle': <MdAccountCircle />,
+const glyphs: IGlyphs = {
   add: <MdAdd />,
   account: iconMap.account,
   'arrow-back': <MdArrowBack />,

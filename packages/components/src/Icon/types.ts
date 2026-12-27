@@ -1,7 +1,6 @@
 import type { JSX } from 'react';
 
 export type availableGlyphs =
-  | 'account-circle'
   | 'account'
   | 'add'
   | 'arrow-back'

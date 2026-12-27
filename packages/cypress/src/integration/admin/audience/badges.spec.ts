@@ -27,6 +27,7 @@ describe('[Admin - Audience - Badges]', () => {
     cy.contains('button', 'Choose image').click();
     cy.uploadPickerImage('src/fixtures/images/avatar.jpg');
     cy.expectToast('Image uploaded.');
+    cy.contains('[data-slot=dialog-content]', 'Choose an image').should('not.exist');
     cy.saveDialog();
     cy.expectToast('Badge created');
     cy.contains('tr', newBadge.name);

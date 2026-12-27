@@ -89,8 +89,6 @@ export const users: Users = {
   },
   howto_creator: {
     email: 'howto_creator@community.test',
-    lastVisited: new Date('2026-10-20T09:00:00.000Z'),
-    signupSource: SignupSource.MEMBERSHIP,
     username: 'howto_creator',
     password: 'test1234',
     createdAt: new Date('2020-01-07T15:46:00.297Z'),

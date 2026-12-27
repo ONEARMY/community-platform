@@ -31,6 +31,7 @@ function AdminExportPage({ history }: AdminExportPageProps) {
           'Overview',
           'Segments',
           'Onboarding',
+          'Profiles',
           'Supporters',
           'Ambassadors',
           'Organisations',

@@ -31,12 +31,12 @@ export class QuestionServiceServer {
         .from('questions')
         .select('id', { count: 'exact' })
         .eq('created_by', profileId)
-        .gt('created_at', dayAgo.toISOString()),
+        .gt('published_at', dayAgo.toISOString()),
       this.client
         .from('questions')
         .select('id', { count: 'exact' })
         .eq('created_by', profileId)
-        .gt('created_at', monthAgo.toISOString()),
+        .gt('published_at', monthAgo.toISOString()),
     ]);
 
     if (dayCount.count! >= QUESTION_MAX_PER_DAY) {

@@ -348,16 +348,34 @@ export class StripeServiceServer {
       throw new Error('Stripe is not configured');
     }
 
-    const existing = await stripe.customers.list({ email, limit: 1 });
-    if (existing.data.length > 0) {
-      return existing.data[0].id;
-    }
-
     const customer = await stripe.customers.create({
       email,
       ...(name && { name }),
     });
     return customer.id;
+  }
+
+  static async getPaidCustomerId(clientSecret: string): Promise<string | null> {
+    const stripe = await getStripe();
+    if (!stripe) {
+      return null;
+    }
+
+    try {
+      const paymentIntent = await stripe.paymentIntents.retrieve(clientSecret.split('_secret_')[0]);
+
+      if (
+        paymentIntent.client_secret !== clientSecret ||
+        paymentIntent.status !== 'succeeded' ||
+        typeof paymentIntent.customer !== 'string'
+      ) {
+        return null;
+      }
+
+      return paymentIntent.customer;
+    } catch {
+      return null;
+    }
   }
 
   static async createSubscriptionWithPaymentIntent(

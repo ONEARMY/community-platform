@@ -4,7 +4,9 @@ import type { Database, DBMedia } from 'oa-shared';
 import { Image, MediaFile, UserRole } from 'oa-shared';
 import sharp from 'sharp';
 import { logger } from 'src/logger';
-import { isGif } from 'src/utils/storage';
+import { isGif, sanitizeFileName } from 'src/utils/storage';
+
+const SVG_RENDER_SIZE = 1024;
 
 export const getMaxDocumentSize = (roles: string[]) =>
   (roles.includes(UserRole.ADMIN) ? 300 : 50) * 1048576;
@@ -89,7 +91,7 @@ export class StorageServiceServer {
   async uploadImage(
     files: File[],
     path: string,
-    options: { preserveFileName?: boolean; upsert?: boolean } = {},
+    options: { preserveFileName?: boolean; upsert?: boolean; keepSvg?: boolean } = {},
   ): Promise<{
     media: DBMedia[];
     errors: string[];
@@ -110,7 +112,7 @@ export class StorageServiceServer {
         // Check if image needs processing
         // Always process JPEG/PNG for WebP conversion
         // Process other formats if: dimensions too large OR file size > 1MB
-        // SVG is vector, not a sharp output format - always pass it through untouched
+        // SVG can hold scripts, so it only stays an SVG when the caller trusts the uploader
         const isSvg = metadata.format === 'svg';
         const isJpegOrPng = metadata.format === 'jpeg' || metadata.format === 'png';
         const needsProcessing =
@@ -121,9 +123,17 @@ export class StorageServiceServer {
 
         let finalBuffer: Buffer;
         let finalContentType = file.type;
-        let finalFileName = file.name;
+        const safeFileName = sanitizeFileName(file.name);
+        let finalFileName = safeFileName;
 
-        if (needsProcessing) {
+        if (isSvg && !options.keepSvg) {
+          finalBuffer = await sharp(buffer, sharpOptions)
+            .resize(SVG_RENDER_SIZE, SVG_RENDER_SIZE, { fit: 'inside' })
+            .webp()
+            .toBuffer();
+          finalContentType = 'image/webp';
+          finalFileName = `${safeFileName.replace(/\.svg$/i, '')}.webp`;
+        } else if (needsProcessing) {
           let processedImage = sharp(buffer, sharpOptions).autoOrient();
 
           // Only resize if dimensions exceed limits
@@ -148,7 +158,7 @@ export class StorageServiceServer {
               });
               finalContentType = 'image/webp';
               // Update filename extension from .jpg/.jpeg to .webp
-              finalFileName = file.name.replace(/\.(jpg|jpeg)$/i, '.webp');
+              finalFileName = safeFileName.replace(/\.(jpg|jpeg)$/i, '.webp');
               break;
             case 'png':
               // Convert PNG to WebP for better compression (25-35% smaller)
@@ -160,7 +170,7 @@ export class StorageServiceServer {
               });
               finalContentType = 'image/webp';
               // Update filename extension from .png to .webp
-              finalFileName = file.name.replace(/\.png$/i, '.webp');
+              finalFileName = safeFileName.replace(/\.png$/i, '.webp');
               break;
             case 'webp':
               processedImage = processedImage.webp({
@@ -189,7 +199,7 @@ export class StorageServiceServer {
                 effort: 6,
               });
               finalContentType = 'image/avif';
-              finalFileName = file.name.replace(/\.(avif|heic|heif)$/i, '.avif');
+              finalFileName = safeFileName.replace(/\.(avif|heic|heif)$/i, '.avif');
               break;
             default:
               // Keep original format for other types (preserves transparency, animations, etc.)
@@ -204,7 +214,7 @@ export class StorageServiceServer {
           } else {
             finalBuffer = buffer;
             finalContentType = file.type; // Keep original content type
-            finalFileName = file.name; // Keep original filename
+            finalFileName = safeFileName; // Keep original filename
           }
         } else {
           // Non-JPEG/PNG image already optimized (dimensions ≤ 2048x2048 and size ≤ 1MB)

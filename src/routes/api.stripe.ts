@@ -204,6 +204,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
             tenantId,
           );
         }
+
+        // Clear out any earlier abandoned checkout attempts so they don't pile up
+        // as orphaned incomplete subscriptions on the customer.
+        await StripeServiceServer.cancelIncompleteSubscriptions(customerId);
         new ProfileServiceServer(client).updateUserActivity(claims.data!.claims!.sub);
       } else {
         if (!email) {
@@ -236,10 +240,6 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
         customerId = await StripeServiceServer.createGuestCustomer(email, name);
       }
-
-      // Clear out any earlier abandoned checkout attempts so they don't pile up
-      // as orphaned incomplete subscriptions on the customer.
-      await StripeServiceServer.cancelIncompleteSubscriptions(customerId);
 
       const publishableKey = await getSecret('STRIPE_PUBLISHABLE_KEY');
 

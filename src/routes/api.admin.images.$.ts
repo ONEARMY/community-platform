@@ -21,11 +21,6 @@ function assertAllowedPath(path: string | undefined): asserts path is string {
   }
 }
 
-function sanitizeFileName(name: string) {
-  const base = name.split(/[/\\]/).pop() || 'image';
-  return base.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/_{2,}/g, '_');
-}
-
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const { client, headers } = createSupabaseServerClient(request);
 
@@ -68,13 +63,10 @@ export async function action({ request, params }: ActionFunctionArgs) {
       throw validationError(validationErr.message);
     }
 
-    const safeFile = new File([imageFile], sanitizeFileName(imageFile.name), {
-      type: imageFile.type,
-    });
-
     const overwrite = formData.get('overwrite') === 'true';
     const storage = new StorageServiceServer(client);
-    const uploadResult = await storage.uploadImage([safeFile], params['*'], {
+    const uploadResult = await storage.uploadImage([imageFile], params['*'], {
+      keepSvg: true,
       preserveFileName: overwrite,
       upsert: overwrite,
     });

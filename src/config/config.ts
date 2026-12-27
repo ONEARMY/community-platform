@@ -13,8 +13,6 @@ const _c = (property: ConfigurationOption, fallbackValue?: string): string => {
   return import.meta.env?.[property] || fallbackValue || '';
 };
 
-export const getConfigurationOption = _c;
-
 export const isProductionEnvironment = (): boolean => _c('VITE_BRANCH') === 'production';
 
 export const isTestEnvironment = (): boolean => _c('VITE_SITE_VARIANT') === 'test-ci';

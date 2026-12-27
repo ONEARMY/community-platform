@@ -7,18 +7,12 @@ export const baseTheme = {
     ...commonStyles.colors,
     // Theme-specific colors use CSS variables for dynamic theming
     primary: 'var(--color-primary)',
-    primaryHover: 'var(--color-primary-hover)',
     accent: 'var(--color-accent)',
     accentHover: 'var(--color-accent-hover)',
-    brandSecondary: 'var(--color-brand-secondary)',
   },
   zIndex: {
-    behind: -1,
-    level: 0,
-    default: 1,
     navDropdown: 10,
     modalProfile: 900,
-    logoContainer: 999,
     header: 3000,
   },
   text: {
@@ -31,14 +25,6 @@ export const baseTheme = {
       fontFamily: '"Varela Round", Arial, sans-serif',
       fontSize: 4,
       fontWeight: 'normal',
-    },
-    subHeading: {
-      fontFamily: '"Varela Round", Arial, sans-serif',
-      fontSize: 3,
-      fontWeight: 'bold',
-    },
-    body: {
-      fontFamily: `'Inter', Arial, sans-serif`,
     },
     quiet: {
       fontFamily: `'Inter', Arial, sans-serif`,
@@ -53,11 +39,6 @@ export const baseTheme = {
       fontFamily: '"Inter", Helvetica Neue, Arial, sans-serif;',
       fontSize: '16px',
       color: commonStyles.colors.grey,
-    },
-    h1: {
-      fontFamily: '"Varela Round", Arial, sans-serif',
-      fontSize: 6,
-      fontWeight: 'normal',
     },
     h2: {
       fontFamily: '"Varela Round", Arial, sans-serif',
@@ -120,11 +101,6 @@ export const baseTheme = {
       fontSize: 1,
       padding: 2,
     },
-    select: {
-      ...commonStyles.input,
-      border: `2px solid ${commonStyles.colors.black}`,
-      padding: 3,
-    },
     radio: {
       'input:focus ~ &': {
         backgroundColor: commonStyles.colors.white,
@@ -135,18 +111,10 @@ export const baseTheme = {
         backgroundColor: commonStyles.colors.white,
       },
     },
-    switch: {
-      'input:focus ~ &': {
-        backgroundColor: commonStyles.colors.white,
-      },
-    },
   },
-  maxContainerWidth: 1280,
   sizes: {
     container: 1280,
   },
-  regular: 400,
-  bold: 600,
   fontSizes: [10, 12, 14, 16, 18, 22, 30, 38, 42, 46, 50, 58, 66, 74],
   cards: {
     primary: {
@@ -171,24 +139,4 @@ export const baseTheme = {
     },
   },
   breakpoints: ['40em', '52em', '70em'], // standard widths: 512px, 768px, 1024px
-  alerts: {
-    success: {
-      ...commonStyles.alert,
-      backgroundColor: commonStyles.colors.green,
-    },
-    failure: {
-      ...commonStyles.alert,
-      backgroundColor: commonStyles.colors.red2,
-    },
-    info: {
-      ...commonStyles.alert,
-      backgroundColor: commonStyles.colors.softblue,
-      color: commonStyles.colors.black,
-    },
-    warning: {
-      ...commonStyles.alert,
-      backgroundColor: commonStyles.colors.activeYellow,
-      color: commonStyles.colors.black,
-    },
-  },
 };

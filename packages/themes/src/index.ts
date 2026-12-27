@@ -11,7 +11,6 @@ export const theme: PlatformTheme = {
 };
 
 export type { Colors } from './common';
-export type { ButtonVariants } from './common/button';
 export { GlobalFonts } from './fonts';
 export type { PlatformTheme } from './types';
 // Keep commonStyles export for backward compatibility

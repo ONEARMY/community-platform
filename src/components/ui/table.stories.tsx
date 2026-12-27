@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from './button';
 import {
   Table,
   TableBody,
@@ -104,27 +105,33 @@ export const AllVariants: Story = {
   ),
 };
 
-export const StickyColumn: Story = {
+export const StickyColumns: Story = {
   render: () => (
     <div className="max-w-sm">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead sticky>Name</TableHead>
+            <TableHead sticky="left">Name</TableHead>
             {['Type', 'Description', 'Owner', 'Created', 'Updated'].map((column) => (
               <TableHead key={column}>{column}</TableHead>
             ))}
+            <TableHead sticky="right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {categories.map((category) => (
             <TableRow key={category.name}>
-              <TableCell sticky>{category.name}</TableCell>
+              <TableCell sticky="left">{category.name}</TableCell>
               <TableCell>{category.type}</TableCell>
               <TableCell>{category.description}</TableCell>
               <TableCell>Admin</TableCell>
               <TableCell>12 Oct 2026</TableCell>
               <TableCell>14 Oct 2026</TableCell>
+              <TableCell sticky="right">
+                <Button variant="outline" size="sm">
+                  Edit
+                </Button>
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>

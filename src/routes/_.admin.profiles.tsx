@@ -30,7 +30,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
       page,
       pageSize: PAGE_SIZE,
     }),
-    client.from('profile_types').select('id,display_name').eq('tenant_id', tenantId).order('order'),
+    client
+      .from('profile_types')
+      .select('id,display_name,is_space')
+      .eq('tenant_id', tenantId)
+      .order('order'),
   ]);
   const totalPages = Math.ceil(totalCount / PAGE_SIZE) || 1;
 
@@ -39,6 +43,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     profileTypes: (profileTypes.data ?? []).map((type) => ({
       id: type.id,
       displayName: type.display_name,
+      isSpace: !!type.is_space,
     })),
     search,
     profileType,

@@ -32,14 +32,15 @@ export function WhoCanDoWhat() {
 
       <h2>Giving someone a role</h2>
       <p>
-        There's no screen for this yet, so ask a developer. Tell them the username and the role.
+        Find the person in <Link to="/admin/profiles">Profiles</Link>. Choose Edit, then Access. The
+        audit log shows who made the change.
       </p>
       <p>
         The change can take up to 10 minutes to show. Logging out and back in makes it show straight
         away.
       </p>
       <p>
-        See what else a developer needs to do in{' '}
+        See what only a developer can do in{' '}
         <Link to={getGuideHref('not-in-the-app-yet')}>Not in the app yet</Link>.
       </p>
     </>

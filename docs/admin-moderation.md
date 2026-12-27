@@ -19,12 +19,9 @@ Admins, editors and moderators count as **staff**: they get news emails even for
 
 ### Giving someone a role
 
-There's no screen for this yet. Users can't change their own roles (the `protect_profile_roles` trigger blocks it), so an admin sets them in the database as the service role:
+Open the person in `/admin/profiles`, choose **Edit**, then **Access**. Saving asks you to confirm, and the audit log records who made the change.
 
-```sql
-update profiles set roles = array_append(roles, 'moderator')
-where tenant_id = 'precious-plastic' and username = 'their-username';
-```
+Nobody can write to `profiles.roles` directly: the `protect_profile_roles` trigger blocks every logged-in user, admins included. The screen calls the `set_profile_roles` database function instead, as the logged-in admin. It checks the caller is an admin of the same community, and it keeps their name for the audit log. The service role can still change roles, but the audit log then has no name.
 
 Roles are cached in a signed cookie for up to 10 minutes, so the change can take that long to apply. Signing out and in again applies it straight away.
 
@@ -84,13 +81,22 @@ Every screen has a line under its title that says what it's for. Hover over a mo
 | **Overview** (`/admin/users`) | Totals for accounts, new accounts in 30 days, supporters and organisations to review; new accounts each week for 12 weeks; onboarding steps; profile types; supporters by tier. |
 | **Segments** (`/admin/audience`) | Every account, sorted into core team, members, active community or casual community. Counts are worked out when the page loads. See [Audience segments](./audience.md). |
 | **Onboarding** (`/admin/onboarding`) | How many new members complete each step of the checklist on the news page. Counts members who joined since it started on 17 December 2026, without organisations. |
-| **Profiles** (`/admin/profiles`) | Every profile, with its email, last sign in, roles, profile type and badges. Searchable by name, username or email. |
+| **Profiles** (`/admin/profiles`) | Every profile, with its email, last sign in, roles, profile type and badges. Searchable by name, username or email. **Edit** opens a panel to change the profile, its space details and its roles, ban the person, and see the notifications they got. See [Editing a profile](#editing-a-profile). |
 | **Supporters** (`/admin/supporters`) | Paying members, with their email and tier. |
 | **Ambassadors** (`/admin/ambassadors`) | Every member with an ambassador code, with how often they shared their link and how often it was opened. It doesn't count new supporters yet. |
 | **Organisations** (`/admin/organisations`) | The organisation moderation queue (above). Searchable by name or username. |
 | **Profile types** (`/admin/profile-types`) | The kinds of profile members can choose (e.g. workspace, member). A type marked as a space goes through organisation moderation. |
 | **Badges** (`/admin/badges`) | Profile badges and who they're for. See [Badges](./badges.md) before changing these. |
 | **Impact** (`/admin/settings/impact`) | The yearly figures spaces can report about their work, their order, and which ones are highlighted. |
+
+#### Editing a profile
+
+- Only what you change is saved.
+- Changing a member to a space sends it to moderation, so the profile is hidden until it's accepted in **Organisations**. Changing a space to a member takes it out of moderation and updates its map pin.
+- Badges that Stripe sets can't be changed here, because Stripe would overwrite them.
+- Someone's email can't be changed here.
+- **Notifications** lists what the person got in the app, newest first, and starts with news. Deleted content stays in the list without a link. It doesn't say whether an email was sent.
+- A ban can't be undone here. You can't ban yourself or anyone with a protected role.
 
 ### Content
 

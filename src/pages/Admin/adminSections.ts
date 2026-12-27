@@ -76,7 +76,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { label: 'Overview', href: '/admin/users', icon: NavAudience, isViewOnly: true },
       { label: 'Segments', href: '/admin/audience', icon: NavSegments, isViewOnly: true },
       { label: 'Onboarding', href: '/admin/onboarding', icon: NavOnboarding, isViewOnly: true },
-      { label: 'Profiles', href: '/admin/profiles', icon: NavProfile, isViewOnly: true },
+      { label: 'Profiles', href: '/admin/profiles', icon: NavProfile },
       { label: 'Supporters', href: '/admin/supporters', icon: NavSupporter, isViewOnly: true },
       { label: 'Ambassadors', href: '/admin/ambassadors', icon: NavAmbassadors, isViewOnly: true },
       {

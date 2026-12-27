@@ -1,8 +1,9 @@
 import type { AdminProfile } from 'oa-shared';
-import { type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { type FormEvent, useState } from 'react';
+import { Link, useRevalidator, useSearchParams } from 'react-router';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Pagination } from '@/components/ui/pagination';
@@ -13,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import {
   Table,
   TableBody,
@@ -22,12 +24,17 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { usePageHref } from '@/hooks/use-page-href';
+import { EditProfilePanel } from './EditProfilePanel';
 
 export const ALL = 'all';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
 
-export type ProfileTypeOption = { id: number; displayName: string };
+export type ProfileTypeOption = { id: number; displayName: string; isSpace: boolean };
+
+const getName = (profile: AdminProfile) => profile.displayName || profile.username || 'No name yet';
+
+const getHref = (profile: AdminProfile) => `/u/${profile.username || profile.id}`;
 
 interface IProps {
   profiles: AdminProfile[];
@@ -54,6 +61,21 @@ export function ProfilesPage({
 }: IProps) {
   const getPageHref = usePageHref();
   const [, setSearchParams] = useSearchParams();
+  const revalidator = useRevalidator();
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedProfile, setEditedProfile] = useState<AdminProfile | null>(null);
+
+  const openEditor = (profile: AdminProfile) => {
+    setEditedProfile(profile);
+    setIsEditing(true);
+  };
+
+  const closeEditor = () => setIsEditing(false);
+
+  const closeAndRefresh = () => {
+    closeEditor();
+    revalidator.revalidate();
+  };
 
   const updateFilters = (next: {
     q?: string | null;
@@ -87,10 +109,7 @@ export function ProfilesPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <AdminPageHeader
-        title="Profiles"
-        description="Every profile in the community, with its email, last sign in, roles and badges."
-      >
+      <AdminPageHeader title="Profiles" description="Find, edit or ban anyone in the community.">
         <span className="text-sm text-muted-foreground">Total: {totalCount}</span>
         <form role="search" onSubmit={handleSearch} className="w-full sm:w-auto">
           <Input
@@ -146,7 +165,7 @@ export function ProfilesPage({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead sticky>Display name</TableHead>
+            <TableHead sticky="left">Display name</TableHead>
             <TableHead>Username</TableHead>
             <TableHead>Country</TableHead>
             <TableHead>About</TableHead>
@@ -156,26 +175,23 @@ export function ProfilesPage({
             <TableHead>Last sign in</TableHead>
             <TableHead>Profile type</TableHead>
             <TableHead>Badges</TableHead>
+            <TableHead sticky="right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {profiles.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={10} variant="muted" className="h-24 text-center">
+              <TableCell colSpan={11} variant="muted" className="h-24 text-center">
                 No profiles found.
               </TableCell>
             </TableRow>
           ) : (
             profiles.map((profile) => (
               <TableRow key={profile.id}>
-                <TableCell sticky>
-                  {profile.username ? (
-                    <Link to={`/u/${profile.username}`} className="font-medium hover:underline">
-                      {profile.displayName}
-                    </Link>
-                  ) : (
-                    <span className="font-medium">{profile.displayName}</span>
-                  )}
+                <TableCell sticky="left">
+                  <Link to={getHref(profile)} className="font-medium hover:underline">
+                    {getName(profile)}
+                  </Link>
                 </TableCell>
                 <TableCell>{profile.username ? `@${profile.username}` : '-'}</TableCell>
                 <TableCell>{profile.country ?? '-'}</TableCell>
@@ -198,6 +214,16 @@ export function ProfilesPage({
                 </TableCell>
                 <TableCell>{profile.profileTypeName ?? '-'}</TableCell>
                 <TableCell>{profile.badges.join(', ') || '-'}</TableCell>
+                <TableCell sticky="right">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    aria-label={`Edit ${getName(profile)}`}
+                    onClick={() => openEditor(profile)}
+                  >
+                    Edit
+                  </Button>
+                </TableCell>
               </TableRow>
             ))
           )}
@@ -205,6 +231,28 @@ export function ProfilesPage({
       </Table>
 
       <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
+
+      <Sheet open={isEditing} onOpenChange={setIsEditing}>
+        <SheetContent size="lg">
+          {editedProfile && (
+            <>
+              <SheetHeader className="-mb-4">
+                <SheetTitle>{getName(editedProfile)}</SheetTitle>
+                <Link to={getHref(editedProfile)} className="w-fit underline">
+                  See live profile
+                </Link>
+              </SheetHeader>
+              <EditProfilePanel
+                account={editedProfile}
+                name={getName(editedProfile)}
+                profileTypes={profileTypes}
+                onClose={closeEditor}
+                onChanged={closeAndRefresh}
+              />
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

@@ -1,9 +1,9 @@
 import '@testing-library/jest-dom/vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
+import { adminProfileService } from 'src/services/adminProfileService';
 import { FactoryAdminProfile } from 'src/test/factories/profile';
-import { describe, expect, it } from 'vitest';
-import { adminLabels } from '../labels';
+import { describe, expect, it, vi } from 'vitest';
 import { ProfilesPage } from './ProfilesPage';
 
 const profiles = [
@@ -34,7 +34,7 @@ const renderPage = (
         element: (
           <ProfilesPage
             profiles={profiles}
-            profileTypes={[{ id: 2, displayName: 'Workspace' }]}
+            profileTypes={[{ id: 2, displayName: 'Workspace', isSpace: true }]}
             roles={['admin', 'editor']}
             search={null}
             profileType={null}
@@ -70,6 +70,7 @@ describe('ProfilesPage', () => {
       '1 Dec 2026',
       'Workspace',
       'Pro, Supporter',
+      'Edit',
     ]);
   });
 
@@ -85,10 +86,24 @@ describe('ProfilesPage', () => {
     expect(screen.getByText('Never')).toBeInTheDocument();
   });
 
-  it('says the page is view only', () => {
+  it('links a profile without a username or name', () => {
+    renderPage({ profiles: [FactoryAdminProfile({ id: 9, displayName: '', username: null })] });
+
+    expect(screen.getByRole('link', { name: 'No name yet' })).toHaveAttribute('href', '/u/9');
+  });
+
+  it('opens the edit panel for a profile', async () => {
+    vi.spyOn(adminProfileService, 'get').mockReturnValue(new Promise(() => {}));
     renderPage();
 
-    expect(screen.getByText(`${adminLabels.viewOnly}.`)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Maker One' }));
+
+    const panel = await screen.findByRole('dialog', { name: 'Maker One' });
+    expect(within(panel).getByRole('link', { name: 'See live profile' })).toHaveAttribute(
+      'href',
+      '/u/maker',
+    );
+    expect(adminProfileService.get).toHaveBeenCalledWith(4);
   });
 
   it('shows an empty state', () => {

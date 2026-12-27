@@ -16,7 +16,7 @@ import { SettingsField } from '../elements';
 import { CoverImagesField } from '../fields/CoverImages.field';
 import { ProfileAvatarField } from '../fields/ProfileAvatar.field';
 
-const countryOptions = getCountryDataList()
+export const countryOptions = getCountryDataList()
   .sort((a, b) => a.name.localeCompare(b.name))
   .map((country) => ({
     label: `${getEmojiFlag(country.iso2)} ${country.name}`,

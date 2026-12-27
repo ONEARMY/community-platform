@@ -80,6 +80,25 @@ export const AllVariants: Story = {
   ),
 };
 
+export const Large: Story = {
+  render: () => (
+    <Sheet>
+      <SheetTrigger render={<Button variant="outline" />}>Open the large size</SheetTrigger>
+      <SheetContent size="lg">
+        <SheetHeader>
+          <SheetTitle>Edit profile</SheetTitle>
+          <SheetDescription>
+            For a panel with a form or tabs. It fills the screen on mobile.
+          </SheetDescription>
+        </SheetHeader>
+        <SheetFooter>
+          <Button type="button">Save</Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  ),
+};
+
 export const Mobile: Story = {
   ...Right,
   globals: { viewport: { value: 'mobile' } },

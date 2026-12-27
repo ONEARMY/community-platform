@@ -10,14 +10,6 @@ export default {
 
 export const Default: StoryFn<typeof Icon> = () => <Icon glyph="delete" />;
 
-export const Sizes: StoryFn<typeof Icon> = () => (
-  <>
-    {['xl', 'lg', 'md', 'sm', 'xs'].map((size, key) => (
-      <Icon glyph="delete" key={key} size={size} />
-    ))}
-  </>
-);
-
 export const Available: StoryFn<typeof Icon> = () => (
   <Flex sx={{ flexWrap: 'wrap', gap: 2 }}>
     {Object.keys(glyphs).map((glyph: any, key) => (
@@ -34,7 +26,7 @@ export const Colours: StoryFn<typeof Icon> = () => {
   return (
     <>
       {colors.map((color, key) => (
-        <Icon glyph="delete" key={key} color={color} size={'lg'} />
+        <Icon glyph="delete" key={key} color={color} size={48} />
       ))}
     </>
   );

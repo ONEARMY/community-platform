@@ -23,16 +23,3 @@ cd ./packages/components
 bun install
 bun start
 ```
-
-## Creating a new Component
-
-You can quickly create a new component using the command `bun run new-component MyNewComponentName`, which
-will generate the following items:
-
-```
-src/
-  MyNewComponentName/
-    MyNewComponentName.tsx # Component
-    MyNewComponentName.test.tsx # Storybook documentation
-    MyNewComponentName.stories.tsx # Storybook documentation
-```

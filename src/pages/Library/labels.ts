@@ -40,10 +40,6 @@ export const intro = {
     placeholder: 'How hard is it?',
     title: 'Difficulty level',
   },
-  fileLink: {
-    title: 'Or add a download link',
-    description: 'Link to Google Drive, Dropbox, GrabCAD or similar',
-  },
   files: {
     title: 'Or upload your files here',
     description: 'Maximum file size 50MB',

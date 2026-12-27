@@ -20,21 +20,3 @@ export const Collapsed: StoryFn<typeof Modal> = () => (
     Collapsed
   </Modal>
 );
-
-export const Sized: StoryFn<typeof Modal> = () => (
-  <Modal isOpen={true} onDismiss={dismissed} height={100} width={100}>
-    Sized Modal
-  </Modal>
-);
-
-export const CustomBounds: StoryFn<typeof Modal> = () => (
-  <Modal
-    isOpen={true}
-    onDismiss={dismissed}
-    width={500}
-    maxWidth="100vw"
-    maxHeight={['50vh', '95vh']}
-  >
-    Modal with custom max bounds
-  </Modal>
-);

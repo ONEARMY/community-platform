@@ -1,7 +1,6 @@
 import react from '@vitejs/plugin-react';
 /// <reference types="vitest" />
 import { defineConfig } from 'vite';
-import svgr from 'vite-plugin-svgr';
 
 import type { ViteUserConfig } from 'vitest/config';
 
@@ -22,6 +21,6 @@ const vitestConfig: ViteUserConfig = {
   },
 };
 export default defineConfig({
-  plugins: [react(), svgr()],
+  plugins: [react()],
   test: vitestConfig.test,
 });

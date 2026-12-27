@@ -8,24 +8,11 @@ export interface Props {
   isOpen: boolean;
   onDismiss: () => void;
   children: React.ReactNode;
-  width?: number;
-  height?: number;
-  maxWidth?: string;
-  maxHeight?: string | string[];
   sx?: ThemeUIStyleObject;
 }
 
 export const Modal = (props: Props) => {
-  const {
-    children,
-    width = 300,
-    height,
-    isOpen,
-    maxWidth = '90vw',
-    maxHeight = '95vh',
-    sx,
-    onDismiss,
-  } = props;
+  const { children, isOpen, sx, onDismiss } = props;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const mouseDownOutsideRef = useRef(false);
 
@@ -94,8 +81,8 @@ export const Modal = (props: Props) => {
         margin: 'auto',
         border: 'none',
         borderRadius: '10px',
-        maxWidth,
-        maxHeight,
+        maxWidth: '90vw',
+        maxHeight: '95vh',
       }}
     >
       <Box
@@ -104,8 +91,7 @@ export const Modal = (props: Props) => {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          width: width,
-          height: height,
+          width: 300,
           maxWidth: 'inherit',
           background: 'white',
           border: '2px solid black',

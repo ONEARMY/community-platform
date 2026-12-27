@@ -10,18 +10,15 @@ const StyledTooltip = styled(ReactTooltip)`
 
 type TooltipProps = {
   id: string;
-  children?: React.ReactNode;
 };
 
-export const Tooltip = ({ children, id }: TooltipProps) => {
+export const Tooltip = ({ id }: TooltipProps) => {
   return (
     <StyledTooltip
       id={id}
       positionStrategy="fixed"
       openEvents={{ mouseenter: true, focus: true }}
       closeEvents={{ mouseleave: true, blur: true }}
-    >
-      {children}
-    </StyledTooltip>
+    />
   );
 };

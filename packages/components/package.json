@@ -36,20 +36,15 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@faker-js/faker": "^10.1.0",
     "@theme-ui/core": "^0.17.4",
-    "country-to-iso": "^1.6.1",
-    "date-fns": "^4.4.0",
     "oa-themes": "workspace:^",
-    "react-country-flag": "^3.1.0",
     "react-icons": "^5.3.0",
     "react-router": "^7.13.1",
     "react-select": "^5.8.1",
     "react-tooltip": "^5.30.0",
     "storybook": "10.6.0",
     "styled-system": "^5.1.5",
-    "theme-ui": "^0.17.2",
-    "use-debounce": "^10.1.1"
+    "theme-ui": "^0.17.2"
   },
   "peerDependencies": {
     "react": "19.2.1"

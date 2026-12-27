@@ -55,12 +55,6 @@ const validateUrl = (value: string) => {
   }
 };
 
-const validateUrlAcceptEmpty = (value: string) => {
-  if (value) {
-    return isUrl(value) ? undefined : 'Invalid url';
-  }
-};
-
 const validateEmail = (value: string) => {
   if (value) {
     return isEmail(value) ? undefined : 'Invalid email';
@@ -109,5 +103,4 @@ export {
   required,
   validateEmail,
   validateUrl,
-  validateUrlAcceptEmpty,
 };

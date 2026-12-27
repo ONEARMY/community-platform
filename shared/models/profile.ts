@@ -51,6 +51,7 @@ export class DBProfile {
   donations_enabled: boolean;
   moderation: Moderation | null;
   moderation_feedback: string | null;
+  readonly signup_source?: string;
 
   constructor(obj: DBProfile) {
     Object.assign(this, obj);
@@ -672,3 +673,43 @@ export class AdminProfile {
     });
   }
 }
+
+export type AdminBadgeOption = {
+  id: number;
+  displayName: string;
+  isSetByStripe: boolean;
+};
+
+export type AdminProfileDetails = {
+  profile: Profile;
+  signupSource: string | null;
+  badgeOptions: AdminBadgeOption[];
+};
+
+export type AdminProfileChanges = Partial<{
+  displayName: string;
+  username: string;
+  country: string | null;
+  about: string;
+  website: string | null;
+  photo: DBMedia | null;
+  badgeIds: number[];
+  profileTypeId: number;
+  coverImages: DBMedia[];
+  visitorPolicy: UserVisitorPreference | null;
+  donationsEnabled: boolean;
+  impact: IUserImpact;
+  isContactable: boolean;
+  isBlockedFromMessaging: boolean;
+  roles: string[];
+}>;
+
+export type AdminProfileNotification = {
+  id: number;
+  createdAt: string;
+  actionType: NotificationActionType;
+  title: string;
+  isRead: boolean;
+  isDeleted: boolean;
+  link: string | null;
+};

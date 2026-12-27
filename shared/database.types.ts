@@ -2485,6 +2485,10 @@ export type Database = {
       read_secret: { Args: { secret_name: string }; Returns: string };
       record_share_visit: { Args: { p_code: string }; Returns: undefined };
       save_audience_snapshots: { Args: never; Returns: undefined };
+      set_profile_roles: {
+        Args: { p_profile_id: number; p_roles: string[] };
+        Returns: undefined;
+      };
     };
     Enums: {
       content_reach: 'all' | 'important' | 'none';

@@ -12,9 +12,13 @@ const MAX_COVER_IMAGES = 4;
 
 interface IProps {
   profileId: number;
+  description?: string;
 }
 
-export const CoverImagesField = ({ profileId }: IProps) => {
+export const CoverImagesField = ({
+  profileId,
+  description = fields.coverImages.description,
+}: IProps) => {
   const { input } = useField<(MediaWithPublicUrl | null)[] | undefined>('coverImages');
   const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +47,7 @@ export const CoverImagesField = ({ profileId }: IProps) => {
   return (
     <SettingsField
       label={fields.coverImages.title}
-      description={fields.coverImages.description}
+      description={description}
       required
       data-testid="coverImages"
     >

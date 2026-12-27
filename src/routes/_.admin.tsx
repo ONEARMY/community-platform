@@ -4,7 +4,7 @@ import type {
   MiddlewareFunction,
   ShouldRevalidateFunctionArgs,
 } from 'react-router';
-import { Outlet, useLoaderData } from 'react-router';
+import { Link, Outlet, useLoaderData } from 'react-router';
 import { requireRole } from 'src/middleware/requireRole.server';
 import { sessionMiddleware } from 'src/middleware/session.server';
 import { AdminPageArea } from 'src/pages/Admin/AdminPageArea';
@@ -18,6 +18,7 @@ import { pageMeta } from 'src/utils/seo.utils';
 import {
   Breadcrumb,
   BreadcrumbItem,
+  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
@@ -70,6 +71,8 @@ export default function AdminLayout() {
     );
   }
 
+  const overview = current.section.pages.find(({ isOverview }) => isOverview);
+
   return (
     <Main style={{ flex: 1 }} ignoreMaxWidth>
       <SidebarProvider className="min-h-0 flex-1">
@@ -84,7 +87,13 @@ export default function AdminLayout() {
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="hidden desktop-nav:block" />
                 <BreadcrumbItem>
-                  <span className="px-3 py-1 whitespace-nowrap">{current.section.label}</span>
+                  {overview ? (
+                    <BreadcrumbLink render={<Link to={overview.href} />}>
+                      {current.section.label}
+                    </BreadcrumbLink>
+                  ) : (
+                    <span className="px-3 py-1 whitespace-nowrap">{current.section.label}</span>
+                  )}
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>

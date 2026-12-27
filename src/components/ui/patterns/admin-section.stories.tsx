@@ -6,6 +6,7 @@ import { Badge } from '../badge';
 import {
   Breadcrumb,
   BreadcrumbItem,
+  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
@@ -49,6 +50,10 @@ export function AdminSection({
   counts = {},
   children,
 }: AdminSectionProps) {
+  const hasSectionLink = ADMIN_SECTIONS.find(({ label }) => label === section)?.pages.some(
+    ({ isOverview }) => isOverview,
+  );
+
   return (
     <SidebarProvider className="min-h-160">
       <Sidebar collapsible="offcanvas">
@@ -106,7 +111,11 @@ export function AdminSection({
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden desktop-nav:block" />
               <BreadcrumbItem>
-                <span className="px-3 py-1 whitespace-nowrap">{section}</span>
+                {hasSectionLink ? (
+                  <BreadcrumbLink href={`#${section}`}>{section}</BreadcrumbLink>
+                ) : (
+                  <span className="px-3 py-1 whitespace-nowrap">{section}</span>
+                )}
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
@@ -127,7 +136,7 @@ const meta = {
   excludeStories: ['AdminSection'],
   args: {
     section: 'Activity',
-    pages: ['Comments', 'Messages', 'Notifications', 'Shares', 'Audit log'],
+    pages: ['Overview', 'Comments', 'Messages', 'Notifications', 'Shares', 'Audit log'],
     page: 'Messages',
     viewOnlyPages: ['Messages', 'Notifications', 'Shares', 'Audit log'],
     children: <div className="h-40 rounded-card bg-muted" />,
@@ -137,7 +146,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The sidebar and breadcrumb around every admin page. The sidebar only lists the pages of the section the page belongs to. An eye with a View only tooltip marks the pages where nothing can be changed. A number counts what is waiting for a review. On small screens the sidebar opens from the button. Mirrors `AdminLayout` in `src/routes/_.admin.tsx` and `AdminSidebar` in `src/pages/Admin`. The sections and their pages come from `adminSections.ts`. The error mirrors `AdminLoadError` on the News page. The grey block stands in for the page.',
+          'The sidebar and breadcrumb around every admin page. The sidebar only lists the pages of the section the page belongs to. An eye with a View only tooltip marks the pages where nothing can be changed. A number counts what is waiting for a review. In sections with their own overview, the section name in the breadcrumb links to it. On small screens the sidebar opens from the button. Mirrors `AdminLayout` in `src/routes/_.admin.tsx` and `AdminSidebar` in `src/pages/Admin`. The sections and their pages come from `adminSections.ts`. The error mirrors `AdminLoadError` on the News page. The grey block stands in for the page.',
       },
     },
   },
@@ -161,7 +170,7 @@ export const WaitingForReview: Story = {
 export const LoadError: Story = {
   args: {
     section: 'Content',
-    pages: ['News', 'Projects', 'Remakes', 'Research', 'Questions', 'Map pins', 'Categories', 'Tags'],
+    pages: ['Overview', 'News', 'Projects', 'Remakes', 'Research', 'Questions', 'Map pins', 'Categories', 'Tags'],
     page: 'News',
     viewOnlyPages: ['News', 'Projects', 'Remakes', 'Research', 'Map pins'],
     children: <AdminLoadError />,

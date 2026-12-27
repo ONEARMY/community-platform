@@ -32,7 +32,7 @@ function AdminStatsPage({ totals, weekly, methods, members }: AdminStatsPageProp
     <SiteHeader isLoggedIn isAdminArea active="activity">
       <AdminSection
         section="Activity"
-        pages={['Comments', 'Messages', 'Notifications', 'Shares', 'Audit log']}
+        pages={['Overview', 'Comments', 'Messages', 'Notifications', 'Shares', 'Audit log']}
         page="Shares"
         viewOnlyPages={['Messages', 'Notifications', 'Shares', 'Audit log']}
       >

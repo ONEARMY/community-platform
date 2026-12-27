@@ -71,6 +71,8 @@ Everything here is at `/admin` and needs the `admin` role. Most screens are tabl
 
 A black strip at the top shows that you're in the admin area. The community's name and **Home** both open the admin home page, and **Back to site** leaves. Below it, the header shows the admin sections instead of the site's pages. On a phone they're at the bottom of the screen, and they scroll sideways if they don't fit. The sidebar shows the pages of the section you're in. Pages where nothing can be changed have an eye there, and say **View only** under their title. **Organisations** shows how many are waiting for a review.
 
+**Content**, **Activity** and **Settings** open on their own **Overview**, with a card for each page. A card says what the page is for and shows one useful fact. The section name in the breadcrumb leads back to it.
+
 Every screen has a line under its title that says what it's for. Hover over a moderation status, or tab to it, to see what it means.
 
 ### Home
@@ -95,6 +97,7 @@ Every screen has a line under its title that says what it's for. Hover over a mo
 
 | Screen | What it's for |
 | --- | --- |
+| **Overview** (`/admin/content`) | How many of each kind of content there are, and how many projects are awaiting moderation. Drafts and deleted items aren't counted. |
 | **News** (`/admin/news`) | Every post with its author, state, status, views, comments and poll. |
 | **Projects** (`/admin/projects`) | Every project with its state, moderation status, views, remakes and comments. Filter by moderation status in the Filter menu. |
 | **Remakes** (`/admin/remakes`) | Every remake and the project it's of. Filter by the project's state. |
@@ -116,6 +119,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 
 | Screen | What it's for |
 | --- | --- |
+| **Overview** (`/admin/activity`) | What happened in the last 7 days. Messages are only counted, never shown. |
 | **Comments** (`/admin/comments`) | Every comment with its state. You can edit or delete a comment here. Deleted comments are hidden until you choose them in Filter. |
 | **Messages** (`/admin/messages`) | Every member-to-member message, with sender and receiver. **These are private messages**, so they stay hidden until you choose **Show messages**. Only open them to deal with a report of abuse or spam. |
 | **Notifications** (`/admin/notifications`) | How many notifications went out each week by type, and how many were read. A notification is read once the member opens it or chooses **Mark all read**. |
@@ -126,6 +130,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 
 | Screen | What it's for |
 | --- | --- |
+| **Overview** (`/admin/settings`) | What's set now, such as the theme colours and whether the banner is on. |
 | **Colour theme** (`/admin/settings/theme`) | The site's primary, accent and secondary colours. |
 | **Banner** (`/admin/banners`) | A message across the top of every page, with an optional link. |
 | **News CTA** (`/admin/settings/news-cta`) | The box shown to non-members on members-only news: title, body, image and a "How does it work?" link. |
@@ -146,7 +151,7 @@ To add a guide, add it to `guides.ts` and write its content in `Guides/content`.
 
 1. Add a route `src/routes/_.admin.<name>.tsx`. It sits under `_.admin.tsx`, so it's already admin-only. In the loader, check every Supabase result for an `error`, including each result from `Promise.all`. Throw the error before using the data. Export `AdminLoadError` as the route `ErrorBoundary`. Only show an empty state when the request succeeds.
 2. Put the page in `src/pages/Admin/<Name>/` and use `Pagination` from `@/components/ui/pagination` for long tables.
-3. Add it to the section it belongs to in `src/pages/Admin/adminSections.ts`. The header menu, the sidebar, the breadcrumb and the tab title all come from that list. Add it to the matching table above too. If nothing can be changed on the screen, set `isViewOnly`.
+3. Add it to the section it belongs to in `src/pages/Admin/adminSections.ts`. The header menu, the sidebar, the breadcrumb and the tab title all come from that list. Add it to the matching table above too. If nothing can be changed on the screen, set `isViewOnly`. In Content, Activity and Settings, also give it a `description` and add its fact to the section's index page, such as `ContentIndexPage`.
 4. Start the page with `AdminPageHeader`, and give it a one-line description. If something isn't possible or finished yet, say so in its `note`.
 5. Any API route it writes to must gate itself with `requireRoleApi(UserRole.ADMIN)`. The page being admin-only doesn't protect the API.
 6. Add a Cypress test that signs in as an admin and checks the page loads. Put it in the folder of its section, such as `packages/cypress/src/integration/admin/activity/`.

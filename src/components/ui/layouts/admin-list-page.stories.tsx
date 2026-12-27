@@ -98,6 +98,7 @@ const sampleRows: Row[] = [
 ];
 
 const contentPages = [
+  'Overview',
   'News',
   'Projects',
   'Remakes',

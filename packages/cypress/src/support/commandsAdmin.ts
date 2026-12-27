@@ -32,6 +32,7 @@ declare global {
       selectMessage(message: string): Chainable<void>;
       expectSelectedMessage(message: string): Chainable<void>;
       expectDeleteBlocked(name: string, reason: string): Chainable<void>;
+      expectDisableBlocked(name: string, reason: string): Chainable<void>;
       confirmDialog(): Chainable<void>;
       closeDialog(): Chainable<void>;
       saveDialog(): Chainable<void>;
@@ -257,6 +258,14 @@ Cypress.Commands.add('expectDeleteBlocked', (name: string, reason: string) => {
 
   findByLabel(`Delete ${name}`).should('not.exist');
   clickOnly(findByLabel(`Can't delete ${name}`));
+  cy.expectToast(reason);
+});
+
+Cypress.Commands.add('expectDisableBlocked', (name: string, reason: string) => {
+  logStep('expectDisableBlocked', `Expect "${name}" can't be disabled: ${reason}`);
+
+  findByLabel(`Disable ${name}`).should('not.exist');
+  clickOnly(findByLabel(`Can't disable ${name}`));
   cy.expectToast(reason);
 });
 

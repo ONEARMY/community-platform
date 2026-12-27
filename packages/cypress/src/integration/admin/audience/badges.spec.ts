@@ -28,7 +28,11 @@ describe('[Admin - Audience - Badges]', () => {
     cy.uploadPickerImage('src/fixtures/images/avatar.jpg');
     cy.expectToast('Image uploaded.');
     cy.contains('[data-slot=dialog-content]', 'Choose an image').should('not.exist');
+    cy.intercept('POST', '**/api/admin/profile-badges*').as('createBadge');
     cy.saveDialog();
+    cy.wait('@createBadge').then(({ response }) => {
+      expect(response?.statusCode, JSON.stringify(response?.body)).to.equal(201);
+    });
     cy.expectToast('Badge created');
     cy.contains('tr', newBadge.name);
 

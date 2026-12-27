@@ -3,11 +3,10 @@ import type { FieldRenderProps } from 'react-final-form';
 import { Flex, Text, Textarea } from 'theme-ui';
 import { CharacterCount } from '../CharacterCount/CharacterCount';
 
-type FieldProps = FieldRenderProps<any, any> & { children?: React.ReactNode };
+type FieldProps = FieldRenderProps<any, any>;
 export interface Props extends FieldProps {
   // additional fields intending to pass down
   disabled?: boolean;
-  children?: React.ReactNode;
   showCharacterCount?: boolean;
   'data-cy'?: string;
   rows?: number;

@@ -23,10 +23,7 @@
     }
   },
   "scripts": {
-    "storybook": "bun run start",
-    "start": "storybook dev -p 6006 --loglevel verbose",
     "format": "biome check --write",
-    "build:sb": "bun run build --build && storybook build",
     "build": "tsc --build --verbose",
     "dev": "tsc --watch",
     "lint": "biome lint --write --unsafe",
@@ -42,7 +39,6 @@
     "react-router": "^7.13.1",
     "react-select": "^5.8.1",
     "react-tooltip": "^5.30.0",
-    "storybook": "10.6.0",
     "styled-system": "^5.1.5",
     "theme-ui": "^0.17.2"
   },
@@ -51,10 +47,6 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.0",
-    "@storybook/addon-docs": "10.6.0",
-    "@storybook/addon-links": "^10.6.0",
-    "@storybook/react-vite": "10.6.0",
-    "@storybook/react": "10.6.0",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",

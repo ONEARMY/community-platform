@@ -1,4 +1,3 @@
-import React from 'react';
 import accountSVG from '../../assets/icons/account.svg';
 import chevronDownSVG from '../../assets/icons/chevron-down.svg';
 import chevronLeftSVG from '../../assets/icons/chevron-left.svg';
@@ -48,11 +47,10 @@ const imgStyle = {
 };
 interface IProps {
   src: string;
-  style?: React.CSSProperties;
 }
 
 const ImageIcon = (props: IProps) => {
-  return <img alt="icon" {...props} style={{ ...imgStyle, ...props.style }} />;
+  return <img alt="icon" {...props} style={imgStyle} />;
 };
 
 export const iconMap = {

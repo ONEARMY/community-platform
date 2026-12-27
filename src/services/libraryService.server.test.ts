@@ -33,8 +33,12 @@ const buildClient = (
   const client = createClient('https://supabase.example', 'test-key', {
     auth: { persistSession: false, autoRefreshToken: false },
     global: {
-      fetch: async (input) => {
+      fetch: async (input, init) => {
         requests.push(new URL(String(input)));
+
+        if (init?.method === 'HEAD') {
+          return new Response(null, { status: 200, headers: { 'Content-Range': '*/50' } });
+        }
 
         return new Response(JSON.stringify(response.body), {
           status: response.status,
@@ -56,7 +60,7 @@ describe('LibraryServiceServer.getAdminPage', () => {
 
     await new LibraryServiceServer(client).getAdminPage(2, 20);
 
-    expect(requests).toHaveLength(1);
+    expect(requests).toHaveLength(2);
     expect(requests[0].pathname).toBe('/rest/v1/projects');
     expect(requests[0].searchParams.get('order')).toBe('created_at.desc,id.desc');
     expect(requests[0].searchParams.get('offset')).toBe('20');
@@ -66,31 +70,58 @@ describe('LibraryServiceServer.getAdminPage', () => {
     );
   });
 
-  it('only requests published projects with the given status', async () => {
+  it('requests projects with the given status in every state', async () => {
     const { client, requests } = buildClient();
 
-    await new LibraryServiceServer(client).getAdminPage(1, 20, 'awaiting-moderation');
+    await new LibraryServiceServer(client).getAdminPage(1, 20, {
+      moderation: 'awaiting-moderation',
+    });
 
     expect(requests[0].searchParams.get('moderation')).toBe('eq.awaiting-moderation');
-    expect(requests[0].searchParams.get('is_draft')).toBe('not.is.true');
-    expect(requests[0].searchParams.get('deleted')).toBe('not.is.true');
+    expect(requests[0].searchParams.has('or')).toBe(false);
+    expect(requests[1].searchParams.has('moderation')).toBe(false);
   });
 
-  it('requests every project when no status is given', async () => {
+  it('requests every project when no status or state is given', async () => {
     const { client, requests } = buildClient();
 
     await new LibraryServiceServer(client).getAdminPage(1, 20);
 
     expect(requests[0].searchParams.has('moderation')).toBe(false);
-    expect(requests[0].searchParams.has('is_draft')).toBe(false);
+    expect(requests[0].searchParams.has('or')).toBe(false);
+  });
+
+  it.each([
+    {
+      states: ['published'] as const,
+      filter: '(and(is_draft.not.is.true,deleted.not.is.true))',
+    },
+    {
+      states: ['draft'] as const,
+      filter: '(and(is_draft.is.true,deleted.not.is.true))',
+    },
+    {
+      states: ['published', 'deleted'] as const,
+      filter: '(and(is_draft.not.is.true,deleted.not.is.true),deleted.is.true)',
+    },
+  ])('filters projects by state $states', async ({ states, filter }) => {
+    const { client, requests } = buildClient();
+
+    await new LibraryServiceServer(client).getAdminPage(1, 20, { states });
+
+    expect(requests[0].searchParams.get('or')).toBe(filter);
+    expect(requests[1].searchParams.has('or')).toBe(false);
   });
 
   it('maps each row and returns the total count', async () => {
     const { client } = buildClient();
 
-    const { projects, totalCount } = await new LibraryServiceServer(client).getAdminPage(2, 20);
+    const { projects, totalCount, unfilteredCount } = await new LibraryServiceServer(
+      client,
+    ).getAdminPage(2, 20);
 
     expect(totalCount).toBe(41);
+    expect(unfilteredCount).toBe(50);
     expect(projects).toHaveLength(1);
     expect(projects[0]).toMatchObject({
       id: 4,
@@ -136,6 +167,7 @@ describe('LibraryServiceServer.getAdminPage', () => {
     await expect(new LibraryServiceServer(client).getAdminPage(99, 20)).resolves.toEqual({
       projects: [],
       totalCount: 0,
+      unfilteredCount: 50,
     });
   });
 

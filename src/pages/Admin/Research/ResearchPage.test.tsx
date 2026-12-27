@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
+import type { ContentState } from 'src/utils/contentState';
 import type { AdminResearchItem } from './ResearchPage';
 import { ResearchPage } from './ResearchPage';
 
@@ -22,14 +23,22 @@ const item: AdminResearchItem = {
   author: { username: 'maker', displayName: 'Maker One' },
 };
 
-const renderPage = (research: AdminResearchItem[], page = 1, totalPages = 1) =>
+const renderPage = (
+  research: AdminResearchItem[],
+  page = 1,
+  totalPages = 1,
+  states: ContentState[] = ['published'],
+  unfilteredCount = research.length,
+) =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={['/admin/research']}>
       <ResearchPage
         research={research}
+        states={states}
         page={page}
         totalPages={totalPages}
         totalCount={research.length}
+        unfilteredCount={unfilteredCount}
       />
     </MemoryRouter>,
   );
@@ -56,7 +65,7 @@ describe('ResearchPage', () => {
   });
 
   it('marks drafts', () => {
-    renderPage([{ ...item, isDraft: true }]);
+    renderPage([{ ...item, isDraft: true }], 1, 1, ['draft']);
 
     expect(screen.getByText('Draft')).toBeInTheDocument();
     expect(screen.queryByText('Published')).not.toBeInTheDocument();
@@ -75,7 +84,7 @@ describe('ResearchPage', () => {
   });
 
   it('keeps a soft-deleted topic in the list but greyed out', () => {
-    renderPage([{ ...item, deleted: true }]);
+    renderPage([{ ...item, deleted: true }], 1, 1, ['deleted']);
 
     const row = screen.getByRole('row', { name: /Shredder gearbox/ });
     expect(row).toHaveClass('text-muted-foreground');
@@ -98,29 +107,50 @@ describe('ResearchPage', () => {
   it('has no create, edit or delete controls', () => {
     renderPage([item]);
 
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Filter',
+      '',
+    ]);
   });
 
   it('shows an empty state', () => {
     renderPage([]);
 
-    expect(screen.getByText('No research found.')).toBeInTheDocument();
+    expect(screen.getByText('No research yet.')).toBeInTheDocument();
+  });
+
+  it('says so when no research matches the filter and shows how many are hidden', () => {
+    renderPage([], 1, 1, ['published', 'draft'], 6);
+
+    expect(screen.getByText('No research matches this filter.')).toBeInTheDocument();
+    expect(screen.getByText('State: Published, Draft')).toBeInTheDocument();
+    expect(screen.getByText('0 of 6')).toBeInTheDocument();
+  });
+
+  it('shows no chip when every state is chosen', () => {
+    renderPage([item], 1, 1, ['published', 'draft', 'deleted']);
+
+    expect(screen.queryByText(/^State:/)).not.toBeInTheDocument();
+    expect(screen.getByText('Total: 1')).toBeInTheDocument();
   });
 
   it('links to the neighbouring pages', () => {
     renderPage([item], 2, 3);
 
-    expect(screen.getByText('Page 2 of 3')).toBeInTheDocument();
-    expect(screen.getByText('Previous').closest('a')).toHaveAttribute(
+    expect(screen.getByLabelText('Go to page 2')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByLabelText('Go to previous page')).toHaveAttribute(
       'href',
       '/admin/research?page=1',
     );
-    expect(screen.getByText('Next').closest('a')).toHaveAttribute('href', '/admin/research?page=3');
+    expect(screen.getByLabelText('Go to next page')).toHaveAttribute(
+      'href',
+      '/admin/research?page=3',
+    );
   });
 
   it('hides pagination when there is one page', () => {
     renderPage([item]);
 
-    expect(screen.queryByText(/Page 1 of/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Go to next page')).not.toBeInTheDocument();
   });
 });

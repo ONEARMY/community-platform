@@ -112,6 +112,7 @@
     "oa-components": "workspace:*",
     "oa-shared": "workspace:*",
     "oa-themes": "workspace:*",
+    "photoswipe": "^5.4.4",
     "react": "19.2.7",
     "react-country-flag": "3.1.0",
     "react-dom": "19.2.7",

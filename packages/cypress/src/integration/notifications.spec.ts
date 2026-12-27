@@ -1,11 +1,12 @@
 import { MOCK_DATA } from '../data';
 import { getTenantUser } from '../utils/TestUtils';
 
+const member = getTenantUser(MOCK_DATA.users.member_one);
 const badgeHolder = getTenantUser(MOCK_DATA.users.subscriber);
 
 describe('[Notifications]', () => {
   it('email preferences can be set', () => {
-    cy.signUpCompletedUser();
+    cy.signIn(member.email, member.password);
     cy.visit('/settings');
 
     cy.step('All ticked be default');

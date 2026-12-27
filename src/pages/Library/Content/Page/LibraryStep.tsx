@@ -1,8 +1,8 @@
-import { ImageGallery } from 'oa-components';
 import type { ProjectStep } from 'oa-shared';
 import { ClientOnly } from 'remix-utils/client-only';
 import { formatImagesForGallery } from 'src/utils/formatImageListForGallery';
 import { Box, Card, Flex, Heading, Text } from 'theme-ui';
+import { ImageGallery } from '@/components/ui/image-gallery';
 import { LinkifyText } from '@/components/ui/linkify-text';
 import { VideoPlayer } from '@/components/ui/video-player';
 
@@ -81,7 +81,7 @@ const Step = (props: IProps) => {
                 </ClientOnly>
               ) : step.images ? (
                 <ImageGallery
-                  images={formatImagesForGallery(step.images, `Step ${displayNumber}`) as any}
+                  images={formatImagesForGallery(step.images, `Step ${displayNumber}`)}
                 />
               ) : null}
             </Box>

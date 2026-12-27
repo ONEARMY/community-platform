@@ -1,10 +1,9 @@
-import { generateNewUserDetails } from '../utils/TestUtils';
+import { MOCK_DATA } from '../data';
+import { getTenantUser } from '../utils/TestUtils';
 
 describe('[Email preferences]', () => {
   it('[Member manages their emails from the link in an email]', () => {
-    const member = generateNewUserDetails();
-    cy.signUpCompletedUser(member);
-    cy.logout();
+    const member = getTenantUser(MOCK_DATA.users.member_one);
     cy.task('emailPreferencesCode', member.username).as('code');
 
     cy.step('A link with no code explains what to do');
@@ -72,9 +71,7 @@ describe('[Email preferences]', () => {
   });
 
   it('[Reader switches how many updates they get from a news email]', () => {
-    const member = generateNewUserDetails();
-    cy.signUpCompletedUser(member);
-    cy.logout();
+    const member = getTenantUser(MOCK_DATA.users.member_two);
     cy.task('emailPreferencesCode', member.username).as('code');
 
     const visitSwitch = (reach: string) =>

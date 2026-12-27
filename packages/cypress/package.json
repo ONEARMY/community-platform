@@ -2,7 +2,8 @@
   "name": "oa-cypress",
   "version": "1.0.0",
   "scripts": {
-    "start": "cross-env PORT=3456 tsx scripts/start.mts"
+    "start": "cross-env PORT=3456 tsx scripts/start.mts",
+    "fake-resend": "tsx scripts/fakeResend.mts"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.1.0",

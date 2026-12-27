@@ -1,13 +1,14 @@
 import { MOCK_DATA } from '../../../data';
-import { getTenantUser } from '../../../utils/TestUtils';
+import { generateAlphaNumeric, getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
+const newSupporter = getTenantUser(MOCK_DATA.users.member_one);
 
 describe('[Admin - Settings - Welcome email]', () => {
   it('[Admin writes the welcome email]', () => {
     const fromName = 'The Recycling Team';
     const subject = 'Welcome aboard!';
-    const body = 'Thanks for backing us.';
+    const body = `Thanks for backing us. ${generateAlphaNumeric(8)}`;
 
     cy.intercept('POST', '/api/admin/welcome-email/preview', {
       statusCode: 200,
@@ -35,5 +36,14 @@ describe('[Admin - Settings - Welcome email]', () => {
     cy.contains('button', 'Send test email to me').click();
     cy.wait('@sendTestEmail').its('request.body').should('deep.include', { fromName, subject });
     cy.expectToast('Test email sent to your address');
+
+    cy.step('A new supporter gets the welcome email');
+    cy.logout();
+    cy.startMembershipInStripe(newSupporter.email);
+    cy.expectEmail(newSupporter.email, subject, body);
+
+    cy.step('Their profile shows the supporter badge');
+    cy.visit(`/u/${newSupporter.username}`);
+    cy.expectSupporterBadge();
   });
 });

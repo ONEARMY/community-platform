@@ -3,6 +3,7 @@ import { redirect, useLoaderData } from 'react-router';
 import type { AdminResearchItem } from 'src/pages/Admin/Research/ResearchPage';
 import { ResearchPage } from 'src/pages/Admin/Research/ResearchPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { contentStateQuery, parseStates } from 'src/utils/contentState';
 
 const PAGE_SIZE = 25;
 
@@ -11,12 +12,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const requestedPage = Number.parseInt(url.searchParams.get('page') || '', 10);
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const from = (page - 1) * PAGE_SIZE;
+  const states = parseStates(url.searchParams);
+  const stateQuery = contentStateQuery(states);
   const { client } = createSupabaseServerClient(request);
 
-  const { data, count, error } = await client
-    .from('research')
-    .select(
-      `
+  let query = client.from('research').select(
+    `
       id,
       title,
       slug,
@@ -31,13 +32,29 @@ export async function loader({ request }: LoaderFunctionArgs) {
       category:categories(name),
       author:profiles!research_created_by_fkey(username, display_name)
     `,
-      { count: 'exact' },
-    )
-    .order('created_at', { ascending: false })
-    .range(from, from + PAGE_SIZE - 1);
+    { count: 'exact' },
+  );
+
+  if (stateQuery) {
+    query = query.or(stateQuery);
+  }
+
+  const [{ data, count, error }, unfiltered] = await Promise.all([
+    query
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(from, from + PAGE_SIZE - 1),
+    client.from('research').select('id', { count: 'exact', head: true }),
+  ]);
 
   if (error?.code === 'PGRST103') {
-    throw redirect('/admin/research');
+    const params = new URLSearchParams(url.searchParams);
+    params.delete('page');
+    throw redirect(params.size > 0 ? `/admin/research?${params}` : '/admin/research');
+  }
+
+  if (unfiltered.error) {
+    throw unfiltered.error;
   }
 
   if (error) {
@@ -85,13 +102,18 @@ export async function loader({ request }: LoaderFunctionArgs) {
       : null,
   }));
 
-  return { research, page, totalPages, totalCount };
+  return {
+    research,
+    states,
+    page,
+    totalPages,
+    totalCount,
+    unfilteredCount: unfiltered.count || 0,
+  };
 }
 
 export default function Index() {
-  const { research, page, totalPages, totalCount } = useLoaderData<typeof loader>();
+  const data = useLoaderData<typeof loader>();
 
-  return (
-    <ResearchPage research={research} page={page} totalPages={totalPages} totalCount={totalCount} />
-  );
+  return <ResearchPage {...data} />;
 }

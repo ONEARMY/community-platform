@@ -3,7 +3,9 @@ import { CommentServiceServer } from 'src/services/commentService.server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const rpc = vi.fn();
-const mockClient: any = { rpc };
+const select = vi.fn();
+const from = vi.fn(() => ({ select }));
+const mockClient: any = { rpc, from };
 
 const dbComment: DBAdminComment = {
   id: 7,
@@ -29,15 +31,37 @@ const getComment = async (overrides: Partial<DBAdminComment> = {}) => {
 describe('CommentServiceServer.getAdminPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    select.mockResolvedValue({ count: 50, error: null });
   });
 
-  it('requests the page and returns the total count', async () => {
+  it('requests the page and returns the filtered and unfiltered counts', async () => {
     rpc.mockResolvedValue({ data: [dbComment], error: null });
 
-    const { totalCount } = await new CommentServiceServer(mockClient).getAdminPage(3, 20);
+    const { totalCount, unfilteredCount } = await new CommentServiceServer(
+      mockClient,
+    ).getAdminPage(3, 20, ['published']);
 
-    expect(rpc).toHaveBeenCalledWith('get_admin_comments', { p_limit: 20, p_offset: 40 });
+    expect(rpc).toHaveBeenCalledWith('get_admin_comments', {
+      p_limit: 20,
+      p_offset: 40,
+      p_states: ['published'],
+    });
+    expect(from).toHaveBeenCalledWith('comments');
+    expect(select).toHaveBeenCalledWith('id', { count: 'exact', head: true });
     expect(totalCount).toBe(41);
+    expect(unfilteredCount).toBe(50);
+  });
+
+  it('requests every state by default', async () => {
+    rpc.mockResolvedValue({ data: [dbComment], error: null });
+
+    await new CommentServiceServer(mockClient).getAdminPage(1, 20);
+
+    expect(rpc).toHaveBeenCalledWith('get_admin_comments', {
+      p_limit: 20,
+      p_offset: 0,
+      p_states: ['published', 'deleted'],
+    });
   });
 
   it('returns no comments and a zero total for an empty page', async () => {
@@ -46,6 +70,7 @@ describe('CommentServiceServer.getAdminPage', () => {
     expect(await new CommentServiceServer(mockClient).getAdminPage(1, 20)).toEqual({
       comments: [],
       totalCount: 0,
+      unfilteredCount: 50,
     });
   });
 
@@ -70,5 +95,14 @@ describe('CommentServiceServer.getAdminPage', () => {
     rpc.mockResolvedValue({ data: null, error: new Error('boom') });
 
     await expect(new CommentServiceServer(mockClient).getAdminPage(1, 20)).rejects.toThrow('boom');
+  });
+
+  it('throws when the unfiltered count fails', async () => {
+    rpc.mockResolvedValue({ data: [dbComment], error: null });
+    select.mockResolvedValue({ count: null, error: new Error('count failed') });
+
+    await expect(new CommentServiceServer(mockClient).getAdminPage(1, 20)).rejects.toThrow(
+      'count failed',
+    );
   });
 });

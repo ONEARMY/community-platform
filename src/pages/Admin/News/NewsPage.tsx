@@ -1,7 +1,12 @@
 import type { AdminNews, Moderation } from 'oa-shared';
 import { Link } from 'react-router';
+import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
+import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
+import type { ContentState } from 'src/utils/contentState';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
   TableBody,
@@ -10,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { usePageHref } from '@/hooks/use-page-href';
 
 const PUBLISHED_AT_FORMAT = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium',
@@ -18,16 +24,30 @@ const PUBLISHED_AT_FORMAT = new Intl.DateTimeFormat('en-GB', {
 
 interface IProps {
   news: AdminNews[];
+  states: ContentState[];
+  page: number;
+  totalPages: number;
+  totalCount: number;
+  unfilteredCount: number;
 }
 
-export function NewsPage({ news }: IProps) {
+export function NewsPage({ news, states, page, totalPages, totalCount, unfilteredCount }: IProps) {
+  const getPageHref = usePageHref();
+
   return (
     <div className="flex flex-col gap-4">
       <AdminPageHeader
         title="News"
-        description="Every news post, with its status, views and poll."
+        description="Every news post, with its status, views and poll. Drafts and deleted posts are hidden until you choose them in Filter."
         isChangedOnLiveSite
-      />
+      >
+        <AdminFilterMenu
+          id="news-filters"
+          filters={[contentStateFilter(states)]}
+          shownCount={totalCount}
+          totalCount={unfilteredCount}
+        />
+      </AdminPageHeader>
       <Table>
         <TableHeader>
           <TableRow>
@@ -36,7 +56,7 @@ export function NewsPage({ news }: IProps) {
             <TableHead>Category</TableHead>
             <TableHead>Tags</TableHead>
             <TableHead>Moderation</TableHead>
-            <TableHead>Draft</TableHead>
+            <TableHead>State</TableHead>
             <TableHead>Published</TableHead>
             <TableHead>Comments</TableHead>
             <TableHead>Views</TableHead>
@@ -47,7 +67,7 @@ export function NewsPage({ news }: IProps) {
           {news.length === 0 ? (
             <TableRow>
               <TableCell colSpan={10} variant="muted" className="h-24 text-center">
-                No news yet.
+                {unfilteredCount === 0 ? 'No news yet.' : 'No news matches this filter.'}
               </TableCell>
             </TableRow>
           ) : (
@@ -86,7 +106,9 @@ export function NewsPage({ news }: IProps) {
                     <span className="text-muted-foreground">—</span>
                   )}
                 </TableCell>
-                <TableCell>{item.isDraft ? 'Yes' : 'No'}</TableCell>
+                <TableCell>
+                  <ContentStateBadge isDraft={item.isDraft} deleted={item.deleted} />
+                </TableCell>
                 <TableCell variant="muted">
                   {item.publishedAt ? (
                     PUBLISHED_AT_FORMAT.format(item.publishedAt)
@@ -102,6 +124,8 @@ export function NewsPage({ news }: IProps) {
           )}
         </TableBody>
       </Table>
+
+      <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
     </div>
   );
 }

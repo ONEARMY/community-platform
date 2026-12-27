@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ADMIN_NAVIGATION, ADMIN_SECTIONS, findAdminPage, getAdminTitle } from './adminSections';
+import { isNavEntryActive } from 'src/pages/PageList';
 import { adminLabels } from './labels';
 
 const ROUTES_WITHOUT_A_PAGE = ['/admin/_index', '/admin/guides/_index', '/admin/guides/$slug'];
 
 const routePaths = Object.keys(import.meta.glob('/src/routes/_.admin.*.tsx'))
   .map((file) => file.replace('/src/routes/_.', '/').replace('.tsx', '').replaceAll('.', '/'))
+  .map((path) => path.replace('/admin/settings/_index', '/admin/settings'))
   .filter((path) => !ROUTES_WITHOUT_A_PAGE.includes(path));
 
 const pageHrefs = ADMIN_SECTIONS.flatMap(({ pages }) => pages.map(({ href }) => href));
@@ -65,7 +67,39 @@ describe('adminSections', () => {
   });
 });
 
+describe('ADMIN_NAVIGATION', () => {
+  const activeTitles = (pathname: string) =>
+    ADMIN_NAVIGATION.flatMap((entry) =>
+      entry.kind === 'leaf' && isNavEntryActive(entry, pathname) ? [entry.leaf.title] : [],
+    );
+
+  it.each([
+    ['Content', '/admin/content'],
+    ['Activity', '/admin/activity'],
+    ['Settings', '/admin/settings'],
+  ])('opens %s on its own index', (title, path) => {
+    expect(ADMIN_NAVIGATION).toContainEqual(
+      expect.objectContaining({ leaf: expect.objectContaining({ title, path }) }),
+    );
+    expect(activeTitles(path)).toEqual([title]);
+  });
+
+  it('marks one section for every page', () => {
+    for (const { label, pages } of ADMIN_SECTIONS) {
+      for (const { href } of pages) {
+        expect(activeTitles(href)).toEqual([label]);
+      }
+    }
+  });
+});
+
 describe('findAdminPage', () => {
+  it('finds the index of a section on its own path only', () => {
+    expect(findAdminPage('/admin/settings')?.page.label).toBe('Overview');
+    expect(findAdminPage('/admin/settings/unknown')).toBeUndefined();
+    expect(findAdminPage('/admin/settings/impact')?.section.label).toBe('Audience');
+  });
+
   it('finds the section a page belongs to', () => {
     const current = findAdminPage('/admin/settings/welcome-email');
 

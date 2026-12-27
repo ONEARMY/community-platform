@@ -1,5 +1,6 @@
 import type { Moderation } from 'oa-shared';
 import { MODERATIONS, ModerationRecord } from 'oa-shared';
+import { ALL_VALUE } from 'src/utils/contentState';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -8,6 +9,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import type { AdminFilter } from './AdminFilterMenu';
+import { adminLabels } from './labels';
 
 export type ModerationStatusFilter = Moderation | 'all';
 
@@ -17,6 +20,19 @@ const STATUS_FILTER_OPTIONS = STATUS_FILTERS.map((value) => ({
   value,
   label: value === 'all' ? 'All' : ModerationRecord[value],
 }));
+
+export const STATUS_PARAM = 'status';
+
+export function moderationFilter(status: ModerationStatusFilter): AdminFilter {
+  return {
+    param: STATUS_PARAM,
+    label: adminLabels.filters.moderation,
+    options: STATUS_FILTER_OPTIONS,
+    selected: [status],
+    defaultSelected: [ALL_VALUE],
+    multiple: false,
+  };
+}
 
 interface IProps {
   id: string;

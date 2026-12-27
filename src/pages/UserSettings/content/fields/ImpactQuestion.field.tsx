@@ -8,9 +8,10 @@ const BLOCKED_KEYS = ['e', 'E', '+', '-'];
 interface Props {
   formId: string;
   metric: ImpactMetric;
+  namePrefix?: string;
 }
 
-export const ImpactQuestionField = ({ metric, formId }: Props) => {
+export const ImpactQuestionField = ({ metric, formId, namePrefix = '' }: Props) => {
   const inputId = `${formId}-${metric.id}-value`;
 
   return (
@@ -22,7 +23,7 @@ export const ImpactQuestionField = ({ metric, formId }: Props) => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Field
-            name={`${metric.id}.value`}
+            name={`${namePrefix}${metric.id}.value`}
             type="number"
             render={({ input }) => (
               <Input
@@ -56,7 +57,7 @@ export const ImpactQuestionField = ({ metric, formId }: Props) => {
             component="input"
             data-cy={`${formId}-field-${metric.id}-isVisible`}
             initialValue={true}
-            name={`${metric.id}.isVisible`}
+            name={`${namePrefix}${metric.id}.isVisible`}
             type="checkbox"
           />
         </label>

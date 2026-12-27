@@ -4,6 +4,8 @@ import { generateAlphaNumeric, getTenantUser } from '../../utils/TestUtils';
 
 let initialRandomId;
 
+const authorPerAttempt = [users.member_two, users.howto_creator, users.research_creator];
+
 describe('[Question]', () => {
   const demoAdmin = getTenantUser(users.admin);
   beforeEach(() => {
@@ -24,21 +26,10 @@ describe('[Question]', () => {
       const updatedExpectedSlug = updatedRandomId + '-real-health-cost-of-plastic';
       const updatedQuestionDescription = `${initialQuestionDescription} and super awesome goggles`;
 
-      cy.visit('/questions');
-      const user = getTenantUser(users.new_member);
+      const user = getTenantUser(authorPerAttempt[Cypress.currentRetry]);
       cy.signIn(user.email, user.password);
 
-      cy.step("Can't add question with an incomplete profile");
-      cy.visit('/questions');
-      cy.get('[data-cy=create-question]').should('not.exist');
-      cy.get('[data-cy=complete-profile-question]').should('be.visible');
-      cy.visit('/questions/create');
-      cy.get('[data-cy=incomplete-profile-message]').should('be.visible');
-      cy.get('[data-cy=field-title]').should('not.exist');
-
-      cy.completeUserProfile(user.username);
-
-      cy.step('Can add a library project now profile is complete');
+      cy.step('Can start a question');
       cy.visit('/questions');
       cy.get('[data-cy=complete-profile-question]').should('not.exist');
       cy.get('[data-cy=create-question]:visible').click();
@@ -138,6 +129,20 @@ describe('[Question]', () => {
 
       cy.visit('/questions/create');
       cy.url().should('contain', '/sign-in?returnUrl=%2Fquestions%2Fcreate');
+    });
+
+    it('[By Incomplete Profile User]', () => {
+      const user = getTenantUser(users.new_member);
+      cy.signIn(user.email, user.password);
+
+      cy.step("Can't add question with an incomplete profile");
+      cy.visit('/questions');
+      cy.get('[data-cy=create-question]').should('not.exist');
+      cy.get('[data-cy=complete-profile-question]').should('be.visible');
+
+      cy.visit('/questions/create');
+      cy.get('[data-cy=incomplete-profile-message]').should('be.visible');
+      cy.get('[data-cy=field-title]').should('not.exist');
     });
 
     it('[By Admin]', () => {

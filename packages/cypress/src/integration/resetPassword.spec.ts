@@ -1,13 +1,11 @@
-import { generateNewUserDetails } from '../utils/TestUtils';
+import { MOCK_DATA } from '../data';
+import { getTenantUser } from '../utils/TestUtils';
 
+const member = getTenantUser(MOCK_DATA.users.member_one);
 const NEW_PASSWORD = 'a-brand-new-password';
 
 describe('[Reset password]', () => {
   it('[Member who forgot their password sets a new one]', () => {
-    const member = generateNewUserDetails();
-    cy.signUpNewUser(member);
-    cy.logout();
-
     cy.step('Member asks for a reset from the log in page');
     cy.visit('/sign-in');
     cy.get('a[href="/reset-password"]').click();

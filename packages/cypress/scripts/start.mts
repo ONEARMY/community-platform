@@ -36,6 +36,9 @@ export const generateAlphaNumeric = (length: number) => {
 const e2eEnv = config();
 config({ path: '.env.local' });
 
+const FAKE_RESEND_PORT = '3459';
+const RESEND_BASE_URL = `http://localhost:${FAKE_RESEND_PORT}`;
+
 const isCi = process.argv.includes('ci');
 // const isProduction = process.argv.includes('prod')
 
@@ -70,13 +73,15 @@ async function main() {
   ? `${generateAlphaNumeric(8).toLowerCase()}-node-${process.env.CI_NODE}`
   : generateAlphaNumeric(8).toLowerCase();
   const tokenSecret = process.env.TOKEN_SECRET || generateAlphaNumeric(32);
+  const stripeWebhookSecret = `whsec_${generateAlphaNumeric(32)}`;
 
   fs.writeFileSync(
     'cypress.env.json',
     JSON.stringify({
       TENANT_ID: tenantId,
       CI_NODE: process.env.CI_NODE,
-      RESEND_API_KEY: process.env.RESEND_API_KEY,
+      RESEND_BASE_URL,
+      STRIPE_WEBHOOK_SECRET: stripeWebhookSecret,
       SUPABASE_API_URL: process.env.SUPABASE_API_URL,
       SUPABASE_KEY: process.env.SUPABASE_KEY,
       SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
@@ -84,8 +89,20 @@ async function main() {
     }),
   );
 
-  await startAppServer(tenantId, tokenSecret);
+  await startFakeResend();
+  await startAppServer(tenantId, tokenSecret, stripeWebhookSecret);
   runTests();
+}
+
+function startFakeResend() {
+  const child = spawn(
+    process.execPath,
+    [...process.execArgv, resolve(__dirname, 'fakeResend.mts')],
+    { stdio: 'inherit', env: { ...process.env, FAKE_RESEND_PORT } },
+  );
+  process.on('exit', () => child.kill());
+
+  return waitOn({ resources: [`tcp:localhost:${FAKE_RESEND_PORT}`], timeout: 30 * 1000 });
 }
 
 /** We need to ensure the platform is up and running before starting tests
@@ -93,7 +110,11 @@ async function main() {
  * performance in some environments (https://github.com/bahmutov/start-server-and-test/issues/250).
  * Instead manually track via child spawns
  */
-async function startAppServer(tenantId: string, tokenSecret: string) {
+async function startAppServer(
+  tenantId: string,
+  tokenSecret: string,
+  stripeWebhookSecret: string,
+) {
   const { CROSSENV_BIN } = PATHS;
   // by default spawns will not respect colours used in stdio, so try to force
   const crossEnvArgs = `VITE_SITE_VARIANT=test-ci PORT=3456`;
@@ -118,6 +139,9 @@ async function startAppServer(tenantId: string, tokenSecret: string) {
       VITE_SITE_VARIANT: 'test-ci',
       TENANT_ID: tenantId,
       TOKEN_SECRET: tokenSecret,
+      STRIPE_WEBHOOK_SECRET: stripeWebhookSecret,
+      RESEND_API_KEY: 're_test',
+      RESEND_BASE_URL,
       PORT: '3456',
     },
   });

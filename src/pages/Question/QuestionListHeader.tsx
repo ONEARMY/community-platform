@@ -249,6 +249,7 @@ export const QuestionListHeader = (props: IProps) => {
           size="icon"
           aria-label={contentLabels.filter}
           aria-expanded={isSortModalOpen}
+          data-cy="mobile-sort"
           onClick={handleOpenSortModal}
         >
           <SlidersIcon aria-hidden="true" />
@@ -264,6 +265,7 @@ export const QuestionListHeader = (props: IProps) => {
         variant="ghost"
         size="icon"
         aria-label={contentLabels.search}
+        data-cy="mobile-search"
         onClick={handleToggleSearchOpen}
       >
         <SearchIcon aria-hidden="true" />

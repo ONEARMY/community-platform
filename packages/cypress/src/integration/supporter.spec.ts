@@ -129,7 +129,13 @@ describe('[Supporter]', () => {
 
     cy.step('Their profile shows the supporter badge');
     cy.visit(`/u/${existingMember.username}`);
-    cy.get('[data-testid="badge_pro"]').contains('PRO');
+    cy.expectSupporterBadge();
+
+    cy.step('The badge comes off when their membership ends');
+    cy.endMembershipInStripe(existingMember.email);
+    cy.reload();
+    cy.contains('[data-cy=userDisplayName]', existingMember.username);
+    cy.expectNoSupporterBadge();
   });
 
   it('[Supporter is told they already have a membership]', () => {

@@ -1,12 +1,13 @@
 import { MOCK_DATA } from '../../../data';
-import { generateNewUserDetails, getTenantUser } from '../../../utils/TestUtils';
+import { getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
+const member = getTenantUser(MOCK_DATA.users.member_one);
 
 describe('[Admin - Audience - Onboarding]', () => {
   it('[Admin sees how far new members get with the checklist]', () => {
-    cy.step('A new member completes their profile and shares the community');
-    cy.signUpCompletedUser(generateNewUserDetails());
+    cy.step('A new member with a complete profile shares the community');
+    cy.signIn(member.email, member.password);
     cy.intercept('POST', '/api/share').as('share');
     cy.visit('/grow');
     cy.contains('button', 'Copy link').click();

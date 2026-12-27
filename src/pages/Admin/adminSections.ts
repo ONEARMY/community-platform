@@ -24,6 +24,7 @@ import NavNotYet from '@/components/ui/icons/nav-not-yet.svg?react';
 import NavNotifications from '@/components/ui/icons/nav-notifications.svg?react';
 import NavOnboarding from '@/components/ui/icons/nav-onboarding.svg?react';
 import NavOrganisations from '@/components/ui/icons/nav-organisations.svg?react';
+import NavProfile from '@/components/ui/icons/nav-profile.svg?react';
 import NavProfileTypes from '@/components/ui/icons/nav-profile-types.svg?react';
 import NavQuestions from '@/components/ui/icons/nav-questions.svg?react';
 import NavRemakes from '@/components/ui/icons/nav-remakes.svg?react';
@@ -44,7 +45,10 @@ interface AdminPage {
   label: string;
   href: string;
   icon: NavIcon;
+  description?: string;
+  group?: string;
   tabTitle?: string;
+  isOverview?: boolean;
   isViewOnly?: boolean;
   hasReviewCount?: boolean;
 }
@@ -67,6 +71,16 @@ const GUIDE_ICONS: Record<AdminGuideSlug, NavIcon> = {
   'our-design-guide': NavDesignGuide,
 };
 
+const CONTENT_GROUPS = { posts: 'What people post', sorting: "How it's sorted" };
+
+const getOverviewPage = (section: string, href: string, icon: NavIcon): AdminPage => ({
+  label: 'Overview',
+  href,
+  icon,
+  tabTitle: section,
+  isOverview: true,
+});
+
 export const ADMIN_SECTIONS: AdminSection[] = [
   {
     label: 'Audience',
@@ -75,6 +89,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { label: 'Overview', href: '/admin/users', icon: NavAudience, isViewOnly: true },
       { label: 'Segments', href: '/admin/audience', icon: NavSegments, isViewOnly: true },
       { label: 'Onboarding', href: '/admin/onboarding', icon: NavOnboarding, isViewOnly: true },
+      { label: 'Profiles', href: '/admin/profiles', icon: NavProfile },
       { label: 'Supporters', href: '/admin/supporters', icon: NavSupporter, isViewOnly: true },
       { label: 'Ambassadors', href: '/admin/ambassadors', icon: NavAmbassadors, isViewOnly: true },
       {
@@ -92,14 +107,68 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     label: 'Content',
     icon: NavContent,
     pages: [
-      { label: 'News', href: '/admin/news', icon: NavUpdates, isViewOnly: true },
-      { label: 'Projects', href: '/admin/projects', icon: NavLibrary, isViewOnly: true },
-      { label: 'Remakes', href: '/admin/remakes', icon: NavRemakes, isViewOnly: true },
-      { label: 'Research', href: '/admin/research', icon: NavResearch, isViewOnly: true },
-      { label: 'Questions', href: '/admin/questions', icon: NavQuestions },
-      { label: 'Map pins', href: '/admin/map-pins', icon: NavMap, isViewOnly: true },
-      { label: 'Categories', href: '/admin/categories', icon: NavCategories },
-      { label: 'Tags', href: '/admin/tags', icon: NavTags },
+      getOverviewPage('Content', '/admin/content', NavContent),
+      {
+        label: 'News',
+        href: '/admin/news',
+        description: 'Posts and polls.',
+        group: CONTENT_GROUPS.posts,
+        icon: NavUpdates,
+        isViewOnly: true,
+      },
+      {
+        label: 'Projects',
+        href: '/admin/projects',
+        description: 'Finished projects in the library.',
+        group: CONTENT_GROUPS.posts,
+        icon: NavLibrary,
+        isViewOnly: true,
+      },
+      {
+        label: 'Remakes',
+        href: '/admin/remakes',
+        description: 'Projects that members made again.',
+        group: CONTENT_GROUPS.posts,
+        icon: NavRemakes,
+        isViewOnly: true,
+      },
+      {
+        label: 'Research',
+        href: '/admin/research',
+        description: 'Ongoing experiments, with updates.',
+        group: CONTENT_GROUPS.posts,
+        icon: NavResearch,
+        isViewOnly: true,
+      },
+      {
+        label: 'Questions',
+        href: '/admin/questions',
+        description: 'What members are asking.',
+        group: CONTENT_GROUPS.posts,
+        icon: NavQuestions,
+      },
+      {
+        label: 'Map pins',
+        href: '/admin/map-pins',
+        description: 'Where members and organisations are.',
+        group: CONTENT_GROUPS.posts,
+        icon: NavMap,
+        isViewOnly: true,
+      },
+      {
+        label: 'Categories',
+        href: '/admin/categories',
+        description: 'The groups for each kind of content.',
+        group: CONTENT_GROUPS.sorting,
+        icon: NavCategories,
+      },
+      {
+        label: 'Tags',
+        href: '/admin/tags',
+        description: 'Tags members can add to what they post.',
+        group: CONTENT_GROUPS.sorting,
+        icon: NavTags,
+      },
     ],
   },
   {
@@ -111,27 +180,78 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     label: 'Activity',
     icon: NavActivity,
     pages: [
-      { label: 'Comments', href: '/admin/comments', icon: NavComments },
-      { label: 'Messages', href: '/admin/messages', icon: NavMessages, isViewOnly: true },
+      getOverviewPage('Activity', '/admin/activity', NavActivity),
+      {
+        label: 'Comments',
+        href: '/admin/comments',
+        description: 'What people say on posts.',
+        icon: NavComments,
+      },
+      {
+        label: 'Messages',
+        href: '/admin/messages',
+        description: 'Private. Only open them for a report of abuse or spam.',
+        icon: NavMessages,
+        isViewOnly: true,
+      },
       {
         label: 'Notifications',
         href: '/admin/notifications',
+        description: 'What members get told about.',
         icon: NavNotifications,
         isViewOnly: true,
       },
-      { label: 'Shares', href: '/admin/shares', icon: NavShares, isViewOnly: true },
-      { label: 'Audit log', href: '/admin/audit-log', icon: NavAuditLog, isViewOnly: true },
+      {
+        label: 'Shares',
+        href: '/admin/shares',
+        description: 'How often members share their link.',
+        icon: NavShares,
+        isViewOnly: true,
+      },
+      {
+        label: 'Audit log',
+        href: '/admin/audit-log',
+        description: 'Who changed what on a profile.',
+        icon: NavAuditLog,
+        isViewOnly: true,
+      },
     ],
   },
   {
     label: 'Settings',
     icon: NavSettings,
     pages: [
-      { label: 'Colour theme', href: '/admin/settings/theme', icon: NavColourTheme },
-      { label: 'Banner', href: '/admin/banners', icon: NavBanner },
-      { label: 'News CTA', href: '/admin/settings/news-cta', icon: NavNewsCta },
-      { label: 'Welcome email', href: '/admin/settings/welcome-email', icon: NavWelcomeEmail },
-      { label: 'Grow', href: '/admin/settings/grow', icon: NavShare },
+      getOverviewPage('Settings', '/admin/settings', NavSettings),
+      {
+        label: 'Colour theme',
+        href: '/admin/settings/theme',
+        description: "The site's main colours.",
+        icon: NavColourTheme,
+      },
+      {
+        label: 'Banner',
+        href: '/admin/banners',
+        description: 'A message across the top of every page.',
+        icon: NavBanner,
+      },
+      {
+        label: 'News CTA',
+        href: '/admin/settings/news-cta',
+        description: 'What non-members see on members-only news.',
+        icon: NavNewsCta,
+      },
+      {
+        label: 'Welcome email',
+        href: '/admin/settings/welcome-email',
+        description: 'What new supporters get after paying.',
+        icon: NavWelcomeEmail,
+      },
+      {
+        label: 'Grow',
+        href: '/admin/settings/grow',
+        description: 'The page where members invite a friend.',
+        icon: NavShare,
+      },
     ],
   },
   {
@@ -152,8 +272,8 @@ export const ADMIN_SECTIONS: AdminSection[] = [
 
 const SECTION_LINKS = ADMIN_SECTIONS.flatMap(
   ({ label, icon, pages, hasDividerBefore }): INavMenuEntry[] => {
-    const activePaths = pages.map(({ href }) => href);
-    const leaf = { title: label, icon, path: activePaths[0], activePaths };
+    const activePaths = pages.filter(({ isOverview }) => !isOverview).map(({ href }) => href);
+    const leaf = { title: label, icon, path: pages[0].href, activePaths };
 
     return [
       ...(hasDividerBefore ? [{ kind: 'divider' as const, id: `before-${label}` }] : []),
@@ -169,7 +289,9 @@ export const ADMIN_NAVIGATION: INavMenuEntry[] = [
 
 export const findAdminPage = (pathname: string) =>
   ADMIN_SECTIONS.flatMap((section) => section.pages.map((page) => ({ section, page })))
-    .filter(({ page }) => isUnderPath(pathname, page.href))
+    .filter(({ page }) =>
+      page.isOverview ? pathname === page.href : isUnderPath(pathname, page.href),
+    )
     .sort((a, b) => b.page.href.length - a.page.href.length)
     .at(0);
 

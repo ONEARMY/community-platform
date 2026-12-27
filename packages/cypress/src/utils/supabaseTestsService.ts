@@ -744,7 +744,7 @@ export class SupabaseTestsService {
       cover_images: user.coverImages || ([] as any),
       impact: JSON.stringify(user.impact) || null,
       is_blocked_from_messaging: user.isBlockedFromMessaging || false,
-      is_contactable: user.isContactable || true,
+      is_contactable: user.isContactable ?? true,
       last_active: user.lastActive || null,
       website: user.website || null,
       moderation: user.moderation || null,

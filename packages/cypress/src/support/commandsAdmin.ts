@@ -11,6 +11,8 @@ declare global {
       expectModerationStatus(rowText: string, status: string): Chainable<void>;
       expectStatusChange(rowText: string, from: string, to: string): Chainable<void>;
       expectTableRows(count: number): Chainable<void>;
+      expectIndexCard(page: string, fact: string): Chainable<void>;
+      openIndexCard(page: string): Chainable<void>;
       expectStat(label: string, value: number): Chainable<void>;
       expectSegment(name: string, count: number): Chainable<void>;
       selectSegment(name: string): Chainable<void>;
@@ -61,6 +63,7 @@ const MODERATION_BADGE = '[data-slot=tooltip-trigger] [data-slot=badge]';
 const TABLE_ROWS = '[data-slot=table-body] [data-slot=table-row]';
 const PAGE_SUBMIT_BUTTON = 'form button[type=submit]';
 const RICH_TEXT = '.ProseMirror';
+const INDEX_CARDS = 'li:has([data-slot=card])';
 const STAT_LABELS = '[data-slot=card-content] span';
 const SEGMENT_TABS = '[role=tab]';
 const SEGMENT_PANEL = '[role=tabpanel]';
@@ -148,6 +151,18 @@ Cypress.Commands.add('expectTableRows', (count: number) => {
   logStep('expectTableRows', `Expect ${count} rows in the table`);
 
   cy.get(TABLE_ROWS, quiet).should('have.length', count);
+});
+
+Cypress.Commands.add('expectIndexCard', (page: string, fact: string) => {
+  logStep('expectIndexCard', `Expect the ${page} card to say "${fact}"`);
+
+  cy.contains(INDEX_CARDS, page, quiet).should('contain', fact);
+});
+
+Cypress.Commands.add('openIndexCard', (page: string) => {
+  logStep('openIndexCard', `Open the ${page} card`);
+
+  cy.contains(`${INDEX_CARDS} a`, page, quiet).click(quiet);
 });
 
 Cypress.Commands.add('expectStat', (label: string, value: number) => {

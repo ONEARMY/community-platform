@@ -106,8 +106,11 @@ export const isNavEntryActive = (entry: INavMenuEntry, pathname: string) => {
   if (entry.kind === 'divider') {
     return false;
   }
+  if (entry.kind === 'leaf' && pathname === entry.leaf.path) {
+    return true;
+  }
   if (entry.kind === 'leaf' && entry.leaf.isExact) {
-    return pathname === entry.leaf.path;
+    return false;
   }
   const paths =
     entry.kind === 'leaf'

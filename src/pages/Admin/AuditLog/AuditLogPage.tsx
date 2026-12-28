@@ -89,7 +89,7 @@ export function AuditLogPage({ entries, page, totalPages, search, filteredProfil
     <div className="flex flex-col gap-4">
       <AdminPageHeader
         title="Audit log"
-        description="Changes to profile status, feedback, type and roles. Newest first. Times are in UTC."
+        description="Bans, and changes to profile status, feedback, type and roles. Newest first. Times are in UTC."
       >
         <form role="search" onSubmit={handleSearch}>
           <Input

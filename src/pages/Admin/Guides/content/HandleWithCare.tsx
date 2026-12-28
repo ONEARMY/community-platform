@@ -9,7 +9,7 @@ export function HandleWithCare() {
       <h2>Banning someone</h2>
       <p>
         A ban locks someone out of every community, not just this one. It can't be undone in the
-        app.
+        app. This community's audit log records who banned them.
       </p>
       <p>
         You can also choose to delete what they made. Everything is ticked to start with, so untick

@@ -136,5 +136,14 @@ describe('[Admin - Audience - Profiles]', () => {
     cy.expectToast('User banned successfully');
     cy.location('pathname').should('eq', '/admin/profiles');
     cy.contains('No profiles found.');
+
+    cy.step('The audit log keeps the name of a banned and deleted member');
+    cy.visit(`/admin/audit-log?q=${member.username}`);
+    cy.contains('tr', 'Banned')
+      .should('contain', newName)
+      .within(() => {
+        cy.contains('a', newName).should('not.exist');
+        cy.contains('a', admin.displayName!);
+      });
   });
 });

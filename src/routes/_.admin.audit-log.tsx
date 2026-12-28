@@ -53,7 +53,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const filteredProfile = profileId && matching?.[0] ? toAuditProfile(matching[0]) : null;
 
-  if (matching?.length === 0) {
+  if (profileId && matching?.length === 0) {
     return { entries: [], page, totalPages: 1, search, filteredProfile };
   }
 
@@ -66,10 +66,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
   if (matching) {
     const ids = matching.map((profile) => profile.id).join(',');
     const authIds = matching.flatMap((profile) => (profile.auth_id ? [profile.auth_id] : []));
+    const term = search ? escapeFilterValue(search) : null;
     logQuery = logQuery.or(
       [
-        `record_id.in.(${ids})`,
+        ...(ids ? [`record_id.in.(${ids})`] : []),
         ...(authIds.length ? [`changed_by.in.(${authIds.join(',')})`] : []),
+        ...(term ? [`username.ilike."%${term}%"`, `display_name.ilike."%${term}%"`] : []),
       ].join(','),
     );
   }
@@ -123,7 +125,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
     id: row.id,
     createdAt: row.created_at,
     recordId: row.record_id,
-    profile: profiles.get(row.record_id) ?? null,
+    profile:
+      profiles.get(row.record_id) ??
+      (row.display_name || row.username
+        ? { username: null, displayName: row.display_name || row.username! }
+        : null),
     changes: formatAuditChanges(changesById.get(row.id)!, typeNames),
     changedBy: row.changed_by
       ? (authors.get(row.changed_by) ?? { username: null, displayName: 'Deleted user' })

@@ -95,30 +95,36 @@ export type Database = {
           changed_via: string;
           changes: Json;
           created_at: string;
+          display_name: string | null;
           id: number;
           record_id: number;
           table_name: string;
           tenant_id: string;
+          username: string | null;
         };
         Insert: {
           changed_by?: string | null;
           changed_via: string;
           changes: Json;
           created_at?: string;
+          display_name?: string | null;
           id?: number;
           record_id: number;
           table_name: string;
           tenant_id: string;
+          username?: string | null;
         };
         Update: {
           changed_by?: string | null;
           changed_via?: string;
           changes?: Json;
           created_at?: string;
+          display_name?: string | null;
           id?: number;
           record_id?: number;
           table_name?: string;
           tenant_id?: string;
+          username?: string | null;
         };
         Relationships: [];
       };

@@ -98,7 +98,7 @@ Every screen has a line under its title that says what it's for. Hover over a mo
 - Badges that Stripe sets can't be changed here, because Stripe would overwrite them.
 - Someone's email can't be changed here.
 - **Notifications** lists what the person got in the app, newest first, and starts with news. Deleted content stays in the list without a link. It doesn't say whether an email was sent.
-- A ban can't be undone here. You can't ban yourself or anyone with a protected role.
+- A ban can't be undone here. You can't ban yourself or anyone with a protected role. Every ban is recorded in the audit log.
 
 ### Content
 
@@ -131,7 +131,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 | **Messages** (`/admin/messages`) | Every member-to-member message, with sender and receiver. **These are private messages**, so they stay hidden until you choose **Show messages**. Only open them to deal with a report of abuse or spam. |
 | **Notifications** (`/admin/notifications`) | How many notifications went out each week by type, and how many were read. A notification is read once the member opens it or chooses **Mark all read**. |
 | **Shares** (`/admin/shares`) | How often members share their link from the grow page, how often those links are opened, and the 10 members whose links are opened most. |
-| **Audit log** (`/admin/audit-log`) | Every change to a profile's status, feedback, type and roles, with who made it. Newest first, and searchable. |
+| **Audit log** (`/admin/audit-log`) | Every ban, and every change to a profile's status, feedback, type and roles, with who made it. Newest first, and searchable. |
 
 ### Settings
 

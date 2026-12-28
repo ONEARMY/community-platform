@@ -22,6 +22,8 @@ const CONTENT_TABLES = {
   comments: ['comments'],
 } as const;
 
+const DELETE_OPTIONS = [...Object.keys(CONTENT_TABLES), 'profile'];
+
 export const middleware: MiddlewareFunction<Response>[] = [
   sessionMiddleware,
   requireAnyRoleApi([UserRole.ADMIN, UserRole.MODERATOR]),
@@ -93,6 +95,27 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
     const body = await request.json().catch(() => ({}));
     const toDelete: string[] = Array.isArray(body.toDelete) ? body.toDelete : [];
     const now = new Date().toISOString();
+
+    const deleted = DELETE_OPTIONS.filter((option) => toDelete.includes(option)).map(
+      (option) => option[0].toUpperCase() + option.slice(1),
+    );
+    const { error: auditError } = await adminClient.from('audit_log').insert({
+      tenant_id: process.env.TENANT_ID!,
+      table_name: 'profiles',
+      record_id: targetProfile.id,
+      changed_by: claims.data.claims.sub,
+      changed_via: 'authenticated',
+      changes: {
+        account: { old: 'Active', new: 'Banned' },
+        ...(deleted.length && { deleted: { old: null, new: deleted } }),
+      },
+      display_name: targetProfile.display_name,
+      username: targetProfile.username,
+    });
+
+    if (auditError) {
+      logger.error('Error adding ban to the audit log:', auditError);
+    }
 
     await Promise.all(
       Object.entries(CONTENT_TABLES)

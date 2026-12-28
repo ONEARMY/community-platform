@@ -4,6 +4,7 @@ import type { LoaderFunctionArgs } from 'react-router';
 import { useLoaderData } from 'react-router';
 import { QuestionsPage } from 'src/pages/Admin/Questions/QuestionsPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { getAdminPagination } from 'src/utils/adminPagination';
 import { contentStateQuery, parseStates } from 'src/utils/contentState';
 
 const PAGE_SIZE = 20;
@@ -12,8 +13,7 @@ export { AdminLoadError as ErrorBoundary } from 'src/pages/Admin/AdminLoadError'
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
-  const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
-  const from = (page - 1) * PAGE_SIZE;
+  const { page, from, to, getTotalPages } = getAdminPagination(url.searchParams, PAGE_SIZE);
   const states = parseStates(url.searchParams);
   const stateQuery = contentStateQuery(states);
   const { client } = createSupabaseServerClient(request);
@@ -42,7 +42,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     query
       .order('published_at', { ascending: false })
       .order('id', { ascending: false })
-      .range(from, from + PAGE_SIZE - 1),
+      .range(from, to),
     client.from('questions').select('id', { count: 'exact', head: true }),
   ]);
 
@@ -61,7 +61,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     questions,
     states,
     page,
-    totalPages: Math.ceil(totalCount / PAGE_SIZE) || 1,
+    totalPages: getTotalPages(totalCount),
     totalCount,
     unfilteredCount: unfiltered.count || 0,
   };

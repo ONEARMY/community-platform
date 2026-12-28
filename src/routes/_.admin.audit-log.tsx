@@ -5,6 +5,7 @@ import { AuditLogPage } from 'src/pages/Admin/AuditLog/AuditLogPage';
 import type { RawAuditChanges } from 'src/pages/Admin/AuditLog/auditChanges';
 import { formatAuditChanges, profileTypeIds } from 'src/pages/Admin/AuditLog/auditChanges';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
+import { getAdminPagination } from 'src/utils/adminPagination';
 import { escapeFilterValue } from 'src/utils/helpers';
 
 const PAGE_SIZE = 25;
@@ -17,10 +18,9 @@ const toAuditProfile = (profile: { username: string | null; display_name: string
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
-  const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+  const { page, from, to, getTotalPages } = getAdminPagination(url.searchParams, PAGE_SIZE);
   const profileId = Number(url.searchParams.get('profile')) || null;
   const search = profileId ? null : url.searchParams.get('q')?.trim() || null;
-  const from = (page - 1) * PAGE_SIZE;
   const client = createSupabaseAdminServerClient();
   const tenantId = process.env.TENANT_ID!;
 
@@ -77,7 +77,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const logResult = await logQuery
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
-    .range(from, from + PAGE_SIZE - 1);
+    .range(from, to);
 
   if (logResult.error?.code === 'PGRST103') {
     throw redirect('/admin/audit-log');
@@ -131,7 +131,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     changedVia: row.changed_via,
   }));
 
-  const totalPages = Math.ceil((logResult.count || 0) / PAGE_SIZE) || 1;
+  const totalPages = getTotalPages(logResult.count);
 
   return { entries, page, totalPages, search, filteredProfile };
 }

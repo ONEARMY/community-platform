@@ -5,13 +5,14 @@ import { ProfilesPage } from 'src/pages/Admin/Profiles/ProfilesPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
+import { getAdminPagination } from 'src/utils/adminPagination';
 
 const PAGE_SIZE = 20;
 const ROLES: string[] = Object.values(UserRole);
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
-  const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+  const { page, getTotalPages } = getAdminPagination(url.searchParams, PAGE_SIZE);
   const search = url.searchParams.get('q')?.trim() || null;
   const typeParam = Number(url.searchParams.get('type'));
   const profileType = Number.isInteger(typeParam) && typeParam > 0 ? typeParam : null;
@@ -36,7 +37,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       .eq('tenant_id', tenantId)
       .order('order'),
   ]);
-  const totalPages = Math.ceil(totalCount / PAGE_SIZE) || 1;
+  const totalPages = getTotalPages(totalCount);
 
   return {
     profiles,

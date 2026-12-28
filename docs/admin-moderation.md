@@ -157,7 +157,7 @@ To add a guide, add it to `guides.ts` and write its content in `Guides/content`.
 ## Adding an admin screen
 
 1. Add a route `src/routes/_.admin.<name>.tsx`. It sits under `_.admin.tsx`, so it's already admin-only. In the loader, check every Supabase result for an `error`, including each result from `Promise.all`. Throw the error before using the data. Export `AdminLoadError` as the route `ErrorBoundary`. Only show an empty state when the request succeeds.
-2. Put the page in `src/pages/Admin/<Name>/` and use `Pagination` from `@/components/ui/pagination` for long tables.
+2. Put the page in `src/pages/Admin/<Name>/` and use `Pagination` from `@/components/ui/pagination` for long tables. In the loader, use `getAdminPagination` from `src/utils/adminPagination` to read the page, calculate the query range and count total pages. Use `usePageHref` to retain filters in pagination links.
 3. Add it to the section it belongs to in `src/pages/Admin/adminSections.ts`. The header menu, the sidebar, the breadcrumb and the tab title all come from that list. Add it to the matching table above too. If nothing can be changed on the screen, set `isViewOnly`. In Content, Activity and Settings, also give it a `description` and add its fact to the section's index page, such as `ContentIndexPage`.
 4. Use `ConfirmModal` from `@/components/ui/confirm-modal` for destructive actions, with `confirmVariant="destructive"`. Keep the actions disabled while the delete request runs with `isSubmitting`.
 5. Start the page with `AdminPageHeader`, and give it a one-line description. If something isn't possible or finished yet, say so in its `note`.

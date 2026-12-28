@@ -3,13 +3,14 @@ import { useLoaderData } from 'react-router';
 import { RemakesPage } from 'src/pages/Admin/Remakes/RemakesPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { RemakeServiceServer } from 'src/services/remakeService.server';
+import { getAdminPagination } from 'src/utils/adminPagination';
 import { PROJECT_STATES, parseStates } from 'src/utils/contentState';
 
 const PAGE_SIZE = 20;
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
-  const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+  const { page, getTotalPages } = getAdminPagination(url.searchParams, PAGE_SIZE);
   const states = parseStates(url.searchParams, PROJECT_STATES);
   const { client } = createSupabaseServerClient(request);
 
@@ -21,7 +22,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     remakes,
     states,
     page,
-    totalPages: Math.ceil(totalCount / PAGE_SIZE) || 1,
+    totalPages: getTotalPages(totalCount),
     totalCount,
     unfilteredCount,
   };

@@ -3,14 +3,11 @@ import { useLoaderData } from 'react-router';
 import type { AdminMapPinItem } from 'src/pages/Admin/MapPins/MapPinsPage';
 import { MapPinsPage } from 'src/pages/Admin/MapPins/MapPinsPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { getAdminPagination } from 'src/utils/adminPagination';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
-  const pageParam = Number(url.searchParams.get('page')) || 1;
-  const page = Math.max(1, pageParam);
-  const pageSize = 25;
-  const from = (page - 1) * pageSize;
-  const to = from + pageSize - 1;
+  const { page, from, to, getTotalPages } = getAdminPagination(url.searchParams, 25);
   const { client } = createSupabaseServerClient(request);
 
   const { data, count, error } = await client
@@ -48,7 +45,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   }
 
   const totalCount = count || 0;
-  const totalPages = Math.ceil(totalCount / pageSize) || 1;
+  const totalPages = getTotalPages(totalCount);
 
   const mapPins: AdminMapPinItem[] = (data || []).map((pin: any) => ({
     id: pin.id,

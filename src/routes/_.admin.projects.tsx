@@ -8,13 +8,14 @@ import {
 import { ProjectsPage } from 'src/pages/Admin/Projects/ProjectsPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { LibraryServiceServer } from 'src/services/libraryService.server';
+import { getAdminPagination } from 'src/utils/adminPagination';
 import { parseStates } from 'src/utils/contentState';
 
 const PAGE_SIZE = 20;
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
-  const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+  const { page, getTotalPages } = getAdminPagination(url.searchParams, PAGE_SIZE);
   const statusParam = url.searchParams.get(STATUS_PARAM) as ModerationStatusFilter;
   const status = STATUS_FILTERS.includes(statusParam) ? statusParam : 'all';
   const states = parseStates(url.searchParams);
@@ -26,7 +27,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     moderation: status === 'all' ? undefined : status,
     states,
   });
-  const totalPages = Math.ceil(totalCount / PAGE_SIZE) || 1;
+  const totalPages = getTotalPages(totalCount);
 
   return { projects, status, states, page, totalPages, totalCount, unfilteredCount };
 }

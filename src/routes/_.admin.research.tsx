@@ -3,15 +3,14 @@ import { redirect, useLoaderData } from 'react-router';
 import type { AdminResearchItem } from 'src/pages/Admin/Research/ResearchPage';
 import { ResearchPage } from 'src/pages/Admin/Research/ResearchPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { getAdminPagination } from 'src/utils/adminPagination';
 import { contentStateQuery, parseStates } from 'src/utils/contentState';
 
 const PAGE_SIZE = 25;
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
-  const requestedPage = Number.parseInt(url.searchParams.get('page') || '', 10);
-  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const from = (page - 1) * PAGE_SIZE;
+  const { page, from, to, getTotalPages } = getAdminPagination(url.searchParams, PAGE_SIZE);
   const states = parseStates(url.searchParams);
   const stateQuery = contentStateQuery(states);
   const { client } = createSupabaseServerClient(request);
@@ -43,7 +42,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     query
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
-      .range(from, from + PAGE_SIZE - 1),
+      .range(from, to),
     client.from('research').select('id', { count: 'exact', head: true }),
   ]);
 
@@ -81,7 +80,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   }
 
   const totalCount = count || 0;
-  const totalPages = Math.ceil(totalCount / PAGE_SIZE) || 1;
+  const totalPages = getTotalPages(totalCount);
 
   const research: AdminResearchItem[] = (data || []).map((item: any) => ({
     id: item.id,

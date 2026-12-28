@@ -4,14 +4,14 @@ import { redirect, useLoaderData } from 'react-router';
 import type { AdminNotification } from 'src/pages/Admin/Notifications/NotificationsPage';
 import { NotificationsPage } from 'src/pages/Admin/Notifications/NotificationsPage';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
+import { getAdminPagination } from 'src/utils/adminPagination';
 
 const PAGE_SIZE = 25;
 const WEEKS = 12;
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
-  const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
-  const from = (page - 1) * PAGE_SIZE;
+  const { page, from, to, getTotalPages } = getAdminPagination(url.searchParams, PAGE_SIZE);
   const client = createSupabaseAdminServerClient();
   const tenantId = process.env.TENANT_ID!;
 
@@ -34,7 +34,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       .eq('tenant_id', tenantId)
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
-      .range(from, from + PAGE_SIZE - 1),
+      .range(from, to),
   ]);
 
   if (listResult.error?.code === 'PGRST103') {
@@ -49,7 +49,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw listResult.error;
   }
 
-  const totalPages = Math.ceil((listResult.count || 0) / PAGE_SIZE) || 1;
+  const totalPages = getTotalPages(listResult.count);
 
   const notifications: AdminNotification[] = (listResult.data || []).map((item) => ({
     id: item.id,

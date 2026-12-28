@@ -28,9 +28,8 @@ describe('[Admin - Content - Questions]', () => {
 
     cy.step('Delete asks for confirmation and can be cancelled');
     cy.adminAction('Delete', question.title);
-    cy.contains('[data-slot=dialog-content]', 'Delete Question');
-    cy.contains('[data-slot=dialog-footer] button', 'Cancel').click();
-    cy.get('[data-slot=dialog-content]').should('not.exist');
+    cy.contains(`Are you sure you want to delete "${question.title}"? This cannot be undone.`);
+    cy.cancelConfirmModal();
 
     cy.step('Admin can delete a question');
     cy.adminAction('Delete', question.title);

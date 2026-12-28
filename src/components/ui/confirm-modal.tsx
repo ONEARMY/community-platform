@@ -18,6 +18,7 @@ export interface ConfirmModalProps {
   confirmVariant?: 'default' | 'outline' | 'destructive';
   children?: ReactNode;
   checkboxLabel?: string;
+  isSubmitting?: boolean;
 }
 
 export function ConfirmModal({
@@ -32,9 +33,10 @@ export function ConfirmModal({
   confirmVariant = 'default',
   children,
   checkboxLabel,
+  isSubmitting = false,
 }: ConfirmModalProps) {
   const [isCheckboxChecked, setIsCheckboxChecked] = useState(false);
-  const isConfirmDisabled = Boolean(checkboxLabel) && !isCheckboxChecked;
+  const isConfirmDisabled = isSubmitting || (Boolean(checkboxLabel) && !isCheckboxChecked);
 
   const onCancel = () => {
     setIsCheckboxChecked(false);
@@ -101,7 +103,7 @@ export function ConfirmModal({
 
             <div className="flex flex-wrap gap-2">
               <AlertDialogPrimitive.Close
-                render={<Button type="button" variant={cancelVariant} />}
+                render={<Button type="button" variant={cancelVariant} disabled={isSubmitting} />}
                 data-cy="Confirm.modal: Cancel"
                 data-testid="Confirm.modal: Cancel"
                 onClick={onCancel}

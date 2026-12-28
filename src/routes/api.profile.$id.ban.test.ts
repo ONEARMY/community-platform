@@ -6,12 +6,15 @@ const insert = vi.fn();
 const updateUserById = vi.fn();
 const getById = vi.fn();
 const eq = vi.fn();
+const deleteProfile = vi.fn(() => ({ eq }));
+const from = vi.fn((_table: string) => ({ update: () => ({ eq }), delete: deleteProfile }));
+const deleteByAuthor = vi.fn();
 
 vi.mock('src/repository/supabase.server', () => ({
   createSupabaseServerClient: () => ({
     client: {
       auth: { getClaims: async () => ({ data: { claims: { sub: 'moderator-auth-id' } } }) },
-      from: () => ({ update: () => ({ eq }), delete: () => ({ eq }) }),
+      from: (table: string) => from(table),
     },
     headers: new Headers(),
   }),
@@ -22,6 +25,12 @@ vi.mock('src/repository/supabaseAdmin.server', () => ({
     auth: { admin: { updateUserById } },
     from: () => ({ insert }),
   }),
+}));
+
+vi.mock('src/services/commentService.server', () => ({
+  CommentServiceServer: class {
+    deleteByAuthor = deleteByAuthor;
+  },
 }));
 
 vi.mock('src/services/profileService.server', () => ({
@@ -48,6 +57,7 @@ describe('ban action', () => {
     getById.mockResolvedValue(target);
     updateUserById.mockResolvedValue({ error: null });
     insert.mockResolvedValue({ error: null });
+    deleteByAuthor.mockResolvedValue(undefined);
   });
 
   it('records who was banned, by whom and what was deleted', async () => {
@@ -104,5 +114,32 @@ describe('ban action', () => {
 
     expect(response.status).toBe(403);
     expect(insert).not.toHaveBeenCalled();
+  });
+
+  it('deletes the comments before the profile', async () => {
+    const response = await ban(['comments', 'profile']);
+
+    expect(response.status).toBe(200);
+    expect(deleteByAuthor).toHaveBeenCalledWith(7);
+    expect(from).toHaveBeenCalledWith('profiles');
+    expect(deleteProfile).toHaveBeenCalledAfter(deleteByAuthor);
+  });
+
+  it("keeps the comments when Comments isn't ticked", async () => {
+    const response = await ban(['profile']);
+
+    expect(response.status).toBe(200);
+    expect(deleteByAuthor).not.toHaveBeenCalled();
+    expect(from).not.toHaveBeenCalledWith('comments');
+    expect(deleteProfile).toHaveBeenCalled();
+  });
+
+  it('fails and keeps the profile when the comments cannot be deleted', async () => {
+    deleteByAuthor.mockRejectedValue(new Error('boom'));
+
+    const response = await ban(['comments', 'profile']);
+
+    expect(response.status).toBe(500);
+    expect(deleteProfile).not.toHaveBeenCalled();
   });
 });

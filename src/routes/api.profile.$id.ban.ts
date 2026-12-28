@@ -6,6 +6,7 @@ import { requireAnyRoleApi } from 'src/middleware/requireRole.server';
 import { sessionMiddleware } from 'src/middleware/session.server';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
+import { CommentServiceServer } from 'src/services/commentService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import {
   forbiddenError,
@@ -19,10 +20,9 @@ const CONTENT_TABLES = {
   questions: ['questions'],
   research: ['research', 'research_updates'],
   news: ['news'],
-  comments: ['comments'],
 } as const;
 
-const DELETE_OPTIONS = [...Object.keys(CONTENT_TABLES), 'profile'];
+const DELETE_OPTIONS = [...Object.keys(CONTENT_TABLES), 'comments', 'profile'];
 
 export const middleware: MiddlewareFunction<Response>[] = [
   sessionMiddleware,
@@ -128,6 +128,10 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
             .eq('created_by', profileId),
         ),
     );
+
+    if (toDelete.includes('comments')) {
+      await new CommentServiceServer(client).deleteByAuthor(profileId);
+    }
 
     if (toDelete.includes('profile')) {
       await client.from('profiles').delete().eq('id', profileId);

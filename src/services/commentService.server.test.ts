@@ -1,6 +1,9 @@
 import type { DBAdminComment } from 'oa-shared';
+import { logger } from 'src/logger';
 import { CommentServiceServer } from 'src/services/commentService.server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('src/logger', () => ({ logger: { error: vi.fn() } }));
 
 const rpc = vi.fn();
 const select = vi.fn();
@@ -104,5 +107,69 @@ describe('CommentServiceServer.getAdminPage', () => {
     await expect(new CommentServiceServer(mockClient).getAdminPage(1, 20)).rejects.toThrow(
       'count failed',
     );
+  });
+});
+
+const query = (error: Error | null) => {
+  const chain: any = {};
+  for (const method of ['update', 'delete', 'eq']) {
+    chain[method] = vi.fn().mockReturnValue(chain);
+  }
+  chain.match = vi.fn().mockResolvedValue({ error });
+  return chain;
+};
+
+const setupDelete = ({
+  commentsError = null,
+  notificationsError = null,
+}: { commentsError?: Error | null; notificationsError?: Error | null } = {}) => {
+  const tables = { comments: query(commentsError), notifications: query(notificationsError) };
+  const client: any = { from: vi.fn((table: keyof typeof tables) => tables[table]) };
+
+  return { ...tables, service: new CommentServiceServer(client) };
+};
+
+describe('CommentServiceServer deletes', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('deletes one comment and then its notifications', async () => {
+    const { comments, notifications, service } = setupDelete();
+
+    await service.deleteById(12);
+
+    expect(comments.update).toHaveBeenCalledWith({ deleted: true });
+    expect(comments.match).toHaveBeenCalledWith({ id: 12 });
+    expect(notifications.delete).toHaveBeenCalledAfter(comments.match);
+    expect(notifications.eq).toHaveBeenCalledWith('content_type', 'comments');
+    expect(notifications.match).toHaveBeenCalledWith({ content_id: 12 });
+  });
+
+  it('deletes everything by a person and then the notifications they triggered', async () => {
+    const { comments, notifications, service } = setupDelete();
+
+    await service.deleteByAuthor(7);
+
+    expect(comments.update).toHaveBeenCalledWith({ deleted: true });
+    expect(comments.match).toHaveBeenCalledWith({ created_by: 7 });
+    expect(notifications.delete).toHaveBeenCalledAfter(comments.match);
+    expect(notifications.eq).toHaveBeenCalledWith('content_type', 'comments');
+    expect(notifications.match).toHaveBeenCalledWith({ triggered_by_id: 7 });
+  });
+
+  it('throws and keeps the notifications when the comments cannot be deleted', async () => {
+    const { notifications, service } = setupDelete({ commentsError: new Error('boom') });
+
+    await expect(service.deleteById(12)).rejects.toThrow('boom');
+
+    expect(notifications.delete).not.toHaveBeenCalled();
+  });
+
+  it('logs the error and carries on when only the notifications fail', async () => {
+    const error = new Error('boom');
+    const { service } = setupDelete({ notificationsError: error });
+
+    await service.deleteById(12);
+
+    expect(logger.error).toHaveBeenCalledWith(error);
   });
 });

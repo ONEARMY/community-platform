@@ -1,9 +1,11 @@
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { CommentServiceServer } from 'src/services/commentService.server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { action } from './api.discussions.$sourceId.comments.$id';
 
 vi.mock('src/repository/supabase.server');
+vi.mock('src/services/commentService.server');
 vi.mock('src/services/profileService.server', () => ({
   ProfileServiceServer: vi.fn().mockImplementation(function () {
     return { updateUserActivity: vi.fn() };
@@ -14,7 +16,7 @@ const profile = { id: 7, auth_id: 'a1', username: 'author', roles: [] };
 
 const query = (result: unknown) => {
   const chain: any = {};
-  for (const method of ['select', 'update', 'delete', 'eq', 'limit']) {
+  for (const method of ['select', 'eq', 'limit']) {
     chain[method] = vi.fn().mockReturnValue(chain);
   }
   chain.single = vi.fn().mockResolvedValue(result);
@@ -26,7 +28,6 @@ const setup = (comment: { id: number; created_by: number } | null) => {
   const tables = {
     comments: query({ data: comment, error: null }),
     profiles: query({ data: [profile], error: null }),
-    notifications: query({ error: null }),
   };
 
   (createSupabaseServerClient as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
@@ -37,7 +38,13 @@ const setup = (comment: { id: number; created_by: number } | null) => {
     headers: new Headers(),
   });
 
-  return tables;
+  const deleteById = vi.fn().mockResolvedValue(undefined);
+
+  (CommentServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
+    return { deleteById };
+  });
+
+  return { deleteById };
 };
 
 const deleteRequest = () =>
@@ -50,25 +57,30 @@ const deleteRequest = () =>
 describe('delete comment', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('deletes the notifications for the deleted comment', async () => {
-    const { comments, notifications } = setup({ id: 12, created_by: 7 });
+  it('deletes the comment', async () => {
+    const { deleteById } = setup({ id: 12, created_by: 7 });
 
     const res = await deleteRequest();
 
     expect(res.status).toBe(204);
-    expect(comments.update).toHaveBeenCalledWith({ deleted: true });
-    expect(notifications.delete).toHaveBeenCalled();
-    expect(notifications.eq).toHaveBeenCalledWith('content_type', 'comments');
-    expect(notifications.eq).toHaveBeenCalledWith('content_id', 12);
+    expect(deleteById).toHaveBeenCalledWith(12);
   });
 
-  it('keeps the notifications when the user cannot delete the comment', async () => {
-    const { comments, notifications } = setup({ id: 12, created_by: 99 });
+  it('returns an error when the comment cannot be deleted', async () => {
+    const { deleteById } = setup({ id: 12, created_by: 7 });
+    deleteById.mockRejectedValue(new Error('boom'));
+
+    const res = await deleteRequest();
+
+    expect((res as unknown as { init: { status: number } }).init.status).toBe(500);
+  });
+
+  it("keeps the comment when it is someone else's", async () => {
+    const { deleteById } = setup({ id: 12, created_by: 99 });
 
     const res = await deleteRequest();
 
     expect((res as unknown as { init: { status: number } }).init.status).toBe(403);
-    expect(comments.update).not.toHaveBeenCalled();
-    expect(notifications.delete).not.toHaveBeenCalled();
+    expect(deleteById).not.toHaveBeenCalled();
   });
 });

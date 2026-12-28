@@ -1,5 +1,10 @@
 import { copycat } from '@snaplet/copycat';
 
+export const ADMIN_LOGIN = {
+  email: 'admin@seed.com',
+  password: 'testing1234',
+};
+
 export const usersSeed = () => [
   {
     email: 'jereerickson92@seed.com',
@@ -40,5 +45,8 @@ export const usersSeed = () => [
   {
     email: 'mirzoblazkova19@seed.com',
     password: copycat.password({}),
+  },
+  {
+    email: ADMIN_LOGIN.email,
   },
 ];

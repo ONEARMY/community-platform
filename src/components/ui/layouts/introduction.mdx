@@ -5,9 +5,11 @@ import * as AdminHomeStories from './admin-home.stories';
 import * as AdminIndexPageStories from './admin-index-page.stories';
 import * as AdminListPageStories from './admin-list-page.stories';
 import * as AdminOnboardingPageStories from './admin-onboarding-page.stories';
+import * as AdminReportsPageStories from './admin-reports-page.stories';
 import * as AdminSettingsPageStories from './admin-settings-page.stories';
 import * as AdminStatsPageStories from './admin-stats-page.stories';
 import * as ContentListPageStories from './content-list-page.stories';
+import * as FeedbackPageStories from './feedback-page.stories';
 import * as SettingsPageStories from './settings-page.stories';
 import * as GrowPageStories from './grow-page.stories';
 
@@ -25,9 +27,11 @@ Layouts use only components and patterns from this library. Where a page still u
 - [Admin guide](?path=/docs/layouts-adminguide--docs) mirrors a page in Guides for Admins. Built from the Site header and Admin section patterns.
 - [Admin onboarding page](?path=/docs/layouts-adminonboardingpage--docs) mirrors the admin page that shows how far new members get. Built from Card and the Site header and Admin section patterns.
 - [Admin ambassadors page](?path=/docs/layouts-adminambassadorspage--docs) mirrors the admin page that lists ambassador codes. Built from Alert, Card, Chart, Table and the Site header and Admin section patterns.
+- [Admin reports page](?path=/docs/layouts-adminreportspage--docs) mirrors the admin page that lists what people report. Built from Table, Card, Badge, Select, Textarea, Button, Alert and the Site header and Admin section patterns.
 - [Admin settings page](?path=/docs/layouts-adminsettingspage--docs) mirrors the admin settings pages, such as Grow. Built from Label, Textarea and Button.
 - [Admin stats page](?path=/docs/layouts-adminstatspage--docs) mirrors the admin page that counts shares. Built from Card, Chart, Table and the Site header and Admin section patterns.
 - [Content list page](?path=/docs/layouts-contentlistpage--docs) mirrors the research, questions and library lists. Built from ToggleGroup, Select, Input, Button and the Content list item pattern.
+- [Feedback page](?path=/docs/layouts-feedbackpage--docs) mirrors the page people reach from the report link in our emails. Built from Card, Alert, Input, Select, Textarea, MultipleImageInput and Button.
 - [Settings page](?path=/docs/layouts-settingspage--docs) mirrors profile settings. Built from Tabs, Card, Input, Button and the Settings toggle section pattern.
 - [Grow page](?path=/docs/layouts-growpage--docs) mirrors the page where members invite a friend, with its share card. Built from Button, Label and Textarea.
 
@@ -55,6 +59,10 @@ Layouts use only components and patterns from this library. Where a page still u
 
 <Canvas of={AdminAmbassadorsPageStories.Default} />
 
+## Admin reports page
+
+<Canvas of={AdminReportsPageStories.Default} />
+
 ## Admin settings page
 
 <Canvas of={AdminSettingsPageStories.Default} />
@@ -66,6 +74,10 @@ Layouts use only components and patterns from this library. Where a page still u
 ## Content list page
 
 <Canvas of={ContentListPageStories.Default} />
+
+## Feedback page
+
+<Canvas of={FeedbackPageStories.LoggedIn} />
 
 ## Settings page
 

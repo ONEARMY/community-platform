@@ -28,3 +28,13 @@ bunx @snaplet/seed sync
 bunx tsx seed.ts > seed.sql
 bun run format
 ```
+
+## Logging in as an admin
+
+The seed creates an admin account for local development, with some reports already assigned to it in `/admin/reports`:
+
+- Email: `admin@seed.com`
+- Username: `admin`
+- Password: `testing1234`
+
+The other seeded accounts can't log in.

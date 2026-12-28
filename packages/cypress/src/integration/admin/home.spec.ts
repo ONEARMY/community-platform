@@ -16,7 +16,10 @@ describe('[Admin - Home]', () => {
     cy.step('Organisations waiting for a review are counted');
     cy.contains('p', 'organisations to review').should('contain', organisationsToReview.length);
 
-    cy.step('The count opens the list of organisations waiting');
+    cy.step('Open reports are counted');
+    cy.contains('p', 'open reports').should('contain', Object.keys(MOCK_DATA.reports).length);
+
+    cy.step('The count of organisations opens the list of organisations waiting');
     cy.contains('a', 'Review organisations').click();
     cy.location('pathname').should('eq', '/admin/organisations');
     cy.contains('h1', 'Organisations');

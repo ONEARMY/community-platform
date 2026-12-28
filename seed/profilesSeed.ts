@@ -92,4 +92,12 @@ export const profilesSeed = (tenant_id: string): profilesChildInputs => [
     about:
       "Bookworm with a passion for storytelling and deep discussions. I'm always immersed in a good novel or seeking out new perspectives on life. Looking to connect with fellow book lovers or anyone interested in meaningful conversations. Let's dive into the world of words together!",
   },
+  {
+    ..._PROFILES_BASE(tenant_id),
+    username: 'admin',
+    display_name: 'Admin',
+    country: 'Netherlands',
+    about: 'Looks after the community.',
+    roles: ['admin'],
+  },
 ];

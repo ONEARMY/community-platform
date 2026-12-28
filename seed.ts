@@ -27,7 +27,8 @@ import { Client } from 'pg';
 import libraryJson from './.snaplet/library.json';
 import questionsJson from './.snaplet/questions.json';
 import { profilesSeed } from './seed/profilesSeed';
-import { usersSeed } from './seed/usersSeed';
+import { reportNotesSeed, reportsSeed } from './seed/reportsSeed';
+import { ADMIN_LOGIN, usersSeed } from './seed/usersSeed';
 
 // Copied from the helper to decouple the seed script from any app builing processes
 export const convertToSlug = (text: string) => {
@@ -605,12 +606,17 @@ const seedResearch: Partial<researchScalars>[] = [
   },
 ];
 
-const seedBuckets = async () => {
+const runQuery = async (query: string, values: string[]) => {
   const client = new Client({
     connectionString: 'postgresql://postgres:postgres@localhost:54322/postgres',
   });
   await client.connect();
-  await client.query(
+  await client.query(query, values);
+  await client.end();
+};
+
+const seedBuckets = () =>
+  runQuery(
     `insert into storage.buckets (id, name, public, allowed_mime_types)
      values ($1, $1, true, '{}'), ($2, $2, false, '{}')
      on conflict (id) do update
@@ -619,8 +625,25 @@ const seedBuckets = async () => {
            allowed_mime_types = excluded.allowed_mime_types`,
     [tenant_id, `${tenant_id}-documents`],
   );
-  await client.end();
-};
+
+const seedAdminLogin = () =>
+  runQuery(
+    `update auth.users
+     set encrypted_password = extensions.crypt($2, extensions.gen_salt('bf')),
+         instance_id = '00000000-0000-0000-0000-000000000000',
+         aud = 'authenticated',
+         role = 'authenticated',
+         email_confirmed_at = now(),
+         confirmation_token = '',
+         recovery_token = '',
+         email_change_token_new = '',
+         email_change = '',
+         raw_app_meta_data = '{"provider": "email", "providers": ["email"]}',
+         banned_until = null,
+         deleted_at = null
+     where email = $1`,
+    [ADMIN_LOGIN.email, ADMIN_LOGIN.password],
+  );
 
 const main = async () => {
   const seed = await createSeedClient();
@@ -727,6 +750,7 @@ const main = async () => {
   ]);
 
   const { users } = await seed.users(usersSeed());
+  await seedAdminLogin();
   // await seed.profile_tags(seedProfileTags())
   const { profile_types } = await seed.profile_types(seedProfileTypes());
 
@@ -747,6 +771,11 @@ const main = async () => {
       ).id,
     })),
   );
+
+  const [member] = profiles;
+  const admin = profiles.find(({ username }) => username === 'admin')!;
+  const { problem_reports } = await seed.problem_reports(reportsSeed(tenant_id, member, admin));
+  await seed.problem_report_notes(reportNotesSeed(tenant_id, problem_reports, admin));
 
   const {
     profile_badges: [memberBadge],

@@ -14,6 +14,7 @@ export function ActivityIndexPage({ counts }: IProps) {
       facts={{
         '/admin/comments': { main: <CountFact count={counts.comments} one="new" /> },
         '/admin/messages': { main: <CountFact count={counts.messages} one="sent" /> },
+        '/admin/reports': { main: <CountFact count={counts.reports} one="new" /> },
         '/admin/notifications': {
           main: <CountFact count={counts.notifications} one="sent" />,
           extra: (

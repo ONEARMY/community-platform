@@ -21,4 +21,5 @@ import './commandsMap';
 import './commandsMembership';
 import './commandsMobile';
 import './commandsNotifications';
+import './commandsReports';
 import './rules';

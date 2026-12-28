@@ -112,6 +112,7 @@ export default defineConfig({
             supabaseService.seedNews(profiles, tags, profile_badges.data),
             supabaseService.seedResearch(profiles, tags),
             supabaseService.seedLibrary(profiles, tags),
+            supabaseService.seedReports(profiles),
             supabaseService.seedTenantSettings(),
             supabaseService.seedTierConfig(profile_badges.data),
           ]);
@@ -151,6 +152,8 @@ export default defineConfig({
               'organisation_applications',
               'new_member_checklist',
               'share_events',
+              'problem_report_notes',
+              'problem_reports',
               'academy_content',
               'banners',
               'profiles',

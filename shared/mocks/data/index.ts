@@ -10,6 +10,7 @@ export { profileTypes } from './profileTypes';
 export { projects } from './projects';
 export { questions } from './questions';
 export { remakes } from './remakes';
+export { reports } from './reports';
 export { research } from './research';
 export { researchUpdates } from './researchUpdates';
 export { tags } from './tags';

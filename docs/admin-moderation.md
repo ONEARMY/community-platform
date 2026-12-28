@@ -74,7 +74,7 @@ Every screen has a line under its title that says what it's for. Hover over a mo
 
 ### Home
 
-`/admin` counts what needs attention: organisations to review, and library projects awaiting moderation. Each count opens the list it counts.
+`/admin` counts what needs attention: organisations to review, open reports, and library projects awaiting moderation. Each count opens the list it counts.
 
 ### Audience
 
@@ -129,6 +129,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 | **Overview** (`/admin/activity`) | What happened in the last 7 days. Messages are only counted, never shown. |
 | **Comments** (`/admin/comments`) | Every comment with its state. You can edit or delete a comment here. Deleted comments are hidden until you choose them in Filter. |
 | **Messages** (`/admin/messages`) | Every member-to-member message, with sender and receiver. **These are private messages**, so they stay hidden until you choose **Show messages**. Only open them to deal with a report of abuse or spam. |
+| **Reports** (`/admin/reports`) | What people send from the **Report a problem** button on each page, or from the link in our emails (`/feedback`). Shows their email, the page they were on and any screenshots. Newest first. Filter by reason: website bug, content (typos and broken links), login, idea or other. To reply, choose the email address. **Assigned to** says which admin is dealing with it; they aren't told. **Private notes** are only for admins, and can't be changed or deleted here. Choose **Close report** when it's dealt with. Closed reports are hidden until you filter for them, and can be reopened. The person isn't told. Each new report is also posted to Discord, with a link to it here. |
 | **Notifications** (`/admin/notifications`) | How many notifications went out each week by type, and how many were read. A notification is read once the member opens it or chooses **Mark all read**. |
 | **Shares** (`/admin/shares`) | How often members share their link from the grow page, how often those links are opened, and the 10 members whose links are opened most. |
 | **Audit log** (`/admin/audit-log`) | Every change to a profile's status, feedback, type and roles, with who made it. Newest first, and searchable. |

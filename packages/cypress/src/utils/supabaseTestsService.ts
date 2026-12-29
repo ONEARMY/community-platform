@@ -538,6 +538,44 @@ export class SupabaseTestsService {
     });
   }
 
+  async seedReports(profiles) {
+    const reports = await Promise.all(
+      Object.values(MOCK_DATA.reports).map(async (report) => {
+        const user = Object.values(MOCK_DATA.users).find((x) => x.username === report.username);
+
+        return {
+          created_at: report.createdAt,
+          email: report.email ?? user.email.replace('@', `+${this.tenantId}@`),
+          reason: report.reason,
+          page: report.page,
+          details: report.details,
+          screenshots: await this.seedReportScreenshots(report.screenshot),
+          profile_id: profiles.find((x) => x.username === report.username)?.id ?? null,
+          tenant_id: this.tenantId,
+        };
+      }),
+    );
+
+    return await this.seedDatabase({ problem_reports: reports });
+  }
+
+  async seedReportScreenshots(fileName: string | null) {
+    if (!fileName) {
+      return [];
+    }
+
+    const { data, error } = await this.adminClient.storage
+      .from(`${this.tenantId}-documents`)
+      .upload(`problem-reports/${fileName}`, readFileSync(`src/fixtures/images/${fileName}`), {
+        contentType: 'image/jpeg',
+        upsert: true,
+      });
+
+    if (error) throw new Error(`Seeding report screenshot ${fileName} failed: ${error.message}`);
+
+    return [data.path];
+  }
+
   async seedBadges() {
     const response = await this.seedDatabase({
       profile_badges: MOCK_DATA.badges.map((badge) => ({

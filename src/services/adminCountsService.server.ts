@@ -22,6 +22,7 @@ export interface AdminContentCounts {
 export interface AdminActivityCounts {
   comments: number;
   messages: number;
+  reports: number;
   notifications: number;
   notificationsRead: number;
   shares: number;
@@ -106,25 +107,36 @@ export class AdminCountsServiceServer {
     const rows = {
       comments: () => recent(this.client.from('comments').select('id', COUNT)),
       messages: () => recent(this.client.from('messages').select('id', COUNT)),
+      reports: () => recent(this.client.from('problem_reports').select('id', COUNT)),
       notifications: () => recent(this.client.from('notifications').select('id', COUNT)),
       shareEvents: () => recent(this.client.from('share_events').select('id', COUNT)),
       auditLog: () => recent(this.client.from('audit_log').select('id', COUNT)),
     };
 
-    const [comments, messages, notifications, notificationsRead, shares, visits, auditChanges] =
-      await Promise.all([
-        toCount(rows.comments().not('deleted', 'is', true)),
-        toCount(rows.messages()),
-        toCount(rows.notifications()),
-        toCount(rows.notifications().eq('is_read', true)),
-        toCount(rows.shareEvents().eq('event', 'shared')),
-        toCount(rows.shareEvents().eq('event', 'visit')),
-        toCount(rows.auditLog().eq('table_name', 'profiles')),
-      ]);
+    const [
+      comments,
+      messages,
+      reports,
+      notifications,
+      notificationsRead,
+      shares,
+      visits,
+      auditChanges,
+    ] = await Promise.all([
+      toCount(rows.comments().not('deleted', 'is', true)),
+      toCount(rows.messages()),
+      toCount(rows.reports()),
+      toCount(rows.notifications()),
+      toCount(rows.notifications().eq('is_read', true)),
+      toCount(rows.shareEvents().eq('event', 'shared')),
+      toCount(rows.shareEvents().eq('event', 'visit')),
+      toCount(rows.auditLog().eq('table_name', 'profiles')),
+    ]);
 
     return {
       comments,
       messages,
+      reports,
       notifications,
       notificationsRead,
       shares,

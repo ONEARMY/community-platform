@@ -6,10 +6,11 @@ import { SiteHeader } from '../patterns/site-header.stories';
 type AdminHomeProps = {
   organisationCount: number;
   projectCount: number;
+  reportCount: number;
 };
 
-function AdminHome({ organisationCount, projectCount }: AdminHomeProps) {
-  const isNothingWaiting = organisationCount === 0 && projectCount === 0;
+function AdminHome({ organisationCount, projectCount, reportCount }: AdminHomeProps) {
+  const isNothingWaiting = organisationCount === 0 && projectCount === 0 && reportCount === 0;
 
   return (
     <SiteHeader isLoggedIn isAdminArea active="home">
@@ -36,7 +37,7 @@ function AdminHome({ organisationCount, projectCount }: AdminHomeProps) {
               <Card>
                 <CardContent>
                   <p>
-                    Nothing is waiting for you right now. New organisations and projects to check
+                    Nothing is waiting for you right now. New organisations, projects and reports
                     will show here.
                   </p>
                 </CardContent>
@@ -60,6 +61,24 @@ function AdminHome({ organisationCount, projectCount }: AdminHomeProps) {
                   </CardContent>
                   <CardFooter>
                     <Button size="lg">Review organisations</Button>
+                  </CardFooter>
+                </Card>
+              )}
+              {reportCount > 0 && (
+                <Card>
+                  <CardContent className="flex-1">
+                    <div className="flex flex-col gap-2">
+                      <p className="flex items-baseline gap-2">
+                        <span className="text-3xl font-semibold">{reportCount}</span>
+                        open reports
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Problems and ideas people sent us. Close each one when it's dealt with.
+                      </p>
+                    </div>
+                  </CardContent>
+                  <CardFooter>
+                    <Button size="lg">Review reports</Button>
                   </CardFooter>
                 </Card>
               )}
@@ -95,7 +114,7 @@ function AdminHome({ organisationCount, projectCount }: AdminHomeProps) {
 const meta = {
   title: 'Layouts/AdminHome',
   component: AdminHome,
-  args: { organisationCount: 3, projectCount: 2 },
+  args: { organisationCount: 3, projectCount: 2, reportCount: 5 },
   parameters: {
     layout: 'fullscreen',
     docs: {
@@ -113,11 +132,11 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const OneKindWaiting: Story = {
-  args: { projectCount: 0 },
+  args: { projectCount: 0, reportCount: 0 },
 };
 
 export const NothingWaiting: Story = {
-  args: { organisationCount: 0, projectCount: 0 },
+  args: { organisationCount: 0, projectCount: 0, reportCount: 0 },
 };
 
 export const Mobile: Story = {

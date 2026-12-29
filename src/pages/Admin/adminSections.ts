@@ -28,6 +28,7 @@ import NavProfile from '@/components/ui/icons/nav-profile.svg?react';
 import NavProfileTypes from '@/components/ui/icons/nav-profile-types.svg?react';
 import NavQuestions from '@/components/ui/icons/nav-questions.svg?react';
 import NavRemakes from '@/components/ui/icons/nav-remakes.svg?react';
+import NavReports from '@/components/ui/icons/nav-reports.svg?react';
 import NavResearch from '@/components/ui/icons/nav-research.svg?react';
 import NavRoles from '@/components/ui/icons/nav-roles.svg?react';
 import NavSegments from '@/components/ui/icons/nav-segments.svg?react';
@@ -193,6 +194,12 @@ export const ADMIN_SECTIONS: AdminSection[] = [
         description: 'Private. Only open them for a report of abuse or spam.',
         icon: NavMessages,
         isViewOnly: true,
+      },
+      {
+        label: 'Reports',
+        href: '/admin/reports',
+        description: 'Problems and ideas people send us.',
+        icon: NavReports,
       },
       {
         label: 'Notifications',

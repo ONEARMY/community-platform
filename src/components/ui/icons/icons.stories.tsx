@@ -58,6 +58,7 @@ import NavProfileTypes from './nav-profile-types.svg?react';
 import NavProjects from './nav-projects.svg?react';
 import NavQuestions from './nav-questions.svg?react';
 import NavRemakes from './nav-remakes.svg?react';
+import NavReports from './nav-reports.svg?react';
 import NavResearch from './nav-research.svg?react';
 import NavRoles from './nav-roles.svg?react';
 import NavSegments from './nav-segments.svg?react';
@@ -162,6 +163,7 @@ const icons = {
   NavProjects,
   NavQuestions,
   NavRemakes,
+  NavReports,
   NavResearch,
   NavRoles,
   NavSegments,

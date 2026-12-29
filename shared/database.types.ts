@@ -834,6 +834,105 @@ export type Database = {
         };
         Relationships: [];
       };
+      problem_report_notes: {
+        Row: {
+          created_at: string;
+          id: number;
+          profile_id: number | null;
+          report_id: number;
+          tenant_id: string;
+          text: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: number;
+          profile_id?: number | null;
+          report_id: number;
+          tenant_id: string;
+          text: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: number;
+          profile_id?: number | null;
+          report_id?: number;
+          tenant_id?: string;
+          text?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'problem_report_notes_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'problem_report_notes_report_id_fkey';
+            columns: ['report_id'];
+            isOneToOne: false;
+            referencedRelation: 'problem_reports';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      problem_reports: {
+        Row: {
+          assignee_id: number | null;
+          closed_at: string | null;
+          created_at: string;
+          details: string;
+          email: string;
+          id: number;
+          page: string;
+          profile_id: number | null;
+          reason: string;
+          screenshots: string[];
+          tenant_id: string;
+        };
+        Insert: {
+          assignee_id?: number | null;
+          closed_at?: string | null;
+          created_at?: string;
+          details: string;
+          email: string;
+          id?: number;
+          page: string;
+          profile_id?: number | null;
+          reason: string;
+          screenshots?: string[];
+          tenant_id: string;
+        };
+        Update: {
+          assignee_id?: number | null;
+          closed_at?: string | null;
+          created_at?: string;
+          details?: string;
+          email?: string;
+          id?: number;
+          page?: string;
+          profile_id?: number | null;
+          reason?: string;
+          screenshots?: string[];
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'problem_reports_assignee_id_fkey';
+            columns: ['assignee_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'problem_reports_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       profile_badges: {
         Row: {
           action_label: string | null;

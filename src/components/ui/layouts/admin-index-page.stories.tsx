@@ -72,6 +72,7 @@ export const Activity: Story = {
         counts={{
           comments: 86,
           messages: 12,
+          reports: 6,
           notifications: 1430,
           notificationsRead: 612,
           shares: 24,

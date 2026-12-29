@@ -23,6 +23,7 @@ const contentCounts = {
 const activityCounts = {
   comments: 5,
   messages: 3,
+  reports: 4,
   notifications: 20,
   notificationsRead: 8,
   shares: 1,
@@ -95,6 +96,7 @@ describe('ActivityIndexPage', () => {
     renderPage(<ActivityIndexPage counts={activityCounts} />);
 
     expect(cardFor('Messages')).toHaveTextContent('3 sent');
+    expect(cardFor('Reports')).toHaveTextContent('4 new');
     expect(cardFor('Notifications')).toHaveTextContent('20 sent8 read');
     expect(cardFor('Shares')).toHaveTextContent('1 share11 opened');
   });

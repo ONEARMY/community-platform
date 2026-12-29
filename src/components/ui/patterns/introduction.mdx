@@ -7,6 +7,7 @@ import * as ContentListItemStories from './content-list-item.stories';
 import * as DestructiveConfirmationStories from './destructive-confirmation.stories';
 import * as EmailGuideStories from './email-guide.stories';
 import * as EngagementFooterStories from './engagement-footer.stories';
+import * as FeedbackDialogStories from './feedback-dialog.stories';
 import * as FormDialogStories from './form-dialog.stories';
 import * as FormFieldStories from './form-field.stories';
 import * as FormGuidelinesStories from './form-guidelines.stories';
@@ -31,6 +32,7 @@ Patterns use only components from this library. Where a page still uses a piece 
 - [Destructive confirmation](?path=/docs/patterns-destructiveconfirmation--docs) mirrors deleting a project. Built from Button and ConfirmModal.
 - [Engagement footer](?path=/docs/patterns-engagementfooter--docs) mirrors the end of a project or research page. Built from ArticleCallToAction, Button and UsefulButton.
 - [Form dialog](?path=/docs/patterns-formdialog--docs) mirrors the admin form dialogs, such as New category. Built from Dialog, Label, Input, Select, Textarea and Button.
+- [Feedback dialog](?path=/docs/patterns-feedbackdialog--docs) mirrors the form that opens from the Report a problem button. Built from Dialog, Alert, Input, Select, Textarea, MultipleImageInput and Button.
 - [Settings toggle section](?path=/docs/patterns-settingstogglesection--docs) mirrors the contact and visitor sections in profile settings. Built from Label, Switch, Select and Textarea.
 - [Page alert](?path=/docs/patterns-pagealert--docs) mirrors the banners under the header. Built from Banner and Button.
 - [Site header](?path=/docs/patterns-siteheader--docs) mirrors the header on every page, and the tab bar on mobile. It has a version for admin pages. Built from DropdownMenu, Button and Avatar.
@@ -70,6 +72,10 @@ Whole pages built from these live in [Layouts](?path=/docs/layouts-introduction-
 ## Form dialog
 
 <Canvas of={FormDialogStories.Closed} />
+
+## Feedback dialog
+
+<Canvas of={FeedbackDialogStories.LoggedIn} />
 
 ## Settings toggle section
 

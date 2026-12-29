@@ -7,10 +7,11 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card';
 interface IProps {
   organisationCount: number;
   projectCount: number;
+  reportCount: number;
 }
 
-export function HomePage({ organisationCount, projectCount }: IProps) {
-  const isNothingWaiting = organisationCount === 0 && projectCount === 0;
+export function HomePage({ organisationCount, projectCount, reportCount }: IProps) {
+  const isNothingWaiting = organisationCount === 0 && projectCount === 0 && reportCount === 0;
 
   return (
     <div className="mx-auto flex w-full max-w-192 flex-col gap-6 px-4 py-6">
@@ -35,7 +36,7 @@ export function HomePage({ organisationCount, projectCount }: IProps) {
           <Card>
             <CardContent>
               <p>
-                Nothing is waiting for you right now. New organisations and projects to check will
+                Nothing is waiting for you right now. New organisations, projects and reports will
                 show here.
               </p>
             </CardContent>
@@ -64,6 +65,27 @@ export function HomePage({ organisationCount, projectCount }: IProps) {
                   render={<Link to="/admin/organisations?status=awaiting-moderation" />}
                 >
                   Review organisations
+                </Button>
+              </CardFooter>
+            </Card>
+          )}
+
+          {reportCount > 0 && (
+            <Card>
+              <CardContent className="flex-1">
+                <div className="flex flex-col gap-2">
+                  <p className="flex items-baseline gap-2">
+                    <span className="text-3xl font-semibold">{reportCount}</span>
+                    {reportCount === 1 ? 'open report' : 'open reports'}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Problems and ideas people sent us. Close each one when it's dealt with.
+                  </p>
+                </div>
+              </CardContent>
+              <CardFooter>
+                <Button size="lg" nativeButton={false} render={<Link to="/admin/reports" />}>
+                  Review reports
                 </Button>
               </CardFooter>
             </Card>

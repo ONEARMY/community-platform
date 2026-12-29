@@ -26,6 +26,7 @@ These are read by the Node server (`process.env`). In production, CircleCI sets 
 | `RESEND_API_KEY` | For email | Sends app emails (notifications, news, messages, welcome and moderation emails). Without it, sends fail and are logged. |
 | `DISCORD_WEBHOOK_URL` | No | Posts new research updates to Discord. Skipped when unset. |
 | `DISCORD_MEMBERSHIP_WEBHOOK_URL` | No | Posts membership events from Stripe to Discord. Skipped when unset. |
+| `DISCORD_REPORTS_WEBHOOK_URL` | No | Posts new reports from **Report a problem** to Discord, without the person's email. Use a private channel. Skipped when unset. |
 | `GEO_BLOCK_EXTRA_COUNTRIES` | No | Comma-separated country codes to block from payments, on top of the built-in list. Handy for testing geo-blocking from your own country. See [Stripe](./stripe.md#6-geo-blocking-optional). |
 | `NODE_ENV` | Set for you | `production` in the Fly configs. Turns on production logging and turns off development stubs (e.g. Stripe stub prices). |
 | `PORT` | No | Port for the server. `3000` in `.env` and the Dockerfiles; falls back to `3456` for CI. |
@@ -48,7 +49,8 @@ Secrets that differ between tenants are kept in the Supabase vault, named `NAME:
 
 | Secret | Required | What it does |
 | --- | --- | --- |
-| `TURNSTILE_SITE_KEY` | No | Cloudflare Turnstile on sign-in, sign-up, reset-password and email confirmation. Falls back to Cloudflare's "always passes" test key. |
+| `TURNSTILE_SITE_KEY` | No | Cloudflare Turnstile on sign-in, sign-up, reset-password, email confirmation and **Report a problem**. Falls back to Cloudflare's "always passes" test key. |
+| `TURNSTILE_SECRET_KEY` | With a real `TURNSTILE_SITE_KEY` | Checks the Turnstile answer on **Report a problem**. Without it, logged-out people can't send a report. |
 | `STRIPE_SECRET_KEY` | For payments | See [Stripe](./stripe.md). |
 | `STRIPE_PUBLISHABLE_KEY` | For payments | See [Stripe](./stripe.md). |
 | `STRIPE_WEBHOOK_SECRET` | For payments | See [Stripe](./stripe.md). |

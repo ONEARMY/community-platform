@@ -89,7 +89,7 @@ export class StorageServiceServer {
   async uploadImage(
     files: File[],
     path: string,
-    options: { preserveFileName?: boolean; upsert?: boolean } = {},
+    options: { preserveFileName?: boolean; upsert?: boolean; bucket?: string } = {},
   ): Promise<{
     media: DBMedia[];
     errors: string[];
@@ -219,7 +219,7 @@ export class StorageServiceServer {
               .slice(0, 8)}${finalFileName.match(/\.[^.]+$/)?.[0] || ''}`;
 
         const result = await this.client.storage
-          .from(process.env.TENANT_ID as string)
+          .from(options.bucket ?? (process.env.TENANT_ID as string))
           .upload(`${path}/${storageFileName}`, finalBuffer, {
             upsert: options.upsert ?? false,
             contentType: finalContentType,

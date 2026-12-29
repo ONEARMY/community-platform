@@ -29,10 +29,41 @@ export interface AdminActivityCounts {
   auditChanges: number;
 }
 
-interface TenantQuery<Query> {
-  eq(column: 'tenant_id', value: string): Query;
-  gte(column: 'created_at', value: string): Query;
+export interface AdminWeekCount {
+  thisWeek: number;
+  lastWeek: number;
 }
+
+export interface AdminWeekCounts {
+  accounts: AdminWeekCount;
+  posts: AdminWeekCount;
+  comments: AdminWeekCount;
+  shares: AdminWeekCount;
+}
+
+interface Period {
+  from: string;
+  to?: string;
+}
+
+interface PeriodQuery<Query> {
+  eq(column: 'tenant_id', value: string): Query;
+  gte(column: string, value: string): Query;
+  lt(column: string, value: string): Query;
+}
+
+const daysAgo = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString();
+
+const inPeriod = <Query extends PeriodQuery<Query>>(
+  query: Query,
+  tenantId: string,
+  { from, to }: Period,
+  column = 'created_at',
+) => {
+  const recent = query.eq('tenant_id', tenantId).gte(column, from);
+
+  return to ? recent.lt(column, to) : recent;
+};
 
 const toCount = async (
   query: PromiseLike<{ count: number | null; error: PostgrestError | null }>,
@@ -100,11 +131,10 @@ export class AdminCountsServiceServer {
   }
 
   async getActivityCounts(tenantId: string): Promise<AdminActivityCounts> {
-    const since = new Date(Date.now() - RECENT_DAYS * DAY_MS).toISOString();
-    const recent = <Query extends TenantQuery<Query>>(query: Query) =>
-      query.eq('tenant_id', tenantId).gte('created_at', since);
+    const period = { from: daysAgo(RECENT_DAYS) };
+    const recent = <Query extends PeriodQuery<Query>>(query: Query) =>
+      inPeriod(query, tenantId, period);
     const rows = {
-      comments: () => recent(this.client.from('comments').select('id', COUNT)),
       messages: () => recent(this.client.from('messages').select('id', COUNT)),
       notifications: () => recent(this.client.from('notifications').select('id', COUNT)),
       shareEvents: () => recent(this.client.from('share_events').select('id', COUNT)),
@@ -113,11 +143,11 @@ export class AdminCountsServiceServer {
 
     const [comments, messages, notifications, notificationsRead, shares, visits, auditChanges] =
       await Promise.all([
-        toCount(rows.comments().not('deleted', 'is', true)),
+        this.countComments(tenantId, period),
         toCount(rows.messages()),
         toCount(rows.notifications()),
         toCount(rows.notifications().eq('is_read', true)),
-        toCount(rows.shareEvents().eq('event', 'shared')),
+        this.countShares(tenantId, period),
         toCount(rows.shareEvents().eq('event', 'visit')),
         toCount(rows.auditLog().eq('table_name', 'profiles')),
       ]);
@@ -131,5 +161,77 @@ export class AdminCountsServiceServer {
       visits,
       auditChanges,
     };
+  }
+
+  async getWeekCounts(tenantId: string): Promise<AdminWeekCounts> {
+    const thisWeek = { from: daysAgo(RECENT_DAYS) };
+    const lastWeek = { from: daysAgo(RECENT_DAYS * 2), to: thisWeek.from };
+    const compareWeeks = async (count: (period: Period) => Promise<number>) => {
+      const [current, previous] = await Promise.all([count(thisWeek), count(lastWeek)]);
+
+      return { thisWeek: current, lastWeek: previous };
+    };
+
+    const [accounts, posts, comments, shares] = await Promise.all([
+      compareWeeks((period) => this.countAccounts(tenantId, period)),
+      compareWeeks((period) => this.countPosts(tenantId, period)),
+      compareWeeks((period) => this.countComments(tenantId, period)),
+      compareWeeks((period) => this.countShares(tenantId, period)),
+    ]);
+
+    return { accounts, posts, comments, shares };
+  }
+
+  private countAccounts(tenantId: string, period: Period) {
+    return toCount(inPeriod(this.client.from('profiles').select('id', COUNT), tenantId, period));
+  }
+
+  private async countPosts(tenantId: string, period: Period) {
+    const published = (table: 'news' | 'projects' | 'research' | 'questions') =>
+      inPeriod(
+        this.client.from(table).select('id', COUNT).or(PUBLISHED),
+        tenantId,
+        period,
+        'published_at',
+      );
+
+    const counts = await Promise.all([
+      toCount(published('news')),
+      toCount(published('projects').match({ moderation: 'accepted' })),
+      toCount(published('research')),
+      toCount(published('questions')),
+      toCount(
+        inPeriod(
+          this.client
+            .from('remakes')
+            .select('id, project:projects!inner(deleted)', COUNT)
+            .not('project.deleted', 'is', true),
+          tenantId,
+          period,
+        ),
+      ),
+    ]);
+
+    return counts.reduce((total, count) => total + count, 0);
+  }
+
+  private countComments(tenantId: string, period: Period) {
+    return toCount(
+      inPeriod(
+        this.client.from('comments').select('id', COUNT).not('deleted', 'is', true),
+        tenantId,
+        period,
+      ),
+    );
+  }
+
+  private countShares(tenantId: string, period: Period) {
+    return toCount(
+      inPeriod(
+        this.client.from('share_events').select('id', COUNT).eq('event', 'shared'),
+        tenantId,
+        period,
+      ),
+    );
   }
 }

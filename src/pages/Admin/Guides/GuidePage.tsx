@@ -22,7 +22,7 @@ const GUIDE_CONTENT: Record<AdminGuideSlug, ComponentType> = {
 };
 
 interface IProps {
-  guide: AdminGuide;
+  guide: Pick<AdminGuide, 'slug' | 'title' | 'summary'>;
 }
 
 export function GuidePage({ guide }: IProps) {

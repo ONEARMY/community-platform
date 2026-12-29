@@ -76,6 +76,14 @@ Every screen has a line under its title that says what it's for. Hover over a mo
 
 `/admin` counts what needs attention: organisations to review, and library projects awaiting moderation. Each count opens the list it counts.
 
+Below that, it shows:
+
+- **This week:** new accounts, new posts, comments and shares from the last 7 days, next to the 7 days before. Each number opens its page. Posts are news, projects, research, questions and remakes. Drafts, deleted posts and projects that aren't accepted don't count.
+- **Latest:** the five newest posts, with links to the live pages.
+- **Shortcuts:** write news, change the banner and read the guides.
+
+These numbers and posts come from `/api/admin/home`, which the page asks for after it has loaded. That way they never hold back what needs attention.
+
 ### Audience
 
 | Screen | What it's for |

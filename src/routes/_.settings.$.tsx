@@ -11,7 +11,7 @@ import { redirectServiceServer } from 'src/services/redirectService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { pageMeta } from 'src/utils/seo.utils';
 
-const incompletePathname = (pathname) => {
+const incompletePathname = (pathname: string) => {
   const incompletePathnameList = ['/settings', '/settings/', '/settings.data'];
   if (incompletePathnameList.includes(pathname)) {
     return true;

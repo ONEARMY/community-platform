@@ -1,4 +1,4 @@
-import { data } from 'react-router';
+import { data, type LoaderFunctionArgs } from 'react-router';
 import { ClientOnly } from 'remix-utils/client-only';
 import { UserAction } from 'src/common/UserAction';
 import { LibraryForm } from 'src/pages/Library/Content/Common/LibraryForm';
@@ -7,7 +7,7 @@ import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { redirectServiceServer } from 'src/services/redirectService.server';
 import { Box } from 'theme-ui';
 
-export async function loader({ request }) {
+export async function loader({ request }: LoaderFunctionArgs) {
   const { client, headers } = createSupabaseServerClient(request);
 
   const claims = await client.auth.getClaims();

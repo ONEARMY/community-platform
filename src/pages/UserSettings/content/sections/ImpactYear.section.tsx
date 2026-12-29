@@ -59,7 +59,7 @@ export const ImpactYearSection = observer(({ year }: Props) => {
     openEditMode();
   }, [hash]);
 
-  const onSubmit = async (values) => {
+  const onSubmit = async (values: Parameters<typeof transformImpactInputs>[0]) => {
     const fields = transformImpactInputs(values);
     const promise = profileService.updateImpact(year, fields);
     toast.promise(promise, {

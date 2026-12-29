@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { faker } from '@faker-js/faker';
-import { act, waitFor } from '@testing-library/react';
+import { act, type RenderResult, waitFor } from '@testing-library/react';
 import { FactoryUser } from 'src/test/factories/User';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TenantContext, TenantSettingsContext } from '../common/TenantContext';
@@ -76,7 +76,7 @@ describe('UserSettings', () => {
     });
 
     // Act
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = FormProvider(<SettingsPageUserProfile />);
     });
@@ -120,7 +120,7 @@ describe('UserSettings', () => {
     });
 
     // Act
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = FormProvider(<SettingsPageUserProfile />);
     });
@@ -177,7 +177,7 @@ describe('UserSettings', () => {
       environment: {},
     };
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = FormProvider(
         <TenantContext.Provider value={mockTenantContext}>

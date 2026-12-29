@@ -25,7 +25,6 @@ export type availableGlyphs =
   | 'external-url'
   | 'hide'
   | 'hyperlink'
-  | 'image'
   | 'impact'
   | 'loading'
   | 'map'

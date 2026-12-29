@@ -7,6 +7,5 @@ export { FieldTextarea } from './FieldTextarea/FieldTextarea';
 export { GlobalStyles } from './GlobalStyles/GlobalStyles';
 export { Icon } from './Icon/Icon';
 export type { availableGlyphs } from './Icon/types';
-export { ImageInputV2 } from './ImageInput/ImageInputV2';
 export { SearchField } from './SearchField/SearchField';
 export { Select } from './Select/Select';

@@ -3,6 +3,7 @@ import NavBadges from '@/components/ui/icons/nav-badges.svg?react';
 import NavCare from '@/components/ui/icons/nav-care.svg?react';
 import NavDesignGuide from '@/components/ui/icons/nav-design-guide.svg?react';
 import NavEmails from '@/components/ui/icons/nav-emails.svg?react';
+import NavExport from '@/components/ui/icons/nav-export.svg?react';
 import NavNotYet from '@/components/ui/icons/nav-not-yet.svg?react';
 import NavOrganisations from '@/components/ui/icons/nav-organisations.svg?react';
 import NavRoles from '@/components/ui/icons/nav-roles.svg?react';
@@ -58,6 +59,13 @@ export const ADMIN_GUIDES = [
     summary: 'What badges unlock, and what to check before you change one.',
     group: 'how-to',
     icon: NavBadges,
+  },
+  {
+    slug: 'exporting-user-data',
+    title: 'Exporting user data',
+    summary: 'How to download a list of people, and look after it.',
+    group: 'how-to',
+    icon: NavExport,
   },
   {
     slug: 'emails-we-send',

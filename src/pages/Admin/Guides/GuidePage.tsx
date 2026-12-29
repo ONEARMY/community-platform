@@ -3,6 +3,7 @@ import { AdminPageHeader } from '../AdminPageHeader';
 import { AudienceSegments } from './content/AudienceSegments';
 import { Badges } from './content/Badges';
 import { EmailsWeSend } from './content/EmailsWeSend';
+import { ExportingUserData } from './content/ExportingUserData';
 import { HandleWithCare } from './content/HandleWithCare';
 import { NotInTheAppYet } from './content/NotInTheAppYet';
 import { OurDesignGuide } from './content/OurDesignGuide';
@@ -17,6 +18,7 @@ const GUIDE_CONTENT: Record<AdminGuideSlug, ComponentType> = {
   'reviewing-organisations': ReviewingOrganisations,
   'audience-segments': AudienceSegments,
   badges: Badges,
+  'exporting-user-data': ExportingUserData,
   'emails-we-send': EmailsWeSend,
   'our-design-guide': OurDesignGuide,
 };

@@ -50,6 +50,9 @@ describe('adminSections', () => {
     expect(findAdminPage('/admin/guides/badges')?.page.icon).toBe(
       findAdminPage('/admin/badges')?.page.icon,
     );
+    expect(findAdminPage('/admin/guides/exporting-user-data')?.page.icon).toBe(
+      findAdminPage('/admin/users/export')?.page.icon,
+    );
   });
 
   it('starts the menu with Home and puts a divider before the guides', () => {

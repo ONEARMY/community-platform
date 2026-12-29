@@ -1,6 +1,6 @@
 # User export
 
-**Audience › Export** (`/admin/users/export`) lets admins download a CSV of the people on their community. It replaces the Retool workflow.
+**Audience › Export** (`/admin/users/export`) lets admins download a CSV of the people on their community. It replaces the Retool workflow. Admins can read how to use it in the **Exporting user data** guide, in `src/pages/Admin/Guides/content/ExportingUserData.tsx`.
 
 ## How it works
 

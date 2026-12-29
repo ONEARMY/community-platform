@@ -22,8 +22,3 @@ export const workspaceImpact = toImpact({
   2025: { plastic: 72000, machines: 4, employees: 6, volunteers: 60, revenue: 61000 },
   2026: { plastic: 80000, machines: 3, employees: 6, volunteers: 64, revenue: 70000 },
 });
-
-export const organisationImpact = toImpact({
-  2025: { plastic: 1200, machines: 1, employees: 1, volunteers: 4, revenue: 2500 },
-  2026: { plastic: 3400, machines: 2, employees: 2, volunteers: 9, revenue: 6000 },
-});

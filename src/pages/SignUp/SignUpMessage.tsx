@@ -4,7 +4,12 @@ import { ORGANISATION_SIGNUP_STEPS } from 'src/pages/SignUp/constants';
 import { Card, CardContent } from '@/components/ui/card';
 import { Stepper } from '@/components/ui/stepper';
 
-const SignUpMessagePage = ({ email, isOrganisation = false }) => {
+interface IProps {
+  email: string | null;
+  isOrganisation?: boolean;
+}
+
+const SignUpMessagePage = ({ email, isOrganisation = false }: IProps) => {
   return (
     <div className="mx-auto mt-10 mb-4 w-full max-w-124 px-2 md:mt-20">
       <img src={emailIllustration} loading="lazy" alt="" />

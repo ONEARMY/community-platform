@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
-import { act, render, waitFor } from '@testing-library/react';
+import { act, render, type RenderResult, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { theme } from 'oa-themes';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -60,14 +60,14 @@ describe('RemakeFormModal', () => {
   });
 
   it('shows an error and does not submit when no image was uploaded', async () => {
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });
 
     expect(wrapper.getByText('Add your remake')).toBeInTheDocument();
 
-    await userEvent.click(wrapper.baseElement.querySelector('[data-cy=remake-submit]'));
+    await userEvent.click(wrapper.baseElement.querySelector('[data-cy=remake-submit]')!);
 
     await waitFor(() => {
       expect(wrapper.getByText('Add at least one image.')).toBeInTheDocument();
@@ -77,7 +77,7 @@ describe('RemakeFormModal', () => {
   });
 
   it('updates the character counter while typing a description', async () => {
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });
@@ -85,7 +85,7 @@ describe('RemakeFormModal', () => {
     expect(wrapper.getByText('0/1000')).toBeInTheDocument();
 
     await userEvent.type(
-      wrapper.baseElement.querySelector('[data-cy=remake-description-input]'),
+      wrapper.baseElement.querySelector('[data-cy=remake-description-input]')!,
       'Made this!',
     );
 
@@ -97,7 +97,7 @@ describe('RemakeFormModal', () => {
   it('shows the delete button only when editing', async () => {
     const remake = FactoryRemake();
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper(remake);
     });
@@ -108,7 +108,7 @@ describe('RemakeFormModal', () => {
   });
 
   it('does not show the delete button when adding', async () => {
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });

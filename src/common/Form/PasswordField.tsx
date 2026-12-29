@@ -1,8 +1,12 @@
 import { Icon } from 'oa-components';
 import { useState } from 'react';
-import { Field } from 'react-final-form';
+import { Field, type FieldProps, type FieldRenderProps } from 'react-final-form';
 
-export const PasswordField = ({ name, component, ...rest }) => {
+export const PasswordField = ({
+  name,
+  component,
+  ...rest
+}: FieldProps<string, FieldRenderProps<string>>) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   return (

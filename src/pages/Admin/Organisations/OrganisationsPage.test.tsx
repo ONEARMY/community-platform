@@ -54,7 +54,10 @@ describe('OrganisationsPage', () => {
   it('shows each organisation with its status and feedback', () => {
     renderPage();
 
-    expect(screen.getByRole('link', { name: 'Acme Lab' })).toHaveAttribute('href', '/u/acme-lab');
+    expect(screen.getByRole('button', { name: 'Acme Lab' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
     expect(screen.getByText('@acme-lab')).toBeInTheDocument();
     expect(screen.getByText('Workspace')).toBeInTheDocument();
     expect(screen.getAllByText('Improvements needed').length).toBeGreaterThan(0);

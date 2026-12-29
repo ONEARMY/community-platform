@@ -29,7 +29,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       total_useful,
       collaborators,
       category:categories(name),
-      author:profiles!research_created_by_fkey(username, display_name)
+      author:profiles!research_created_by_fkey(id, username, display_name)
     `,
     { count: 'exact' },
   );
@@ -97,7 +97,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
     collaboratorCount: item.collaborators?.length || 0,
     category: item.category?.name || null,
     author: item.author
-      ? { username: item.author.username, displayName: item.author.display_name }
+      ? {
+          id: item.author.id,
+          username: item.author.username,
+          displayName: item.author.display_name,
+        }
       : null,
   }));
 

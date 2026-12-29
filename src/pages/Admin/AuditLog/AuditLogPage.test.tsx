@@ -9,7 +9,7 @@ const entry = (overrides: Partial<AuditEntry> = {}): AuditEntry => ({
   id: 1,
   createdAt: '2026-12-17T10:30:00.000Z',
   recordId: 7,
-  profile: { username: 'acme-lab', displayName: 'Acme Lab' },
+  profile: { id: 11, username: 'acme-lab', displayName: 'Acme Lab' },
   changes: [
     {
       field: 'Status',
@@ -18,7 +18,7 @@ const entry = (overrides: Partial<AuditEntry> = {}): AuditEntry => ({
     },
     { field: 'Feedback', from: { text: null, status: null }, to: { text: 'Looks good', status: null } },
   ],
-  changedBy: { username: 'jane', displayName: 'Jane' },
+  changedBy: { id: 12, username: 'jane', displayName: 'Jane' },
   changedVia: 'authenticated',
   ...overrides,
 });
@@ -55,8 +55,14 @@ describe('AuditLogPage', () => {
   it('shows who changed what on which profile', () => {
     renderPage([entry()]);
 
-    expect(screen.getByRole('link', { name: 'Acme Lab' })).toHaveAttribute('href', '/u/acme-lab');
-    expect(screen.getByRole('link', { name: 'Jane' })).toHaveAttribute('href', '/u/jane');
+    expect(screen.getByRole('button', { name: 'Acme Lab' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
+    expect(screen.getByRole('button', { name: 'Jane' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
     expect(screen.getByText('Status').nextElementSibling).toHaveTextContent(
       'Awaiting moderation→toAccepted',
     );
@@ -79,9 +85,12 @@ describe('AuditLogPage', () => {
   });
 
   it('shows which profile is filtered, with a way back to all changes', () => {
-    renderPage([], { filteredProfile: { username: 'acme-lab', displayName: 'Acme Lab' } });
+    renderPage([], { filteredProfile: { id: 21, username: 'acme-lab', displayName: 'Acme Lab' } });
 
-    expect(screen.getByRole('link', { name: 'Acme Lab' })).toHaveAttribute('href', '/u/acme-lab');
+    expect(screen.getByRole('button', { name: 'Acme Lab' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
     expect(screen.getByRole('link', { name: 'Show all changes' })).toHaveAttribute(
       'href',
       '/admin/audit-log',

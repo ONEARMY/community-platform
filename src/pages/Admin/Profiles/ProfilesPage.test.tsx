@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router';
-import { adminProfileService } from 'src/services/adminProfileService';
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router';
+import { UserPanelContext } from 'src/pages/Admin/UserPanel/UserPanelContext';
 import { FactoryAdminProfile } from 'src/test/factories/profile';
 import { describe, expect, it, vi } from 'vitest';
 import { ProfilesPage } from './ProfilesPage';
@@ -53,6 +53,28 @@ const renderPage = (
   return router;
 };
 
+const renderWithPanel = () => {
+  const openUserPanel = vi.fn();
+  render(
+    <UserPanelContext.Provider value={{ openProfileId: null, openUserPanel }}>
+      <MemoryRouter>
+        <ProfilesPage
+          profiles={profiles}
+          profileTypes={[]}
+          roles={[]}
+          search={null}
+          profileType={null}
+          role={null}
+          page={1}
+          totalPages={1}
+          totalCount={profiles.length}
+        />
+      </MemoryRouter>
+    </UserPanelContext.Provider>,
+  );
+  return openUserPanel;
+};
+
 describe('ProfilesPage', () => {
   it('lists each profile with its profile and auth fields', () => {
     renderPage();
@@ -74,10 +96,12 @@ describe('ProfilesPage', () => {
     ]);
   });
 
-  it('links each profile to its live page', () => {
-    renderPage();
+  it('opens the user panel from a name', () => {
+    const openUserPanel = renderWithPanel();
 
-    expect(screen.getByRole('link', { name: 'Maker One' })).toHaveAttribute('href', '/u/maker');
+    fireEvent.click(screen.getByRole('button', { name: 'Maker One' }));
+
+    expect(openUserPanel).toHaveBeenCalledWith(4);
   });
 
   it('shows never for a profile that has not signed in', () => {
@@ -86,24 +110,18 @@ describe('ProfilesPage', () => {
     expect(screen.getByText('Never')).toBeInTheDocument();
   });
 
-  it('links a profile without a username or name', () => {
+  it('names a profile without a username or name', () => {
     renderPage({ profiles: [FactoryAdminProfile({ id: 9, displayName: '', username: null })] });
 
-    expect(screen.getByRole('link', { name: 'No name yet' })).toHaveAttribute('href', '/u/9');
+    expect(screen.getByRole('button', { name: 'No name yet' })).toBeInTheDocument();
   });
 
-  it('opens the edit panel for a profile', async () => {
-    vi.spyOn(adminProfileService, 'get').mockReturnValue(new Promise(() => {}));
-    renderPage();
+  it('opens the panel in edit mode from the Edit button', () => {
+    const openUserPanel = renderWithPanel();
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit Maker One' }));
 
-    const panel = await screen.findByRole('dialog', { name: 'Maker One' });
-    expect(within(panel).getByRole('link', { name: 'See live profile' })).toHaveAttribute(
-      'href',
-      '/u/maker',
-    );
-    expect(adminProfileService.get).toHaveBeenCalledWith(4);
+    expect(openUserPanel).toHaveBeenCalledWith(4, { isEditing: true });
   });
 
   it('shows an empty state', () => {

@@ -1,19 +1,32 @@
-import { Link } from 'react-router';
+import { cn } from '@/lib/utils';
+import { useUserPanel } from './UserPanel/UserPanelContext';
 
 interface IProps {
-  member: { username: string | null; display_name: string | null };
+  id: number | null | undefined;
+  name: string | null | undefined;
+  className?: string;
 }
 
-export function MemberName({ member }: IProps) {
-  const name = member.display_name || member.username || '-';
+export function MemberName({ id, name, className }: IProps) {
+  const { openProfileId, openUserPanel } = useUserPanel();
+  const label = name || '-';
 
-  if (!member.username) {
-    return <>{name}</>;
+  if (!id) {
+    return <span className={className}>{label}</span>;
   }
 
   return (
-    <Link to={`/u/${member.username}`} className="hover:underline">
-      {name}
-    </Link>
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      aria-expanded={openProfileId === id}
+      onClick={() => openUserPanel(id)}
+      className={cn(
+        'cursor-pointer text-left underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-current',
+        className,
+      )}
+    >
+      {label}
+    </button>
   );
 }

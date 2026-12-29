@@ -1,5 +1,6 @@
 import type { Supporter } from 'oa-shared';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
@@ -40,7 +41,9 @@ export function SupportersPage({ supporters, page, totalPages }: IProps) {
           {supporters.map((supporter) => (
             <TableRow key={supporter.profile_id}>
               <TableCell>{supporter.username}</TableCell>
-              <TableCell>{supporter.display_name}</TableCell>
+              <TableCell>
+                <MemberName id={supporter.profile_id} name={supporter.display_name} />
+              </TableCell>
               <TableCell variant="muted">{supporter.email}</TableCell>
               <TableCell>{supporter.tier_name}</TableCell>
             </TableRow>

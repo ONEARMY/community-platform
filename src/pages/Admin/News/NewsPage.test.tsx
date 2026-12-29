@@ -21,7 +21,8 @@ const mockNews = FactoryAdminNews({
   hasPoll: true,
   deleted: false,
   authorDisplayName: 'Jane Doe',
-  authorUserName: 'janedoe',
+  authorId: 11,
+    authorUserName: 'janedoe',
 });
 
 const renderPage = (
@@ -54,7 +55,10 @@ describe('NewsPage', () => {
       'href',
       '/news/community-update-1',
     );
-    expect(screen.getByRole('link', { name: 'Jane Doe' })).toHaveAttribute('href', '/u/janedoe');
+    expect(screen.getByRole('button', { name: 'Jane Doe' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
     expect(screen.getByText('Updates')).toBeInTheDocument();
     expect(screen.getByText('announcement, community')).toBeInTheDocument();
     expect(screen.getByText('Accepted')).toBeInTheDocument();
@@ -159,7 +163,7 @@ describe('NewsPage', () => {
     renderPage([mockNews]);
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'Filter',
-      '',
+      '', 'Jane Doe',
     ]);
   });
 });

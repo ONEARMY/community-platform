@@ -31,9 +31,19 @@ describe('[Admin - Activity - Comments]', () => {
     cy.contains('tr', questionComment).should('contain', 'Question');
     cy.contains('tr', newsComment).should('contain', 'News');
     cy.contains('tr', newsReply).should('contain', 'News (reply)');
-    cy.contains('tr', questionComment)
-      .contains('a', member.displayName)
-      .should('have.attr', 'href', `/u/${member.username}`);
+    cy.step('Admin opens the commenter, edits their name and stays on the page');
+    const newName = `${member.displayName} edited`;
+    cy.openUserPanel(questionComment, member.displayName);
+    cy.contains('[data-slot=sheet-content]', member.email);
+    cy.contains('[data-slot=sheet-content] button', 'Edit').click();
+    cy.typeInDialog('Display name', newName);
+    cy.saveDialog();
+    cy.expectToast('Profile saved');
+    cy.contains('[data-slot=sheet-content] [role=tab]', 'Overview');
+    cy.contains('[data-slot=sheet-content]', newName);
+    cy.closeDialog();
+    cy.contains('tr', questionComment).contains(newName);
+    cy.location('pathname').should('eq', '/admin/comments');
 
     cy.step('Admin edits a comment');
     cy.adminRowAction('Edit', questionComment);

@@ -1,3 +1,4 @@
+import { FactoryAdminOverview } from 'src/test/factories/adminOverview';
 import type { AdminProfileDetails, Profile } from 'oa-shared';
 import { FactoryUser, factoryImage } from 'src/test/factories/User';
 import { describe, expect, it } from 'vitest';
@@ -13,6 +14,8 @@ const setup = (overloads: Partial<Profile> = {}) => {
     profile: FactoryUser({ roles: ['subscriber'], badges: [], ...overloads }) as Profile,
     signupSource: 'sign_up',
     badgeOptions: [],
+    profileTypes: [],
+    overview: FactoryAdminOverview(),
   } satisfies AdminProfileDetails;
   const initial = getInitialValues(details);
 

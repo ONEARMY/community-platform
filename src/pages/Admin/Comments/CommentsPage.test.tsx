@@ -20,7 +20,7 @@ const comment = FactoryAdminComment({
   createdAt: new Date('2026-08-20T10:00:00Z'),
   liveUrl: '/research/shredder?update_3#comment:7',
   notificationCount: 4,
-  author: { username: 'maker', displayName: 'Maker One' },
+  author: { id: 13, username: 'maker', displayName: 'Maker One' },
 });
 
 const renderPage = (
@@ -55,7 +55,10 @@ describe('CommentsPage', () => {
       'href',
       '/research/shredder?update_3#comment:7',
     );
-    expect(screen.getByRole('link', { name: 'Maker One' })).toHaveAttribute('href', '/u/maker');
+    expect(screen.getByRole('button', { name: 'Maker One' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
     expect(screen.getByText('20 Aug 2026')).toBeInTheDocument();
     expect(screen.getByText('4')).toBeInTheDocument();
   });

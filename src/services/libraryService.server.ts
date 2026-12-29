@@ -127,7 +127,7 @@ export class LibraryServiceServer {
         comment_count,
         total_views,
         deleted,
-        profile:profiles(username, display_name),
+        profile:profiles(id, username, display_name),
         category:categories(name),
         steps:project_steps(count),
         remakes(count)

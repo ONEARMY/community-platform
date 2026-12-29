@@ -5,6 +5,7 @@ import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
 import { type ModerationStatusFilter, moderationFilter } from 'src/pages/Admin/ModerationFilter';
 import type { ContentState } from 'src/utils/contentState';
@@ -99,12 +100,8 @@ export function ProjectsPage({
                 <TableCell>
                   {!project.author ? (
                     <span className="text-muted-foreground">Author unavailable</span>
-                  ) : project.author.username ? (
-                    <Link to={`/u/${project.author.username}`} className="hover:underline">
-                      {project.author.displayName}
-                    </Link>
                   ) : (
-                    project.author.displayName
+                    <MemberName id={project.author.id} name={project.author.displayName} />
                   )}
                 </TableCell>
                 <TableCell>{project.category}</TableCell>

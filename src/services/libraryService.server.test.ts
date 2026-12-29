@@ -16,7 +16,7 @@ const dbAdminProject: DBAdminProject = {
   comment_count: 3,
   total_views: 120,
   deleted: null,
-  profile: { username: 'owner', display_name: 'Owner' },
+  profile: { id: 2, username: 'owner', display_name: 'Owner' },
   category: { name: 'Furniture' },
   steps: [{ count: 5 }],
   remakes: [{ count: 2 }],
@@ -66,7 +66,7 @@ describe('LibraryServiceServer.getAdminPage', () => {
     expect(requests[0].searchParams.get('offset')).toBe('20');
     expect(requests[0].searchParams.get('limit')).toBe('20');
     expect(requests[0].searchParams.get('select')).toMatch(
-      /profile:profiles\(username,display_name\)[\s\S]*category:categories\(name\)[\s\S]*steps:project_steps\(count\)[\s\S]*remakes\(count\)/,
+      /profile:profiles\(id,username,display_name\)[\s\S]*category:categories\(name\)[\s\S]*steps:project_steps\(count\)[\s\S]*remakes\(count\)/,
     );
   });
 
@@ -127,7 +127,7 @@ describe('LibraryServiceServer.getAdminPage', () => {
       id: 4,
       title: 'Plastic bench',
       slug: 'plastic-bench',
-      author: { username: 'owner', displayName: 'Owner' },
+      author: { id: 2, username: 'owner', displayName: 'Owner' },
       category: 'Furniture',
       difficultyLevel: 'medium',
       moderation: 'accepted',

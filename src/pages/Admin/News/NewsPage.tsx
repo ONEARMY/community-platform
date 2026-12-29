@@ -4,6 +4,7 @@ import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
 import type { ContentState } from 'src/utils/contentState';
 import { Pagination } from '@/components/ui/pagination';
@@ -81,12 +82,11 @@ export function NewsPage({ news, states, page, totalPages, totalCount, unfiltere
                 <TableCell>
                   {!item.authorDisplayName && !item.authorUserName ? (
                     <span className="text-muted-foreground">—</span>
-                  ) : item.authorUserName ? (
-                    <Link to={`/u/${item.authorUserName}`} className="hover:underline">
-                      {item.authorDisplayName || item.authorUserName}
-                    </Link>
                   ) : (
-                    item.authorDisplayName
+                    <MemberName
+                      id={item.authorId}
+                      name={item.authorDisplayName || item.authorUserName}
+                    />
                   )}
                 </TableCell>
                 <TableCell>

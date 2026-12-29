@@ -7,6 +7,7 @@ import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import { EditCommentDialog } from 'src/pages/common/Comments/EditCommentDialog';
 import { commentService } from 'src/services/commentService';
 import { COMMENT_STATES, type ContentState } from 'src/utils/contentState';
@@ -137,12 +138,8 @@ export function CommentsPage({
                 <TableCell>
                   {!comment.author ? (
                     <span className="text-muted-foreground">Creator unavailable</span>
-                  ) : comment.author.username ? (
-                    <Link to={`/u/${comment.author.username}`} className="hover:underline">
-                      {comment.author.displayName}
-                    </Link>
                   ) : (
-                    comment.author.displayName
+                    <MemberName id={comment.author.id} name={comment.author.displayName} />
                   )}
                 </TableCell>
                 <TableCell>

@@ -11,7 +11,12 @@ import { escapeFilterValue } from 'src/utils/helpers';
 const PAGE_SIZE = 25;
 const MAX_MATCHING_PROFILES = 100;
 
-const toAuditProfile = (profile: { username: string | null; display_name: string | null }) => ({
+const toAuditProfile = (profile: {
+  id?: number;
+  username: string | null;
+  display_name: string | null;
+}) => ({
+  id: profile.id,
   username: profile.username,
   displayName: profile.display_name || '',
 });
@@ -99,7 +104,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     client.from('profiles').select('id, username, display_name').in('id', profileIds),
     client
       .from('profiles')
-      .select('auth_id, username, display_name')
+      .select('id, auth_id, username, display_name')
       .eq('tenant_id', tenantId)
       .in('auth_id', authIds),
     client.from('profile_types').select('id, display_name').in('id', typeIds),

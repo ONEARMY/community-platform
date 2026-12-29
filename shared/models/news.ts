@@ -198,7 +198,7 @@ export class DBAdminNews {
   readonly total_views?: number;
   readonly poll: number | null;
   readonly deleted: boolean | null;
-  readonly profiles: { display_name: string; username: string | null } | null;
+  readonly profiles: { id?: number; display_name: string; username: string | null } | null;
 
   constructor(news: Partial<DBAdminNews>) {
     Object.assign(this, news);
@@ -218,6 +218,7 @@ export class AdminNews {
   totalViews: number;
   hasPoll: boolean;
   deleted: boolean;
+  authorId?: number | null;
   authorDisplayName: string | null;
   authorUserName: string | null;
 
@@ -242,6 +243,7 @@ export class AdminNews {
       totalViews: obj.total_views || 0,
       hasPoll: Boolean(obj.poll),
       deleted: obj.deleted || false,
+      authorId: obj.profiles?.id ?? null,
       authorDisplayName: obj.profiles?.display_name || null,
       authorUserName: obj.profiles?.username || null,
     });

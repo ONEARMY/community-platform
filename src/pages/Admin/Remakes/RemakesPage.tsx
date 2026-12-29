@@ -4,6 +4,7 @@ import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
 import { adminLabels } from 'src/pages/Admin/labels';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import { Thumbnail } from 'src/pages/Admin/Thumbnail';
 import { type ContentState, PROJECT_STATES } from 'src/utils/contentState';
 import { Pagination } from '@/components/ui/pagination';
@@ -102,12 +103,8 @@ export function RemakesPage({
                 <TableCell>
                   {!remake.author ? (
                     <span className="text-muted-foreground">Creator unavailable</span>
-                  ) : remake.author.username ? (
-                    <Link to={`/u/${remake.author.username}`} className="hover:underline">
-                      {remake.author.displayName}
-                    </Link>
                   ) : (
-                    remake.author.displayName
+                    <MemberName id={remake.author.id} name={remake.author.displayName} />
                   )}
                 </TableCell>
                 <TableCell

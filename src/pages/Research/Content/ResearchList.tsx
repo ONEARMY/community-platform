@@ -106,11 +106,7 @@ const ResearchList = () => {
           }}
         >
           {researchItemList.map((item) => (
-            <ResearchListItem
-              key={item.id}
-              item={item}
-              showWeeklyVotes={sort === 'MostUsefulLastWeek'}
-            />
+            <ResearchListItem key={item.id} item={item} />
           ))}
         </Box>
       )}

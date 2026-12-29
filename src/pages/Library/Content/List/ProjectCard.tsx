@@ -1,6 +1,5 @@
-import { ModerationRecord, type Project, UserRole } from 'oa-shared';
+import { ModerationRecord, type Project } from 'oa-shared';
 import { Link } from 'react-router';
-import { AuthWrapper } from 'src/common/AuthWrapper';
 import { Highlighter } from 'src/common/Highlighter';
 import { capitalizeFirstLetter, shortFormatNumber } from 'src/utils/helpers';
 import { MODERATION_BADGE_VARIANTS } from 'src/utils/moderation';
@@ -25,11 +24,11 @@ export const ProjectCard = ({ item, query }: ProjectCardProps) => {
 
   return (
     <Card data-cy="card">
-      <Box sx={{ position: 'relative' }}>
+      <Box sx={{ position: 'relative', display: 'flex', flexDirection: 'column', height: '100%' }}>
         <Flex
           sx={{
             background: 'background',
-            height: '60%',
+            flexShrink: 0,
             overflow: 'hidden',
             position: 'relative',
           }}
@@ -62,7 +61,7 @@ export const ProjectCard = ({ item, query }: ProjectCardProps) => {
             flexDirection: 'column',
             gap: 2,
             padding: 2,
-            height: '40%',
+            flex: 1,
             justifyContent: 'space-between',
           }}
         >
@@ -86,20 +85,7 @@ export const ProjectCard = ({ item, query }: ProjectCardProps) => {
             )}
           </Flex>
 
-          <AuthWrapper roleRequired={UserRole.BETA_TESTER} borderLess>
-            <Flex sx={{ justifyContent: 'flex-end' }}>
-              <Box
-                sx={{
-                  color: 'red',
-                  padding: '2px',
-                }}
-              >
-                {item.usefulVotesLastWeek}
-              </Box>
-            </Flex>
-          </AuthWrapper>
-
-          <Flex sx={{ justifyContent: 'flex-end' }}>
+          <Flex data-cy="card-footer" sx={{ justifyContent: 'flex-end' }}>
             {item.category && (
               <Flex sx={{ flex: 1 }}>
                 <Badge variant="category" data-cy="category">

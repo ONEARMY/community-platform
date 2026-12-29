@@ -1,9 +1,8 @@
 import { formatDistanceToNow } from 'date-fns';
 import { observer } from 'mobx-react';
 import { Icon } from 'oa-components';
-import { type ResearchItem, ResearchStatusRecord, UserRole } from 'oa-shared';
+import { type ResearchItem, ResearchStatusRecord } from 'oa-shared';
 import { Link } from 'react-router';
-import { AuthWrapper } from 'src/common/AuthWrapper';
 import { useSubscription } from 'src/stores/Subscription/useSubscription';
 import { shortFormatNumber } from 'src/utils/helpers';
 import { Box, Card, Flex, Grid, Heading, Image, Text } from 'theme-ui';
@@ -27,14 +26,12 @@ const UPDATES = 'Number of updates';
 
 interface IProps {
   item: ResearchItem;
-  showWeeklyVotes?: boolean;
 }
 
-const ResearchListItem = observer(({ item, showWeeklyVotes }: IProps) => {
+const ResearchListItem = observer(({ item }: IProps) => {
   const { isSubscribed } = useSubscription('research', item.id);
   const collaborators = item['collaborators'] || [];
   const usefulDisplayCount = item.usefulCount ?? 0;
-  const showWeeklyBadge = showWeeklyVotes && (item.usefulVotesLastWeek || 0) > 0;
 
   const _commonStatisticStyle = {
     display: 'flex',
@@ -314,20 +311,6 @@ const ResearchListItem = observer(({ item, showWeeklyVotes }: IProps) => {
           </Flex>
         </Grid>
       </Flex>
-      {showWeeklyBadge && (
-        <AuthWrapper roleRequired={UserRole.BETA_TESTER} borderLess>
-          <Flex sx={{ justifyContent: 'flex-end' }}>
-            <Box
-              sx={{
-                color: 'red',
-                padding: '2px',
-              }}
-            >
-              {item.usefulVotesLastWeek}
-            </Box>
-          </Flex>
-        </AuthWrapper>
-      )}
     </Card>
   );
 });

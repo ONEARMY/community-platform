@@ -35,7 +35,7 @@
     "storybook:ui:build": "bun run build:shared && bun run build:themes && bun run build:components && storybook build -o storybook-ui-static --disable-telemetry",
     "docs": "bun run --filter oa-docs start",
     "db:reset": "bunx supabase db reset && bun run db:seed",
-    "db:seed": "bunx @snaplet/seed sync && bunx tsx seed.ts > seed.sql",
+    "db:seed": "bun --env-file=.env.local seed.ts",
     "db:types": "bunx supabase gen types typescript --local --schema public > shared/database.types.ts && biome format --write shared/database.types.ts",
     "commit": "git-cz",
     "prepare": "husky"
@@ -146,8 +146,6 @@
     "@react-router/dev": "7.18.2",
     "@semantic-release/changelog": "6.0.3",
     "@semantic-release/git": "10.0.1",
-    "@snaplet/copycat": "6.0.0",
-    "@snaplet/seed": "0.98.0",
     "@storybook/addon-a11y": "10.6.0",
     "@storybook/addon-docs": "10.6.0",
     "@storybook/addon-links": "10.6.0",

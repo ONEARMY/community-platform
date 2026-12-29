@@ -1,30 +1,19 @@
 # Supabase seeding
 
-This file describes how supabase seeding works.
-
-## Snaplet
-
-Snaplet is a tool used to seed mostly PostgresSQL databases. Read through their documentation to understand better how it works here: https://snaplet-seed.netlify.app/seed/getting-started/quick-start
-
-To initialize snaplet:
+Start [local Supabase](./supabase.md#local-supabase-instance) and set `SUPABASE_API_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` using the values from `supabase status`. Then run:
 
 ```sh
-bunx @snaplet/seed init
+bun run db:seed
 ```
 
-To sync snaplet (essentially generate snaplet models and docs from `seed.config.ts`):
+The command clears the local application tables and recreates the seed accounts. It also creates the storage buckets for the `precious-plastic` tenant. You can run it again to restore the sample community. It only accepts a loopback Supabase API URL and uses the local Postgres port `54322`.
 
-> Note: every time the config file is changed, this command has to be ran.
+To reset the database and apply the migrations before seeding, run `bun run db:reset`.
 
-```sh
-bun run db:reset
-```
+## Log in as a seeded person
 
-Or if you need to run the commands separately:
+Log in with `jereerickson92@seed.com` and the password `seed-local-password`. The other seeded profiles use the same password and the email address `<username>@seed.com`.
 
-```sh
-bunx supabase db reset
-bunx @snaplet/seed sync
-bunx tsx seed.ts > seed.sql
-bun run format
-```
+## Edit the sample data
+
+The seed inserts the values in `seed.ts` and `seed/` through `supabase-js` using the generated database types. Fields you omit use the database default, or stay empty if there is no default. Add the data in the fixtures and rerun `bun run db:seed` to see it locally.

@@ -1,4 +1,4 @@
-import { Button, Icon, ImageInputV2 } from 'oa-components';
+import { Button, Icon } from 'oa-components';
 import type { MediaWithPublicUrl, Project, Remake } from 'oa-shared';
 import { DBMedia, REMAKE_MAX_DESCRIPTION_LENGTH, REMAKE_MAX_IMAGES } from 'oa-shared';
 import { useMemo, useState } from 'react';
@@ -13,6 +13,7 @@ import { storageService } from 'src/services/storageService';
 import { Box, Flex, Image, Spinner, Text, Textarea } from 'theme-ui';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { ImageInput } from '@/components/ui/image-input';
 import { Username } from '@/components/ui/username';
 
 const GENERIC_ERROR = 'Something went wrong. Try again.';
@@ -239,7 +240,7 @@ export const RemakeFormModal = (props: IProps) => {
             <Flex sx={{ gap: 2, flexWrap: 'wrap' }}>
               {images.map((image, index) => (
                 <ImageInputFieldWrapper key={image.id} data-cy={`remake-image-${index}`}>
-                  <ImageInputV2
+                  <ImageInput
                     image={image}
                     deleteVariant="cornerIcon"
                     onFilesChange={(file) => {
@@ -256,7 +257,7 @@ export const RemakeFormModal = (props: IProps) => {
                   {isUploading ? (
                     <Spinner size={20} sx={{ color: 'darkGrey' }} />
                   ) : (
-                    <ImageInputV2
+                    <ImageInput
                       onFilesChange={(file) => handleImageSelect(file)}
                       onError={setImagesError}
                     />

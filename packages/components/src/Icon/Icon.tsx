@@ -4,7 +4,7 @@ import styled from '@emotion/styled';
 import type { Colors } from 'oa-themes';
 import { IconContext } from 'react-icons';
 import { FaCloudUploadAlt } from 'react-icons/fa';
-import { MdAdd, MdArrowBack, MdCheck, MdImage } from 'react-icons/md';
+import { MdAdd, MdArrowBack, MdCheck } from 'react-icons/md';
 import type { SpaceProps } from 'styled-system';
 import { space } from 'styled-system';
 import type { ThemeUIStyleObject } from 'theme-ui';
@@ -50,7 +50,6 @@ const glyphs: IGlyphs = {
   'gps-location': iconMap.gpsLocation,
   hide: iconMap.hide,
   hyperlink: iconMap.hyperlink,
-  image: <MdImage />,
   impact: iconMap.impact,
   loading: iconMap.loading,
   map: iconMap.map,

@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/react';
 import { ImageIcon } from 'lucide-react';
-import { Button, ImageInputV2 } from 'oa-components';
+import { Button } from 'oa-components';
 import type { Image } from 'oa-shared';
 import { useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from 'src/components/ui/tooltip';
@@ -8,6 +8,7 @@ import { uploadLabels } from 'src/pages/common/FormFields/labels';
 import { contentLabels } from 'src/pages/common/labels';
 import { Box, Flex } from 'theme-ui';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { ImageInput } from '@/components/ui/image-input';
 import { Spinner } from '@/components/ui/spinner';
 
 const INSERT_IMAGE = 'Insert image';
@@ -80,7 +81,7 @@ export const AddImage = ({ editor, imageUploadHandler }: IProps) => {
           <Flex sx={{ flexDirection: 'column', gap: 2 }}>
             {error && <Box sx={{ color: 'error', fontSize: 1 }}>{error}</Box>}
             <Box sx={{ height: '300px' }}>
-              <ImageInputV2 onFilesChange={onFilesChange} onError={handleError} />
+              <ImageInput onFilesChange={onFilesChange} onError={handleError} />
             </Box>
             <Flex>
               {isLoading ? (

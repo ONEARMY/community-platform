@@ -62,7 +62,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       const imageService = new ImageServiceServer(client);
       const update = research.updates.find(({ id }) => dbUpdate.id === id);
       if (update?.author) {
-        update.author.photo = imageService.getPublicUrl(dbUpdate.update_author.photo) || null;
+        update.author.photo = imageService.getSmallPublicUrl(dbUpdate.update_author.photo) || null;
       }
     }
   }

@@ -258,7 +258,7 @@ export class RemakeServiceServer {
   private toRemake(dbRemake: DBRemake): Remake {
     const images = this.imageService.getPublicUrls(dbRemake.images ?? []);
     const authorPhoto = dbRemake.profile?.photo
-      ? this.imageService.getPublicUrl(dbRemake.profile.photo)
+      ? this.imageService.getSmallPublicUrl(dbRemake.profile.photo)
       : undefined;
 
     return Remake.fromDB(dbRemake, images, authorPhoto);

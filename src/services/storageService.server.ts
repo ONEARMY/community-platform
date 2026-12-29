@@ -4,6 +4,7 @@ import type { Database, DBMedia } from 'oa-shared';
 import { Image, MediaFile, UserRole } from 'oa-shared';
 import sharp from 'sharp';
 import { logger } from 'src/logger';
+import { uploadSmallImage } from 'src/utils/smallImage.server';
 import { isGif } from 'src/utils/storage';
 
 export const getMaxDocumentSize = (roles: string[]) =>
@@ -89,7 +90,7 @@ export class StorageServiceServer {
   async uploadImage(
     files: File[],
     path: string,
-    options: { preserveFileName?: boolean; upsert?: boolean } = {},
+    options: { preserveFileName?: boolean; upsert?: boolean; withSmallCopy?: boolean } = {},
   ): Promise<{
     media: DBMedia[];
     errors: string[];
@@ -230,13 +231,26 @@ export class StorageServiceServer {
           continue;
         }
 
-        media.push(result.data);
+        const smallPath = options.withSmallCopy
+          ? await this.saveSmallCopy(result.data.path, finalBuffer)
+          : null;
+
+        media.push(smallPath ? { ...result.data, smallPath } : result.data);
       } catch (error) {
         errors.push(file.name + ': ' + (error instanceof Error ? error.message : 'Unknown error'));
       }
     }
 
     return { media, errors };
+  }
+
+  private async saveSmallCopy(path: string, buffer: Buffer) {
+    try {
+      return await uploadSmallImage(this.client, process.env.TENANT_ID as string, path, buffer);
+    } catch (error) {
+      logger.error('Error saving small image:', error);
+      return null;
+    }
   }
 
   async createFileUpload(path: string): Promise<string> {

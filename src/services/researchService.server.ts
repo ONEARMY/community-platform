@@ -113,7 +113,7 @@ export class ResearchServiceServer {
     return (
       users?.map((user) => {
         const dbAuthor = user as unknown as DBAuthor;
-        return Author.fromDB(dbAuthor, imageService.getPublicUrl(dbAuthor.photo));
+        return Author.fromDB(dbAuthor, imageService.getSmallPublicUrl(dbAuthor.photo));
       }) || []
     );
   }

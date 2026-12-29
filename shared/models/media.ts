@@ -2,11 +2,15 @@ export class DBMedia {
   id: string;
   path: string;
   fullPath: string;
+  smallPath?: string;
 
   constructor(obj: DBMedia) {
     this.id = obj.id;
     this.path = obj.path;
     this.fullPath = obj.fullPath;
+    if (obj.smallPath) {
+      this.smallPath = obj.smallPath;
+    }
   }
 
   static fromPublicMedia(obj: MediaWithPublicUrl) {
@@ -14,6 +18,7 @@ export class DBMedia {
       id: obj.id,
       path: obj.path,
       fullPath: obj.fullPath,
+      smallPath: obj.smallPath,
     });
   }
 }

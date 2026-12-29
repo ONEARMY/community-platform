@@ -12,7 +12,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
   try {
     const formData = await request.formData();
-    const contentType = formData.get('contentType') as ContentType;
+    const contentType = formData.get('contentType') as ContentType | 'profiles';
     const imageFile = formData.get('imageFile') as File;
     const id = formData.has('id') ? Number(formData.get('id') as string) : null;
 
@@ -29,6 +29,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     const uploadResult = await storage.uploadImage(
       [imageFile],
       `${id ? contentType : 'users'}/${id ?? claims.data.claims.sub}`,
+      { withSmallCopy: contentType === 'profiles' },
     );
 
     if (uploadResult?.errors && uploadResult?.errors.length > 0) {

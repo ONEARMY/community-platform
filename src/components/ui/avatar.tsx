@@ -1,5 +1,15 @@
 import { Avatar as AvatarPrimitive } from '@base-ui/react/avatar';
 import { cva, type VariantProps } from 'class-variance-authority';
+import {
+  type ComponentProps,
+  createContext,
+  type Dispatch,
+  type SetStateAction,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { cn } from '@/lib/utils';
 
 const avatarVariants = cva('relative flex shrink-0 overflow-hidden bg-background select-none', {
@@ -27,6 +37,11 @@ const avatarVariants = cva('relative flex shrink-0 overflow-hidden bg-background
   },
 });
 
+const AvatarContext = createContext<{
+  isLoaded: boolean;
+  setIsLoaded: Dispatch<SetStateAction<boolean>>;
+}>({ isLoaded: false, setIsLoaded: () => {} });
+
 function Avatar({
   className,
   size = 'default',
@@ -34,26 +49,68 @@ function Avatar({
   ring = false,
   ...props
 }: AvatarPrimitive.Root.Props & VariantProps<typeof avatarVariants>) {
+  const [isLoaded, setIsLoaded] = useState(false);
+
   return (
-    <AvatarPrimitive.Root
-      data-slot="avatar"
-      className={cn(avatarVariants({ size, shape, ring, className }))}
-      {...props}
-    />
+    <AvatarContext value={{ isLoaded, setIsLoaded }}>
+      <AvatarPrimitive.Root
+        data-slot="avatar"
+        className={cn(avatarVariants({ size, shape, ring, className }))}
+        {...props}
+      />
+    </AvatarContext>
   );
 }
 
-function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
+function AvatarImage({
+  className,
+  src,
+  alt = '',
+  onLoad,
+  onError,
+  ...props
+}: ComponentProps<'img'>) {
+  const { isLoaded, setIsLoaded } = useContext(AvatarContext);
+  const imageRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    setIsLoaded(!!imageRef.current?.complete && imageRef.current.naturalWidth > 0);
+
+    return () => setIsLoaded(false);
+  }, [src, setIsLoaded]);
+
+  if (!src) {
+    return null;
+  }
+
   return (
-    <AvatarPrimitive.Image
+    <img
+      ref={imageRef}
       data-slot="avatar-image"
-      className={cn('size-full object-cover', className)}
+      loading="lazy"
+      src={src}
+      alt={alt}
+      className={cn('absolute inset-0 size-full object-cover', !isLoaded && 'invisible', className)}
+      onLoad={(event) => {
+        setIsLoaded(true);
+        onLoad?.(event);
+      }}
+      onError={(event) => {
+        setIsLoaded(false);
+        onError?.(event);
+      }}
       {...props}
     />
   );
 }
 
 function AvatarFallback({ className, ...props }: AvatarPrimitive.Fallback.Props) {
+  const { isLoaded } = useContext(AvatarContext);
+
+  if (isLoaded) {
+    return null;
+  }
+
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"

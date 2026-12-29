@@ -107,8 +107,11 @@ describe('[Settings]', () => {
     cy.get('[data-cy=incompleteProfileBanner]').should('not.exist');
     cy.get('[data-cy=CompleteProfileHeader]').should('not.exist');
 
-    cy.step('User image shown in header');
-    cy.get('[data-cy="header-avatar"]').should('have.attr', 'src').and('include', userImage);
+    cy.step('Small copy of the user image shown in header');
+    cy.get('[data-cy="header-avatar"]')
+      .should('have.attr', 'src')
+      .and('include', userImage)
+      .and('include', '-small.webp');
 
     cy.step('Updated settings display on profile');
     cy.visit(`u/${newMember.username}`);

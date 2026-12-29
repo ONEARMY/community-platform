@@ -16,7 +16,6 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "jsxImportSource": "@emotion/react",
-    "noImplicitAny": false,
     "strictPropertyInitialization": false,
     "experimentalDecorators": true,
     "typeRoots": [

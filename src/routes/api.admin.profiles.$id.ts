@@ -7,6 +7,8 @@ import { logger } from 'src/logger';
 import { requireRoleApi } from 'src/middleware/requireRole.server';
 import { sessionMiddleware } from 'src/middleware/session.server';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
+import { getAdminUserOverview } from 'src/services/adminUserOverview.server';
 import { ImpactServiceServer } from 'src/services/impactService.server';
 import { ProfileBadgeServiceServer } from 'src/services/profileBadgeService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
@@ -126,11 +128,21 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
 
   try {
     const profile = await getProfile(client, params.id);
-    const badgeOptions = await new ProfileBadgeServiceServer(client).getAdminOptions();
+    const [badgeOptions, profileTypes, overview] = await Promise.all([
+      new ProfileBadgeServiceServer(client).getAdminOptions(),
+      new ProfileTypesServiceServer(client).get(),
+      getAdminUserOverview(createSupabaseAdminServerClient(), profile, process.env.TENANT_ID!),
+    ]);
     const details: AdminProfileDetails = {
       profile: new ProfileFactory(client).fromDB(profile),
       signupSource: profile.signup_source ?? null,
       badgeOptions,
+      profileTypes: profileTypes.map(({ id, displayName, isSpace }) => ({
+        id,
+        displayName,
+        isSpace: !!isSpace,
+      })),
+      overview,
     };
 
     return Response.json(details, { headers });

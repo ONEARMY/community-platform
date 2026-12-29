@@ -19,7 +19,7 @@ Admins, editors and moderators count as **staff**: they get news emails even for
 
 ### Giving someone a role
 
-Open the person in `/admin/profiles`, choose **Edit**, then **Access**. Saving asks you to confirm, and the audit log records who made the change.
+Click the person's name on any admin page (or find them in `/admin/profiles`), choose **Edit**, then **Access**. Saving asks you to confirm, and the audit log records who made the change.
 
 Nobody can write to `profiles.roles` directly: the `protect_profile_roles` trigger blocks every logged-in user, admins included. The screen calls the `set_profile_roles` database function instead, as the logged-in admin. It checks the caller is an admin of the same community, and it keeps their name for the audit log. The service role can still change roles, but the audit log then has no name.
 
@@ -30,6 +30,10 @@ Roles are cached in a signed cookie for up to 10 minutes, so the change can take
 Server-side, use the middleware in `src/middleware/requireRole.server.ts`: `requireRole` / `requireAnyRole` for pages, `requireRoleApi` / `requireAnyRoleApi` for `api.*` routes. The whole `/admin` area is gated once, in `_.admin.tsx`, with `requireRole(UserRole.ADMIN, ...)`. Admin API routes (`api.admin.*`) each gate themselves with `requireRoleApi(UserRole.ADMIN)`.
 
 Showing or hiding buttons in the UI is separate and reads `profile.roles` from the profile store. **Hiding a button isn't a permission check**; always gate the route too. See [Role Checks](./technical-decisions.md#role-checks).
+
+## The user panel
+
+Clicking a person's name on any admin page opens a side panel over the page you are on. It opens in view mode, with their account, membership, profile, space, access, email and sharing details, and their news notifications. **Edit** switches to the form, and saving returns to view mode. The panel links to their live profile and to their changes in the audit log. Deleted people show as plain text.
 
 ## Moderation
 

@@ -115,7 +115,10 @@ export function SharesPage({ stats }: { stats: ShareStats }) {
               stats.top_members.map((member) => (
                 <TableRow key={member.profile_id}>
                   <TableCell variant="strong">
-                    <MemberName member={member} />
+                    <MemberName
+                      id={member.profile_id}
+                      name={member.display_name || member.username}
+                    />
                   </TableCell>
                   <TableCell>{formatCount(member.shares)}</TableCell>
                   <TableCell>{formatCount(member.visits)}</TableCell>

@@ -9,16 +9,16 @@ const first: AdminMessage = {
   id: 1,
   message: 'Hi, do you sell the shredder blades?',
   createdAt: '2026-08-20T10:30:00Z',
-  sender: { username: 'maker', displayName: 'Maker One' },
-  receiver: { username: 'workshop', displayName: 'Workshop Two' },
+  sender: { id: 13, username: 'maker', displayName: 'Maker One' },
+  receiver: { id: 14, username: 'workshop', displayName: 'Workshop Two' },
 };
 
 const second: AdminMessage = {
   id: 2,
   message: 'Yes, they ship next week.',
   createdAt: '2026-08-21T09:00:00Z',
-  sender: { username: 'workshop', displayName: 'Workshop Two' },
-  receiver: { username: 'maker', displayName: 'Maker One' },
+  sender: { id: 14, username: 'workshop', displayName: 'Workshop Two' },
+  receiver: { id: 13, username: 'maker', displayName: 'Maker One' },
 };
 
 const renderPage = (messages: AdminMessage[], page = 1, totalPages = 1) =>
@@ -60,10 +60,13 @@ describe('MessagesPage', () => {
     expect(screen.getByRole('heading', { name: 'Messages' })).toBeInTheDocument();
 
     const row = screen.getByRole('row', { name: /shredder blades/ });
-    expect(within(row).getByRole('link', { name: 'Maker One' })).toHaveAttribute('href', '/u/maker');
-    expect(within(row).getByRole('link', { name: 'Workshop Two' })).toHaveAttribute(
-      'href',
-      '/u/workshop',
+    expect(within(row).getByRole('button', { name: 'Maker One' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
+    expect(within(row).getByRole('button', { name: 'Workshop Two' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
     );
     expect(within(row).getByText('20 Aug 2026')).toBeInTheDocument();
   });
@@ -73,9 +76,9 @@ describe('MessagesPage', () => {
 
     expect(within(detail()).getByText(first.message)).toBeInTheDocument();
     expect(within(detail()).getByText('20 Aug 2026, 10:30')).toBeInTheDocument();
-    expect(within(detail()).getByRole('link', { name: 'Maker One' })).toHaveAttribute(
-      'href',
-      '/u/maker',
+    expect(within(detail()).getByRole('button', { name: 'Maker One' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
     );
   });
 

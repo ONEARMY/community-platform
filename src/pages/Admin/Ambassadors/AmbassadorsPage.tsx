@@ -81,7 +81,10 @@ export function AmbassadorsPage({ stats, page, totalPages }: IProps) {
               stats.members.map((member) => (
                 <TableRow key={member.profile_id}>
                   <TableCell variant="strong">
-                    <MemberName member={member} />
+                    <MemberName
+                      id={member.profile_id}
+                      name={member.display_name || member.username}
+                    />
                   </TableCell>
                   <TableCell>{member.code}</TableCell>
                   <TableCell>{member.shares.toLocaleString('en-GB')}</TableCell>

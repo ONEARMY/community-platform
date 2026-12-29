@@ -1,9 +1,10 @@
 import { EllipsisVerticalIcon } from 'lucide-react';
 import type { AdminOrganisation } from 'oa-shared';
 import { type FormEvent, useState } from 'react';
-import { Link, useNavigate, useRevalidator, useSearchParams } from 'react-router';
+import { useNavigate, useRevalidator, useSearchParams } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
 import { ModerationFilter, type ModerationStatusFilter } from 'src/pages/Admin/ModerationFilter';
 import { profileService } from 'src/services/profileService';
@@ -120,16 +121,11 @@ export function OrganisationsPage({ organisations, status, search, page, totalPa
               <TableRow key={organisation.id}>
                 <TableCell>
                   <div className="flex flex-col">
-                    {organisation.username ? (
-                      <Link
-                        to={`/u/${organisation.username}`}
-                        className="font-medium hover:underline"
-                      >
-                        {organisation.displayName}
-                      </Link>
-                    ) : (
-                      <span className="font-medium">{organisation.displayName}</span>
-                    )}
+                    <MemberName
+                      id={organisation.id}
+                      name={organisation.displayName}
+                      className="font-medium"
+                    />
                     {organisation.username && (
                       <span className="text-xs text-muted-foreground">
                         @{organisation.username}

@@ -12,7 +12,7 @@ const remake = FactoryAdminRemake({
   description: 'Made this at our local workshop.',
   imageUrl: 'https://example.com/remake-1.webp',
   project: { slug: 'plastic-bench', title: 'Plastic bench', deleted: false },
-  author: { username: 'maker', displayName: 'Maker One' },
+  author: { id: 13, username: 'maker', displayName: 'Maker One' },
 });
 
 const renderPage = (
@@ -42,7 +42,10 @@ describe('RemakesPage', () => {
       'href',
       '/library/plastic-bench#remakes',
     );
-    expect(screen.getByRole('link', { name: 'Maker One' })).toHaveAttribute('href', '/u/maker');
+    expect(screen.getByRole('button', { name: 'Maker One' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
     expect(screen.getByText('Made this at our local workshop.')).toHaveAttribute(
       'title',
       'Made this at our local workshop.',
@@ -92,8 +95,11 @@ describe('RemakesPage', () => {
     renderPage([FactoryAdminRemake({ ...remake, project: null })]);
 
     expect(screen.getByText('Project unavailable')).toBeInTheDocument();
-    expect(screen.getAllByRole('link')).toHaveLength(1);
-    expect(screen.getByRole('link', { name: 'Maker One' })).toHaveAttribute('href', '/u/maker');
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Maker One' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
     expect(screen.getByText('Made this at our local workshop.')).toBeInTheDocument();
   });
 
@@ -135,7 +141,7 @@ describe('RemakesPage', () => {
 
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'Filter',
-      '',
+      '', 'Maker One',
     ]);
   });
 });

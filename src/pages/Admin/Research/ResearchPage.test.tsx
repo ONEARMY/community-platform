@@ -20,7 +20,7 @@ const item: AdminResearchItem = {
   updateCount: 3,
   collaboratorCount: 0,
   category: 'Machines',
-  author: { username: 'maker', displayName: 'Maker One' },
+  author: { id: 13, username: 'maker', displayName: 'Maker One' },
 };
 
 const renderPage = (
@@ -52,7 +52,10 @@ describe('ResearchPage', () => {
       'href',
       '/research/shredder-gearbox',
     );
-    expect(screen.getByRole('link', { name: 'Maker One' })).toHaveAttribute('href', '/u/maker');
+    expect(screen.getByRole('button', { name: 'Maker One' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
 
     const row = screen.getByRole('row', { name: /Shredder gearbox/ });
     expect(within(row).getByText('Machines')).toBeInTheDocument();
@@ -109,7 +112,7 @@ describe('ResearchPage', () => {
 
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'Filter',
-      '',
+      '', 'Maker One',
     ]);
   });
 

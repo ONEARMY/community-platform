@@ -31,7 +31,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         total_views,
         poll,
         deleted,
-        profiles(display_name, username)`,
+        profiles(id, display_name, username)`,
     { count: 'exact' },
   );
 

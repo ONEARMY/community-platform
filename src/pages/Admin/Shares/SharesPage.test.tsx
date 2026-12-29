@@ -54,7 +54,7 @@ describe('SharesPage', () => {
     renderPage();
 
     const row = screen.getByRole('row', { name: /Maker One/ });
-    expect(within(row).getByRole('link')).toHaveAttribute('href', '/u/maker');
+    expect(within(row).getByRole('button', { name: 'Maker One' })).toBeInTheDocument();
     expect(within(row).getByRole('cell', { name: '4' })).toBeInTheDocument();
     expect(within(row).getByRole('cell', { name: '20' })).toBeInTheDocument();
     expect(screen.getByText('No Username')).toBeInTheDocument();

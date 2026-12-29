@@ -6,6 +6,7 @@ import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import type { ContentState } from 'src/utils/contentState';
 import { Button } from '@/components/ui/button';
 import { Pagination } from '@/components/ui/pagination';
@@ -82,7 +83,7 @@ export function QuestionsPage({
                   <Link to={'/questions/' + question.slug}>{question.title}</Link>
                 </TableCell>
                 <TableCell>
-                  <Link to={'/u/' + question.authorUserName}>{question.authorDisplayName}</Link>
+                  <MemberName id={question.authorId} name={question.authorDisplayName} />
                 </TableCell>
                 <TableCell>{question.category !== null ? question.category.name : ''}</TableCell>
                 {/* <TableCell>{question.moderation}</TableCell> */}

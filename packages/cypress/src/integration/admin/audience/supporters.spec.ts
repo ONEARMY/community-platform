@@ -14,5 +14,9 @@ describe('[Admin - Audience - Supporters]', () => {
     cy.contains('tr', linkedSupporter.username)
       .should('contain', linkedSupporter.email)
       .and('contain', 'PRO');
+
+    cy.step('Their name opens the panel with the membership');
+    cy.openUserPanel(linkedSupporter.username, linkedSupporter.displayName);
+    cy.contains('[data-slot=sheet-content] section[aria-label=Membership]', 'Active');
   });
 });

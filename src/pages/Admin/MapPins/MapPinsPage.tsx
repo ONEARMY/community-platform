@@ -1,7 +1,6 @@
-import { ExternalLinkIcon } from 'lucide-react';
 import type { Moderation } from 'oa-shared';
-import { Link } from 'react-router';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
 import { Pagination } from '@/components/ui/pagination';
 import {
@@ -76,7 +75,6 @@ export function MapPinsPage({ mapPins, page, totalPages, totalCount }: MapPinsPa
             </TableRow>
           ) : (
             mapPins.map((pin) => {
-              const profileIdentifier = pin.profile?.username || pin.profileId;
               const profileDisplayName =
                 pin.profile?.displayName || pin.profile?.username || `Profile #${pin.profileId}`;
 
@@ -84,13 +82,11 @@ export function MapPinsPage({ mapPins, page, totalPages, totalCount }: MapPinsPa
                 <TableRow key={pin.id}>
                   <TableCell variant="strong">{pin.name || '-'}</TableCell>
                   <TableCell>
-                    <Link
-                      to={`/u/${profileIdentifier}`}
-                      className="inline-flex items-center gap-1 text-outline hover:underline font-medium"
-                    >
-                      <span>{profileDisplayName}</span>
-                      <ExternalLinkIcon className="size-3 text-muted-foreground" />
-                    </Link>
+                    <MemberName
+                      id={pin.profile ? pin.profileId : null}
+                      name={profileDisplayName}
+                      className="font-medium"
+                    />
                   </TableCell>
                   <TableCell>
                     {pin.profile?.profileType ? (

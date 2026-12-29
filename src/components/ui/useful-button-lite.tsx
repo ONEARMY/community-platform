@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Button } from '@/components/ui/button';
 import StarActiveIcon from '@/components/ui/icons/star-active.svg?react';
 import { cn } from '@/lib/utils';
 
@@ -36,25 +35,23 @@ export function UsefulButtonLite({
   return (
     <div className="relative isolate flex items-center self-end">
       {votedUsefulCount > 0 && (
-        <span className="-mr-3.5 z-10 flex font-heading h-6 min-w-11 items-center rounded-l-sm bg-background py-1 pr-1 pl-2 text-sm">
+        <span className="z-10 -mr-3 flex h-useful-lite-icon min-w-9 items-center rounded-l-unit bg-muted pr-1 pl-1.5 text-sm">
           {votedUsefulCount}
         </span>
       )}
-      <Button
+      <button
         type="button"
-        variant="ghost"
-        size="icon"
-        className="relative z-20"
+        className="relative z-20 inline-flex size-useful-lite-control shrink-0 cursor-pointer items-center justify-center rounded-unit transition-colors duration-200 outline-none hover:bg-softblue focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
         data-cy={isLoggedIn ? 'vote-useful' : 'vote-useful-redirect'}
         title={isLoggedIn ? 'Mark as useful' : 'Login to add your vote'}
         disabled={disabled}
         onClick={handleClick}
       >
         <StarActiveIcon
-          className={cn('size-6', !hasUserVotedUseful && 'grayscale')}
+          className={cn('size-useful-lite-icon', !hasUserVotedUseful && 'grayscale')}
           data-testid="useful-icon"
         />
-      </Button>
+      </button>
     </div>
   );
 }

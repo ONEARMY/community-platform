@@ -1511,6 +1511,15 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "Joshua-Anojulu",
+      "name": "Joshua Anojulu",
+      "avatar_url": "https://avatars.githubusercontent.com/u/175858225?v=4",
+      "profile": "https://joshua-anojulu.github.io/Personal-Website/",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "projectName": "community-platform",

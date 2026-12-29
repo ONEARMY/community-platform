@@ -128,6 +128,7 @@ describe('[Academy Beta]', () => {
 
     cy.step('Moves are still there after a refresh');
     cy.reload();
+    cy.get('html[data-hydrated]');
     cy.get('[data-cy=academy-menu-row]').last().should('contain.text', 'Sorting');
 
     cy.step('Delete asks for confirmation and says what happens to subpages');

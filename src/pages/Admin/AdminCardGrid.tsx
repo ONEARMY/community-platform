@@ -19,9 +19,10 @@ interface AdminCard {
 
 interface IProps {
   cards: AdminCard[];
+  featured?: boolean;
 }
 
-export function AdminCardGrid({ cards }: IProps) {
+export function AdminCardGrid({ cards, featured = false }: IProps) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {cards.map(({ label, href, icon: Icon, description, fact }) => (
@@ -29,16 +30,21 @@ export function AdminCardGrid({ cards }: IProps) {
           key={href}
           className="relative min-w-0 rounded-card has-focus-visible:ring-3 has-focus-visible:ring-ring"
         >
-          <Card className="h-full">
-            <CardContent gap="sm" className="flex flex-1">
-              <Icon aria-hidden="true" className="size-6 shrink-0" />
+          <Card variant={featured ? 'featured' : 'default'} className="h-full">
+            <CardContent gap="sm" className={featured ? 'flex flex-1 flex-col' : 'flex flex-1'}>
+              <Icon
+                aria-hidden="true"
+                className={featured ? 'size-8 shrink-0' : 'size-6 shrink-0'}
+              />
               <div className="flex min-w-0 flex-col gap-1">
                 <CardTitle>
                   <Link to={href} className="outline-none after:absolute after:inset-0">
                     {label}
                   </Link>
                 </CardTitle>
-                <CardDescription>{description}</CardDescription>
+                <CardDescription variant={featured ? 'inherit' : 'muted'}>
+                  {description}
+                </CardDescription>
               </div>
             </CardContent>
             {fact && (

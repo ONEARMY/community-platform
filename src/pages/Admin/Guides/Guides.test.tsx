@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { GuidePage } from './GuidePage';
@@ -14,9 +14,31 @@ describe('GuidesPage', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(
-      ADMIN_GUIDES.map(({ slug }) => getGuideHref(slug)),
+    const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+    expect(hrefs.sort()).toEqual(ADMIN_GUIDES.map(({ slug }) => getGuideHref(slug)).sort());
+  });
+
+  it('shows the guides in their reading groups', () => {
+    render(
+      <MemoryRouter>
+        <GuidesPage />
+      </MemoryRouter>,
     );
+
+    const groups = screen.getAllByRole('region');
+    expect(groups.map((group) => within(group).getByRole('heading').textContent)).toEqual([
+      'Start here',
+      'How to',
+      'Good to know',
+    ]);
+    const guideTitles = groups.map((group) =>
+      within(group).getAllByRole('link').map((link) => link.textContent),
+    );
+    expect(guideTitles).toEqual([
+      ['Who can do what', 'Handle with care', 'Not in the app yet'],
+      ['Reviewing organisations', 'Badges'],
+      ['Audience segments', 'Emails we send', 'Our design guide'],
+    ]);
   });
 });
 

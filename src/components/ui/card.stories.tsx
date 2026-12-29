@@ -32,6 +32,17 @@ export const Flat: Story = {
   ),
 };
 
+export const Featured: Story = {
+  render: () => (
+    <Card variant="featured" style={{ width: 320 }}>
+      <CardHeader>
+        <CardTitle>Who can do what</CardTitle>
+        <CardDescription variant="inherit">What each role lets someone do.</CardDescription>
+      </CardHeader>
+    </Card>
+  ),
+};
+
 export const Flush: Story = {
   render: () => (
     <Card variant="flush" style={{ width: 320 }}>
@@ -86,7 +97,7 @@ export const WithStatTiles: Story = {
 export const AllVariants: Story = {
   render: () => (
     <div className="flex flex-wrap gap-4">
-      {(['default', 'outline', 'flat'] as const).map((variant) => (
+      {(['default', 'featured', 'outline', 'flat'] as const).map((variant) => (
         <Card key={variant} variant={variant} style={{ width: 240 }}>
           <CardHeader>
             <CardTitle>{variant}</CardTitle>

@@ -1,23 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { ADMIN_SECTIONS } from 'src/pages/Admin/adminSections';
+import { GuidesPage } from 'src/pages/Admin/Guides/GuidesPage';
+import { adminLabels } from 'src/pages/Admin/labels';
 import { AdminSection } from '../patterns/admin-section.stories';
 import { SiteHeader } from '../patterns/site-header.stories';
 
-const guides = [
-  'All guides',
-  'Who can do what',
-  'Handle with care',
-  'Not in the app yet',
-  'Reviewing organisations',
-  'Audience segments',
-  'Badges',
-  'Emails we send',
-  'Our design guide',
-];
+const guides =
+  ADMIN_SECTIONS.find(({ label }) => label === adminLabels.guides)?.pages.map(({ label }) => label) ??
+  [];
 
 function AdminGuide() {
   return (
     <SiteHeader isLoggedIn isAdminArea active="guides">
-      <AdminSection section="Guides for Admins" pages={guides} page="Reviewing organisations">
+      <AdminSection section={adminLabels.guides} pages={guides} page="Reviewing organisations">
         <div className="flex max-w-160 flex-col gap-1 pb-4">
           <h1 className="font-heading text-2xl">Reviewing organisations</h1>
           <p className="text-sm text-muted-foreground">
@@ -63,7 +58,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A guide in Guides for Admins: one title with a one-line description, short sections and links to the pages it talks about. Use headings, lists and term lists, and let `prose` style them. Mirrors `GuidePage` in `src/pages/Admin/Guides` (`/admin/guides/reviewing-organisations`) and its `AdminPageHeader`, shortened here. Built from the Site header and Admin section patterns.',
+          'The guides index groups cards so admins can see what to read first. It renders `GuidesPage` in `src/pages/Admin/Guides` (`/admin/guides`). The guide example mirrors `GuidePage` and its `AdminPageHeader`, shortened here. Both use the Site header and Admin section patterns.',
       },
     },
   },
@@ -75,5 +70,20 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Mobile: Story = {
+  globals: { viewport: { value: 'mobile' } },
+};
+
+export const Index: Story = {
+  render: () => (
+    <SiteHeader isLoggedIn isAdminArea active="guides">
+      <AdminSection section={adminLabels.guides} pages={guides} page={guides[0]}>
+        <GuidesPage />
+      </AdminSection>
+    </SiteHeader>
+  ),
+};
+
+export const IndexMobile: Story = {
+  ...Index,
   globals: { viewport: { value: 'mobile' } },
 };

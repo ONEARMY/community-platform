@@ -1,6 +1,6 @@
 import type { AcademyMenuItem } from 'oa-shared';
 import { toAcademyMenu } from 'src/utils/academyMenu';
-import { getAncestorIds, getVisibleRows } from 'src/utils/academyMenuTree';
+import { getAncestorIds, getVisibleRows, takeOutPage } from 'src/utils/academyMenuTree';
 import { describe, expect, it } from 'vitest';
 import {
   getAvailableMoves,
@@ -10,7 +10,6 @@ import {
   getSubpagePosition,
   movePage,
   placePage,
-  takeOutPage,
 } from './menuMoves';
 
 const menu = (text: string): AcademyMenuItem[] =>
@@ -63,6 +62,7 @@ describe('menu moves', () => {
   it('moves subpages up a level when a page is taken out', () => {
     expect(show(takeOutPage(items, 1))).toBe('2:1 3:2 4:1 5:1 6:2 7:1');
     expect(show(takeOutPage(items, 2))).toBe('1:1 3:2 4:2 5:1 6:2 7:1');
+    expect(takeOutPage(items, 99)).toEqual(items);
   });
 
   it('adds a page from outside the menu', () => {
@@ -123,7 +123,12 @@ describe('getDropPosition', () => {
     expect(drop(7, 4, 1)).toEqual({ index: 4, level: 1 });
     expect(drop(7, 4, 3)).toEqual({ index: 4, level: 3 });
     expect(drop(7, 4, 9)).toEqual({ index: 4, level: 3 });
-    expect(drop(7, 2, 1)).toEqual({ index: 2, level: 2 });
+    expect(drop(7, 2, 1)).toEqual({ index: 2, level: 3 });
+  });
+
+  it('never takes over the subpages of the page above', () => {
+    expect(drop(7, 1, 1)).toEqual({ index: 1, level: 2 });
+    expect(drop(7, 3, 1)).toEqual({ index: 3, level: 2 });
   });
 
   it('refuses a place inside the page being moved', () => {

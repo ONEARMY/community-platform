@@ -4,7 +4,7 @@ import type {
   AcademyMenuPosition,
   AcademyPageSummary,
 } from 'oa-shared';
-import { useRef, useState } from 'react';
+import { startTransition, useRef, useState } from 'react';
 import { useNavigate, useRevalidator } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
@@ -66,7 +66,7 @@ export function AdminAcademyPage({ menu, pages, page }: IProps) {
       return null;
     } finally {
       await revalidator.revalidate();
-      setUnsavedItems(null);
+      startTransition(() => setUnsavedItems(null));
     }
   };
 

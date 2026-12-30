@@ -2040,7 +2040,10 @@ export type Database = {
         };
         Returns: number;
       };
-      delete_academy_page: { Args: { p_id: number }; Returns: boolean };
+      delete_academy_page: {
+        Args: { p_id: number; p_menu: Json; p_menu_modified_at: string };
+        Returns: boolean;
+      };
       get_admin_comments: {
         Args: { p_limit: number; p_offset: number; p_states: string[] };
         Returns: {

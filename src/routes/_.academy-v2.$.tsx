@@ -22,7 +22,7 @@ export async function loader({ request, context, params }: LoaderFunctionArgs) {
     return notFound();
   }
 
-  const slug = params['*'];
+  const slug = params['*']?.replace(/\/+$/, '');
   const academyService = new AcademyServiceServer(client);
   const menu = await academyService.getPublishedMenu();
   const page = slug

@@ -4755,6 +4755,291 @@
     }
   },
   {
+    "title": "Content examples",
+    "menu_title": null,
+    "slug": "build/shredderpro/examples",
+    "level": 4,
+    "is_draft": false,
+    "content": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "This page shows everything an Academy page can contain. Use it to check the design."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Headings" }]
+        },
+        { "type": "paragraph", "content": [{ "type": "text", "text": "Text below a heading 2." }] },
+        {
+          "type": "heading",
+          "attrs": { "level": 3 },
+          "content": [{ "type": "text", "text": "Heading 3" }]
+        },
+        { "type": "paragraph", "content": [{ "type": "text", "text": "Text below a heading 3." }] },
+        {
+          "type": "heading",
+          "attrs": { "level": 4 },
+          "content": [{ "type": "text", "text": "Heading 4" }]
+        },
+        { "type": "paragraph", "content": [{ "type": "text", "text": "Text below a heading 4." }] },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Text styles" }]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            { "type": "text", "text": "Bold", "marks": [{ "type": "bold" }] },
+            { "type": "text", "text": ", " },
+            { "type": "text", "text": "italic", "marks": [{ "type": "italic" }] },
+            { "type": "text", "text": ", " },
+            { "type": "text", "text": "underlined", "marks": [{ "type": "underline" }] },
+            { "type": "text", "text": ", " },
+            { "type": "text", "text": "crossed out", "marks": [{ "type": "strike" }] },
+            { "type": "text", "text": ", " },
+            { "type": "text", "text": "code", "marks": [{ "type": "code" }] },
+            { "type": "text", "text": " and " },
+            {
+              "type": "text",
+              "text": "bold italic",
+              "marks": [{ "type": "bold" }, { "type": "italic" }]
+            },
+            { "type": "text", "text": "." }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            { "type": "text", "text": "A link to " },
+            {
+              "type": "text",
+              "text": "another Academy page",
+              "marks": [
+                {
+                  "type": "link",
+                  "attrs": { "href": "/academy-v2/build/shredder", "target": "_self" }
+                }
+              ]
+            },
+            { "type": "text", "text": " and a link that " },
+            {
+              "type": "text",
+              "text": "opens in a new tab",
+              "marks": [
+                {
+                  "type": "link",
+                  "attrs": { "href": "https://onearmy.github.io/academy/", "target": "_blank" }
+                }
+              ]
+            },
+            { "type": "text", "text": "." }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            { "type": "text", "text": "The first line," },
+            { "type": "hardBreak" },
+            { "type": "text", "text": "and a second line in the same paragraph." }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Alignment" }]
+        },
+        {
+          "type": "paragraph",
+          "attrs": { "textAlign": "left" },
+          "content": [{ "type": "text", "text": "Aligned left." }]
+        },
+        {
+          "type": "paragraph",
+          "attrs": { "textAlign": "center" },
+          "content": [{ "type": "text", "text": "Aligned centre." }]
+        },
+        {
+          "type": "paragraph",
+          "attrs": { "textAlign": "right" },
+          "content": [{ "type": "text", "text": "Aligned right." }]
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 3, "textAlign": "center" },
+          "content": [{ "type": "text", "text": "A centred heading" }]
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Lists" }]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "Collect" }] }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "Sort" }] },
+                {
+                  "type": "bulletList",
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        { "type": "paragraph", "content": [{ "type": "text", "text": "By type" }] }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [{ "type": "text", "text": "By colour" }]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Shred" }] }]
+            }
+          ]
+        },
+        {
+          "type": "orderedList",
+          "attrs": { "start": 1 },
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [{ "type": "text", "text": "Wash the plastic" }]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "Dry it" }] },
+                {
+                  "type": "orderedList",
+                  "attrs": { "start": 1 },
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [{ "type": "text", "text": "Shake off the water" }]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [{ "type": "text", "text": "Leave it in the sun" }]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "Store it" }] }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Quote" }]
+        },
+        {
+          "type": "blockquote",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [{ "type": "text", "text": "Wear a mask when you melt plastic." }]
+            },
+            {
+              "type": "paragraph",
+              "content": [{ "type": "text", "text": "A quote can have more than one paragraph." }]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Code block" }]
+        },
+        {
+          "type": "codeBlock",
+          "attrs": { "language": null },
+          "content": [{ "type": "text", "text": "collect\nsort\nshred" }]
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Divider" }]
+        },
+        { "type": "paragraph", "content": [{ "type": "text", "text": "Text above the divider." }] },
+        { "type": "horizontalRule" },
+        { "type": "paragraph", "content": [{ "type": "text", "text": "Text below the divider." }] },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Images" }]
+        },
+        {
+          "type": "image",
+          "attrs": {
+            "src": "https://onearmy.github.io/academy/assets/build/shredderpro.jpg",
+            "alt": "Shredder Pro",
+            "caption": "An image with a caption."
+          }
+        },
+        {
+          "type": "image",
+          "attrs": {
+            "src": "https://onearmy.github.io/academy/assets/build/shredderpro.jpg",
+            "alt": "Shredder Pro"
+          }
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Video" }]
+        },
+        { "type": "youtube", "attrs": { "videoId": "dP1s7viFZHY" } }
+      ]
+    }
+  },
+  {
     "title": "Our worldwide Collection System",
     "menu_title": "4. Collect",
     "slug": "collect",

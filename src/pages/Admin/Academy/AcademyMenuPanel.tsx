@@ -5,6 +5,7 @@ import {
   findPageIndex,
   getAncestorIds,
   getVisibleRows,
+  takeOutPage,
   type VisibleRow,
 } from 'src/utils/academyMenuTree';
 import { cn } from '@/lib/utils';
@@ -17,7 +18,6 @@ import {
   type MenuMove,
   movePage,
   placePage,
-  takeOutPage,
 } from './menuMoves';
 
 const LEVEL_WIDTH = 25;

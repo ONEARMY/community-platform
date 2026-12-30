@@ -143,7 +143,11 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION "public"."delete_academy_page"("p_id" bigint) RETURNS boolean
+CREATE OR REPLACE FUNCTION "public"."delete_academy_page"(
+    "p_id" bigint,
+    "p_menu" "jsonb",
+    "p_menu_modified_at" timestamp with time zone
+) RETURNS boolean
     LANGUAGE "plpgsql"
     SET search_path = public, pg_temp
     AS $$
@@ -157,35 +161,14 @@ BEGIN
   END IF;
 
   UPDATE tenant_settings
-  SET academy_menu = (
-        WITH items AS (
-          SELECT item, position, (item->>'level')::int AS level
-          FROM jsonb_array_elements(academy_menu) WITH ORDINALITY AS m(item, position)
-        ),
-        deleted AS (
-          SELECT position, level FROM items WHERE (item->>'page_id')::bigint = p_id
-        ),
-        next_outside AS (
-          SELECT min(i.position) AS position
-          FROM items i, deleted d
-          WHERE i.position > d.position AND i.level <= d.level
-        )
-        SELECT coalesce(
-          jsonb_agg(
-            CASE WHEN i.position > d.position AND (n.position IS NULL OR i.position < n.position)
-              THEN jsonb_set(i.item, '{level}', to_jsonb(i.level - 1))
-              ELSE i.item
-            END
-            ORDER BY i.position
-          ),
-          '[]'::jsonb
-        )
-        FROM items i, deleted d, next_outside n
-        WHERE i.position <> d.position
-      ),
+  SET academy_menu = p_menu,
       academy_menu_modified_at = clock_timestamp()
   WHERE tenant_id = page_tenant_id
-    AND academy_menu @> jsonb_build_array(jsonb_build_object('page_id', p_id));
+    AND academy_menu_modified_at = p_menu_modified_at;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'The academy menu has changed' USING ERRCODE = 'PT409';
+  END IF;
 
   RETURN true;
 END;

@@ -249,7 +249,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         customerId,
         priceId,
         currency,
-        name,
+        isAuthenticated ? name : undefined,
       );
 
       return Response.json(

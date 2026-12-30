@@ -201,7 +201,7 @@ describe('paying without logging in', () => {
   });
 
   it.each([
-    ['uses the Stripe customer of a former member', 'cus_1', 'cus_1'],
+    ['uses the Stripe customer of a former member, without renaming it', 'cus_1', 'cus_1'],
     ['creates a Stripe customer for an account without one', null, 'cus_new'],
   ])('%s', async (_, customerId, expected) => {
     setup({ customerId });
@@ -220,6 +220,7 @@ describe('paying without logging in', () => {
           priceId: 'price_1',
           currency: 'eur',
           email: 'member@example.com',
+          name: 'Someone Else',
         }),
       }),
       params: {},
@@ -228,6 +229,12 @@ describe('paying without logging in', () => {
     } as any)) as Response;
 
     expect(await res.json()).toMatchObject({ stripeCustomerId: expected, accountExists: true });
+    expect(StripeServiceServer.createSubscriptionWithPaymentIntent).toHaveBeenCalledWith(
+      expected,
+      'price_1',
+      'eur',
+      undefined,
+    );
   });
 });
 

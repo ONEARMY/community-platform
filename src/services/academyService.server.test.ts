@@ -6,6 +6,8 @@ const MODIFIED_AT = '2026-12-23T10:00:00.123456+00:00';
 const replies: Record<string, { data?: unknown; error?: unknown }[]> = {};
 const update = vi.fn();
 const eq = vi.fn();
+const contains = vi.fn();
+const or = vi.fn();
 const rpc = vi.fn();
 
 const from = (table: string) => {
@@ -19,7 +21,17 @@ const from = (table: string) => {
       eq(column, value);
       return query;
     },
+    contains: (column: string, value: unknown) => {
+      contains(column, value);
+      return query;
+    },
+    or: (filter: string) => {
+      or(filter);
+      return query;
+    },
     like: () => query,
+    order: () => query,
+    limit: () => query,
     single: () => query,
     maybeSingle: () => query,
     then: (resolve: any) => resolve({ data: null, error: null, ...replies[table].shift() }),
@@ -49,9 +61,22 @@ const pagesReply = (ids: number[], draftIds: number[] = []) => ({
   })),
 });
 
-const pageReply = (id: number) => ({
-  data: { id, title: 'Page', menu_title: null, slug: 'page', content: null, is_draft: false },
+const pageReply = (id: number, changes = {}) => ({
+  data: {
+    id,
+    title: 'Page',
+    menu_title: null,
+    slug: 'page',
+    previous_slugs: [],
+    content: null,
+    is_draft: false,
+    modified_at: MODIFIED_AT,
+    editor: { username: 'dave', display_name: 'Dave' },
+    ...changes,
+  },
 });
+
+const savedReply = (id: number, slug: string) => ({ data: { id, slug } });
 
 describe('AcademyServiceServer', () => {
   beforeEach(() => {
@@ -96,6 +121,48 @@ describe('AcademyServiceServer', () => {
     });
   });
 
+  describe('restorePage', () => {
+    it('brings back a deleted page', async () => {
+      replies.academy_pages = [{ data: { id: 5 } }];
+
+      expect(await service.restorePage(5)).toEqual({ id: 5 });
+      expect(update).toHaveBeenCalledWith({ deleted: false, modified_at: expect.any(String) });
+      expect(eq).toHaveBeenCalledWith('deleted', true);
+    });
+
+    it('is a 404 when the page is not deleted', async () => {
+      replies.academy_pages = [{ data: null }];
+
+      await expect(service.restorePage(5)).rejects.toMatchObject({ status: 404 });
+    });
+  });
+
+  it('leaves deleted pages out, and says who edited a page last', async () => {
+    replies.academy_pages = [pageReply(4)];
+
+    expect(await service.getPage(4)).toMatchObject({
+      modifiedAt: MODIFIED_AT,
+      modifiedBy: { username: 'dave', displayName: 'Dave' },
+    });
+    expect(or).toHaveBeenCalledWith('deleted.eq.false,deleted.is.null');
+  });
+
+  describe('getPageBySlug', () => {
+    it('finds a page by an address it had before', async () => {
+      replies.academy_pages = [{ data: null }, pageReply(4)];
+
+      expect(await service.getPageBySlug('old "page"')).toMatchObject({ id: 4, slug: 'page' });
+      expect(contains).toHaveBeenCalledWith('previous_slugs', '{"old \\"page\\""}');
+    });
+
+    it('prefers the page that has the address now', async () => {
+      replies.academy_pages = [pageReply(4)];
+
+      expect(await service.getPageBySlug('page')).toMatchObject({ id: 4 });
+      expect(contains).not.toHaveBeenCalled();
+    });
+  });
+
   it('returns the menu together with the pages', async () => {
     replies.tenant_settings = [menuReply(1, 2)];
     replies.academy_pages = [pagesReply([1])];
@@ -118,13 +185,14 @@ describe('AcademyServiceServer', () => {
 
   it('makes a new address from the title when it is emptied, ignoring its own', async () => {
     replies.academy_pages = [
+      pageReply(5),
       {
         data: [
           { id: 5, slug: 'build-it' },
           { id: 6, slug: 'build-it-2' },
         ],
       },
-      { data: { id: 5, slug: 'build-it' } },
+      savedReply(5, 'build-it'),
     ];
 
     await service.updatePage(5, { ...input, slug: null });
@@ -187,7 +255,7 @@ describe('AcademyServiceServer', () => {
     });
 
     it.each([
-      ['23505', 'Another page already uses this address. Try a different one'],
+      ['23505', 'Another page, maybe a deleted one, already uses this address. Try a different one'],
       ['PT409', 'Someone else changed the menu. Refresh the page and try again'],
     ])('explains a %s refusal', async (code, message) => {
       replies.tenant_settings = [menuReply()];
@@ -202,7 +270,7 @@ describe('AcademyServiceServer', () => {
 
   describe('updatePage', () => {
     it('only saves a draft over a draft', async () => {
-      replies.academy_pages = [{ data: null }, pageReply(4)];
+      replies.academy_pages = [pageReply(4), { data: null }];
 
       await expect(service.updatePage(4, { ...input, isDraft: true })).rejects.toMatchObject({
         status: 409,
@@ -210,10 +278,33 @@ describe('AcademyServiceServer', () => {
       expect(eq).toHaveBeenCalledWith('is_draft', true);
     });
 
-    it('is a 404 when the page does not exist', async () => {
-      replies.academy_pages = [{ data: null }, { data: null }];
+    it('remembers the address it had before', async () => {
+      replies.academy_pages = [
+        pageReply(4, { previous_slugs: ['first'] }),
+        savedReply(4, 'new'),
+      ];
 
-      await expect(service.updatePage(4, input)).rejects.toMatchObject({ status: 404 });
+      await service.updatePage(4, { ...input, slug: 'new' });
+
+      expect(update).toHaveBeenCalledWith(
+        expect.objectContaining({ slug: 'new', previous_slugs: ['first', 'page'] }),
+      );
+    });
+
+    it('remembers nothing when the address stays the same', async () => {
+      replies.academy_pages = [pageReply(4), savedReply(4, 'page')];
+
+      await service.updatePage(4, { ...input, slug: 'page' });
+
+      expect(update).toHaveBeenCalledWith(expect.objectContaining({ previous_slugs: [] }));
+    });
+
+    it('is a 404 when the page does not exist', async () => {
+      replies.academy_pages = [{ data: null }];
+
+      await expect(service.updatePage(4, input)).rejects.toMatchObject({
+        status: 404,
+      });
     });
   });
 

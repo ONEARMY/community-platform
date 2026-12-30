@@ -36,8 +36,8 @@ export function DeleteAcademyPageDialog({ page, subpages, onCancel, onConfirm }:
     >
       <p>
         {page?.isDraft
-          ? "This draft will be deleted. This can't be undone."
-          : "Readers will no longer see this page, and links to it will stop working. This can't be undone."}
+          ? 'You can restore this draft from the deleted pages.'
+          : 'Readers will no longer see this page, and links to it will stop working. You can restore it from the deleted pages.'}
       </p>
       {subpages.length > 0 && <p>{describeSubpages(subpages)}</p>}
     </ConfirmModal>

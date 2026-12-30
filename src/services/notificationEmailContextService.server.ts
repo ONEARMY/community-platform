@@ -95,7 +95,7 @@ export class NotificationEmailContextServiceServer {
       return undefined;
     }
 
-    return this.images.getPublicUrl(image as DBMedia)?.publicUrl;
+    return this.images.getSmallPublicUrl(image as DBMedia)?.publicUrl;
   }
 
   private async getComment(id: number, optional = false) {

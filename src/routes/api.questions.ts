@@ -59,7 +59,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     const question = Question.fromDB(x, [], []);
 
     if (question.author && x.author?.photo) {
-      question.author.photo = imageService.getPublicUrl(x.author.photo) ?? null;
+      question.author.photo = imageService.getSmallPublicUrl(x.author.photo) ?? null;
     }
 
     return question;

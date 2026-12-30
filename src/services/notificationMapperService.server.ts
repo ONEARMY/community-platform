@@ -50,7 +50,10 @@ export class NotificationMapperServiceServer {
           if (notification.triggeredBy && dbNotification.triggered_by?.photo) {
             const { data } = this.client.storage
               .from(process.env.TENANT_ID as string)
-              .getPublicUrl(dbNotification.triggered_by.photo.path);
+              .getPublicUrl(
+                dbNotification.triggered_by.photo.smallPath ??
+                  dbNotification.triggered_by.photo.path,
+              );
             if (data?.publicUrl) {
               notification.triggeredBy.photo = {
                 id: dbNotification.triggered_by.photo.id,

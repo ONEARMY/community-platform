@@ -74,7 +74,7 @@ export const ProfileAvatarField = ({ profileId, displayName }: IProps) => {
           />
           <Avatar className="size-24">
             {input.value?.publicUrl && (
-              <AvatarImage src={input.value.publicUrl} alt={displayName} />
+              <AvatarImage src={input.value.publicUrl} alt={displayName} loading="eager" />
             )}
             <AvatarFallback>{displayName.charAt(0).toUpperCase()}</AvatarFallback>
           </Avatar>

@@ -29,9 +29,9 @@ export class MapPinFactory {
   }
 
   private getProfilePin(profile: DBPinProfile): PinProfile {
-    const photo = profile.photo ? this.imageService.getPublicUrl(profile.photo) : null;
+    const photo = profile.photo ? this.imageService.getSmallPublicUrl(profile.photo) : null;
     const coverImages = profile.cover_images
-      ? profile.cover_images.map((image) => this.imageService.getPublicUrl(image))
+      ? profile.cover_images.map((image) => this.imageService.getSmallPublicUrl(image))
       : null;
 
     return {

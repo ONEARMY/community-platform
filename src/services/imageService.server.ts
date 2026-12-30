@@ -32,6 +32,10 @@ export class ImageServiceServer {
     }
   }
 
+  getSmallPublicUrl(image: DBMedia | null): Image | undefined {
+    return this.getPublicUrl(image && { ...image, path: image.smallPath ?? image.path });
+  }
+
   getPublicUrls(images: DBMedia[], size?: TransformOptions): Image[] {
     const result: Image[] = [];
 

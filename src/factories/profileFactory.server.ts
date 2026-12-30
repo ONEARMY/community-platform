@@ -17,7 +17,7 @@ export class ProfileFactory {
   }
 
   fromDB(dbProfile: DBProfile, authorVotes?: AuthorVotes[]): Profile {
-    const photo = this.imageService.getPublicUrl(dbProfile.photo);
+    const photo = this.imageService.getSmallPublicUrl(dbProfile.photo);
 
     const coverImages =
       dbProfile.cover_images && dbProfile.cover_images.length > 0

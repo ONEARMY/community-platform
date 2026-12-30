@@ -62,7 +62,7 @@ export class CommentFactory {
   }
 
   async createAuthor(dbAuthor: DBAuthor): Promise<Author> {
-    const photo = dbAuthor.photo ? this.imageService.getPublicUrl(dbAuthor.photo) : undefined;
+    const photo = dbAuthor.photo ? this.imageService.getSmallPublicUrl(dbAuthor.photo) : undefined;
 
     return Author.fromDB(dbAuthor, photo);
   }

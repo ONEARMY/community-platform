@@ -146,7 +146,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The sidebar and breadcrumb around every admin page. The sidebar only lists the pages of the section the page belongs to. An eye with a View only tooltip marks the pages where nothing can be changed. A number counts what is waiting for a review. In sections with their own overview, the section name in the breadcrumb links to it. On small screens the sidebar opens from the button. Mirrors `AdminLayout` in `src/routes/_.admin.tsx` and `AdminSidebar` in `src/pages/Admin`. The sections and their pages come from `adminSections.ts`. The error mirrors `AdminLoadError` on the News page. The grey block stands in for the page.',
+          'The sidebar and breadcrumb around the admin pages. A section with a single page, such as Academy, goes without them. The sidebar only lists the pages of the section the page belongs to. An eye with a View only tooltip marks the pages where nothing can be changed. A number counts what is waiting for a review. In sections with their own overview, the section name in the breadcrumb links to it. On small screens the sidebar opens from the button. Mirrors `AdminLayout` in `src/routes/_.admin.tsx` and `AdminSidebar` in `src/pages/Admin`. The sections and their pages come from `adminSections.ts`. The error mirrors `AdminLoadError` on the News page. The grey block stands in for the page.',
       },
     },
   },

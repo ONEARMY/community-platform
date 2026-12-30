@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { Client } from 'pg';
+import academyJson from './seed/academy.json';
 import libraryJson from './seed/library.json';
 import { profilesSeed } from './seed/profilesSeed';
 import questionsJson from './seed/questions.json';
@@ -420,6 +421,15 @@ const seedProjectSteps = (projects: Tables<'projects'>[]): TablesInsert<'project
     ),
   );
 
+const seedAcademyPages = (): TablesInsert<'academy_pages'>[] =>
+  academyJson.map(({ level, ...page }) => ({ ...page, tenant_id }));
+
+const getAcademyMenu = (pages: Tables<'academy_pages'>[]) =>
+  academyJson.flatMap(({ slug, level }) => {
+    const page = pages.find((candidate) => candidate.slug === slug);
+    return page && level ? [{ page_id: page.id, level }] : [];
+  });
+
 const baseResearch = {
   status: 'in-progress',
   previous_slugs: [],
@@ -612,6 +622,7 @@ const seedCommunity = async (
   emails: string[],
 ) => {
   const insert = insertRows(supabase);
+  const academyPages = await insert('academy_pages', seedAcademyPages());
   await insert('tenant_settings', [
     {
       site_name: 'Local Development Community',
@@ -626,6 +637,7 @@ const seedCommunity = async (
       site_favicon:
         'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/precious-plastic/pp-logo.png',
       academy_resource: 'https://onearmy.github.io/academy/',
+      academy_menu: getAcademyMenu(academyPages),
       no_messaging: false,
       library_heading: 'The largest open source library of plastic recycling tools',
       profile_guidelines: 'https://community.preciousplastic.com/academy/guides/platform',

@@ -6,6 +6,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './dropdown-menu';
 
@@ -86,6 +87,23 @@ export const DisabledAction: Story = {
   ),
 };
 
+export const DestructiveAction: Story = {
+  render: () => (
+    <DropdownMenu defaultOpen>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" />}>
+        <EllipsisVerticalIcon aria-hidden="true" className="size-3" />
+        <span className="sr-only">Show Actions</span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem>Move up</DropdownMenuItem>
+        <DropdownMenuItem>Move down</DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive">Delete page</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ),
+};
+
 export const AllVariants: Story = {
   render: () => (
     <DropdownMenu defaultOpen>
@@ -101,6 +119,13 @@ export const AllVariants: Story = {
         </DropdownMenuItem>
         <DropdownMenuItem size="default" disabled>
           Default disabled item
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem size="sm" variant="destructive">
+          Small destructive item
+        </DropdownMenuItem>
+        <DropdownMenuItem size="default" variant="destructive">
+          Default destructive item
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -42,8 +42,13 @@ const dropdownMenuItemVariants = cva(
         sm: 'text-xs',
         default: 'text-sm',
       },
+      variant: {
+        default: '',
+        destructive: 'text-destructive',
+      },
     },
     defaultVariants: {
+      variant: 'default',
       size: 'sm',
     },
   },
@@ -52,15 +57,32 @@ const dropdownMenuItemVariants = cva(
 function DropdownMenuItem({
   className,
   size = 'sm',
+  variant = 'default',
   ...props
 }: MenuPrimitive.Item.Props & VariantProps<typeof dropdownMenuItemVariants>) {
   return (
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
-      className={cn(dropdownMenuItemVariants({ size, className }))}
+      className={cn(dropdownMenuItemVariants({ size, variant, className }))}
       {...props}
     />
   );
 }
 
-export { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger };
+function DropdownMenuSeparator({ className, ...props }: MenuPrimitive.Separator.Props) {
+  return (
+    <MenuPrimitive.Separator
+      data-slot="dropdown-menu-separator"
+      className={cn('border-t border-border', className)}
+      {...props}
+    />
+  );
+}
+
+export {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+};

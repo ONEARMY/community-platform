@@ -46,16 +46,15 @@ export function RemakesPage({
     <div className="flex flex-col gap-4">
       <AdminPageHeader
         title="Remakes"
-        description="Every remake, and the project it's of. Remakes of deleted projects are hidden until you choose them in Filter."
+        description="Every remake, and the project it's of."
         isChangedOnLiveSite
-      >
-        <AdminFilterMenu
-          id="remake-filters"
-          filters={[contentStateFilter(states, PROJECT_STATES, adminLabels.filters.projectState)]}
-          shownCount={totalCount}
-          totalCount={unfilteredCount}
-        />
-      </AdminPageHeader>
+      />
+      <AdminFilterMenu
+        id="remake-filters"
+        filters={[contentStateFilter(states, PROJECT_STATES, adminLabels.filters.projectState)]}
+        shownCount={totalCount}
+        totalCount={unfilteredCount}
+      />
 
       <Table>
         <TableHeader>

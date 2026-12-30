@@ -54,6 +54,15 @@ describe('[Academy Beta]', () => {
     cy.get('#academy-title').should('have.value', title);
     cy.get('.ProseMirror').should('contain.text', firstBody);
     cy.get('.ProseMirror').click().type(`{selectAll}{del}${body}`);
+
+    cy.step('Admins can add a table and change its rows');
+    cy.get('[aria-label="Insert table"]').click();
+    cy.focused().type('Plastic');
+    cy.get('[aria-label="Edit table"]').click();
+    cy.contains('[role=menuitem]', 'Add row below').click();
+    cy.get('.ProseMirror tr').should('have.length', 4);
+    cy.get('[role=menu]').should('not.exist');
+    cy.get('.ProseMirror').should('have.focus').type(' type');
     cy.contains('button', 'Publish').click();
     cy.expectToast('Page published');
     cy.get('[data-cy=draft]').should('not.exist');
@@ -76,6 +85,8 @@ describe('[Academy Beta]', () => {
     cy.location('pathname').should('eq', '/academy-v2');
     cy.get('[data-cy=academy-title]').should('contain.text', title);
     cy.get('[data-cy=academy-content]').should('contain.text', body);
+    cy.get('[data-cy=academy-content] tr').should('have.length', 4);
+    cy.contains('[data-cy=academy-content] th', 'Plastic type').should('be.visible');
     cy.get('[data-cy=academy-nav]').contains('a', title).should('have.attr', 'aria-current', 'page');
     cy.get('footer').should('be.visible');
     cy.logout();

@@ -1,4 +1,5 @@
 import { Box, type ThemeUIStyleObject } from 'theme-ui';
+import { tableStyles } from './tableStyles';
 
 const richTextStyles: ThemeUIStyleObject = {
   alignSelf: 'stretch',
@@ -89,6 +90,7 @@ const richTextStyles: ThemeUIStyleObject = {
   iframe: {
     maxHeight: ['300px', '370px', '420px'],
   },
+  ...tableStyles,
 };
 
 interface IProps {

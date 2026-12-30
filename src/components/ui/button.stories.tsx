@@ -33,6 +33,10 @@ export const Filter: Story = {
   args: { variant: 'filter', size: 'icon', 'aria-label': 'Filter', children: <Sliders /> },
 };
 
+export const FilterActive: Story = {
+  args: { variant: 'filter-active', children: 'State Draft' },
+};
+
 export const MobileFilter: Story = {
   ...Filter,
   globals: { viewport: { value: 'mobile' } },
@@ -69,6 +73,9 @@ export const AllVariants: Story = {
       <Button {...args} variant="filter" size="icon" aria-label="Filter">
         <Sliders />
       </Button>
+      <Button {...args} variant="filter-active">
+        Filter active
+      </Button>
       <Button {...args} variant="soft">
         Soft
       </Button>
@@ -85,7 +92,7 @@ export const AllVariants: Story = {
   ),
 };
 
-const variants = ['default', 'secondary', 'outline', 'filter', 'soft', 'ghost', 'destructive', 'link'] as const;
+const variants = ['default', 'secondary', 'outline', 'filter', 'filter-active', 'soft', 'ghost', 'destructive', 'link'] as const;
 
 const sizes = ['xs', 'sm', 'default', 'lg'] as const;
 

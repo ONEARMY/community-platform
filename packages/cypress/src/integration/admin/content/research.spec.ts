@@ -15,24 +15,53 @@ describe('[Admin - Content - Research]', () => {
     cy.contains('h1', 'Research');
 
     cy.step('Only published research is listed at first');
-    cy.contains('State: Published');
+    cy.contains('button', 'State Published');
     cy.contains(`${publishedCount} of ${MOCK_DATA.research.length}`);
     cy.expectTableRows(publishedCount);
     cy.contains('tr', draft.title).should('not.exist');
 
     cy.step('Admin shows drafts too');
-    cy.contains('button', 'Filter').click();
+    cy.contains('button', 'State Published').click();
     cy.contains('label', 'Draft').click();
     cy.location('search').should('eq', '?state=published%2Cdraft');
-    cy.contains('State: Published, Draft');
+    cy.contains('button', 'State Published, Draft');
     cy.expectTableRows(publishedCount + 1);
     cy.contains('tr', draft.title).should('contain', 'Draft');
 
     cy.step('Reset goes back to published research');
-    cy.contains('button', 'Reset to default').click();
+    cy.get('body').type('{esc}');
+    cy.contains('button', 'Reset').click();
     cy.location('search').should('eq', '');
     cy.expectTableRows(publishedCount);
-    cy.get('body').type('{esc}');
+
+    cy.step('Admin searches for a published research title');
+    cy.get('[aria-label="Search by title or author"]').type(`${research.title}{enter}`);
+    cy.location('search').should(
+      'eq',
+      `?${new URLSearchParams({ q: research.title })}`,
+    );
+    cy.expectTableRows(1);
+    cy.contains('tr', research.title);
+
+    cy.step('Admin searches for a draft research title');
+    cy.get('[aria-label="Search by title or author"]').clear().type(`${draft.title}{enter}`);
+    cy.contains('No matches in this state.');
+    cy.contains('tr', draft.title).should('not.exist');
+
+    cy.step('Admin shows the draft from the other states');
+    cy.contains('button', 'Show 1 in other states').click();
+    cy.location('search').should(
+      'eq',
+      `?${new URLSearchParams({ q: draft.title, state: 'all' })}`,
+    );
+    cy.expectTableRows(1);
+    cy.contains('tr', draft.title).should('contain', 'Draft');
+
+    cy.step('Reset clears the search and the filters');
+    cy.contains('button', 'Reset').click();
+    cy.location('search').should('eq', '');
+    cy.get('[aria-label="Search by title or author"]').should('have.value', '');
+    cy.expectTableRows(publishedCount);
 
     cy.step('The title opens the research');
     cy.contains('a', research.title).click();

@@ -24,6 +24,7 @@ export class TenantSettings {
   impactMetrics: ImpactMetric[];
   hasMembershipTiers: boolean;
   createResearchRoles: UserRole[];
+  createResearchUnavailable?: boolean;
   gaTrackingId: string;
   pwaIcons?: PWAIcons;
   membershipTerms?: string;

@@ -1,15 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, DBAdminRemake, DBProfile, DBRemake, RemakeDTO } from 'oa-shared';
-import {
-  AdminRemake,
-  REMAKE_MAX_DESCRIPTION_LENGTH,
-  REMAKE_MAX_IMAGES,
-  Remake,
-  UserRole,
-} from 'oa-shared';
+import { AdminRemake, REMAKE_MAX_DESCRIPTION_LENGTH, REMAKE_MAX_IMAGES, Remake } from 'oa-shared';
 import { logger } from 'src/logger';
 import { type ContentState, isEveryValue, PROJECT_STATES } from 'src/utils/contentState';
 import { forbiddenError, notFoundError, validationError } from 'src/utils/httpException';
+import { canDeleteRemake, canEditRemake } from 'src/utils/permissions';
 import { ImageServiceServer } from './imageService.server';
 
 const REMAKE_SELECT = `
@@ -177,7 +172,9 @@ export class RemakeServiceServer {
 
   async remove(remakeId: number, projectId: number, profile: DBProfile): Promise<void> {
     const dbRemake = await this.getDbRemake(remakeId, projectId);
-    this.ensureCanModify(dbRemake, profile);
+    if (!canDeleteRemake(profile, dbRemake)) {
+      throw forbiddenError();
+    }
 
     const { error } = await this.client.from('remakes').delete().eq('id', remakeId);
 
@@ -215,10 +212,7 @@ export class RemakeServiceServer {
   }
 
   private ensureCanModify(remake: DBRemake, profile: DBProfile) {
-    const isModerator =
-      profile.roles?.includes(UserRole.ADMIN) || profile.roles?.includes(UserRole.EDITOR);
-
-    if (remake.created_by !== profile.id && !isModerator) {
+    if (!canEditRemake(profile, remake)) {
       throw forbiddenError();
     }
   }

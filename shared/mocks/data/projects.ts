@@ -19,6 +19,7 @@ export const projects = [
     },
     previousSlugs: [],
     moderation: 'accepted',
+    totalViews: 37800,
     title: 'Make an interlocking brick',
     steps: [
       {

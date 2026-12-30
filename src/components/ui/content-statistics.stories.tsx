@@ -72,3 +72,21 @@ export const ZeroCounts: Story = {
 export const SingleCount: Story = {
   args: { statistics: [{ icon: Eye, label: 'view', stat: 1 }] },
 };
+
+export const LargeCounts: Story = {
+  args: {
+    statistics: [
+      { icon: Eye, label: 'views', stat: 37843 },
+      {
+        icon: Star,
+        label: 'useful',
+        stat: 1250,
+        onOpen: async () => profiles,
+        modalComponent: (people, onClose) => (
+          <ProfileList header="Others that found it useful" profiles={people} onClose={onClose} />
+        ),
+      },
+      { icon: Comment, label: 'comments', stat: 1004 },
+    ],
+  },
+};

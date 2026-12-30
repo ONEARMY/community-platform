@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { MemberName } from 'src/pages/Admin/MemberName';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -70,7 +71,9 @@ export function MessagesPage({ messages, page, totalPages, totalCount }: Message
   return (
     <div className="flex flex-col gap-4">
       <AdminPageHeader title="Messages" description="Private messages between members.">
-        <span className="text-sm text-muted-foreground">Total: {totalCount}</span>
+        <span className="text-sm text-muted-foreground">
+          Total: {shortFormatNumber(totalCount)}
+        </span>
       </AdminPageHeader>
 
       {isShown ? (

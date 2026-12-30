@@ -54,7 +54,7 @@ describe('GrowPage', () => {
     [1, 1, 'Your link has been opened once.'],
     [2, 2, 'Your link has been opened 2 times.'],
     [5, 5, 'Your link has been opened 5 times.'],
-    [1024, 5, 'Your link has been opened 1,024 times.'],
+    [1024, 5, 'Your link has been opened 1K times.'],
   ])('shows %i opens as %i stamps', (visits, stamps, text) => {
     const { container } = renderPage(visits);
 

@@ -2,6 +2,7 @@ import type { Moderation } from 'oa-shared';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { MemberName } from 'src/pages/Admin/MemberName';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
@@ -51,7 +52,9 @@ export function MapPinsPage({ mapPins, page, totalPages, totalCount }: MapPinsPa
         title="Map Pins"
         description="Members' map pins go live straight away. An organisation's map pin appears once the organisation is accepted."
       >
-        <span className="text-sm text-muted-foreground">Total: {totalCount}</span>
+        <span className="text-sm text-muted-foreground">
+          Total: {shortFormatNumber(totalCount)}
+        </span>
       </AdminPageHeader>
 
       <Table>

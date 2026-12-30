@@ -23,6 +23,8 @@ export const NoVotes: Story = { args: { votedUsefulCount: 0 } };
 
 export const LoggedOut: Story = { args: { isLoggedIn: false } };
 
+export const LargeCount: Story = { args: { votedUsefulCount: 1200 } };
+
 export const UnderAnOpenMenu: Story = {
   render: (args) => (
     <div className="relative w-72">

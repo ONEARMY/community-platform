@@ -3,6 +3,7 @@ import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { MemberName } from 'src/pages/Admin/MemberName';
 import { StatCard } from 'src/pages/Admin/StatCard';
 import { WeeklyCard } from 'src/pages/Admin/WeeklyCard';
+import { shortFormatNumber } from 'src/utils/helpers';
 import type { ChartConfig } from '@/components/ui/chart';
 import { Pagination } from '@/components/ui/pagination';
 import {
@@ -87,8 +88,8 @@ export function AmbassadorsPage({ stats, page, totalPages }: IProps) {
                     />
                   </TableCell>
                   <TableCell>{member.code}</TableCell>
-                  <TableCell>{member.shares.toLocaleString('en-GB')}</TableCell>
-                  <TableCell>{member.visits.toLocaleString('en-GB')}</TableCell>
+                  <TableCell>{shortFormatNumber(member.shares)}</TableCell>
+                  <TableCell>{shortFormatNumber(member.visits)}</TableCell>
                   <TableCell variant="muted">
                     {DATE_FORMAT.format(new Date(member.created_at))}
                   </TableCell>

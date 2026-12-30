@@ -300,7 +300,7 @@ describe('[Precious Plastic]', () => {
       cy.get('[data-cy=ImpactTile-employees]').contains('7 people');
       cy.get('[data-cy=ImpactTile-machines]').should('not.exist');
       cy.contains('button', 'Per year').click();
-      cy.contains('td', '10,003 USD');
+      cy.contains('td', '10K USD');
       cy.contains('td', '28 people');
     });
 

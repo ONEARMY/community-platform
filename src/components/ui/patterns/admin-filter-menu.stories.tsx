@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Badge } from '../badge';
 import { Button } from '../button';
 import { Checkbox } from '../checkbox';
@@ -92,7 +93,9 @@ export function AdminFilterMenu({
     <div className="flex flex-col items-end gap-2">
       <div className="flex items-center gap-2">
         <span className="text-sm text-muted-foreground">
-          {shownCount < totalCount ? `${shownCount} of ${totalCount}` : `Total: ${totalCount}`}
+          {shownCount < totalCount
+            ? `${shortFormatNumber(shownCount)} of ${shortFormatNumber(totalCount)}`
+            : `Total: ${shortFormatNumber(totalCount)}`}
         </span>
         <Popover>
           <PopoverTrigger render={<Button variant="outline" size="sm" />}>Filter</PopoverTrigger>

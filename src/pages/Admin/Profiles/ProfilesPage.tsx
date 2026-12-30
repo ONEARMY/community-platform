@@ -1,5 +1,5 @@
 import type { AdminProfile } from 'oa-shared';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { MemberName } from 'src/pages/Admin/MemberName';

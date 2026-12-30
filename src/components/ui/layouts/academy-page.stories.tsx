@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { RichTextContent } from 'src/pages/common/RichTextContent/RichTextContent';
 import { cn } from '@/lib/utils';
 import { Badge } from '../badge';
 import { Button } from '../button';
@@ -18,6 +19,16 @@ const menuLinks: MenuLink[] = [
   { name: 'Extrusion', level: 2 },
   { name: '4. Collect', level: 1 },
 ];
+
+const content = `
+  <h2>What is this machine?</h2>
+  <p>The shredder cuts plastic into small flakes. They are easy to wash, store and move to other workspaces.</p>
+  <ul>
+    <li><p><strong>Weight:</strong> 90 kg</p></li>
+    <li><p><strong>Output:</strong> 10 kg an hour</p></li>
+  </ul>
+  <blockquote><p>Wear gloves when you clean the blades.</p></blockquote>
+`;
 
 const subpageIndent = ['', 'pl-3', 'pl-6', 'pl-9'];
 
@@ -81,28 +92,14 @@ function AcademyPage({ links, section, current, isDraft }: AcademyPageProps) {
           )}
 
           {links.length > 0 ? (
-            <article className="min-w-0 max-w-4xl flex-1">
+            <article className="min-w-0 max-w-126 flex-1">
               {isDraft && (
                 <div className="mb-3">
                   <Badge>Draft</Badge>
                 </div>
               )}
               <h1 className="mb-6 font-heading text-3xl">Build a shredder machine</h1>
-              <div className="prose max-w-none prose-headings:font-heading prose-headings:font-normal dark:prose-invert">
-                <h2>What is this machine?</h2>
-                <p>
-                  The shredder cuts plastic into small flakes. They are easy to wash, store and
-                  move to other workspaces.
-                </p>
-                <ul>
-                  <li>
-                    <strong>Weight:</strong> 90 kg
-                  </li>
-                  <li>
-                    <strong>Output:</strong> 10 kg an hour
-                  </li>
-                </ul>
-              </div>
+              <RichTextContent html={content} />
             </article>
           ) : (
             <div className="flex flex-1 flex-col gap-1 py-10 text-center">
@@ -127,7 +124,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A page of the Academy, with the menu on the left. Only the section being read is open. On small screens the menu opens from a button that names the section. Mirrors `NativeAcademyPage` and `AcademyNav` in `src/pages/Academy` (`/academy-v2`). Built from Button, Badge and the Site header pattern.',
+          'A page of the Academy, with the menu on the left. Only the section being read is open. On small screens the menu opens from a button that names the section. Mirrors `NativeAcademyPage` and `AcademyNav` in `src/pages/Academy` (`/academy-v2`). Its content uses the real `RichTextContent` from `src/pages/common`, which news articles use too. Built from Button, Badge and the Site header pattern.',
       },
     },
   },

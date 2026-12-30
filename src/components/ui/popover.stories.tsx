@@ -18,7 +18,7 @@ const meta: Meta<typeof Popover> = {
     docs: {
       description: {
         component:
-          'A small panel that opens from a button and holds controls. The Filter menu on admin pages uses it. Use a Tooltip for a short hint with nothing to click. Use a DropdownMenu for a list of actions. Use a Dialog when the task needs the whole screen.',
+          'A small panel that opens from a button and holds controls. The admin filter box uses it for choosing states. Use a Tooltip for a short hint with nothing to click. Use a DropdownMenu for a list of actions. Use a Dialog when the task needs the whole screen.',
       },
     },
   },

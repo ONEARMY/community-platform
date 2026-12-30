@@ -14,6 +14,7 @@ export const academyLabels = {
   addToMenu: 'Add to the menu',
   takeOut: 'Take out of the menu',
   deletePage: 'Delete page',
+  restore: 'Restore',
   unpublish: 'Unpublish',
   draft: 'Draft',
 };

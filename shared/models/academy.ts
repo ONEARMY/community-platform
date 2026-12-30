@@ -23,6 +23,11 @@ export interface AcademyPageSummary {
   isDraft: boolean;
 }
 
+export interface AcademyPageEditor {
+  username: string | null;
+  displayName: string | null;
+}
+
 export interface AcademyMenuLink extends AcademyMenuItem {
   name: string;
   slug: string;

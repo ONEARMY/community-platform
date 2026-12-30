@@ -46,9 +46,10 @@ type AcademyPageProps = {
   section: string;
   current: string;
   isDraft: boolean;
+  isAdmin: boolean;
 };
 
-function AcademyPage({ links, section, current, isDraft }: AcademyPageProps) {
+function AcademyPage({ links, section, current, isDraft, isAdmin }: AcademyPageProps) {
   const [isOpen, setIsOpen] = useState(false);
   const Chevron = isOpen ? ChevronUp : ChevronDown;
 
@@ -102,6 +103,17 @@ function AcademyPage({ links, section, current, isDraft }: AcademyPageProps) {
 
           {links.length > 0 ? (
             <article className="min-w-0 max-w-126 flex-1">
+              {isAdmin && (
+                <aside
+                  aria-label="Admin"
+                  className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-md bg-softblue px-3 py-2"
+                >
+                  <p className="text-sm">Last edited 2 days ago by Dave Hakkens</p>
+                  <Button variant="outline" size="sm" nativeButton={false} render={<a href="#edit" />}>
+                    Edit
+                  </Button>
+                </aside>
+              )}
               {isDraft && (
                 <div className="mb-3">
                   <Badge>Draft</Badge>
@@ -127,13 +139,13 @@ function AcademyPage({ links, section, current, isDraft }: AcademyPageProps) {
 const meta = {
   title: 'Layouts/AcademyPage',
   component: AcademyPage,
-  args: { links: menuLinks, section: '3. Build', current: 'Shredder', isDraft: false },
+  args: { links: menuLinks, section: '3. Build', current: 'Shredder', isDraft: false, isAdmin: false },
   parameters: {
     layout: 'fullscreen',
     docs: {
       description: {
         component:
-          'A page of the Academy, with the menu on the left. Only the section being read is open. On small screens the menu opens from a button that names the section. Mirrors `NativeAcademyPage` and `AcademyNav` in `src/pages/Academy` (`/academy-v2`). Its content uses the real `RichTextContent` from `src/pages/common`, which news articles use too. Built from Button, Badge and the Site header pattern.',
+          'A page of the Academy, with the menu on the left. Only the section being read is open. On small screens the menu opens from a button that names the section. Admins also see who edited the page last, with a link to edit it (`AdminBox`). Mirrors `NativeAcademyPage` and `AcademyNav` in `src/pages/Academy` (`/academy-v2`). Its content uses the real `RichTextContent` from `src/pages/common`, which news articles use too. Built from Button, Badge and the Site header pattern.',
       },
     },
   },
@@ -144,8 +156,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const Admin: Story = {
+  args: { isAdmin: true },
+};
+
 export const DraftPage: Story = {
-  args: { isDraft: true },
+  args: { isDraft: true, isAdmin: true },
 };
 
 export const Empty: Story = {

@@ -21,7 +21,15 @@ vi.mock('src/services/academyService.server', () => ({
 vi.mock('src/pages/Academy/NativeAcademyPage', () => ({ NativeAcademyPage: () => null }));
 vi.mock('src/pages/NotFound/NotFound', () => ({ NotFoundPage: () => null }));
 
-const page = { id: 1, title: 'Welcome', content: null, isDraft: false };
+const page = {
+  id: 1,
+  title: 'Welcome',
+  slug: 'welcome',
+  content: null,
+  isDraft: false,
+  modifiedAt: '2026-12-23T10:00:00+00:00',
+  modifiedBy: { username: 'dave', displayName: 'Dave' },
+};
 
 const menu = [{ page_id: 1, level: 1, name: 'Welcome', slug: 'welcome' }];
 
@@ -39,14 +47,16 @@ const request = (roles?: UserRole[], slug = '', headers?: HeadersInit) => {
   } as unknown as Parameters<typeof loader>[0]);
 };
 
+type AcademyData = Exclude<Awaited<ReturnType<typeof loader>>, Response>;
+
 const load = async (roles?: UserRole[], slug = '') => {
-  const { data, init } = await request(roles, slug);
+  const { data, init } = (await request(roles, slug)) as AcademyData;
 
   return { academy: data.academy, status: init?.status ?? 200 };
 };
 
 const getCacheControl = async (headers?: HeadersInit) => {
-  const { init } = await request([UserRole.ADMIN], '', headers);
+  const { init } = (await request([UserRole.ADMIN], '', headers)) as AcademyData;
 
   return new Headers(init?.headers).get('Cache-Control');
 };
@@ -68,7 +78,7 @@ describe('_.academy-v2.$ loader', () => {
   });
 
   it.each([UserRole.BETA_TESTER, UserRole.ADMIN])('opens for the %s role', async (role) => {
-    expect(await load([role])).toEqual({
+    expect(await load([role])).toMatchObject({
       academy: { menu, page: { id: 1, title: 'Welcome', bodyHtml: '', isDraft: false } },
       status: 200,
     });
@@ -85,14 +95,14 @@ describe('_.academy-v2.$ loader', () => {
   });
 
   it('opens a page from its address, slashes included', async () => {
-    getPageBySlug.mockResolvedValue({ ...page, title: 'Guide' });
+    getPageBySlug.mockResolvedValue({ ...page, title: 'Guide', slug: 'guides/platform' });
 
     expect((await load([UserRole.BETA_TESTER], 'guides/platform')).academy?.page?.title).toBe('Guide');
     expect(getPageBySlug).toHaveBeenCalledWith('guides/platform');
   });
 
   it('ignores a slash at the end of the address', async () => {
-    getPageBySlug.mockResolvedValue(page);
+    getPageBySlug.mockResolvedValue({ ...page, slug: 'guides/platform' });
 
     expect((await load([UserRole.BETA_TESTER], 'guides/platform/')).status).toBe(200);
     expect(getPageBySlug).toHaveBeenCalledWith('guides/platform');
@@ -104,8 +114,31 @@ describe('_.academy-v2.$ loader', () => {
     expect((await load([UserRole.ADMIN], 'missing')).status).toBe(404);
   });
 
-  it('opens a draft for admins only', async () => {
+  it('tells only admins who edited the page last', async () => {
+    const forAdmin = await load([UserRole.ADMIN]);
+    const forTester = await load([UserRole.BETA_TESTER]);
+
+    expect(forAdmin.academy?.page?.lastEdit).toEqual({ at: page.modifiedAt, by: page.modifiedBy });
+    expect(forTester.academy?.page?.lastEdit).toBeNull();
+  });
+
+  it('redirects from an old address to the new one', async () => {
+    getPageBySlug.mockResolvedValue(page);
+
+    const response = (await request([UserRole.BETA_TESTER], 'old/welcome')) as Response;
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get('Location')).toBe('/academy-v2/welcome');
+  });
+
+  it('does not give away the new address of a draft', async () => {
     getPageBySlug.mockResolvedValue({ ...page, isDraft: true });
+
+    expect((await load([UserRole.BETA_TESTER], 'old/welcome')).status).toBe(404);
+  });
+
+  it('opens a draft for admins only', async () => {
+    getPageBySlug.mockResolvedValue({ ...page, slug: 'draft', isDraft: true });
 
     expect((await load([UserRole.ADMIN], 'draft')).academy?.page?.isDraft).toBe(true);
     expect((await load([UserRole.BETA_TESTER], 'draft')).status).toBe(404);

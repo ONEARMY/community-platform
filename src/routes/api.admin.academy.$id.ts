@@ -39,8 +39,12 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
     if (request.method === 'PATCH') {
       const body = await request.json();
 
+      if (body?.deleted === false) {
+        return Response.json(await academyService.restorePage(id), { headers });
+      }
+
       if (body?.isDraft !== true) {
-        throw validationError('Only unpublishing is supported', 'isDraft');
+        throw validationError('Only unpublishing and restoring are supported', 'isDraft');
       }
 
       return Response.json(await academyService.unpublishPage(id), { headers });

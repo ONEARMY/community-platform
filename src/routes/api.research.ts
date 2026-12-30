@@ -11,7 +11,14 @@ import { ContentServiceServer } from 'src/services/contentService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import { StorageServiceServer } from 'src/services/storageService.server';
 import { SubscribersServiceServer } from 'src/services/subscribersService.server';
-import { conflictError, methodNotAllowedError, validationError } from 'src/utils/httpException';
+import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
+import {
+  conflictError,
+  forbiddenError,
+  methodNotAllowedError,
+  validationError,
+} from 'src/utils/httpException';
+import { canCreateResearch } from 'src/utils/permissions';
 import { convertToSlug } from 'src/utils/slug';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -125,6 +132,12 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     if (!profile.username) {
       throw validationError('You must set a username before creating content', 'username');
+    }
+
+    const createResearchRoles = await new TenantSettingsService(client).getCreateResearchRoles();
+
+    if (!canCreateResearch(profile, createResearchRoles)) {
+      throw forbiddenError();
     }
 
     const researchStatus: ResearchStatus = 'in-progress';

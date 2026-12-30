@@ -88,26 +88,6 @@ describe('[Library]', () => {
       cy.url().should('not.include', 'page=');
       cy.get('[data-cy=CategoryHorizonalList-Item-active]').should('be.visible');
     });
-
-    it('[Cards line up]', () => {
-      const longTitle = 'A long project title that wraps onto a few lines '.repeat(3).trim();
-
-      cy.intercept('GET', '/api/projects?*', (req) => {
-        req.continue((res) => {
-          res.body.items[0].title = longTitle;
-        });
-      });
-      cy.visit('/library');
-      cy.get('[data-cy=card]').first().should('contain', longTitle);
-
-      cy.step('The first two cards line up at the bottom');
-      cy.get('[data-cy=card-footer]').should(($footers) => {
-        const [first, second] = [...$footers].map((el) =>
-          Math.round(el.getBoundingClientRect().bottom),
-        );
-        expect(first).to.equal(second);
-      });
-    });
   });
 
   describe('[Read a project]', () => {

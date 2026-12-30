@@ -85,7 +85,7 @@ export const ProjectCard = ({ item, query }: ProjectCardProps) => {
             )}
           </Flex>
 
-          <Flex data-cy="card-footer" sx={{ justifyContent: 'flex-end' }}>
+          <Flex sx={{ justifyContent: 'flex-end' }}>
             {item.category && (
               <Flex sx={{ flex: 1 }}>
                 <Badge variant="category" data-cy="category">

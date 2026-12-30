@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { loader } from './_.academy-v2.$';
 
 const getPublishedMenu = vi.hoisted(() => vi.fn());
-const getPage = vi.hoisted(() => vi.fn());
 const getPageBySlug = vi.hoisted(() => vi.fn());
 
 vi.mock('src/repository/supabase.server', () => ({
@@ -14,7 +13,6 @@ vi.mock('src/repository/supabase.server', () => ({
 vi.mock('src/services/academyService.server', () => ({
   AcademyServiceServer: class {
     getPublishedMenu = getPublishedMenu;
-    getPage = getPage;
     getPageBySlug = getPageBySlug;
   },
 }));
@@ -54,7 +52,7 @@ const getCacheControl = async (headers?: HeadersInit) => {
 describe('_.academy-v2.$ loader', () => {
   beforeEach(() => {
     getPublishedMenu.mockReset().mockResolvedValue(menu);
-    getPage.mockReset().mockResolvedValue(page);
+    getPageBySlug.mockReset().mockResolvedValue(page);
   });
 
   it('is a 404 for logged-out visitors, without loading the content', async () => {
@@ -72,7 +70,7 @@ describe('_.academy-v2.$ loader', () => {
       academy: { menu, page: { id: 1, title: 'Welcome', bodyHtml: '', isDraft: false } },
       status: 200,
     });
-    expect(getPage).toHaveBeenCalledWith(1);
+    expect(getPageBySlug).toHaveBeenCalledWith('welcome');
   });
 
   it('opens without a page when the menu is empty', async () => {

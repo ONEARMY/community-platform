@@ -38,7 +38,7 @@ These are read through `import.meta.env` (see `src/config/config.ts`) and fixed 
 
 | Variable | What it does |
 | --- | --- |
-| `VITE_BRANCH` | `production` or `preview`. `isProductionEnvironment()` checks it to turn on Sentry and the tenant settings caches. Also set in each `fly-*.toml`. |
+| `VITE_BRANCH` | `production` or `preview`. `isProductionEnvironment()` checks it to turn on Sentry and caches such as the tenant settings and the Academy. Also set in each `fly-*.toml`. |
 | `VITE_SENTRY_DSN` | Where Sentry sends errors. Only used when `VITE_BRANCH` is `production`. |
 | `VITE_SITE_VARIANT` | Set to `test-ci` for Cypress runs (in CI and `packages/cypress/.env`). `isTestEnvironment()` checks it. |
 

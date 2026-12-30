@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { JSONContent } from '@tiptap/core';
+import Keyv from 'keyv';
 import type {
   AcademyMenu,
   AcademyMenuItem,
@@ -9,6 +10,7 @@ import type {
   Database,
   Json,
 } from 'oa-shared';
+import { isProductionEnvironment } from 'src/config/config';
 import {
   assertMenuLevels,
   removeMissingPages,
@@ -40,6 +42,12 @@ const PAGE_COLUMNS = 'id, title, menu_title, slug, content, is_draft';
 const FALLBACK_SLUG = 'page';
 const UNIQUE_VIOLATION = '23505';
 const MENU_CHANGED = 'PT409';
+const CACHE_TTL_MS = 1000 * 60 * 60;
+
+const menuCache = new Keyv<AcademyMenuLink[]>({ ttl: CACHE_TTL_MS });
+const pageCache = new Keyv<AcademyPage>({ ttl: CACHE_TTL_MS });
+
+const clearCache = () => Promise.all([menuCache.clear(), pageCache.clear()]);
 
 const slugTakenError = () =>
   conflictError('Another page already uses this address. Try a different one');
@@ -55,7 +63,17 @@ export class AcademyServiceServer {
   }
 
   async getPageBySlug(slug: string): Promise<AcademyPage | null> {
-    return this.findPage('slug', slug);
+    const cachedPage = isProductionEnvironment() ? await pageCache.get(slug) : undefined;
+    if (cachedPage) {
+      return cachedPage;
+    }
+
+    const page = await this.findPage('slug', slug);
+    if (page) {
+      await pageCache.set(slug, page);
+    }
+
+    return page;
   }
 
   async createPage(
@@ -94,6 +112,8 @@ export class AcademyServiceServer {
       throw error;
     }
 
+    await clearCache();
+
     return { id: data };
   }
 
@@ -123,6 +143,7 @@ export class AcademyServiceServer {
       throw error;
     }
     if (data) {
+      await clearCache();
       return data;
     }
     if (await this.findPage('id', id)) {
@@ -148,6 +169,8 @@ export class AcademyServiceServer {
       throw notFoundError('Page');
     }
 
+    await clearCache();
+
     return data;
   }
 
@@ -168,6 +191,8 @@ export class AcademyServiceServer {
     if (!isDeleted) {
       throw notFoundError('Page');
     }
+
+    await clearCache();
 
     return (await this.getMenu()).menu;
   }
@@ -198,14 +223,25 @@ export class AcademyServiceServer {
   }
 
   async getPublishedMenu(): Promise<AcademyMenuLink[]> {
+    const cachedMenu = isProductionEnvironment() ? await menuCache.get('menu') : undefined;
+    if (cachedMenu) {
+      return cachedMenu;
+    }
+
     const [{ items }, pages] = await Promise.all([this.readMenu(), this.getPages()]);
     const published = new Map(pages.filter((page) => !page.isDraft).map((page) => [page.id, page]));
 
-    return removeUnpublishedBranches(items, new Set(published.keys())).map((item) => {
+    const menu = removeUnpublishedBranches(items, new Set(published.keys())).map((item) => {
       const { menuTitle, title, slug } = published.get(item.page_id)!;
 
       return { ...item, name: menuTitle || title, slug };
     });
+
+    if (menu.length > 0) {
+      await menuCache.set('menu', menu);
+    }
+
+    return menu;
   }
 
   async saveMenu(value: unknown, modifiedAt: string): Promise<AcademyMenu> {
@@ -236,6 +272,8 @@ export class AcademyServiceServer {
     if (!data) {
       throw menuChangedError();
     }
+
+    await clearCache();
 
     return { items, modifiedAt: data.academy_menu_modified_at };
   }

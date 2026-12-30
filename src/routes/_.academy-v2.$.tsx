@@ -31,7 +31,7 @@ export async function loader({ request, context, params }: LoaderFunctionArgs) {
     slug ? academyService.getPageBySlug(slug) : null,
   ]);
   const page =
-    slug || menu.length === 0 ? pageBySlug : await academyService.getPage(menu[0].page_id);
+    slug || menu.length === 0 ? pageBySlug : await academyService.getPageBySlug(menu[0].slug);
 
   if ((slug && !page) || (page && page.isDraft && !session?.roles.includes(UserRole.ADMIN))) {
     return notFound();

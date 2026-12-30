@@ -1,5 +1,9 @@
 import { AcademyServiceServer } from 'src/services/academyService.server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const isProductionEnvironment = vi.hoisted(() => vi.fn(() => false));
+
+vi.mock('src/config/config', () => ({ isProductionEnvironment }));
 
 const MODIFIED_AT = '2026-12-23T10:00:00.123456+00:00';
 
@@ -77,6 +81,103 @@ describe('AcademyServiceServer', () => {
       replies.academy_pages = [pagesReply([])];
 
       expect(await service.getPublishedMenu()).toEqual([]);
+    });
+  });
+
+  describe('cache for readers in production', () => {
+    let cachedService: AcademyServiceServer;
+
+    const readAs = async (title: string) => {
+      const [link] = pagesReply([1]).data;
+      replies.tenant_settings = [menuReply(1)];
+      replies.academy_pages = [
+        { data: [{ ...link, title }] },
+        { data: { ...pageReply(1).data, title } },
+      ];
+
+      const menu = await cachedService.getPublishedMenu();
+      const page = await cachedService.getPageBySlug('page-1');
+
+      return [menu[0]?.name, page?.title];
+    };
+
+    beforeEach(async () => {
+      isProductionEnvironment.mockReturnValue(true);
+      vi.resetModules();
+      const module = await import('src/services/academyService.server');
+      cachedService = new module.AcademyServiceServer({ from, rpc } as any);
+    });
+
+    afterEach(() => {
+      isProductionEnvironment.mockReturnValue(false);
+    });
+
+    it('reuses the menu and the page', async () => {
+      expect(await readAs('Old')).toEqual(['Old', 'Old']);
+      expect(await readAs('New')).toEqual(['Old', 'Old']);
+    });
+
+    it('reads them again each time outside production', async () => {
+      isProductionEnvironment.mockReturnValue(false);
+
+      expect(await readAs('Old')).toEqual(['Old', 'Old']);
+      expect(await readAs('New')).toEqual(['New', 'New']);
+    });
+
+    it('does not keep an empty menu or a missing page', async () => {
+      replies.tenant_settings = [menuReply()];
+      replies.academy_pages = [pagesReply([]), { data: null }];
+
+      expect(await cachedService.getPublishedMenu()).toEqual([]);
+      expect(await cachedService.getPageBySlug('page-1')).toBeNull();
+      expect(await readAs('New')).toEqual(['New', 'New']);
+    });
+
+    it('always reads the page being edited from the database', async () => {
+      await readAs('Old');
+      replies.academy_pages = [{ data: { ...pageReply(1).data, title: 'New' } }];
+
+      expect((await cachedService.getPage(1))?.title).toBe('New');
+    });
+
+    it.each([
+      {
+        change: 'creating a page',
+        settings: [menuReply(1)],
+        pages: [{ data: [] }],
+        run: () => cachedService.createPage(input),
+      },
+      {
+        change: 'saving a page',
+        settings: [],
+        pages: [{ data: { id: 1, slug: 'page-1' } }],
+        run: () => cachedService.updatePage(1, { ...input, slug: 'page-1' }),
+      },
+      {
+        change: 'unpublishing a page',
+        settings: [],
+        pages: [{ data: { id: 1 } }],
+        run: () => cachedService.unpublishPage(1),
+      },
+      {
+        change: 'deleting a page',
+        settings: [menuReply(1), menuReply()],
+        pages: [pagesReply([1]), pagesReply([])],
+        run: () => cachedService.deletePage(1),
+      },
+      {
+        change: 'moving a page in the menu',
+        settings: [{ data: { academy_menu_modified_at: 'later' } }],
+        pages: [pagesReply([1])],
+        run: () => cachedService.saveMenu([{ page_id: 1, level: 1 }], MODIFIED_AT),
+      },
+    ])('is cleared by $change', async ({ settings, pages, run }) => {
+      await readAs('Old');
+      replies.tenant_settings = settings;
+      replies.academy_pages = pages;
+      await run();
+
+      expect(await readAs('New')).toEqual(['New', 'New']);
     });
   });
 

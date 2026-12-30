@@ -52,6 +52,7 @@ export const updateForm = {
 };
 
 export const researchPageLabels = {
+  incompleteProfile: 'Complete your profile to add your research',
   followUpdates: 'Follow to get notified about new updates',
   unfollowUpdates: 'Unfollow to stop getting notified about new updates',
 };

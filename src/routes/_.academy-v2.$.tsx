@@ -7,6 +7,7 @@ import { NativeAcademyPage } from 'src/pages/Academy/NativeAcademyPage';
 import { NotFoundPage } from 'src/pages/NotFound/NotFound';
 import { ACADEMY_BETA_ROLES } from 'src/pages/PageList';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { getCachedMenu, getCachedPage } from 'src/services/academyCache.server';
 import { AcademyServiceServer } from 'src/services/academyService.server';
 import { renderTiptapHtml } from 'src/utils/renderTiptapHtml';
 import { pageMeta } from 'src/utils/seo.utils';
@@ -27,11 +28,11 @@ export async function loader({ request, context, params }: LoaderFunctionArgs) {
   const slug = params['*']?.replace(/\/+$/, '');
   const academyService = new AcademyServiceServer(client);
   const [menu, pageBySlug] = await Promise.all([
-    academyService.getPublishedMenu(),
-    slug ? academyService.getPageBySlug(slug) : null,
+    getCachedMenu(academyService),
+    slug ? getCachedPage(academyService, slug) : null,
   ]);
   const page =
-    slug || menu.length === 0 ? pageBySlug : await academyService.getPage(menu[0].page_id);
+    slug || menu.length === 0 ? pageBySlug : await getCachedPage(academyService, menu[0].slug);
 
   if ((slug && !page) || (page && page.isDraft && !session?.roles.includes(UserRole.ADMIN))) {
     return notFound();

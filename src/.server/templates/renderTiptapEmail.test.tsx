@@ -30,4 +30,26 @@ describe('renderTiptapEmail', () => {
     expect(output).not.toContain('javascript:');
     expect(output).toContain('src="https://example.com/a.png"');
   });
+
+  it('shows tables', async () => {
+    const cell = (type: string, text: string, attrs = {}) => ({
+      type,
+      attrs,
+      content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+    });
+    const output = await html([
+      {
+        type: 'table',
+        content: [
+          { type: 'tableRow', content: [cell('tableHeader', 'Plastic', { colspan: 2 })] },
+          { type: 'tableRow', content: [cell('tableCell', 'PP'), cell('tableCell', '160')] },
+        ],
+      },
+    ]);
+
+    expect(output).toMatch(/<th[^>]*scope="col"[^>]*colSpan="2"/i);
+    expect(output.match(/<td[^>]*border:1px solid/g)).toHaveLength(2);
+    expect(output).toContain('Plastic');
+    expect(output).toContain('160');
+  });
 });

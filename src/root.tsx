@@ -11,6 +11,7 @@ import { TenantSettingsService } from './services/tenantSettingsService.server';
 import { ClientStyleContext, ServerStyleContext } from './styles/context';
 import './styles/ui-globals.css';
 import { FALLBACK_SITE_NAME, generateTags } from './utils/seo.utils';
+import { skipAcademyRevalidation } from './utils/skipAcademyRevalidation';
 
 interface DocumentProps {
   children: React.ReactNode;
@@ -31,6 +32,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
     siteImage: settings.siteImage,
   };
 }
+
+export const shouldRevalidate = skipAcademyRevalidation;
 
 const Document = withEmotionCache(({ children }: DocumentProps, emotionCache) => {
   const loaderData = useLoaderData<typeof loader>();

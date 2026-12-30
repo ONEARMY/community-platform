@@ -25,20 +25,30 @@ const page = { id: 1, title: 'Welcome', content: null, isDraft: false };
 
 const menu = [{ page_id: 1, level: 1, name: 'Welcome', slug: 'welcome' }];
 
-const load = async (roles?: UserRole[], slug = '') => {
+const request = (roles?: UserRole[], slug = '', headers?: HeadersInit) => {
   const context = new RouterContextProvider();
   context.set(
     sessionContext,
     roles ? { authId: 'auth-id', profileId: 1, username: 'user', roles } : null,
   );
 
-  const { data, init } = await loader({
-    request: new Request('http://localhost/academy-v2'),
+  return loader({
+    request: new Request('http://localhost/academy-v2', { headers }),
     context,
     params: { '*': slug },
   } as unknown as Parameters<typeof loader>[0]);
+};
+
+const load = async (roles?: UserRole[], slug = '') => {
+  const { data, init } = await request(roles, slug);
 
   return { academy: data.academy, status: init?.status ?? 200 };
+};
+
+const getCacheControl = async (headers?: HeadersInit) => {
+  const { init } = await request([UserRole.ADMIN], '', headers);
+
+  return new Headers(init?.headers).get('Cache-Control');
 };
 
 describe('_.academy-v2.$ loader', () => {
@@ -99,5 +109,10 @@ describe('_.academy-v2.$ loader', () => {
 
     expect((await load([UserRole.ADMIN], 'draft')).academy?.page?.isDraft).toBe(true);
     expect((await load([UserRole.BETA_TESTER], 'draft')).status).toBe(404);
+  });
+
+  it('lets the browser reuse a page it loaded ahead of a click, but nothing else', async () => {
+    expect(await getCacheControl({ 'Sec-Purpose': 'prefetch' })).toBe('private, max-age=10');
+    expect(await getCacheControl()).toBeNull();
   });
 });

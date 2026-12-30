@@ -13,6 +13,22 @@ import type {
   TenantSettings,
 } from 'oa-shared';
 
+const AUTH_BATCH_SIZE = 6;
+
+const runInBatches = async <Item, Result>(
+  items: Item[],
+  run: (item: Item) => Promise<Result>,
+): Promise<Result[]> => {
+  const results: Result[] = [];
+
+  for (let start = 0; start < items.length; start += AUTH_BATCH_SIZE) {
+    const batch = items.slice(start, start + AUTH_BATCH_SIZE);
+    results.push(...(await Promise.all(batch.map(run))));
+  }
+
+  return results;
+};
+
 type SeedData = {
   [tableName: string]: Array<Record<string, any>>;
 };
@@ -65,7 +81,7 @@ export class SupabaseTestsService {
     );
 
     console.log(`Deleting ${toDelete.size} auth users for tenant ${this.tenantId}`);
-    await Promise.all([...toDelete].map((id) => this.adminClient.auth.admin.deleteUser(id)));
+    await runInBatches([...toDelete], (id) => this.adminClient.auth.admin.deleteUser(id));
     SupabaseTestsService.seededAuthIds.clear();
   }
 
@@ -608,18 +624,16 @@ export class SupabaseTestsService {
       password: user['password'],
     }));
 
-    const profiles: (DBProfile | null)[] = await Promise.all(
-      accounts.map((account) => {
-        const profileType = profileTypes.find((t) => t.name === account.profileType) || profileTypes[0];
-        return this.createAuthAndProfile(
-          account,
-          profileBadges[0].id,
-          [profileTags[0].id, profileTags[1].id],
-          profileType.id,
-          profileImages,
-        );
-      }),
-    );
+    const profiles: (DBProfile | null)[] = await runInBatches(accounts, (account) => {
+      const profileType = profileTypes.find((t) => t.name === account.profileType) || profileTypes[0];
+      return this.createAuthAndProfile(
+        account,
+        profileBadges[0].id,
+        [profileTags[0].id, profileTags[1].id],
+        profileType.id,
+        profileImages,
+      );
+    });
 
     return { profiles: profiles.filter(Boolean) };
   }

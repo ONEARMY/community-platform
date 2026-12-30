@@ -8,6 +8,7 @@ import { ResearchUpdateForm } from 'src/pages/Research/Content/Common';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { redirectServiceServer } from 'src/services/redirectService.server';
 import { ResearchServiceServer } from 'src/services/researchService.server';
+import { canEditResearch } from 'src/utils/permissions';
 
 export const middleware: MiddlewareFunction<Response>[] = [sessionMiddleware];
 
@@ -32,11 +33,14 @@ export async function loader({ request, params, context }: LoaderFunctionArgs) {
 
   const canEdit =
     session.profileId &&
-    (await researchService.isAllowedToEditResearch(researchDb, {
-      id: session.profileId,
-      username: session.username,
-      roles: session.roles,
-    }));
+    canEditResearch(
+      {
+        id: session.profileId,
+        username: session.username,
+        roles: session.roles,
+      },
+      researchDb,
+    );
 
   if (!canEdit) {
     return redirect(`/forbidden?page=${ForbiddenPage.RESEARCH_EDIT_CREATE}`, { headers });

@@ -35,6 +35,8 @@ const renderPage = (
       <ResearchPage
         research={research}
         states={states}
+        categories={[]}
+        categoryId={null}
         page={page}
         totalPages={totalPages}
         totalCount={research.length}

@@ -126,7 +126,7 @@ These numbers and posts come from `/api/admin/home`, which the page asks for aft
 | **Categories** (`/admin/categories`) | Categories for each content type. |
 | **Tags** (`/admin/tags`) | Tags members can add. |
 
-News, Projects, Research, Questions and Remakes show only published items at first. Open **Filter** to see drafts or deleted items too. Remove the **State: Published** chip to see everything. Choose **Reset to default** to go back. The count beside Filter shows how many items match, such as "8 of 13". A deleted draft counts as deleted. The filter is kept in the address, so you can share it. For example, `?state=published,draft` or `?state=all`.
+News, Projects, Research, Questions and Remakes show only published items at first. Open **Filter** to see drafts or deleted items too. Remove the **State: Published** chip to see everything. On News, Projects, Research and Questions you can also choose one **Category**. Choose **Reset to default** to go back. The count beside Filter shows how many items match, such as "8 of 13". A deleted draft counts as deleted. The filter is kept in the address, so you can share it. For example, `?state=published,draft`, `?state=all` or `?category=12`.
 
 ### Academy
 

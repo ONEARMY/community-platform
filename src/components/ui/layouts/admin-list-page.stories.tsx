@@ -8,6 +8,7 @@ import Information from '../icons/information.svg?react';
 import { Input } from '../input';
 import {
   AdminFilterMenu,
+  categoryFilter,
   defaultSelection,
   moderationFilter,
   type Selection,
@@ -26,6 +27,7 @@ type Row = {
   id: number;
   name: string;
   type: string;
+  category: string;
   state: State;
   status: Status;
   description: string;
@@ -66,6 +68,7 @@ const sampleRows: Row[] = [
     id: 1,
     name: 'Shredder',
     type: 'Projects',
+    category: '2',
     state: 'published',
     status: 'accepted',
     description: 'Machines that cut plastic into small flakes, ready to melt and mould.',
@@ -74,6 +77,7 @@ const sampleRows: Row[] = [
     id: 2,
     name: 'Injection',
     type: 'Projects',
+    category: '2',
     state: 'published',
     status: 'awaiting-moderation',
     description: 'Machines that push melted plastic into a mould.',
@@ -82,6 +86,7 @@ const sampleRows: Row[] = [
     id: 3,
     name: 'Sorting',
     type: 'Questions',
+    category: '1',
     state: 'draft',
     status: 'accepted',
     description: 'How to tell plastic types apart and keep them separate.',
@@ -90,6 +95,7 @@ const sampleRows: Row[] = [
     id: 4,
     name: 'Starting a workspace',
     type: 'Research',
+    category: '1',
     state: 'deleted',
     status: 'rejected',
     description:
@@ -119,12 +125,17 @@ type AdminListPageProps = {
 };
 
 function AdminListPage({ rows, page, totalPages, isViewOnly }: AdminListPageProps) {
-  const filters = [stateFilter, moderationFilter];
+  const filters = isViewOnly
+    ? [stateFilter, categoryFilter, moderationFilter]
+    : [stateFilter, moderationFilter];
   const [selection, setSelection] = useState<Selection>(defaultSelection(filters));
   const title = isViewOnly ? 'Projects' : 'Categories';
   const visibleRows = rows.filter(
     (row) =>
       selection.state.includes(row.state) &&
+      (!isViewOnly ||
+        selection.category[0] === 'all' ||
+        row.category === selection.category[0]) &&
       (selection.status[0] === 'all' || row.status === selection.status[0]),
   );
 

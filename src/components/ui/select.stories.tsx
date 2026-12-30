@@ -131,3 +131,34 @@ export const States: Story = {
     </div>
   ),
 };
+
+export const Filters: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-3">
+      <Select items={CATEGORY_TYPE_OPTIONS} defaultValue="projects">
+        <SelectTrigger variant="filter" aria-label="Type">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {CATEGORY_TYPE_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select items={CATEGORY_TYPE_OPTIONS} defaultValue="research">
+        <SelectTrigger variant="filter-active" aria-label="Changed type">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {CATEGORY_TYPE_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  ),
+};

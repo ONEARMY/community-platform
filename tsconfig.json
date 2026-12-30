@@ -41,7 +41,7 @@
       "*": ["./*"]
     }
   },
-  "include": ["src/**/*", "types", "vite-env.d.ts", ".storybook/**/*"],
+  "include": ["src/**/*", "types", "vite-env.d.ts", ".storybook/**/*", "seed.ts"],
   "exclude": [
     "node_modules",
     "build",

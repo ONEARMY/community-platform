@@ -58,15 +58,12 @@ describe('membership webhook', () => {
     vi.stubEnv('TENANT_ID', 'tenant-1');
   });
 
-  it('returns a retryable response when referral recording fails', async () => {
+  it('continues membership processing when referral recording fails', async () => {
     setup({
       type: 'invoice.payment_succeeded',
       object: { id: 'in_1', billing_reason: 'subscription_create' },
     });
     vi.mocked(recordReferralEvent).mockRejectedValueOnce(new Error('Database unavailable'));
-
-    expect((await deliver()).status).toBe(500);
-    expect(notifyMembershipEvent).not.toHaveBeenCalled();
 
     expect((await deliver()).status).toBe(200);
     expect(notifyMembershipEvent).toHaveBeenCalledTimes(1);

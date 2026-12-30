@@ -615,7 +615,7 @@ describe('SupporterPage', () => {
       mockCreateElementsSubscription.mockReturnValue(checkout.promise);
       renderPage('/support?ref=MARIO-2345', { isAuthenticated: true, userEmail: 'test@test.com' });
 
-      await screen.findByText(referralLabels.applied);
+      await screen.findByText(referralLabels.applied, { selector: '[role="status"]' });
       await userEvent.click(screen.getByRole('button', { name: /Support/ }));
       expect(screen.getByRole('button', { name: referralLabels.remove })).toBeDisabled();
       expect(mockCreateElementsSubscription).toHaveBeenCalledWith(expect.objectContaining({ referralCode: 'MARIO-2345' }));
@@ -676,14 +676,16 @@ describe('SupporterPage', () => {
       await userEvent.type(screen.getByPlaceholderText(referralLabels.placeholder), 'mario-2345');
       await userEvent.click(screen.getByRole('button', { name: referralLabels.apply }));
 
-      expect(await screen.findByText(referralLabels.applied)).toBeInTheDocument();
+      expect(await screen.findByText(referralLabels.applied, { selector: '[role="status"]' })).toBeInTheDocument();
       expect(screen.getByText(referralLabels.referredBy('Mario'))).toBeInTheDocument();
 
-      await userEvent.click(screen.getByRole('button', { name: referralLabels.remove }));
-      expect(screen.getByRole('button', { name: referralLabels.toggle })).toBeInTheDocument();
+      const remove = screen.getByRole('button', { name: referralLabels.remove });
+      expect(remove).toHaveFocus();
+      await userEvent.click(remove);
+      expect(screen.getByRole('button', { name: referralLabels.toggle })).toHaveFocus();
     });
 
-    it('shows not found message for an unknown code and still allows checkout', async () => {
+    it.each([true, false])('sends the entered code for server validation (Apply clicked: %s)', async (apply) => {
       mockLookupReferralCode.mockResolvedValue({ ok: false, reason: 'not-found' });
       mockCreateElementsSubscription.mockResolvedValue({
         ok: true,
@@ -697,14 +699,15 @@ describe('SupporterPage', () => {
 
       await userEvent.click(await screen.findByRole('button', { name: referralLabels.toggle }));
       await userEvent.type(screen.getByPlaceholderText(referralLabels.placeholder), 'NOPE-1234');
-      await userEvent.click(screen.getByRole('button', { name: referralLabels.apply }));
-
-      expect(await screen.findByText(referralLabels.notFound)).toBeInTheDocument();
+      if (apply) {
+        await userEvent.click(screen.getByRole('button', { name: referralLabels.apply }));
+        expect(await screen.findByText(referralLabels.notFound)).toBeInTheDocument();
+      }
 
       await userEvent.click(screen.getByRole('button', { name: /Support/ }));
       await waitFor(() => {
         expect(mockCreateElementsSubscription).toHaveBeenCalledWith(
-          expect.not.objectContaining({ referralCode: expect.anything() }),
+          expect.objectContaining({ referralCode: 'NOPE-1234' }),
         );
       });
     });
@@ -733,7 +736,7 @@ describe('SupporterPage', () => {
       expect(mockCreateElementsSubscription).not.toHaveBeenCalled();
 
       lookup.resolve({ ok: true, code: 'MARIO-2345', displayName: 'Mario' });
-      await screen.findByText(referralLabels.applied);
+      await screen.findByText(referralLabels.applied, { selector: '[role="status"]' });
       expect(submit).toBeEnabled();
       await userEvent.click(submit);
       await waitFor(() => expect(mockCreateElementsSubscription).toHaveBeenCalledWith(
@@ -770,7 +773,7 @@ describe('SupporterPage', () => {
         userEmail: 'test@test.com',
       });
 
-      expect(await screen.findByText(referralLabels.applied)).toBeInTheDocument();
+      expect(await screen.findByText(referralLabels.applied, { selector: '[role="status"]' })).toBeInTheDocument();
       expect(screen.getByText(referralLabels.referredBy('Mario'))).toBeInTheDocument();
 
       await userEvent.click(screen.getByRole('button', { name: /Support/ }));

@@ -125,7 +125,12 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     const siteUrl = new URL(request.url).origin.replace('http:', 'https:');
 
-    await recordReferralEvent(event, stripeService, client, tenantId);
+    try {
+      await recordReferralEvent(event, stripeService, client, tenantId);
+    } catch (error) {
+      logger.error('Failed to record referral event:', error);
+    }
+
     await notifyMembershipEvent(event, stripeService, tenantId, siteUrl);
     await sendMembershipWelcomeEmail(event, stripeService, client, tenantId, siteUrl);
 

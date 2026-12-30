@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
-import { supporterFormLabels } from 'src/pages/Supporter/labels';
+import { referralLabels, supporterFormLabels } from 'src/pages/Supporter/labels';
 import { Box, Flex, Input, Link, Text } from 'theme-ui';
 import { CurrencyDropdown } from './CurrencyDropdown';
 import { ReferralCodeField } from './ReferralCodeField';
@@ -249,6 +249,9 @@ export const SupporterForm = () => {
             />
           </Flex>
           <ReferralCodeField />
+          <span role="status" className="sr-only">
+            {referralStatus === 'applied' && referralLabels.applied}
+          </span>
         </Flex>
 
         {error && <Text sx={{ color: 'red' }}>{error}</Text>}

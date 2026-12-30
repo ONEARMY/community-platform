@@ -19,17 +19,22 @@ export const ReferralCodeField = () => {
   } = useSupporterContext();
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const wasOpenRef = useRef(false);
+  const actionRef = useRef<HTMLButtonElement>(null);
+  const previousStatus = useRef(referralStatus);
   const errorId = useId();
   const isChecking = referralStatus === 'checking';
   const isLocked = isChecking || isLoading;
 
   useEffect(() => {
-    const isOpen = referralStatus === 'open';
-    if (isOpen && !wasOpenRef.current) {
+    const previous = previousStatus.current;
+    previousStatus.current = referralStatus;
+    if (previous === 'checking' && referralStatus === 'applied') {
+      actionRef.current?.focus();
+    } else if (previous === 'applied' && referralStatus === 'closed') {
+      actionRef.current?.focus();
+    } else if (previous === 'closed' || previous === 'checking') {
       inputRef.current?.focus();
     }
-    wasOpenRef.current = isOpen;
   }, [referralStatus]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -49,6 +54,7 @@ export const ReferralCodeField = () => {
           variant="ghost"
           size="lg"
           className="w-full justify-start"
+          ref={actionRef}
           data-cy="referral-toggle"
           onClick={onOpenReferral}
           disabled={isLoading}
@@ -75,6 +81,7 @@ export const ReferralCodeField = () => {
             type="button"
             variant="link"
             size="sm"
+            ref={actionRef}
             data-cy="referral-remove"
             onClick={onRemoveReferral}
             disabled={isLoading}

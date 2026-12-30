@@ -293,12 +293,13 @@ export const SupporterPage = ({
     setIsLoading(true);
     setError(null);
 
+    const referralCode = appliedReferral?.code || referralInput.trim();
     const result = await stripeService.createElementsSubscription({
       priceId: selectedPrice!.id,
       currency,
       name,
       email,
-      ...(appliedReferral && { referralCode: appliedReferral.code }),
+      ...(referralCode && { referralCode }),
     });
 
     if (result.ok) {

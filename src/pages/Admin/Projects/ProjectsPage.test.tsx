@@ -140,14 +140,14 @@ describe('ProjectsPage', () => {
   it('says so when no projects match the chosen filters', () => {
     renderPage([], 1, 1, 'rejected', ['published'], 13);
 
-    expect(screen.getByText('Moderation: Rejected')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Moderation Rejected' })).toBeInTheDocument();
     expect(screen.getByText('No projects match this filter.')).toBeInTheDocument();
   });
 
   it('shows the published filter and how many projects it hides', () => {
     renderPage([project], 1, 1, 'all', ['published'], 13);
 
-    expect(screen.getByText('State: Published')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'State Published' })).toBeInTheDocument();
     expect(screen.getByText('1 of 13')).toBeInTheDocument();
   });
 
@@ -161,10 +161,10 @@ describe('ProjectsPage', () => {
     renderPage([project]);
 
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
-      'Filter',
-      '', 'Maker One',
+      'Search',
+      'State Published',
+      'Maker One',
     ]);
-    expect(screen.getByRole('button', { name: 'Remove State: Published' })).toBeInTheDocument();
   });
 
   it('pages through the projects', () => {

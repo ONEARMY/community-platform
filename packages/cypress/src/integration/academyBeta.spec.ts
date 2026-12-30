@@ -91,6 +91,22 @@ describe('[Academy Beta]', () => {
     cy.get('footer').should('be.visible');
     cy.logout();
 
+    cy.step('Admins cannot save over changes made since they opened the page');
+    cy.signIn(admin.email, admin.password);
+    cy.visit('/admin/academy');
+    cy.get('#academy-title').should('have.value', title);
+    cy.intercept('PUT', '/api/admin/academy/*', (req) => {
+      req.body.modifiedAt = '2020-01-01T00:00:00+00:00';
+    }).as('staleSave');
+    cy.get('#academy-menu-title').type('Start here');
+    cy.contains('button', 'Publish changes').click();
+    cy.wait('@staleSave');
+    cy.expectToast(
+      'This page changed after you opened it. Copy your changes, then refresh the page',
+    );
+    cy.get('#academy-menu-title').should('have.value', 'Start here');
+    cy.logout();
+
     cy.step('Admins can unpublish the page');
     cy.signIn(admin.email, admin.password);
     cy.visit('/admin/academy');

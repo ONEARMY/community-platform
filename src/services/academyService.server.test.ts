@@ -53,6 +53,8 @@ const pageReply = (id: number) => ({
   data: { id, title: 'Page', menu_title: null, slug: 'page', content: null, is_draft: false },
 });
 
+const savedReply = (id: number, slug: string) => ({ data: { id, slug, modified_at: 'later' } });
+
 describe('AcademyServiceServer', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -82,9 +84,13 @@ describe('AcademyServiceServer', () => {
 
   describe('unpublishPage', () => {
     it('turns the page into a draft and keeps the rest', async () => {
-      replies.academy_pages = [{ data: { id: 5 } }];
+      replies.academy_pages = [savedReply(5, 'page')];
 
-      expect(await service.unpublishPage(5)).toEqual({ id: 5 });
+      expect(await service.unpublishPage(5, MODIFIED_AT)).toEqual({
+        id: 5,
+        slug: 'page',
+        modifiedAt: 'later',
+      });
       expect(update).toHaveBeenCalledWith({ is_draft: true, modified_at: expect.any(String) });
       expect(eq).toHaveBeenCalledWith('id', 5);
     });
@@ -92,7 +98,7 @@ describe('AcademyServiceServer', () => {
     it('is a 404 when the page does not exist', async () => {
       replies.academy_pages = [{ data: null }];
 
-      await expect(service.unpublishPage(5)).rejects.toMatchObject({ status: 404 });
+      await expect(service.unpublishPage(5, MODIFIED_AT)).rejects.toMatchObject({ status: 404 });
     });
   });
 
@@ -124,10 +130,10 @@ describe('AcademyServiceServer', () => {
           { id: 6, slug: 'build-it-2' },
         ],
       },
-      { data: { id: 5, slug: 'build-it' } },
+      savedReply(5, 'build-it'),
     ];
 
-    await service.updatePage(5, { ...input, slug: null });
+    await service.updatePage(5, { ...input, slug: null }, MODIFIED_AT);
 
     expect(update.mock.calls[0][0].slug).toBe('build-it');
   });
@@ -201,19 +207,33 @@ describe('AcademyServiceServer', () => {
   });
 
   describe('updatePage', () => {
-    it('only saves a draft over a draft', async () => {
+    it('saves only over the version the admin was looking at', async () => {
+      replies.academy_pages = [savedReply(4, 'page')];
+
+      expect(await service.updatePage(4, input, MODIFIED_AT)).toEqual({
+        id: 4,
+        slug: 'page',
+        modifiedAt: 'later',
+      });
+      expect(eq).toHaveBeenCalledWith('modified_at', MODIFIED_AT);
+    });
+
+    it('refuses when the page changed since', async () => {
       replies.academy_pages = [{ data: null }, pageReply(4)];
 
-      await expect(service.updatePage(4, { ...input, isDraft: true })).rejects.toMatchObject({
+      await expect(service.updatePage(4, input, MODIFIED_AT)).rejects.toMatchObject({
         status: 409,
+        message:
+          'This page changed after you opened it. Copy your changes, then refresh the page',
       });
-      expect(eq).toHaveBeenCalledWith('is_draft', true);
     });
 
     it('is a 404 when the page does not exist', async () => {
       replies.academy_pages = [{ data: null }, { data: null }];
 
-      await expect(service.updatePage(4, input)).rejects.toMatchObject({ status: 404 });
+      await expect(service.updatePage(4, input, MODIFIED_AT)).rejects.toMatchObject({
+        status: 404,
+      });
     });
   });
 

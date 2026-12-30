@@ -94,9 +94,9 @@ export const toAcademyMenuPosition = (value: any): AcademyMenuPosition | null | 
   return { index: value.index, level: value.level };
 };
 
-export const toMenuModifiedAt = (value: unknown): string => {
+export const toModifiedAt = (value: unknown, field: string): string => {
   if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) {
-    throw validationError('The time the menu last changed is required', 'menuModifiedAt');
+    throw validationError('The time of the last change is required', field);
   }
 
   return value;

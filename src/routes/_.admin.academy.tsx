@@ -11,7 +11,10 @@ export const handle = { breadcrumb: 'Academy' };
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client } = createSupabaseServerClient(request);
   const academyService = new AcademyServiceServer(client);
-  const { menu, pages } = await academyService.getMenu();
+  const [{ menu, pages }, deletedPages] = await Promise.all([
+    academyService.getMenu(),
+    academyService.getDeletedPages(),
+  ]);
 
   const requestedId = Number(new URL(request.url).searchParams.get('page'));
   const selected =
@@ -19,7 +22,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
     pages.find((page) => page.id === menu.items[0]?.page_id) ??
     pages[0];
 
-  return { menu, pages, page: selected ? await academyService.getPage(selected.id) : null };
+  return {
+    menu,
+    pages,
+    deletedPages,
+    page: selected ? await academyService.getPage(selected.id) : null,
+  };
 }
 
 export default function Index() {

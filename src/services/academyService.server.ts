@@ -5,10 +5,12 @@ import type {
   AcademyMenuItem,
   AcademyMenuLink,
   AcademyMenuPosition,
+  AcademyPageEditor,
   AcademyPageSummary,
   Database,
   Json,
 } from 'oa-shared';
+import { ContentServiceServer } from 'src/services/contentService.server';
 import {
   assertMenuLevels,
   removeMissingPages,
@@ -31,6 +33,7 @@ export interface AcademyPage extends AcademyPageSummary {
   content: JSONContent | null;
   previousSlugs: string[];
   modifiedAt: string;
+  modifiedBy: AcademyPageEditor | null;
 }
 
 export interface SavedAcademyPage {
@@ -40,6 +43,7 @@ export interface SavedAcademyPage {
 }
 
 type AcademyPageRow = Database['public']['Tables']['academy_pages']['Row'];
+type EditorRow = Pick<Database['public']['Tables']['profiles']['Row'], 'username' | 'display_name'>;
 type AcademyPageChanges = Database['public']['Tables']['academy_pages']['Update'];
 
 interface AcademyMenuPlace {
@@ -47,14 +51,18 @@ interface AcademyMenuPlace {
   menuModifiedAt?: string;
 }
 
+const SUMMARY_COLUMNS = 'id, title, menu_title, slug, is_draft';
 const PAGE_COLUMNS =
-  'id, title, menu_title, slug, previous_slugs, content, is_draft, modified_at' as const;
+  `${SUMMARY_COLUMNS}, previous_slugs, content, modified_at, editor:profiles(username, display_name)` as const;
+const NOT_DELETED = 'deleted.eq.false,deleted.is.null';
 const FALLBACK_SLUG = 'page';
 const UNIQUE_VIOLATION = '23505';
 const MENU_CHANGED = 'PT409';
 
 const slugTakenError = () =>
-  conflictError('Another page already uses this address. Try a different one');
+  conflictError(
+    'Another page, maybe a deleted one, already uses this address. Try a different one',
+  );
 
 const pageChangedError = () =>
   conflictError('This page changed after you opened it. Copy your changes, then refresh the page');
@@ -62,15 +70,29 @@ const pageChangedError = () =>
 const menuChangedError = () =>
   conflictError('Someone else changed the menu. Refresh the page and try again');
 
-const toAcademyPage = (row: Omit<AcademyPageRow, 'created_at' | 'tenant_id'>): AcademyPage => ({
+const toSummary = (
+  row: Pick<AcademyPageRow, 'id' | 'title' | 'menu_title' | 'slug' | 'is_draft'>,
+): AcademyPageSummary => ({
   id: row.id,
   title: row.title,
   menuTitle: row.menu_title,
   slug: row.slug,
+  isDraft: row.is_draft,
+});
+
+const toAcademyPage = (
+  row: Omit<AcademyPageRow, 'created_at' | 'deleted' | 'modified_by' | 'tenant_id'> & {
+    editor: EditorRow | null;
+  },
+): AcademyPage => ({
+  ...toSummary(row),
   previousSlugs: row.previous_slugs,
   content: row.content as JSONContent | null,
-  isDraft: row.is_draft,
   modifiedAt: row.modified_at,
+  modifiedBy: row.editor && {
+    username: row.editor.username,
+    displayName: row.editor.display_name,
+  },
 });
 
 export class AcademyServiceServer {
@@ -162,21 +184,53 @@ export class AcademyServiceServer {
     return (await this.getMenu()).menu;
   }
 
+  async restorePage(id: number): Promise<{ id: number }> {
+    const { data, error } = await this.client
+      .from('academy_pages')
+      .update({ deleted: false, modified_at: new Date().toISOString() })
+      .eq('id', id)
+      .eq('tenant_id', process.env.TENANT_ID!)
+      .eq('deleted', true)
+      .select('id')
+      .maybeSingle();
+
+    if (error) {
+      throw error;
+    }
+    if (!data) {
+      throw notFoundError('Page');
+    }
+
+    return data;
+  }
+
   async getPages(): Promise<AcademyPageSummary[]> {
     const { data, error } = await this.client
       .from('academy_pages')
-      .select('id, title, menu_title, slug, is_draft')
-      .eq('tenant_id', process.env.TENANT_ID!);
+      .select(SUMMARY_COLUMNS)
+      .eq('tenant_id', process.env.TENANT_ID!)
+      .or(NOT_DELETED);
 
     if (error) {
       throw error;
     }
 
-    return data.map(({ menu_title, is_draft, ...page }) => ({
-      ...page,
-      menuTitle: menu_title,
-      isDraft: is_draft,
-    }));
+    return data.map(toSummary);
+  }
+
+  async getDeletedPages(): Promise<AcademyPageSummary[]> {
+    const { data, error } = await this.client
+      .from('academy_pages')
+      .select(SUMMARY_COLUMNS)
+      .eq('tenant_id', process.env.TENANT_ID!)
+      .eq('deleted', true)
+      .order('modified_at', { ascending: false });
+
+    if (error) {
+      throw error;
+    }
+
+    return data.map(toSummary);
   }
 
   async getMenu(): Promise<{ menu: AcademyMenu; pages: AcademyPageSummary[] }> {
@@ -262,9 +316,11 @@ export class AcademyServiceServer {
       .from('academy_pages')
       .update({
         ...changes,
-        previous_slugs: page.isDraft
-          ? page.previousSlugs
-          : [...new Set([...page.previousSlugs, page.slug])],
+        previous_slugs:
+          ContentServiceServer.updatePreviousSlugs(
+            { slug: page.slug, previous_slugs: page.previousSlugs },
+            changes.slug ?? page.slug,
+          ) ?? [],
         modified_at: new Date().toISOString(),
       })
       .eq('id', id)
@@ -292,6 +348,7 @@ export class AcademyServiceServer {
       .select(PAGE_COLUMNS)
       .eq(column, value)
       .eq('tenant_id', process.env.TENANT_ID!)
+      .or(NOT_DELETED)
       .maybeSingle();
 
     if (error) {
@@ -307,6 +364,7 @@ export class AcademyServiceServer {
       .select(PAGE_COLUMNS)
       .contains('previous_slugs', `{${JSON.stringify(slug)}}`)
       .eq('tenant_id', process.env.TENANT_ID!)
+      .or(NOT_DELETED)
       .order('modified_at', { ascending: false })
       .limit(1)
       .maybeSingle();

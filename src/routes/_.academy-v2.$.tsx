@@ -22,6 +22,7 @@ export async function loader({ request, context, params }: LoaderFunctionArgs) {
     return notFound();
   }
 
+  const isAdmin = !!session?.roles.includes(UserRole.ADMIN);
   const slug = params['*']?.replace(/\/+$/, '');
   const academyService = new AcademyServiceServer(client);
   const menu = await academyService.getPublishedMenu();
@@ -29,7 +30,7 @@ export async function loader({ request, context, params }: LoaderFunctionArgs) {
     ? await academyService.getPageBySlug(slug)
     : menu.length > 0 && (await academyService.getPage(menu[0].page_id));
 
-  if ((slug && !page) || (page && page.isDraft && !session?.roles.includes(UserRole.ADMIN))) {
+  if ((slug && !page) || (page && page.isDraft && !isAdmin)) {
     return notFound();
   }
 
@@ -47,6 +48,7 @@ export async function loader({ request, context, params }: LoaderFunctionArgs) {
             ? processStandaloneYouTubeUrls(processYouTubeLinks(renderTiptapHtml(page.content)))
             : '',
           isDraft: page.isDraft,
+          lastEdit: isAdmin ? { at: page.modifiedAt, by: page.modifiedBy } : null,
         }
       : null,
   };

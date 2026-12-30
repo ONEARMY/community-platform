@@ -15,12 +15,14 @@ import { Button } from '@/components/ui/button';
 import { AcademyMenuPanel } from './AcademyMenuPanel';
 import { AcademyPageEditor } from './AcademyPageEditor';
 import { DeleteAcademyPageDialog } from './DeleteAcademyPageDialog';
+import { DeletedAcademyPages } from './DeletedAcademyPages';
 import { academyLabels, getPageName } from './labels';
 import { getNewPagePosition, getSubpageIds } from './menuMoves';
 
 interface IProps {
   menu: AcademyMenu;
   pages: AcademyPageSummary[];
+  deletedPages: AcademyPageSummary[];
   page: AcademyPage | null;
 }
 
@@ -28,9 +30,10 @@ const UNDO_DURATION = 10000;
 
 const getPagePath = (id: number) => `/admin/academy?page=${id}`;
 
-export function AdminAcademyPage({ menu, pages, page }: IProps) {
+export function AdminAcademyPage({ menu, pages, deletedPages, page }: IProps) {
   const [unsavedItems, setUnsavedItems] = useState<AcademyMenuItem[] | null>(null);
   const [isAdding, setIsAdding] = useState(false);
+  const [isRestoring, setIsRestoring] = useState(false);
   const [pageToDelete, setPageToDelete] = useState<AcademyPageSummary | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const undoToastId = useRef<string | number | undefined>(undefined);
@@ -39,7 +42,7 @@ export function AdminAcademyPage({ menu, pages, page }: IProps) {
   const toast = useToast();
 
   const items = unsavedItems ?? menu.items;
-  const isBusy = unsavedItems !== null || isAdding || deletingId !== null;
+  const isBusy = unsavedItems !== null || isAdding || isRestoring || deletingId !== null;
   const selectedId = page?.id ?? null;
 
   const getPagesById = (ids: number[]) =>
@@ -138,6 +141,21 @@ export function AdminAcademyPage({ menu, pages, page }: IProps) {
     }
   };
 
+  const restorePage = async (deletedPage: AcademyPageSummary) => {
+    dismissUndo();
+    setIsRestoring(true);
+
+    try {
+      await academyService.restorePage(deletedPage.id);
+      toast.success(`${getPageName(deletedPage)} restored. It's not in the menu yet.`);
+    } catch (error) {
+      showError(error);
+    } finally {
+      await revalidator.revalidate();
+      setIsRestoring(false);
+    }
+  };
+
   const isInMenu = selectedId !== null && findPageIndex(items, selectedId) !== -1;
   const ancestors = isInMenu ? getPagesById(getAncestorIds(items, selectedId)) : [];
   const draftAncestor = ancestors.find((ancestor) => ancestor.isDraft);
@@ -180,6 +198,9 @@ export function AdminAcademyPage({ menu, pages, page }: IProps) {
               onChange={changeMenu}
               onDelete={setPageToDelete}
             />
+          )}
+          {deletedPages.length > 0 && (
+            <DeletedAcademyPages pages={deletedPages} isBusy={isBusy} onRestore={restorePage} />
           )}
         </div>
         {page && (

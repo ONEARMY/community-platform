@@ -67,6 +67,12 @@ describe('[Academy Beta]', () => {
     cy.get('[data-cy=academy-title]').should('contain.text', title);
     cy.get('[data-cy=academy-content]').should('contain.text', body);
     cy.get('footer').should('be.visible');
+
+    cy.step('Admins see who edited the page last and can go and edit it');
+    cy.get('[data-cy=admin-box]').should('contain.text', `by ${admin.displayName}`);
+    cy.get('[data-cy=admin-box] [data-cy=edit]').click();
+    cy.location('pathname').should('eq', '/admin/academy');
+    cy.get('#academy-title').should('have.value', title);
     cy.logout();
 
     cy.step('Beta testers see the nav link and can view the saved Academy content');
@@ -76,6 +82,7 @@ describe('[Academy Beta]', () => {
     cy.location('pathname').should('eq', '/academy-v2');
     cy.get('[data-cy=academy-title]').should('contain.text', title);
     cy.get('[data-cy=academy-content]').should('contain.text', body);
+    cy.get('[data-cy=admin-box]').should('not.exist');
     cy.get('[data-cy=academy-nav]').contains('a', title).should('have.attr', 'aria-current', 'page');
     cy.get('footer').should('be.visible');
     cy.logout();
@@ -164,5 +171,15 @@ describe('[Academy Beta]', () => {
     cy.expectToast('Plastic deleted.');
     cy.contains('[data-cy=academy-menu-row]', 'Plastic').should('not.exist');
     cy.contains('[data-cy=academy-menu-row]', 'Sorting').should('be.visible');
+
+    cy.step('Admin can restore a deleted page');
+    cy.visit('/academy-v2/plastic', { failOnStatusCode: false });
+    cy.contains("We couldn't find that page.");
+    cy.visit('/admin/academy');
+    cy.contains('button', 'Deleted pages (1)').click();
+    cy.get('[aria-label="Restore Plastic"]').click();
+    cy.expectToast("Plastic restored. It's not in the menu yet.");
+    cy.contains('Deleted pages').should('not.exist');
+    cy.contains('[data-cy=academy-menu-row]', 'Plastic').should('be.visible');
   });
 });

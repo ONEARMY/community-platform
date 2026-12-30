@@ -7,10 +7,12 @@ export type Database = {
         Row: {
           content: Json | null;
           created_at: string;
+          deleted: boolean | null;
           id: number;
           is_draft: boolean;
           menu_title: string | null;
           modified_at: string;
+          modified_by: number | null;
           previous_slugs: string[];
           slug: string;
           tenant_id: string;
@@ -19,10 +21,12 @@ export type Database = {
         Insert: {
           content?: Json | null;
           created_at?: string;
+          deleted?: boolean | null;
           id?: number;
           is_draft?: boolean;
           menu_title?: string | null;
           modified_at?: string;
+          modified_by?: number | null;
           previous_slugs?: string[];
           slug: string;
           tenant_id: string;
@@ -31,16 +35,26 @@ export type Database = {
         Update: {
           content?: Json | null;
           created_at?: string;
+          deleted?: boolean | null;
           id?: number;
           is_draft?: boolean;
           menu_title?: string | null;
           modified_at?: string;
+          modified_by?: number | null;
           previous_slugs?: string[];
           slug?: string;
           tenant_id?: string;
           title?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'academy_pages_modified_by_fkey';
+            columns: ['modified_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       ambassador_codes: {
         Row: {

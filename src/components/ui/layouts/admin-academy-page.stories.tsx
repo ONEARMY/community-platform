@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../dropdown-menu';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../collapsible';
 import ChevronDown from '../icons/chevron-down.svg?react';
 import ChevronRight from '../icons/chevron-right.svg?react';
 import { Input } from '../input';
@@ -100,6 +101,7 @@ type AdminAcademyPageProps = {
   selected: string;
   isDraft: boolean;
   hiddenBy?: string;
+  deleted?: string[];
 };
 
 const getStatusNote = (isDraft: boolean, hiddenBy?: string) => {
@@ -112,7 +114,14 @@ const getStatusNote = (isDraft: boolean, hiddenBy?: string) => {
     : 'Beta testers and admins can see this page.';
 };
 
-function AdminAcademyPage({ rows, outside, selected, isDraft, hiddenBy }: AdminAcademyPageProps) {
+function AdminAcademyPage({
+  rows,
+  outside,
+  selected,
+  isDraft,
+  hiddenBy,
+  deleted = [],
+}: AdminAcademyPageProps) {
   const hasPages = rows.length + outside.length > 0;
 
   return (
@@ -166,6 +175,31 @@ function AdminAcademyPage({ rows, outside, selected, isDraft, hiddenBy }: AdminA
                 </section>
               </div>
             )}
+            {deleted.length > 0 && (
+              <Collapsible defaultOpen>
+                <CollapsibleTrigger render={<Button variant="ghost" size="sm" />}>
+                  <ChevronDown />
+                  {`Deleted pages (${deleted.length})`}
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <ul aria-label="Deleted pages">
+                    {deleted.map((name) => (
+                      <li
+                        key={name}
+                        className="flex min-h-9 items-center justify-between gap-2 pl-5"
+                      >
+                        <span className="min-w-0 text-sm break-words text-muted-foreground">
+                          {name}
+                        </span>
+                        <Button variant="outline" size="sm" aria-label={`Restore ${name}`}>
+                          Restore
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </CollapsibleContent>
+              </Collapsible>
+            )}
           </div>
 
           {hasPages && (
@@ -186,6 +220,7 @@ function AdminAcademyPage({ rows, outside, selected, isDraft, hiddenBy }: AdminA
                   <p className="text-sm">
                     {getStatusNote(isDraft, hiddenBy)}
                   </p>
+                  <p className="text-sm">Last edited 2 days ago by Dave Hakkens</p>
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <Button type="button" variant="ghost">
@@ -245,7 +280,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The admin page where the Academy menu is arranged and its pages are written. The menu is on the left, up to four levels deep, with the pages outside it below a short dash. The selected page opens on the right. Mirrors `AdminAcademyPage` (`/admin/academy`). Built from Button, DropdownMenu, Badge, Input, Label and the Site header pattern. Academy has a single page, so there is no admin sidebar. Dragging, the delete and unpublish dialogs and the rich text editor for the content are left out.',
+          'The admin page where the Academy menu is arranged and its pages are written. The menu is on the left, up to four levels deep, with the pages outside it below a short dash. The selected page opens on the right. Mirrors `AdminAcademyPage` (`/admin/academy`). Deleted pages can be restored from the list below the menu. Built from Button, Collapsible, DropdownMenu, Badge, Input, Label and the Site header pattern. Academy has a single page, so there is no admin sidebar. Dragging, the delete and unpublish dialogs and the rich text editor for the content are left out.',
       },
     },
   },
@@ -265,6 +300,10 @@ export const HiddenByDraft: Story = {
     rows: menuRows.map((row) => ({ ...row, isDraft: row.name === 'Plastic' })),
     hiddenBy: 'Plastic',
   },
+};
+
+export const DeletedPages: Story = {
+  args: { deleted: ['Moulds', 'Old machine list'] },
 };
 
 export const Empty: Story = {

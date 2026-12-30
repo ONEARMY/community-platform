@@ -51,7 +51,17 @@ const unpublishPage = (id: number, modifiedAt: string) =>
 
 const deletePage = (id: number) => send<AcademyMenu>('DELETE', `/${id}`, 'Error deleting page');
 
+const restorePage = (id: number) =>
+  send<{ id: number }>('PATCH', `/${id}`, 'Error restoring page', { deleted: false });
+
 const saveMenu = (items: AcademyMenuItem[], menuModifiedAt: string) =>
   send<AcademyMenu>('PUT', '/menu', 'Error saving menu', { items, menuModifiedAt });
 
-export const academyService = { addDraft, savePage, unpublishPage, deletePage, saveMenu };
+export const academyService = {
+  addDraft,
+  savePage,
+  unpublishPage,
+  deletePage,
+  restorePage,
+  saveMenu,
+};

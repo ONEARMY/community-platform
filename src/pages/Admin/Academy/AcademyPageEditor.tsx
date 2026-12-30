@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react';
 import { Link, useRevalidator } from 'react-router';
 import { UnsavedChangesDialog } from 'src/common/Form/UnsavedChangesDialog';
 import { useToast } from 'src/common/Toast/useToast';
+import { LastEdited } from 'src/pages/common/AdminBox/LastEdited';
 import { draftToasts } from 'src/pages/common/labels';
 import { FieldRichText } from 'src/pages/News/FormFields/FieldRichText/FieldRichText';
 import { academyService } from 'src/services/academyService';
@@ -153,6 +154,7 @@ export function AcademyPageEditor({
             {getStatusNote(page.isDraft, isInMenu, hiddenBy)}
             {hasChanges && <strong className="font-semibold"> Not saved yet.</strong>}
           </p>
+          <LastEdited at={page.modifiedAt} by={page.modifiedBy} />
         </div>
         <div className="flex flex-wrap gap-3">
           <Button

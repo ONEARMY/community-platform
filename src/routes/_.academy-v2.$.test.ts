@@ -21,7 +21,15 @@ vi.mock('src/services/academyService.server', () => ({
 vi.mock('src/pages/Academy/NativeAcademyPage', () => ({ NativeAcademyPage: () => null }));
 vi.mock('src/pages/NotFound/NotFound', () => ({ NotFoundPage: () => null }));
 
-const page = { id: 1, title: 'Welcome', slug: 'welcome', content: null, isDraft: false };
+const page = {
+  id: 1,
+  title: 'Welcome',
+  slug: 'welcome',
+  content: null,
+  isDraft: false,
+  modifiedAt: '2026-12-23T10:00:00+00:00',
+  modifiedBy: { username: 'dave', displayName: 'Dave' },
+};
 
 const menu = [{ page_id: 1, level: 1, name: 'Welcome', slug: 'welcome' }];
 
@@ -65,7 +73,7 @@ describe('_.academy-v2.$ loader', () => {
   });
 
   it.each([UserRole.BETA_TESTER, UserRole.ADMIN])('opens for the %s role', async (role) => {
-    expect(await load([role])).toEqual({
+    expect(await load([role])).toMatchObject({
       academy: { menu, page: { id: 1, title: 'Welcome', bodyHtml: '', isDraft: false } },
       status: 200,
     });
@@ -99,6 +107,14 @@ describe('_.academy-v2.$ loader', () => {
     getPageBySlug.mockResolvedValue(null);
 
     expect((await load([UserRole.ADMIN], 'missing')).status).toBe(404);
+  });
+
+  it('tells only admins who edited the page last', async () => {
+    const forAdmin = await load([UserRole.ADMIN]);
+    const forTester = await load([UserRole.BETA_TESTER]);
+
+    expect(forAdmin.academy?.page?.lastEdit).toEqual({ at: page.modifiedAt, by: page.modifiedBy });
+    expect(forTester.academy?.page?.lastEdit).toBeNull();
   });
 
   it('redirects from an old address to the new one', async () => {

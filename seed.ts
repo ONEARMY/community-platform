@@ -486,6 +486,7 @@ const seedAcademyPages = (): Partial<academy_pagesScalars>[] =>
   academyJson.map(({ level, content, ...page }) => ({
     ...page,
     tenant_id,
+    deleted: false,
     content: content as academy_pagesScalars['content'],
   }));
 

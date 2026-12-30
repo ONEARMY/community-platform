@@ -16,6 +16,7 @@ const content = {
 const updatePage = vi.fn();
 const deletePage = vi.fn();
 const unpublishPage = vi.fn();
+const restorePage = vi.fn();
 
 const modifiedAt = '2026-12-23T10:00:00.123456+00:00';
 
@@ -41,7 +42,7 @@ describe('api.admin.academy.$id', () => {
       headers: new Headers(),
     } as any);
     vi.mocked(AcademyServiceServer).mockImplementation(function () {
-      return { updatePage, deletePage, unpublishPage } as any;
+      return { updatePage, deletePage, unpublishPage, restorePage } as any;
     });
   });
 
@@ -99,5 +100,12 @@ describe('api.admin.academy.$id', () => {
 
     expect(await res.json()).toEqual(menu);
     expect(deletePage).toHaveBeenCalledWith(7);
+  });
+
+  it('restores a deleted page', async () => {
+    restorePage.mockResolvedValue({ id: 7 });
+
+    expect((await request('PATCH', '7', { deleted: false })).status).toBe(200);
+    expect(restorePage).toHaveBeenCalledWith(7);
   });
 });

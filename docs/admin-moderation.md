@@ -128,7 +128,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 
 | Screen | What it's for |
 | --- | --- |
-| **Academy pages** (`/admin/academy`) | Every page in the new Academy, and the menu that holds them. Drag a page to move it, or use its actions menu. Moves are saved straight away and can be undone. Pages under the short dash aren't in the menu. Save a page as a draft until it's ready, then publish it. **Unpublish** turns a published page back into a draft. Only admins see drafts. Only beta testers and admins see published pages. If someone else saves a page while you're editing it, your save is refused so theirs isn't lost. Links to a published page's old addresses open its new one. |
+| **Academy pages** (`/admin/academy`) | Every page in the new Academy, and the menu that holds them. Drag a page to move it, or use its actions menu. Moves are saved straight away and can be undone. Pages under the short dash aren't in the menu. Save a page as a draft until it's ready, then publish it. **Unpublish** turns a published page back into a draft. Only admins see drafts. Only beta testers and admins see published pages. If someone else saves a page while you're editing it, your save is refused so theirs isn't lost. Links to a page's old addresses open its new one. Deleted pages are kept in **Deleted pages** below the menu. **Restore** brings one back, outside the menu. Admins also see who edited a page last on the page itself, with a link to edit it. |
 
 ### Activity
 

@@ -1,4 +1,6 @@
 import type { AcademyMenuLink } from 'oa-shared';
+import { AdminBox } from 'src/pages/common/AdminBox/AdminBox';
+import type { Edit } from 'src/pages/common/AdminBox/LastEdited';
 import Main from 'src/pages/common/Layout/Main';
 import { RichTextContent } from 'src/pages/common/RichTextContent/RichTextContent';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +13,7 @@ interface IProps {
     title: string;
     bodyHtml: string;
     isDraft: boolean;
+    lastEdit: Edit | null;
   } | null;
 }
 
@@ -22,6 +25,9 @@ export function NativeAcademyPage({ menu, page }: IProps) {
 
         {page ? (
           <article className="min-w-0 max-w-126 flex-1">
+            {page.lastEdit && (
+              <AdminBox lastEdit={page.lastEdit} editLink={`/admin/academy?page=${page.id}`} />
+            )}
             {page.isDraft && (
               <div className="mb-3">
                 <Badge data-cy="draft-tag">Draft</Badge>

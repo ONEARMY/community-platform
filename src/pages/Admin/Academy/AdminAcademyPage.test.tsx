@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   savePage: vi.fn(),
   unpublishPage: vi.fn(),
   deletePage: vi.fn(),
+  restorePage: vi.fn(),
   saveMenu: vi.fn(),
   navigate: vi.fn(),
   revalidate: vi.fn(),
@@ -56,18 +57,20 @@ const items: AcademyMenuItem[] = [
   { page_id: 4, level: 1 },
 ];
 
-const renderPage = (selectedId = 1, allPages = pages) => {
+const renderPage = (selectedId = 1, allPages = pages, deletedPages: AcademyPageSummary[] = []) => {
   const selected = allPages.find((page) => page.id === selectedId)!;
 
   render(
     <AdminAcademyPage
       menu={{ items, modifiedAt: MODIFIED_AT }}
       pages={allPages}
+      deletedPages={deletedPages}
       page={{
         ...selected,
         content: { type: 'doc' },
         previousSlugs: [],
         modifiedAt: MODIFIED_AT,
+        modifiedBy: { username: 'dave', displayName: 'Dave' },
       }}
     />,
   );
@@ -243,6 +246,25 @@ describe('AdminAcademyPage', () => {
     expect(screen.getByText('Not saved yet.')).toBeInTheDocument();
   });
 
+  it('says who edited the page last', () => {
+    renderPage();
+
+    expect(screen.getByText(/by Dave/)).toBeInTheDocument();
+  });
+
+  it('restores a deleted page', async () => {
+    renderPage(1, pages, [summary(8, 'Moulds')]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Deleted pages (1)' }));
+    await userEvent.click(screen.getByRole('button', { name: `${academyLabels.restore} Moulds` }));
+
+    expect(mocks.restorePage).toHaveBeenCalledWith(8);
+    await waitFor(() =>
+      expect(mocks.toast.success).toHaveBeenCalledWith("Moulds restored. It's not in the menu yet."),
+    );
+    expect(mocks.revalidate).toHaveBeenCalled();
+  });
+
   it('says when a draft above hides a published page from the menu', () => {
     renderPage(2, pages.map((page) => ({ ...page, isDraft: page.id === 1 })));
 
@@ -284,7 +306,7 @@ describe('AdminAcademyPage', () => {
 
   it('invites admins to add the first page', () => {
     render(
-      <AdminAcademyPage menu={{ items: [], modifiedAt: MODIFIED_AT }} pages={[]} page={null} />,
+      <AdminAcademyPage menu={{ items: [], modifiedAt: MODIFIED_AT }} pages={[]} deletedPages={[]} page={null} />,
     );
 
     expect(screen.getByText('No pages yet. Add the first one!')).toBeInTheDocument();

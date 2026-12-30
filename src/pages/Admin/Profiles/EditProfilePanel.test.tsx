@@ -22,7 +22,7 @@ const { toast } = vi.hoisted(() => ({
 
 vi.mock('src/common/Toast', () => ({ useToast: () => toast }));
 vi.mock('src/stores/Profile/profile.store', () => ({
-  useProfileStore: () => ({ profile: { id: ADMIN_ID }, isUserAuthorized: () => true }),
+  useProfileStore: () => ({ profile: { id: ADMIN_ID, roles: ['admin'] }, isUserAuthorized: () => true }),
 }));
 
 const profileTypes = [

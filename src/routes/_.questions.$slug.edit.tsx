@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { type Database, DBQuestion, UserRole } from 'oa-shared';
+import { type Database, DBQuestion } from 'oa-shared';
 import type { LoaderFunctionArgs } from 'react-router';
 import { data, redirect, useLoaderData } from 'react-router';
 import { ForbiddenPage } from 'src/pages/Forbidden/labels';
@@ -8,6 +8,7 @@ import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { QuestionServiceServer } from 'src/services/questionService.server';
 import { redirectServiceServer } from 'src/services/redirectService.server';
 import { StorageServiceServer } from 'src/services/storageService.server';
+import { canEditQuestion } from 'src/utils/permissions';
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const { client, headers } = createSupabaseServerClient(request);
@@ -54,10 +55,7 @@ async function isUserAllowedToEdit(
     .eq('auth_id', userAuthId)
     .single();
 
-  return (
-    profileResult.data?.roles?.includes(UserRole.ADMIN) ||
-    profileResult.data?.id === dbQuestion.author?.id
-  );
+  return canEditQuestion(profileResult.data, dbQuestion);
 }
 
 export default function Index() {

@@ -5,9 +5,9 @@ import { Alert, AlertDescription } from '../alert';
 import { Badge } from '../badge';
 import { Button } from '../button';
 import Information from '../icons/information.svg?react';
-import { Input } from '../input';
 import {
   AdminFilterMenu,
+  AdminSearchEmpty,
   defaultSelection,
   moderationFilter,
   type Selection,
@@ -121,12 +121,14 @@ type AdminListPageProps = {
 function AdminListPage({ rows, page, totalPages, isViewOnly }: AdminListPageProps) {
   const filters = [stateFilter, moderationFilter];
   const [selection, setSelection] = useState<Selection>(defaultSelection(filters));
+  const [search, setSearch] = useState('');
   const title = isViewOnly ? 'Projects' : 'Categories';
-  const visibleRows = rows.filter(
+  const matchingRows = rows.filter(
     (row) =>
-      selection.state.includes(row.state) &&
+      row.name.toLowerCase().includes(search.toLowerCase()) &&
       (selection.status[0] === 'all' || row.status === selection.status[0]),
   );
+  const visibleRows = matchingRows.filter((row) => selection.state.includes(row.state));
 
   return (
     <SiteHeader isLoggedIn isAdminArea active="content">
@@ -151,7 +153,7 @@ function AdminListPage({ rows, page, totalPages, isViewOnly }: AdminListPageProp
           <h1 className="font-heading text-2xl">{title}</h1>
           <p className="text-sm text-muted-foreground">
             {isViewOnly
-              ? "Every library project, with its moderation status and how it's doing. Drafts and deleted projects are hidden until you choose them in Filter."
+              ? "Every library project, with its moderation status and how it's doing."
               : 'What members can sort projects, research, questions and news by.'}
           </p>
           {isViewOnly && (
@@ -161,31 +163,26 @@ function AdminListPage({ rows, page, totalPages, isViewOnly }: AdminListPageProp
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <form role="search" onSubmit={(event) => event.preventDefault()}>
-            <Input
-              name="q"
-              type="search"
-              placeholder="Search by name"
-              aria-label={`Search ${title.toLowerCase()}`}
-              className="w-56"
-            />
-          </form>
-          <AdminFilterMenu
-            filters={filters}
-            selection={selection}
-            onChange={setSelection}
-            shownCount={visibleRows.length}
-            totalCount={rows.length}
-          />
-          {!isViewOnly && (
+        {!isViewOnly && (
+          <div className="flex flex-wrap items-center gap-2">
             <Button size="sm">
               <PlusIcon />
               New category
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
+
+      <AdminFilterMenu
+        filters={filters}
+        selection={selection}
+        onChange={setSelection}
+        shownCount={visibleRows.length}
+        totalCount={rows.length}
+        searchable
+        search={search}
+        onSearch={setSearch}
+      />
 
       <Table>
         <TableHeader>
@@ -202,9 +199,18 @@ function AdminListPage({ rows, page, totalPages, isViewOnly }: AdminListPageProp
           {visibleRows.length === 0 ? (
             <TableRow>
               <TableCell colSpan={6} variant="muted" className="h-24 text-center">
-                {rows.length === 0
-                  ? `No ${title.toLowerCase()} yet.`
-                  : `No ${title.toLowerCase()} match this filter.`}
+                {search && matchingRows.length > 0 ? (
+                  <AdminSearchEmpty
+                    count={matchingRows.length}
+                    onShow={() =>
+                      setSelection({ ...selection, state: ['published', 'draft', 'deleted'] })
+                    }
+                  />
+                ) : rows.length === 0 ? (
+                  `No ${title.toLowerCase()} yet.`
+                ) : (
+                  `No ${title.toLowerCase()} match this filter.`
+                )}
               </TableCell>
             </TableRow>
           ) : (
@@ -281,7 +287,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'An admin page that lists records in a table, with a line that says what the page is for, search, the Admin filter menu pattern, a button to add one, row actions and pagination. Only published records show by default. A page where nothing can be changed says so, and has no buttons. A note above the title says what is not possible yet. Each status has a tooltip that says what it means. Every admin page sits in the Site header and Admin section patterns. Mirrors the admin pages under `/admin`, such as Categories (`CategoriesPage`), Organisations (`OrganisationsPage`) and Projects (`ProjectsPage`), and their `AdminPageHeader` and `ModerationBadge`. The thumbnail column is left out: `Thumbnail` lives in `src/pages/Admin`, not in this library.',
+          'An admin page that lists records in a table, with a line that says what the page is for, the Admin filter menu pattern with search between the header and the table, a button to add one, row actions and pagination. Only published records show by default. A page where nothing can be changed says so, and has no buttons. A note above the title says what is not possible yet. Each status has a tooltip that says what it means. Every admin page sits in the Site header and Admin section patterns. Mirrors the admin pages under `/admin`, such as Categories (`CategoriesPage`), Organisations (`OrganisationsPage`) and Projects (`ProjectsPage`), and their `AdminPageHeader` and `ModerationBadge`. The thumbnail column is left out: `Thumbnail` lives in `src/pages/Admin`, not in this library.',
       },
     },
   },

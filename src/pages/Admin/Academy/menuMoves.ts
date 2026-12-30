@@ -1,6 +1,7 @@
 import type { AcademyMenuItem, AcademyMenuPosition } from 'oa-shared';
 import { ACADEMY_MENU_MAX_LEVEL } from 'oa-shared';
 import {
+  changeLevels,
   findPageIndex,
   findParentIndex,
   getBranchEnd,
@@ -8,9 +9,6 @@ import {
 } from 'src/utils/academyMenuTree';
 
 export type MenuMove = 'up' | 'down' | 'levelUp' | 'levelDown';
-
-const changeLevels = (items: AcademyMenuItem[], change: number) =>
-  items.map((item) => ({ ...item, level: item.level + change }));
 
 const getBranchDepth = (items: AcademyMenuItem[], index: number) =>
   Math.max(...items.slice(index, getBranchEnd(items, index)).map((item) => item.level)) -
@@ -84,17 +82,6 @@ export const movePage = (
   return placePage(items, pageId, positions[move]());
 };
 
-export const takeOutPage = (items: AcademyMenuItem[], pageId: number): AcademyMenuItem[] => {
-  const index = findPageIndex(items, pageId);
-  const end = getBranchEnd(items, index);
-
-  return [
-    ...items.slice(0, index),
-    ...changeLevels(items.slice(index + 1, end), -1),
-    ...items.slice(end),
-  ];
-};
-
 export const getNewPagePosition = (
   items: AcademyMenuItem[],
   selectedId: number | null,
@@ -135,7 +122,7 @@ export const getDropPosition = (
   const canGoInside = rowAbove && (!rowAbove.hasSubpages || rowAbove.isOpen);
   const levelBelowAbove = rowAbove ? rowAbove.item.level + (canGoInside ? 1 : 0) : 1;
   const maxLevel = Math.min(levelBelowAbove, ACADEMY_MENU_MAX_LEVEL - depth);
-  const minLevel = Math.max(1, (items[index]?.level ?? 1) - 1);
+  const minLevel = items[index]?.level ?? 1;
 
   return minLevel > maxLevel
     ? null

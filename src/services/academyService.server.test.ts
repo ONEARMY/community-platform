@@ -96,6 +96,16 @@ describe('AcademyServiceServer', () => {
     });
   });
 
+  it('returns the menu together with the pages', async () => {
+    replies.tenant_settings = [menuReply(1, 2)];
+    replies.academy_pages = [pagesReply([1])];
+
+    const { menu, pages } = await service.getMenu();
+
+    expect(menu).toEqual({ items: [{ page_id: 1, level: 1 }], modifiedAt: MODIFIED_AT });
+    expect(pages.map((page) => page.id)).toEqual([1]);
+  });
+
   it('lists every page without its content', async () => {
     replies.academy_pages = [
       { data: [{ id: 1, title: 'One', menu_title: 'First', slug: 'one', is_draft: true }] },
@@ -208,16 +218,32 @@ describe('AcademyServiceServer', () => {
   });
 
   describe('deletePage', () => {
-    it('returns the menu left behind', async () => {
-      rpc.mockResolvedValue({ data: true, error: null });
-      replies.tenant_settings = [menuReply(1)];
-      replies.academy_pages = [pagesReply([1])];
+    beforeEach(() => {
+      replies.tenant_settings = [menuReply(1, 2, 3), menuReply(1)];
+      replies.academy_pages = [pagesReply([1, 2, 3]), pagesReply([1])];
+    });
 
-      expect(await service.deletePage(5)).toEqual({
+    it('moves subpages up a level and returns the menu left behind', async () => {
+      rpc.mockResolvedValue({ data: true, error: null });
+
+      expect(await service.deletePage(2)).toEqual({
         items: [{ page_id: 1, level: 1 }],
         modifiedAt: MODIFIED_AT,
       });
-      expect(rpc).toHaveBeenCalledWith('delete_academy_page', { p_id: 5 });
+      expect(rpc).toHaveBeenCalledWith('delete_academy_page', {
+        p_id: 2,
+        p_menu: [
+          { page_id: 1, level: 1 },
+          { page_id: 3, level: 2 },
+        ],
+        p_menu_modified_at: MODIFIED_AT,
+      });
+    });
+
+    it('refuses when the menu changed since', async () => {
+      rpc.mockResolvedValue({ data: null, error: { code: 'PT409' } });
+
+      await expect(service.deletePage(2)).rejects.toMatchObject({ status: 409 });
     });
 
     it('is a 404 when nothing was deleted', async () => {

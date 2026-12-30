@@ -81,6 +81,13 @@ describe('_.academy-v2.$ loader', () => {
     expect(getPageBySlug).toHaveBeenCalledWith('guides/platform');
   });
 
+  it('ignores a slash at the end of the address', async () => {
+    getPageBySlug.mockResolvedValue(page);
+
+    expect((await load([UserRole.BETA_TESTER], 'guides/platform/')).status).toBe(200);
+    expect(getPageBySlug).toHaveBeenCalledWith('guides/platform');
+  });
+
   it('is a 404 for an address with no page', async () => {
     getPageBySlug.mockResolvedValue(null);
 

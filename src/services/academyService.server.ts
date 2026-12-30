@@ -15,6 +15,7 @@ import {
   removeUnpublishedBranches,
   toAcademyMenu,
 } from 'src/utils/academyMenu';
+import { takeOutPage } from 'src/utils/academyMenuTree';
 import { conflictError, notFoundError, validationError } from 'src/utils/httpException';
 import { convertToSlug } from 'src/utils/slug';
 
@@ -151,8 +152,16 @@ export class AcademyServiceServer {
   }
 
   async deletePage(id: number): Promise<AcademyMenu> {
-    const { data: isDeleted, error } = await this.client.rpc('delete_academy_page', { p_id: id });
+    const { menu } = await this.getMenu();
+    const { data: isDeleted, error } = await this.client.rpc('delete_academy_page', {
+      p_id: id,
+      p_menu: takeOutPage(menu.items, id) as unknown as Json,
+      p_menu_modified_at: menu.modifiedAt,
+    });
 
+    if (error?.code === MENU_CHANGED) {
+      throw menuChangedError();
+    }
     if (error) {
       throw error;
     }
@@ -160,7 +169,7 @@ export class AcademyServiceServer {
       throw notFoundError('Page');
     }
 
-    return this.getMenu();
+    return (await this.getMenu()).menu;
   }
 
   async getPages(): Promise<AcademyPageSummary[]> {
@@ -180,13 +189,12 @@ export class AcademyServiceServer {
     }));
   }
 
-  async getMenu(): Promise<AcademyMenu> {
+  async getMenu(): Promise<{ menu: AcademyMenu; pages: AcademyPageSummary[] }> {
     const [menu, pages] = await Promise.all([this.readMenu(), this.getPages()]);
 
-    return {
-      ...menu,
-      items: removeMissingPages(menu.items, new Set(pages.map((page) => page.id))),
-    };
+    const items = removeMissingPages(menu.items, new Set(pages.map((page) => page.id)));
+
+    return { menu: { ...menu, items }, pages };
   }
 
   async getPublishedMenu(): Promise<AcademyMenuLink[]> {

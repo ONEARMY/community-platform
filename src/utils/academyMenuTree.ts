@@ -17,6 +17,25 @@ export const getBranchEnd = (items: AcademyMenuItem[], index: number) => {
   return next === -1 ? items.length : next;
 };
 
+export const changeLevels = (items: AcademyMenuItem[], change: number) =>
+  items.map((item) => ({ ...item, level: item.level + change }));
+
+export const takeOutPage = (items: AcademyMenuItem[], pageId: number): AcademyMenuItem[] => {
+  const index = findPageIndex(items, pageId);
+
+  if (index === -1) {
+    return items;
+  }
+
+  const end = getBranchEnd(items, index);
+
+  return [
+    ...items.slice(0, index),
+    ...changeLevels(items.slice(index + 1, end), -1),
+    ...items.slice(end),
+  ];
+};
+
 export const findParentIndex = (items: AcademyMenuItem[], index: number) =>
   items.findLastIndex((item, i) => i < index && item.level < items[index].level);
 

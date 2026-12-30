@@ -131,10 +131,12 @@ describe('AdminAcademyPage', () => {
     await waitFor(() =>
       expect(mocks.toast.error).toHaveBeenCalledWith('Someone else changed the menu'),
     );
-    const names = within(screen.getByRole('list', { name: 'Menu' }))
-      .getAllByRole('button', { name: /^Actions for/ })
-      .map((button) => button.getAttribute('aria-label'));
-    expect(names[0]).toBe('Actions for Plastic');
+    await waitFor(() => {
+      const names = within(screen.getByRole('list', { name: 'Menu' }))
+        .getAllByRole('button', { name: /^Actions for/ })
+        .map((button) => button.getAttribute('aria-label'));
+      expect(names[0]).toBe('Actions for Plastic');
+    });
     expect(mocks.toast.success).not.toHaveBeenCalled();
   });
 

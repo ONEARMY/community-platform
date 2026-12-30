@@ -31,6 +31,6 @@ bun run format
 
 ## Academy pages
 
-`.snaplet/academy.json` holds nine pages from the [Precious Plastic Academy](https://onearmy.github.io/academy/), licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Tables became lists, because the editor has no tables. Images load from the old Academy.
+`.snaplet/academy.json` holds nine pages from the [Precious Plastic Academy](https://onearmy.github.io/academy/), licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Tables became lists, because the editor has no tables. Images load from the old Academy. A tenth page, Content examples, shows every element a page can contain.
 
 `level` is the page's place in the menu, from 1 to 4. Leave it as `null` to keep a page out of the menu.

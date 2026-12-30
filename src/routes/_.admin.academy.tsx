@@ -11,7 +11,7 @@ export const handle = { breadcrumb: 'Academy' };
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client } = createSupabaseServerClient(request);
   const academyService = new AcademyServiceServer(client);
-  const [pages, menu] = await Promise.all([academyService.getPages(), academyService.getMenu()]);
+  const { menu, pages } = await academyService.getMenu();
 
   const requestedId = Number(new URL(request.url).searchParams.get('page'));
   const selected =

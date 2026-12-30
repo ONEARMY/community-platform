@@ -7,6 +7,13 @@ export interface AcademyFormData {
   slug: string;
   content: JSONContent | null;
   isDraft: boolean;
+  modifiedAt: string;
+}
+
+interface SavedPage {
+  id: number;
+  slug: string;
+  modifiedAt: string;
 }
 
 const send = async <T>(
@@ -37,10 +44,10 @@ const addDraft = (menuPosition: AcademyMenuPosition | null, menuModifiedAt: stri
   });
 
 const savePage = (id: number, form: AcademyFormData) =>
-  send<{ id: number; slug: string }>('PUT', `/${id}`, 'Error saving page', form);
+  send<SavedPage>('PUT', `/${id}`, 'Error saving page', form);
 
-const unpublishPage = (id: number) =>
-  send<{ id: number }>('PATCH', `/${id}`, 'Error unpublishing page', { isDraft: true });
+const unpublishPage = (id: number, modifiedAt: string) =>
+  send<SavedPage>('PATCH', `/${id}`, 'Error unpublishing page', { isDraft: true, modifiedAt });
 
 const deletePage = (id: number) => send<AcademyMenu>('DELETE', `/${id}`, 'Error deleting page');
 

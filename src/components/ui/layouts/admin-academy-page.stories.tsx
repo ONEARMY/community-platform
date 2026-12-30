@@ -100,7 +100,18 @@ type AdminAcademyPageProps = {
   outside: Row[];
   selected: string;
   isDraft: boolean;
+  hiddenBy?: string;
   deleted?: string[];
+};
+
+const getStatusNote = (isDraft: boolean, hiddenBy?: string) => {
+  if (isDraft) {
+    return 'Only admins can see this page.';
+  }
+
+  return hiddenBy
+    ? `Readers can't see it in the menu until ${hiddenBy} is published. They can open it from its address.`
+    : 'Beta testers and admins can see this page.';
 };
 
 function AdminAcademyPage({
@@ -108,6 +119,7 @@ function AdminAcademyPage({
   outside,
   selected,
   isDraft,
+  hiddenBy,
   deleted = [],
 }: AdminAcademyPageProps) {
   const hasPages = rows.length + outside.length > 0;
@@ -206,9 +218,7 @@ function AdminAcademyPage({
                     </Badge>
                   </div>
                   <p className="text-sm">
-                    {isDraft
-                      ? 'Only admins can see this page.'
-                      : 'Beta testers and admins can see this page.'}
+                    {getStatusNote(isDraft, hiddenBy)}
                   </p>
                   <p className="text-sm">Last edited 2 days ago by Dave Hakkens</p>
                 </div>
@@ -283,6 +293,13 @@ export const Default: Story = {};
 
 export const DraftPage: Story = {
   args: { selected: 'Shred', isDraft: true },
+};
+
+export const HiddenByDraft: Story = {
+  args: {
+    rows: menuRows.map((row) => ({ ...row, isDraft: row.name === 'Plastic' })),
+    hiddenBy: 'Plastic',
+  },
 };
 
 export const DeletedPages: Story = {

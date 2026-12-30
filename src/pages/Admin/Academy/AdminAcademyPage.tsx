@@ -157,9 +157,9 @@ export function AdminAcademyPage({ menu, pages, deletedPages, page }: IProps) {
   };
 
   const isInMenu = selectedId !== null && findPageIndex(items, selectedId) !== -1;
-  const trail = isInMenu
-    ? getPagesById(getAncestorIds(items, selectedId)).map(getPageName)
-    : ['Not in the menu'];
+  const ancestors = isInMenu ? getPagesById(getAncestorIds(items, selectedId)) : [];
+  const draftAncestor = ancestors.find((ancestor) => ancestor.isDraft);
+  const trail = isInMenu ? ancestors.map(getPageName) : ['Not in the menu'];
 
   return (
     <div className="flex flex-1 flex-col">
@@ -209,6 +209,7 @@ export function AdminAcademyPage({ menu, pages, deletedPages, page }: IProps) {
             page={page}
             trail={['Academy', ...trail].join(' › ')}
             isInMenu={isInMenu}
+            hiddenBy={draftAncestor && getPageName(draftAncestor)}
             subpageCount={getSubpageIds(items, page.id).length}
             isBeingDeleted={deletingId === page.id}
           />

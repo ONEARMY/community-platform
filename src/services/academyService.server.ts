@@ -36,8 +36,15 @@ export interface AcademyPage extends AcademyPageSummary {
   modifiedBy: AcademyPageEditor | null;
 }
 
+export interface SavedAcademyPage {
+  id: number;
+  slug: string;
+  modifiedAt: string;
+}
+
 type AcademyPageRow = Database['public']['Tables']['academy_pages']['Row'];
 type EditorRow = Pick<Database['public']['Tables']['profiles']['Row'], 'username' | 'display_name'>;
+type AcademyPageChanges = Database['public']['Tables']['academy_pages']['Update'];
 
 interface AcademyMenuPlace {
   position?: AcademyMenuPosition | null;
@@ -56,6 +63,9 @@ const slugTakenError = () =>
   conflictError(
     'Another page, maybe a deleted one, already uses this address. Try a different one',
   );
+
+const pageChangedError = () =>
+  conflictError('This page changed after you opened it. Copy your changes, then refresh the page');
 
 const menuChangedError = () =>
   conflictError('Someone else changed the menu. Refresh the page and try again');
@@ -135,67 +145,22 @@ export class AcademyServiceServer {
     return { id: data };
   }
 
-  async updatePage(id: number, input: AcademyPageInput): Promise<{ id: number; slug: string }> {
-    const page = await this.findPage('id', id);
-
-    if (!page) {
-      throw notFoundError('Page');
-    }
-
-    const slug = input.slug === null ? await this.getFreeSlug(input.title, id) : input.slug;
-    const query = this.client
-      .from('academy_pages')
-      .update({
-        title: input.title,
-        menu_title: input.menuTitle,
-        slug,
-        previous_slugs:
-          ContentServiceServer.updatePreviousSlugs(
-            { slug: page.slug, previous_slugs: page.previousSlugs },
-            slug ?? page.slug,
-          ) ?? [],
-        content: input.content as Json,
-        is_draft: input.isDraft,
-        modified_at: new Date().toISOString(),
-      })
-      .eq('id', id)
-      .eq('tenant_id', process.env.TENANT_ID!);
-
-    const { data, error } = await (input.isDraft ? query.eq('is_draft', true) : query)
-      .select('id, slug')
-      .maybeSingle();
-
-    if (error?.code === UNIQUE_VIOLATION) {
-      throw slugTakenError();
-    }
-    if (error) {
-      throw error;
-    }
-    if (!data) {
-      throw conflictError('This page is already published, so it can’t be saved as a draft');
-    }
-
-    return data;
+  async updatePage(
+    id: number,
+    input: AcademyPageInput,
+    modifiedAt: string,
+  ): Promise<SavedAcademyPage> {
+    return this.changePage(id, modifiedAt, {
+      title: input.title,
+      menu_title: input.menuTitle,
+      slug: input.slug === null ? await this.getFreeSlug(input.title, id) : input.slug,
+      content: input.content as Json,
+      is_draft: input.isDraft,
+    });
   }
 
-  async unpublishPage(id: number): Promise<{ id: number }> {
-    const { data, error } = await this.client
-      .from('academy_pages')
-      .update({ is_draft: true, modified_at: new Date().toISOString() })
-      .eq('id', id)
-      .eq('tenant_id', process.env.TENANT_ID!)
-      .or(NOT_DELETED)
-      .select('id')
-      .maybeSingle();
-
-    if (error) {
-      throw error;
-    }
-    if (!data) {
-      throw notFoundError('Page');
-    }
-
-    return data;
+  async unpublishPage(id: number, modifiedAt: string): Promise<SavedAcademyPage> {
+    return this.changePage(id, modifiedAt, { is_draft: true });
   }
 
   async deletePage(id: number): Promise<AcademyMenu> {
@@ -334,6 +299,47 @@ export class AcademyServiceServer {
       items: data.academy_menu as unknown as AcademyMenuItem[],
       modifiedAt: data.academy_menu_modified_at,
     };
+  }
+
+  private async changePage(
+    id: number,
+    modifiedAt: string,
+    changes: AcademyPageChanges,
+  ): Promise<SavedAcademyPage> {
+    const page = await this.findPage('id', id);
+
+    if (!page) {
+      throw notFoundError('Page');
+    }
+
+    const { data, error } = await this.client
+      .from('academy_pages')
+      .update({
+        ...changes,
+        previous_slugs:
+          ContentServiceServer.updatePreviousSlugs(
+            { slug: page.slug, previous_slugs: page.previousSlugs },
+            changes.slug ?? page.slug,
+          ) ?? [],
+        modified_at: new Date().toISOString(),
+      })
+      .eq('id', id)
+      .eq('tenant_id', process.env.TENANT_ID!)
+      .eq('modified_at', modifiedAt)
+      .select('id, slug, modified_at')
+      .maybeSingle();
+
+    if (error?.code === UNIQUE_VIOLATION) {
+      throw slugTakenError();
+    }
+    if (error) {
+      throw error;
+    }
+    if (!data) {
+      throw pageChangedError();
+    }
+
+    return { id: data.id, slug: data.slug, modifiedAt: data.modified_at };
   }
 
   private async findPage(column: 'id' | 'slug', value: number | string) {

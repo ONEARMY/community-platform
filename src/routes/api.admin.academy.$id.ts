@@ -6,7 +6,7 @@ import { requireRoleApi } from 'src/middleware/requireRole.server';
 import { sessionMiddleware } from 'src/middleware/session.server';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { AcademyServiceServer } from 'src/services/academyService.server';
-import { toAcademyPageInput } from 'src/utils/academyPageInput';
+import { toAcademyPageInput, toModifiedAt } from 'src/utils/academyPageInput';
 import { methodNotAllowedError, validationError } from 'src/utils/httpException';
 
 export const middleware: MiddlewareFunction<Response>[] = [
@@ -47,11 +47,18 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
         throw validationError('Only unpublishing and restoring are supported', 'isDraft');
       }
 
-      return Response.json(await academyService.unpublishPage(id), { headers });
+      return Response.json(
+        await academyService.unpublishPage(id, toModifiedAt(body.modifiedAt, 'modifiedAt')),
+        { headers },
+      );
     }
 
-    const input = toAcademyPageInput(await request.json());
-    const page = await academyService.updatePage(id, input);
+    const body = await request.json();
+    const page = await academyService.updatePage(
+      id,
+      toAcademyPageInput(body),
+      toModifiedAt(body.modifiedAt, 'modifiedAt'),
+    );
 
     return Response.json(page, { headers });
   } catch (error) {

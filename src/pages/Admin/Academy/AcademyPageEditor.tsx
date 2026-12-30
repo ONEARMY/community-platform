@@ -26,13 +26,18 @@ interface IProps {
   page: AcademyPage;
   trail: string;
   isInMenu: boolean;
+  hiddenBy?: string;
   subpageCount: number;
   isBeingDeleted: boolean;
 }
 
-const getStatusNote = (isDraft: boolean, isInMenu: boolean) => {
+const getStatusNote = (isDraft: boolean, isInMenu: boolean, hiddenBy?: string) => {
   if (isDraft) {
     return 'Only admins can see this page.';
+  }
+
+  if (hiddenBy) {
+    return `Readers can't see it in the menu until ${hiddenBy} is published. They can open it from its address.`;
   }
 
   return isInMenu
@@ -40,7 +45,14 @@ const getStatusNote = (isDraft: boolean, isInMenu: boolean) => {
     : "It's not in the menu. Beta testers and admins can open it from its address.";
 };
 
-export function AcademyPageEditor({ page, trail, isInMenu, subpageCount, isBeingDeleted }: IProps) {
+export function AcademyPageEditor({
+  page,
+  trail,
+  isInMenu,
+  hiddenBy,
+  subpageCount,
+  isBeingDeleted,
+}: IProps) {
   const [form, setForm] = useState({
     title: page.title,
     menuTitle: page.menuTitle ?? '',
@@ -48,6 +60,7 @@ export function AcademyPageEditor({ page, trail, isInMenu, subpageCount, isBeing
     content: page.content,
   });
   const [savedForm, setSavedForm] = useState(form);
+  const [modifiedAt, setModifiedAt] = useState(page.modifiedAt);
   const [titleError, setTitleError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [isUnpublishing, setIsUnpublishing] = useState(false);
@@ -67,12 +80,13 @@ export function AcademyPageEditor({ page, trail, isInMenu, subpageCount, isBeing
     setSubmitting(true);
 
     const promise = academyService
-      .savePage(page.id, { ...form, isDraft })
+      .savePage(page.id, { ...form, isDraft, modifiedAt })
       .finally(() => setSubmitting(false));
 
     toast.promise(promise, {
       loading: isDraft ? draftToasts.saving : 'Publishing page…',
-      success: ({ slug }) => {
+      success: ({ slug, ...saved }) => {
+        setModifiedAt(saved.modifiedAt);
         const savedSlug = isDraft ? form.slug : slug;
         setSavedForm({ ...form, slug: savedSlug });
         setForm((current) =>
@@ -89,11 +103,14 @@ export function AcademyPageEditor({ page, trail, isInMenu, subpageCount, isBeing
     setIsUnpublishing(false);
     setSubmitting(true);
 
-    const promise = academyService.unpublishPage(page.id).finally(() => setSubmitting(false));
+    const promise = academyService
+      .unpublishPage(page.id, modifiedAt)
+      .finally(() => setSubmitting(false));
 
     toast.promise(promise, {
       loading: 'Unpublishing page…',
-      success: () => {
+      success: (saved) => {
+        setModifiedAt(saved.modifiedAt);
         revalidator.revalidate();
         return 'Page unpublished. Only admins can see it now.';
       },
@@ -134,7 +151,7 @@ export function AcademyPageEditor({ page, trail, isInMenu, subpageCount, isBeing
             </Badge>
           </div>
           <p className="text-sm">
-            {getStatusNote(page.isDraft, isInMenu)}
+            {getStatusNote(page.isDraft, isInMenu, hiddenBy)}
             {hasChanges && <strong className="font-semibold"> Not saved yet.</strong>}
           </p>
           <LastEdited at={page.modifiedAt} by={page.modifiedBy} />

@@ -55,7 +55,7 @@ function FooterLink({ className, ...props }: React.ComponentProps<'a'>) {
 function LegalLink(props: Pick<React.ComponentProps<typeof Link>, 'to' | 'children'>) {
   return (
     <Link
-      className="inline-flex min-h-9 items-center whitespace-nowrap text-white/70 underline hover:text-white focus-visible:text-white min-[52rem]:min-h-0"
+      className="inline-flex min-h-9 items-center whitespace-nowrap text-sm text-white/70 underline hover:text-white focus-visible:text-white min-[52rem]:min-h-0"
       {...props}
     />
   );

@@ -221,10 +221,11 @@ export const action = async ({ request }: ActionFunctionArgs) => {
           email,
         });
         accountExists = Array.isArray(existingUser) && existingUser.length > 0;
+        let existingCustomerId: string | null = null;
 
         if (accountExists && existingUser) {
           const userId = existingUser[0].id;
-          const existingCustomerId = await stripeService.getCustomerByAuthId(userId);
+          existingCustomerId = await stripeService.getCustomerByAuthId(userId);
           if (existingCustomerId) {
             const existingSub = await StripeServiceServer.getSubscription(existingCustomerId);
             if (existingSub) {
@@ -238,7 +239,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
           }
         }
 
-        customerId = await StripeServiceServer.createGuestCustomer(email, name);
+        customerId =
+          existingCustomerId ?? (await StripeServiceServer.createGuestCustomer(email, name));
       }
 
       const publishableKey = await getSecret('STRIPE_PUBLISHABLE_KEY');

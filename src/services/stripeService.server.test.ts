@@ -383,15 +383,46 @@ describe('createGuestCustomer', () => {
   });
 });
 
+describe('matching a Stripe customer to an account by email', () => {
+  const findAccount = (linkedCustomer: { id: number } | null) => {
+    mockCustomersRetrieve.mockResolvedValue({ id: 'cus_other', email: 'member@example.com' });
+    const query = {
+      select: () => query,
+      eq: () => query,
+      maybeSingle: async () => ({ data: linkedCustomer, error: null }),
+    };
+    const client = {
+      from: () => query,
+      rpc: async () => ({ data: [{ id: 'auth_1' }] }),
+    } as unknown as SupabaseClient;
+
+    return new StripeServiceServer(client).getUnlinkedAuthIdByStripeCustomerEmail(
+      'cus_other',
+      'tenant_1',
+    );
+  };
+
+  it('finds an account that has no Stripe customer yet', async () => {
+    expect(await findAccount(null)).toBe('auth_1');
+  });
+
+  it('leaves an account alone when it already has a Stripe customer', async () => {
+    expect(await findAccount({ id: 1 })).toBeNull();
+  });
+});
+
 describe('getPaidCustomerId', () => {
   const paid = { client_secret: 'pi_1_secret_1', status: 'succeeded', customer: 'cus_1' };
 
-  it('returns the customer who made the payment', async () => {
-    mockPaymentIntentsRetrieve.mockResolvedValue(paid);
+  it.each(['succeeded', 'processing'])(
+    'returns the customer who made the payment when it is %s',
+    async (status) => {
+      mockPaymentIntentsRetrieve.mockResolvedValue({ ...paid, status });
 
-    expect(await StripeServiceServer.getPaidCustomerId('pi_1_secret_1')).toBe('cus_1');
-    expect(mockPaymentIntentsRetrieve).toHaveBeenCalledWith('pi_1');
-  });
+      expect(await StripeServiceServer.getPaidCustomerId('pi_1_secret_1')).toBe('cus_1');
+      expect(mockPaymentIntentsRetrieve).toHaveBeenCalledWith('pi_1');
+    },
+  );
 
   it.each([
     ['the secret is wrong', { ...paid, client_secret: 'pi_1_secret_other' }],

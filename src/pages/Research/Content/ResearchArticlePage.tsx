@@ -9,7 +9,7 @@ import { Breadcrumbs } from 'src/pages/common/Breadcrumbs/Breadcrumbs';
 import { contentLabels } from 'src/pages/common/labels';
 import { getResearchCommentId, getResearchUpdateId } from 'src/pages/Research/Content/helper';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
-import { hasAdminRights } from 'src/utils/helpers';
+import { canEditResearch } from 'src/utils/permissions';
 import { Box, Flex } from 'theme-ui';
 import ResearchDescription from './ResearchDescription';
 import ResearchEngagementSection from './ResearchEngagementSection';
@@ -36,13 +36,8 @@ export const ResearchArticlePage = observer(({ research }: IProps) => {
   }, [location.hash]);
 
   const isEditable = useMemo(() => {
-    return (
-      !!activeUser &&
-      (hasAdminRights(activeUser) ||
-        research.author?.username === activeUser.username ||
-        research.collaborators?.map((c) => c.username).includes(activeUser.username))
-    );
-  }, [activeUser, research.author]);
+    return canEditResearch(activeUser, research);
+  }, [activeUser, research]);
 
   return (
     <Box sx={{ width: '100%', maxWidth: '1000px', alignSelf: 'center' }}>

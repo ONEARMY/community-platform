@@ -1,6 +1,6 @@
 import { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, DBNews, TenantSettings } from 'oa-shared';
-import { News, UserRole } from 'oa-shared';
+import { News } from 'oa-shared';
 import { PollDTO } from 'oa-shared/models/poll';
 import type { LoaderFunctionArgs } from 'react-router';
 import { data, redirect, useLoaderData } from 'react-router';
@@ -14,6 +14,7 @@ import { ProfileBadgeServiceServer } from 'src/services/profileBadgeService.serv
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import { redirectServiceServer } from 'src/services/redirectService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
+import { canReadRestrictedNews } from 'src/utils/permissions';
 import { renderNewsBodyHtml } from 'src/utils/renderNewsBodyHtml';
 import { pageMeta } from 'src/utils/seo.utils';
 import { ContentServiceServer } from '../services/contentService.server';
@@ -44,11 +45,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     : null;
   const profile = dbProfile ? new ProfileFactory(client).fromDB(dbProfile) : null;
 
-  const isAdmin = !!(
-    profile?.roles?.includes(UserRole.ADMIN) ||
-    profile?.roles?.includes(UserRole.EDITOR) ||
-    profile?.roles?.includes(UserRole.MODERATOR)
-  );
+  const isAdmin = canReadRestrictedNews(profile);
   const access = await new NewsServiceServer(client).getAccess(
     dbNews.id,
     profile?.id ?? null,
@@ -137,11 +134,7 @@ async function loadNews(client: SupabaseClient<Database>, dbNews: DBNews) {
     );
     if (dbProfile) {
       const profile = new ProfileFactory(client).fromDB(dbProfile!);
-      const isAdmin = !!(
-        profile.roles?.includes(UserRole.ADMIN) ||
-        profile.roles?.includes(UserRole.EDITOR) ||
-        profile.roles?.includes(UserRole.MODERATOR)
-      );
+      const isAdmin = canReadRestrictedNews(profile);
       poll = await new PollServiceServer(client).getPoll(dbNews.poll, profile.id, isAdmin);
     } else {
       poll = await new PollServiceServer(client).getPoll(dbNews.poll);

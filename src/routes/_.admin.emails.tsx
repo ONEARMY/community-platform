@@ -3,6 +3,8 @@ import { useLoaderData } from 'react-router';
 import { EmailsPage } from 'src/pages/Admin/Emails/EmailsPage';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
 
+export { AdminLoadError as ErrorBoundary } from 'src/pages/Admin/AdminLoadError';
+
 export async function loader() {
   const client = createSupabaseAdminServerClient();
   const { data, error } = await client.rpc('get_admin_email_stats', {

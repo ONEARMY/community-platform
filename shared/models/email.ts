@@ -3,6 +3,7 @@ import type { Moderation } from './moderation';
 export type EmailCategory =
   | 'message'
   | 'welcome'
+  | 'welcome_preview'
   | `moderation_${Moderation}`
   | 'notification_new_comment'
   | 'notification_new_reply'

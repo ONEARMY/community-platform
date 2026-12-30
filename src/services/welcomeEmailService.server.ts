@@ -64,7 +64,7 @@ export async function sendWelcomeEmail({
       preview: getSummaryFromTiptapJson(filledContent) ?? '',
       settings,
     }),
-    tracking: { category: 'welcome', profileId },
+    tracking: { category: draft ? 'welcome_preview' : 'welcome', profileId },
     idempotencyKey,
   });
 

@@ -300,7 +300,6 @@ export type Database = {
           status: Database['public']['Enums']['email_status'];
           status_at: string;
           tenant_id: string;
-          to_email: string | null;
         };
         Insert: {
           bounce_type?: string | null;
@@ -316,7 +315,6 @@ export type Database = {
           status: Database['public']['Enums']['email_status'];
           status_at: string;
           tenant_id: string;
-          to_email?: string | null;
         };
         Update: {
           bounce_type?: string | null;
@@ -332,7 +330,6 @@ export type Database = {
           status?: Database['public']['Enums']['email_status'];
           status_at?: string;
           tenant_id?: string;
-          to_email?: string | null;
         };
         Relationships: [
           {
@@ -2073,7 +2070,6 @@ export type Database = {
         };
         Returns: undefined;
       };
-      clear_old_email_addresses: { Args: never; Returns: undefined };
       combined_project_search_fields: {
         Args: { project_id_param: number };
         Returns: string;
@@ -2602,7 +2598,6 @@ export type Database = {
           p_status: Database['public']['Enums']['email_status'];
           p_status_at: string;
           p_tenant_id: string;
-          p_to_email: string;
         };
         Returns: undefined;
       };

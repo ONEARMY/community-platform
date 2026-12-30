@@ -28,7 +28,6 @@ const event = (type: string, data: Partial<ResendEvent['data']> = {}): ResendEve
   data: {
     email_id: '56761188-7520-42d8-8898-ff6fc54ce618',
     created_at: '2026-12-01T10:00:00.000Z',
-    to: ['ana@example.org'],
     tags: TAGS,
     ...data,
   },
@@ -62,7 +61,6 @@ describe('handleResendEvent', () => {
       p_profile_id: 1234,
       p_source_type: 'news',
       p_source_id: 88,
-      p_to_email: 'ana@example.org',
       p_sent_at: '2026-12-01T10:00:00.000Z',
       p_status: 'delivered',
       p_status_at: '2026-12-01T10:05:00.000Z',
@@ -81,6 +79,7 @@ describe('handleResendEvent', () => {
     ['email.complained', 'complained'],
     ['email.bounced', 'bounced'],
     ['email.failed', 'failed'],
+    ['email.suppressed', 'failed'],
   ])('maps %s to %s and only counts opens', async (type, status) => {
     await handleResendEvent(event(type), db, PROJECT);
 

@@ -1,7 +1,7 @@
 import { observer } from 'mobx-react';
 import type { Question } from 'oa-shared';
 import { Dispatch, SetStateAction, useState } from 'react';
-import { hasAdminRights } from 'src/utils/helpers';
+import { canAcceptQuestionAnswer } from 'src/utils/permissions';
 import { Card } from 'theme-ui';
 import { CommentSection, type CommentSectionLabels } from '../common/Comments/CommentSection';
 import { CommentSortOption } from '../common/Comments/CommentSortOptions';
@@ -34,8 +34,7 @@ export const QuestionCommentSection = observer(
     );
     const [isLoading, setIsLoading] = useState(false);
 
-    const canMarkAsAccepted =
-      !!activeUser && (activeUser.id === question.author?.id || hasAdminRights(activeUser));
+    const canMarkAsAccepted = canAcceptQuestionAnswer(activeUser, question);
 
     const handleAcceptAnswer = async (commentId: number) => {
       setIsLoading(true);

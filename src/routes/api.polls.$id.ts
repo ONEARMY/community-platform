@@ -1,7 +1,7 @@
-import { UserRole } from 'oa-shared';
 import { data, LoaderFunctionArgs } from 'react-router';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
+import { canViewPollDetails } from 'src/utils/permissions';
 import { PollServiceServer } from '../services/pollService.server';
 
 export const action = async ({ request, params }: LoaderFunctionArgs) => {
@@ -37,9 +37,7 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
     ? await new ProfileServiceServer(client).getByAuthId(claims?.data?.claims.sub)
     : null;
 
-  const isAdmin = !!(
-    profile?.roles?.includes(UserRole.ADMIN) || profile?.roles?.includes(UserRole.EDITOR)
-  );
+  const isAdmin = canViewPollDetails(profile);
 
   const poll = await new PollServiceServer(client).getPoll(Number(params.id), profile?.id, isAdmin);
 

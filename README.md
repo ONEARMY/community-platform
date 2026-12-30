@@ -320,6 +320,7 @@ If needed you can [drop us a line here](mailto:platform@onearmy.earth?subject=co
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Aeriss99"><img src="https://avatars.githubusercontent.com/u/115941001?v=4&size=60" width="60px" height="60px" alt="Lingga Ardyansyah"/><br /><sub><b>Lingga Ardyansyah</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=Aeriss99" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Delfrost"><img src="https://avatars.githubusercontent.com/u/127139657?v=4&size=60" width="60px" height="60px" alt="Anant Vijay"/><br /><sub><b>Anant Vijay</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=Delfrost" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/alfonnzzo"><img src="https://avatars.githubusercontent.com/u/209125253?v=4&size=60" width="60px" height="60px" alt="Alfonzo Zagaña"/><br /><sub><b>Alfonzo Zagaña</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=alfonnzzo" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://mariam-salem.vercel.app"><img src="https://avatars.githubusercontent.com/u/147298707?v=4&size=60" width="60px" height="60px" alt="Mariam Salem"/><br /><sub><b>Mariam Salem</b></sub></a><br /><a href="#design-m2a8re" title="Design">🎨</a></td>
     </tr>
   </tbody>
 </table>

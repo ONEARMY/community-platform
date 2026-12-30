@@ -18,7 +18,6 @@ CREATE TABLE IF NOT EXISTS "public"."emails" (
     "profile_id" bigint REFERENCES "public"."profiles"("id") ON DELETE SET NULL,
     "source_type" text,
     "source_id" bigint,
-    "to_email" text,
     "sent_at" timestamp with time zone NOT NULL,
     "status" "public"."email_status" NOT NULL,
     "status_at" timestamp with time zone NOT NULL,
@@ -28,7 +27,6 @@ CREATE TABLE IF NOT EXISTS "public"."emails" (
 );
 
 CREATE INDEX "emails_tenant_category_idx" ON "public"."emails" USING "btree" ("tenant_id", "category", "sent_at");
-CREATE INDEX "emails_source_idx" ON "public"."emails" USING "btree" ("source_type", "source_id");
 CREATE INDEX "emails_profile_source_idx" ON "public"."emails" USING "btree" ("profile_id", "source_type", "source_id");
 
 ALTER TABLE "public"."emails" ENABLE ROW LEVEL SECURITY;
@@ -42,7 +40,6 @@ CREATE OR REPLACE FUNCTION "public"."record_email_event"(
     "p_profile_id" bigint,
     "p_source_type" "text",
     "p_source_id" bigint,
-    "p_to_email" "text",
     "p_sent_at" timestamp with time zone,
     "p_status" "public"."email_status",
     "p_status_at" timestamp with time zone,
@@ -54,7 +51,7 @@ CREATE OR REPLACE FUNCTION "public"."record_email_event"(
     LANGUAGE "sql" SECURITY DEFINER SET search_path = public, pg_temp
     AS $$
   INSERT INTO emails (
-    tenant_id, resend_id, category, profile_id, source_type, source_id, to_email,
+    tenant_id, resend_id, category, profile_id, source_type, source_id,
     sent_at, status, status_at, open_count, last_opened_at, bounce_type
   )
   VALUES (
@@ -64,7 +61,6 @@ CREATE OR REPLACE FUNCTION "public"."record_email_event"(
     (SELECT id FROM profiles WHERE id = p_profile_id AND tenant_id = p_tenant_id),
     p_source_type,
     p_source_id,
-    p_to_email,
     p_sent_at,
     p_status,
     p_status_at,
@@ -86,21 +82,8 @@ CREATE OR REPLACE FUNCTION "public"."record_email_event"(
     bounce_type = COALESCE(emails.bounce_type, EXCLUDED.bounce_type);
 $$;
 
-REVOKE EXECUTE ON FUNCTION "public"."record_email_event"("text", "uuid", "text", bigint, "text", bigint, "text", timestamp with time zone, "public"."email_status", timestamp with time zone, integer, timestamp with time zone, "text") FROM PUBLIC, "anon", "authenticated";
-GRANT EXECUTE ON FUNCTION "public"."record_email_event"("text", "uuid", "text", bigint, "text", bigint, "text", timestamp with time zone, "public"."email_status", timestamp with time zone, integer, timestamp with time zone, "text") TO "service_role";
-
-CREATE OR REPLACE FUNCTION "public"."clear_old_email_addresses"()
-    RETURNS void
-    LANGUAGE "sql" SECURITY DEFINER SET search_path = public, pg_temp
-    AS $$
-  UPDATE emails
-  SET to_email = NULL
-  WHERE to_email IS NOT NULL
-    AND sent_at < now() - interval '90 days';
-$$;
-
-REVOKE EXECUTE ON FUNCTION "public"."clear_old_email_addresses"() FROM PUBLIC, "anon", "authenticated";
-GRANT EXECUTE ON FUNCTION "public"."clear_old_email_addresses"() TO "service_role";
+REVOKE EXECUTE ON FUNCTION "public"."record_email_event"("text", "uuid", "text", bigint, "text", bigint, timestamp with time zone, "public"."email_status", timestamp with time zone, integer, timestamp with time zone, "text") FROM PUBLIC, "anon", "authenticated";
+GRANT EXECUTE ON FUNCTION "public"."record_email_event"("text", "uuid", "text", bigint, "text", bigint, timestamp with time zone, "public"."email_status", timestamp with time zone, integer, timestamp with time zone, "text") TO "service_role";
 
 CREATE OR REPLACE FUNCTION "public"."get_admin_email_stats"("p_tenant_id" "text")
     RETURNS jsonb
@@ -178,11 +161,3 @@ $$;
 
 REVOKE EXECUTE ON FUNCTION "public"."get_admin_email_stats"("text") FROM PUBLIC, "anon", "authenticated";
 GRANT EXECUTE ON FUNCTION "public"."get_admin_email_stats"("text") TO "service_role";
-
-CREATE EXTENSION IF NOT EXISTS "pg_cron" WITH SCHEMA "pg_catalog";
-
-SELECT cron.schedule(
-  'clear-old-email-addresses',
-  '15 0 * * *',
-  $$ SELECT public.clear_old_email_addresses(); $$
-);

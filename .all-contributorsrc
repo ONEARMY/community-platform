@@ -1520,6 +1520,15 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "m2a8re",
+      "name": "Mariam Salem",
+      "avatar_url": "https://avatars.githubusercontent.com/u/147298707?v=4",
+      "profile": "https://mariam-salem.vercel.app",
+      "contributions": [
+        "design"
+      ]
     }
   ],
   "projectName": "community-platform",

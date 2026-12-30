@@ -7,6 +7,7 @@ import {
 } from 'src/pages/Admin/ModerationFilter';
 import { ProjectsPage } from 'src/pages/Admin/Projects/ProjectsPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { getAdminContentSearch } from 'src/services/adminContentSearch.server';
 import { LibraryServiceServer } from 'src/services/libraryService.server';
 import { getAdminPagination } from 'src/utils/adminPagination';
 import { parseStates } from 'src/utils/contentState';
@@ -20,16 +21,30 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const status = STATUS_FILTERS.includes(statusParam) ? statusParam : 'all';
   const states = parseStates(url.searchParams);
   const { client } = createSupabaseServerClient(request);
+  const searchQuery = await getAdminContentSearch(client, url.searchParams);
 
-  const { projects, totalCount, unfilteredCount } = await new LibraryServiceServer(
-    client,
-  ).getAdminPage(page, PAGE_SIZE, {
+  const {
+    projects,
+    totalCount,
+    unfilteredCount,
+    otherStatesCount = 0,
+  } = await new LibraryServiceServer(client).getAdminPage(page, PAGE_SIZE, {
     moderation: status === 'all' ? undefined : status,
     states,
+    searchQuery,
   });
   const totalPages = getTotalPages(totalCount);
 
-  return { projects, status, states, page, totalPages, totalCount, unfilteredCount };
+  return {
+    projects,
+    status,
+    states,
+    page,
+    totalPages,
+    totalCount,
+    unfilteredCount,
+    otherStatesCount,
+  };
 }
 
 export default function Index() {

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { HTTPException } from 'hono/http-exception';
 import type { Database, DBMedia, DBNews, NewsDTO } from 'oa-shared';
-import { News, toNewsContentReach, UserRole } from 'oa-shared';
+import { News, toNewsContentReach } from 'oa-shared';
 import { PollDTO } from 'oa-shared/models/poll';
 import type { LoaderFunctionArgs, Params } from 'react-router';
 import { logger } from 'src/logger';
@@ -21,6 +21,7 @@ import {
   unauthorizedError,
   validationError,
 } from 'src/utils/httpException';
+import { canDeleteNews, canEditNews } from 'src/utils/permissions';
 import { renderNewsBodyHtml } from 'src/utils/renderNewsBodyHtml';
 import { convertToSlug } from 'src/utils/slug';
 import { PollServiceServer } from '../services/pollService.server';
@@ -194,13 +195,7 @@ async function deleteNews(request: Request, id: number) {
       throw notFoundError('News');
     }
 
-    const isCreator = news.created_by === profile.id;
-
-    if (
-      !isCreator &&
-      !profile.roles?.includes(UserRole.ADMIN) &&
-      !profile.roles?.includes(UserRole.EDITOR)
-    ) {
+    if (!canDeleteNews(profile, news)) {
       throw forbiddenError();
     }
 
@@ -276,13 +271,7 @@ async function validateRequest(
     throw validationError('You must set a username before editing content', 'username');
   }
 
-  const isCreator = currentNews.created_by === profile.id;
-
-  if (
-    !isCreator &&
-    !profile.roles?.includes(UserRole.ADMIN) &&
-    !profile.roles?.includes(UserRole.EDITOR)
-  ) {
+  if (!canEditNews(profile, currentNews)) {
     throw forbiddenError();
   }
 

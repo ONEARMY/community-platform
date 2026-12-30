@@ -4,6 +4,10 @@ import type { LoaderFunctionArgs } from 'react-router';
 import { useLoaderData } from 'react-router';
 import { NewsPage } from 'src/pages/Admin/News/NewsPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import {
+  countAdminSearchInOtherStates,
+  getAdminContentSearch,
+} from 'src/services/adminContentSearch.server';
 import { getAdminPagination } from 'src/utils/adminPagination';
 import { contentStateQuery, parseStates } from 'src/utils/contentState';
 
@@ -17,6 +21,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const states = parseStates(url.searchParams);
   const stateQuery = contentStateQuery(states);
   const { client } = createSupabaseServerClient(request);
+  const searchQuery = await getAdminContentSearch(client, url.searchParams);
 
   let newsQuery = client.from('news').select(
     `id,
@@ -37,6 +42,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   if (stateQuery) {
     newsQuery = newsQuery.or(stateQuery);
+  }
+
+  if (searchQuery) {
+    newsQuery = newsQuery.or(searchQuery);
   }
 
   const [newsResult, unfiltered, tagsResult] = await Promise.all([
@@ -60,6 +69,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
     AdminNews.fromDB(item as unknown as DBAdminNews, tagMap),
   );
   const totalCount = newsResult.count || 0;
+  const otherStatesCount = await countAdminSearchInOtherStates(
+    client,
+    'news',
+    searchQuery,
+    newsResult,
+    states,
+  );
 
   return {
     news,
@@ -68,6 +84,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     totalPages: getTotalPages(totalCount),
     totalCount,
     unfilteredCount: unfiltered.count || 0,
+    otherStatesCount,
   };
 }
 

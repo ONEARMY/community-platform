@@ -28,6 +28,7 @@ import {
 import { Flex } from 'theme-ui';
 import { AddImage } from './AddImage';
 import { AddYoutube } from './AddYoutube';
+import { TableMenu } from './TableMenu';
 
 interface IProps {
   editor: Editor;
@@ -231,6 +232,7 @@ export const Toolbar = ({ editor, imageUploadHandler }: IProps) => {
 
         <AddImage editor={editor} imageUploadHandler={imageUploadHandler} />
         <AddYoutube editor={editor} />
+        <TableMenu editor={editor} />
 
         {/* <ToolbarButton
           label="Align left"

@@ -14,3 +14,11 @@
 .field-rich-text-error .ProseMirror {
   border-color: red;
 }
+
+.ProseMirror .tableWrapper {
+  overflow-x: auto;
+}
+
+.ProseMirror .selectedCell {
+  background-color: #dbe7f6;
+}

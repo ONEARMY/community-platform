@@ -1,5 +1,6 @@
 import type { AcademyMenuLink } from 'oa-shared';
 import Main from 'src/pages/common/Layout/Main';
+import { RichTextContent } from 'src/pages/common/RichTextContent/RichTextContent';
 import { Badge } from '@/components/ui/badge';
 import { AcademyNav } from './AcademyNav';
 
@@ -20,7 +21,7 @@ export function NativeAcademyPage({ menu, page }: IProps) {
         {menu.length > 0 && <AcademyNav menu={menu} pageId={page?.id ?? null} />}
 
         {page ? (
-          <article className="min-w-0 max-w-4xl flex-1">
+          <article className="min-w-0 max-w-126 flex-1">
             {page.isDraft && (
               <div className="mb-3">
                 <Badge data-cy="draft-tag">Draft</Badge>
@@ -29,11 +30,7 @@ export function NativeAcademyPage({ menu, page }: IProps) {
             <h1 className="mb-6 font-heading text-3xl" data-cy="academy-title">
               {page.title}
             </h1>
-            <div
-              className="prose max-w-none prose-headings:font-heading prose-headings:font-normal dark:prose-invert"
-              data-cy="academy-content"
-              dangerouslySetInnerHTML={{ __html: page.bodyHtml }}
-            />
+            <RichTextContent data-cy="academy-content" html={page.bodyHtml} />
           </article>
         ) : (
           <div className="flex flex-1 flex-col gap-1 py-10 text-center">

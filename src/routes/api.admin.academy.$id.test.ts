@@ -17,7 +17,13 @@ const updatePage = vi.fn();
 const deletePage = vi.fn();
 const unpublishPage = vi.fn();
 
-const request = (method: string, id: string, body: object = { title: ' Welcome ', content }) =>
+const modifiedAt = '2026-12-23T10:00:00.123456+00:00';
+
+const request = (
+  method: string,
+  id: string,
+  body: object = { title: ' Welcome ', content, modifiedAt },
+) =>
   action({
     request: new Request(`http://localhost/api/admin/academy/${id}`, {
       method,
@@ -47,6 +53,7 @@ describe('api.admin.academy.$id', () => {
     expect(updatePage).toHaveBeenCalledWith(
       7,
       expect.objectContaining({ title: 'Welcome', content, isDraft: false }),
+      modifiedAt,
     );
   });
 
@@ -55,10 +62,11 @@ describe('api.admin.academy.$id', () => {
     expect(updatePage).not.toHaveBeenCalled();
   });
 
-  it('rejects an invalid id, an empty title and empty content', async () => {
+  it('rejects an invalid id, an empty title, empty content and no time of the last change', async () => {
     expect((await request('PUT', 'abc')).status).toBe(400);
     expect((await request('PUT', '7', { title: ' ', content })).status).toBe(400);
     expect((await request('PUT', '7', { title: 'Welcome', content: null })).status).toBe(400);
+    expect((await request('PUT', '7', { title: 'Welcome', content })).status).toBe(400);
     expect(updatePage).not.toHaveBeenCalled();
   });
 
@@ -71,8 +79,8 @@ describe('api.admin.academy.$id', () => {
   it('unpublishes the page without touching its content', async () => {
     unpublishPage.mockResolvedValue({ id: 7 });
 
-    expect((await request('PATCH', '7', { isDraft: true })).status).toBe(200);
-    expect(unpublishPage).toHaveBeenCalledWith(7);
+    expect((await request('PATCH', '7', { isDraft: true, modifiedAt })).status).toBe(200);
+    expect(unpublishPage).toHaveBeenCalledWith(7, modifiedAt);
     expect(updatePage).not.toHaveBeenCalled();
   });
 

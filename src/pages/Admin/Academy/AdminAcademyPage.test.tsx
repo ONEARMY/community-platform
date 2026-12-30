@@ -56,14 +56,19 @@ const items: AcademyMenuItem[] = [
   { page_id: 4, level: 1 },
 ];
 
-const renderPage = (selectedId = 1) => {
-  const selected = pages.find((page) => page.id === selectedId)!;
+const renderPage = (selectedId = 1, allPages = pages) => {
+  const selected = allPages.find((page) => page.id === selectedId)!;
 
   render(
     <AdminAcademyPage
       menu={{ items, modifiedAt: MODIFIED_AT }}
-      pages={pages}
-      page={{ ...selected, content: { type: 'doc' } }}
+      pages={allPages}
+      page={{
+        ...selected,
+        content: { type: 'doc' },
+        previousSlugs: [],
+        modifiedAt: MODIFIED_AT,
+      }}
     />,
   );
 };
@@ -186,7 +191,7 @@ describe('AdminAcademyPage', () => {
   });
 
   it('publishes edits to a published page', async () => {
-    mocks.savePage.mockResolvedValue({ id: 4, slug: 'machines' });
+    mocks.savePage.mockResolvedValue({ id: 4, slug: 'machines', modifiedAt: 'later' });
     renderPage(4);
 
     expect(screen.queryByRole('button', { name: 'Save draft' })).not.toBeInTheDocument();
@@ -202,11 +207,52 @@ describe('AdminAcademyPage', () => {
       slug: 'machines',
       content: { type: 'doc' },
       isDraft: false,
+      modifiedAt: MODIFIED_AT,
     });
   });
 
+  it('saves again over its own last save', async () => {
+    mocks.savePage.mockResolvedValue({ id: 4, slug: 'machines', modifiedAt: 'later' });
+    mocks.toast.promise.mockImplementation((promise, { success }) => promise.then(success));
+    renderPage(4);
+
+    for (const letter of ['a', 'b']) {
+      await userEvent.type(screen.getByLabelText('Name in the menu'), letter);
+      await userEvent.click(screen.getByRole('button', { name: 'Publish changes' }));
+      await waitFor(() => expect(screen.queryByText('Not saved yet.')).not.toBeInTheDocument());
+    }
+
+    expect(mocks.savePage.mock.calls.map(([, form]) => form.modifiedAt)).toEqual([
+      MODIFIED_AT,
+      'later',
+    ]);
+  });
+
+  it('keeps the changes when the page changed in the meantime', async () => {
+    mocks.savePage.mockRejectedValue(new Error('This page changed'));
+    mocks.toast.promise.mockImplementation((promise, { error }) => promise.catch(error));
+    renderPage(4);
+
+    await userEvent.type(screen.getByLabelText('Name in the menu'), 'Tools');
+    await userEvent.click(screen.getByRole('button', { name: 'Publish changes' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Publish changes' })).toBeEnabled(),
+    );
+    expect(screen.getByLabelText('Name in the menu')).toHaveValue('Tools');
+    expect(screen.getByText('Not saved yet.')).toBeInTheDocument();
+  });
+
+  it('says when a draft above hides a published page from the menu', () => {
+    renderPage(2, pages.map((page) => ({ ...page, isDraft: page.id === 1 })));
+
+    expect(
+      screen.getByText(/Readers can't see it in the menu until Plastic is published./),
+    ).toBeInTheDocument();
+  });
+
   it('asks before unpublishing, and says what happens to subpages', async () => {
-    mocks.unpublishPage.mockResolvedValue({ id: 1 });
+    mocks.unpublishPage.mockResolvedValue({ id: 1, slug: 'plastic', modifiedAt: 'later' });
     renderPage(1);
 
     await userEvent.click(screen.getByRole('button', { name: academyLabels.unpublish }));
@@ -215,7 +261,7 @@ describe('AdminAcademyPage', () => {
     expect(mocks.unpublishPage).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByTestId('Confirm.modal: Confirm'));
-    expect(mocks.unpublishPage).toHaveBeenCalledWith(1);
+    expect(mocks.unpublishPage).toHaveBeenCalledWith(1, MODIFIED_AT);
   });
 
   it('cannot unpublish a draft', () => {

@@ -21,22 +21,29 @@ vi.mock('src/services/academyService.server', () => ({
 vi.mock('src/pages/Academy/NativeAcademyPage', () => ({ NativeAcademyPage: () => null }));
 vi.mock('src/pages/NotFound/NotFound', () => ({ NotFoundPage: () => null }));
 
-const page = { id: 1, title: 'Welcome', content: null, isDraft: false };
+const page = { id: 1, title: 'Welcome', slug: 'welcome', content: null, isDraft: false };
 
 const menu = [{ page_id: 1, level: 1, name: 'Welcome', slug: 'welcome' }];
 
-const load = async (roles?: UserRole[], slug = '') => {
+const runLoader = (roles?: UserRole[], slug = '') => {
   const context = new RouterContextProvider();
   context.set(
     sessionContext,
     roles ? { authId: 'auth-id', profileId: 1, username: 'user', roles } : null,
   );
 
-  const { data, init } = await loader({
+  return loader({
     request: new Request('http://localhost/academy-v2'),
     context,
     params: { '*': slug },
   } as unknown as Parameters<typeof loader>[0]);
+};
+
+const load = async (roles?: UserRole[], slug = '') => {
+  const { data, init } = (await runLoader(roles, slug)) as Exclude<
+    Awaited<ReturnType<typeof loader>>,
+    Response
+  >;
 
   return { academy: data.academy, status: init?.status ?? 200 };
 };
@@ -75,14 +82,14 @@ describe('_.academy-v2.$ loader', () => {
   });
 
   it('opens a page from its address, slashes included', async () => {
-    getPageBySlug.mockResolvedValue({ ...page, title: 'Guide' });
+    getPageBySlug.mockResolvedValue({ ...page, title: 'Guide', slug: 'guides/platform' });
 
     expect((await load([UserRole.BETA_TESTER], 'guides/platform')).academy?.page?.title).toBe('Guide');
     expect(getPageBySlug).toHaveBeenCalledWith('guides/platform');
   });
 
   it('ignores a slash at the end of the address', async () => {
-    getPageBySlug.mockResolvedValue(page);
+    getPageBySlug.mockResolvedValue({ ...page, slug: 'guides/platform' });
 
     expect((await load([UserRole.BETA_TESTER], 'guides/platform/')).status).toBe(200);
     expect(getPageBySlug).toHaveBeenCalledWith('guides/platform');
@@ -94,8 +101,23 @@ describe('_.academy-v2.$ loader', () => {
     expect((await load([UserRole.ADMIN], 'missing')).status).toBe(404);
   });
 
-  it('opens a draft for admins only', async () => {
+  it('redirects from an old address to the new one', async () => {
+    getPageBySlug.mockResolvedValue(page);
+
+    const response = (await runLoader([UserRole.BETA_TESTER], 'old/welcome')) as Response;
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get('Location')).toBe('/academy-v2/welcome');
+  });
+
+  it('does not give away the new address of a draft', async () => {
     getPageBySlug.mockResolvedValue({ ...page, isDraft: true });
+
+    expect((await load([UserRole.BETA_TESTER], 'old/welcome')).status).toBe(404);
+  });
+
+  it('opens a draft for admins only', async () => {
+    getPageBySlug.mockResolvedValue({ ...page, slug: 'draft', isDraft: true });
 
     expect((await load([UserRole.ADMIN], 'draft')).academy?.page?.isDraft).toBe(true);
     expect((await load([UserRole.BETA_TESTER], 'draft')).status).toBe(404);

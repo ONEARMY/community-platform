@@ -99,9 +99,20 @@ type AdminAcademyPageProps = {
   outside: Row[];
   selected: string;
   isDraft: boolean;
+  hiddenBy?: string;
 };
 
-function AdminAcademyPage({ rows, outside, selected, isDraft }: AdminAcademyPageProps) {
+const getStatusNote = (isDraft: boolean, hiddenBy?: string) => {
+  if (isDraft) {
+    return 'Only admins can see this page.';
+  }
+
+  return hiddenBy
+    ? `Readers can't see it in the menu until ${hiddenBy} is published. They can open it from its address.`
+    : 'Beta testers and admins can see this page.';
+};
+
+function AdminAcademyPage({ rows, outside, selected, isDraft, hiddenBy }: AdminAcademyPageProps) {
   const hasPages = rows.length + outside.length > 0;
 
   return (
@@ -173,9 +184,7 @@ function AdminAcademyPage({ rows, outside, selected, isDraft }: AdminAcademyPage
                     </Badge>
                   </div>
                   <p className="text-sm">
-                    {isDraft
-                      ? 'Only admins can see this page.'
-                      : 'Beta testers and admins can see this page.'}
+                    {getStatusNote(isDraft, hiddenBy)}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3">
@@ -249,6 +258,13 @@ export const Default: Story = {};
 
 export const DraftPage: Story = {
   args: { selected: 'Shred', isDraft: true },
+};
+
+export const HiddenByDraft: Story = {
+  args: {
+    rows: menuRows.map((row) => ({ ...row, isDraft: row.name === 'Plastic' })),
+    hiddenBy: 'Plastic',
+  },
 };
 
 export const Empty: Story = {

@@ -80,8 +80,31 @@ describe('[Academy Beta]', () => {
     cy.get('footer').should('be.visible');
     cy.logout();
 
-    cy.step('Admins can unpublish the page');
+    cy.step('Admins cannot save over changes made since they opened the page');
     cy.signIn(admin.email, admin.password);
+    cy.visit('/admin/academy');
+    cy.get('#academy-title').should('have.value', title);
+    cy.intercept('PUT', '/api/admin/academy/*', (req) => {
+      req.body.modifiedAt = '2020-01-01T00:00:00+00:00';
+    }).as('staleSave');
+    cy.get('#academy-slug').clear().type('academy-start');
+    cy.contains('Links to the old address will still work.');
+    cy.contains('button', 'Publish changes').click();
+    cy.wait('@staleSave');
+    cy.expectToast(
+      'This page changed after you opened it. Copy your changes, then refresh the page',
+    );
+    cy.get('#academy-slug').should('have.value', 'academy-start');
+
+    cy.step('Links to an old address open the page at its new one');
+    cy.intercept('PUT', '/api/admin/academy/*', (req) => req.continue());
+    cy.contains('button', 'Publish changes').click();
+    cy.expectToast('Page published');
+    cy.visit(`/academy-v2/${slug}`);
+    cy.location('pathname').should('eq', '/academy-v2/academy-start');
+    cy.get('[data-cy=academy-title]').should('contain.text', title);
+
+    cy.step('Admins can unpublish the page');
     cy.visit('/admin/academy');
     cy.get('[data-cy=unpublish]').click();
     cy.contains(`Unpublish ${title}?`);

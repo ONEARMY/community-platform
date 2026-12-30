@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS "public"."academy_pages" (
     "title" "text" NOT NULL,
     "menu_title" "text",
     "slug" "text" NOT NULL,
+    "previous_slugs" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
     "content" "jsonb",
     "is_draft" boolean DEFAULT false NOT NULL,
     "tenant_id" "text" NOT NULL,

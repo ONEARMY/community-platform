@@ -11,6 +11,7 @@ export type Database = {
           is_draft: boolean;
           menu_title: string | null;
           modified_at: string;
+          previous_slugs: string[];
           slug: string;
           tenant_id: string;
           title: string;
@@ -22,6 +23,7 @@ export type Database = {
           is_draft?: boolean;
           menu_title?: string | null;
           modified_at?: string;
+          previous_slugs?: string[];
           slug: string;
           tenant_id: string;
           title: string;
@@ -33,6 +35,7 @@ export type Database = {
           is_draft?: boolean;
           menu_title?: string | null;
           modified_at?: string;
+          previous_slugs?: string[];
           slug?: string;
           tenant_id?: string;
           title?: string;

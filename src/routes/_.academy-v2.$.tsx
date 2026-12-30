@@ -1,6 +1,6 @@
 import { processStandaloneYouTubeUrls, processYouTubeLinks, UserRole } from 'oa-shared';
 import type { LoaderFunctionArgs, MiddlewareFunction } from 'react-router';
-import { data, useLoaderData } from 'react-router';
+import { data, redirect, useLoaderData } from 'react-router';
 import { sessionContext } from 'src/context';
 import { sessionMiddleware } from 'src/middleware/session.server';
 import { NativeAcademyPage } from 'src/pages/Academy/NativeAcademyPage';
@@ -31,6 +31,10 @@ export async function loader({ request, context, params }: LoaderFunctionArgs) {
 
   if ((slug && !page) || (page && page.isDraft && !session?.roles.includes(UserRole.ADMIN))) {
     return notFound();
+  }
+
+  if (slug && page && page.slug !== slug) {
+    return redirect(`/academy-v2/${page.slug}`, { headers });
   }
 
   const academy = {

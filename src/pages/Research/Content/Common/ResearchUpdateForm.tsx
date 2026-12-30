@@ -84,9 +84,9 @@ export const ResearchUpdateForm = ({ id, formData, research }: IProps) => {
     try {
       await researchService.deleteUpdate(research.id, id);
       window.location.assign('/research/' + research.slug);
-    } catch (error) {
+    } catch (e) {
       setIsDeleting(false);
-      throw error;
+      logger.error(e.message || 'Error deleting research update');
     }
   };
 

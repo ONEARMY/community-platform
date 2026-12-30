@@ -171,23 +171,35 @@ export const getAudienceLockReason = (
   return reasons.join(', ');
 };
 
-export const getProfileBadgeDeleteError = (id: number, badges: AdminProfileBadge[]) => {
+const getUseReasons = (id: number, badges: AdminProfileBadge[]) => {
   const current = badges.find(({ badge }) => badge.id === id);
 
   if (!current) {
-    return null;
+    return '';
   }
 
   const grantedBy = badges
     .filter(({ badge }) => badge.grantsBadgeId === id)
     .map(({ badge }) => badge.displayName);
 
-  const reasons = [
+  return [
     current.usage.holders && `held by ${current.usage.holders} profiles`,
     current.usage.articles && `used on ${current.usage.articles} news articles`,
     current.usage.stripeLinked && 'linked to Stripe',
     grantedBy.length && `granted by ${grantedBy.join(', ')}`,
-  ].filter(Boolean);
+  ]
+    .filter(Boolean)
+    .join(', ');
+};
 
-  return reasons.length ? `This badge can't be deleted: ${reasons.join(', ')}` : null;
+export const getProfileBadgeDeleteError = (id: number, badges: AdminProfileBadge[]) => {
+  const reasons = getUseReasons(id, badges);
+
+  return reasons ? `This badge can't be deleted: ${reasons}` : null;
+};
+
+export const getProfileBadgeDisableError = (id: number, badges: AdminProfileBadge[]) => {
+  const reasons = getUseReasons(id, badges);
+
+  return reasons ? `This badge can't be disabled: ${reasons}` : null;
 };

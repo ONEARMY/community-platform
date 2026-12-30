@@ -14,6 +14,7 @@ import {
 } from 'src/utils/httpException';
 import {
   getProfileBadgeDeleteError,
+  getProfileBadgeDisableError,
   getProfileBadgeError,
   normalizeProfileBadgeInput,
 } from 'src/utils/profileBadges';
@@ -39,7 +40,9 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
     const profileBadgeService = new ProfileBadgeServiceServer(client);
     const profileBadges = await profileBadgeService.getAllWithUsage();
 
-    if (!profileBadges.some(({ badge }) => badge.id === id)) {
+    const current = profileBadges.find(({ badge }) => badge.id === id);
+
+    if (!current) {
       throw notFoundError('Badge');
     }
 
@@ -55,6 +58,15 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
     }
 
     const input = normalizeProfileBadgeInput(await request.json());
+    const disableError =
+      input.isDisabled && !current.badge.isDisabled
+        ? getProfileBadgeDisableError(id, profileBadges)
+        : null;
+
+    if (disableError) {
+      throw conflictError(disableError);
+    }
+
     const error = getProfileBadgeError(input, profileBadges, id);
 
     if (error) {

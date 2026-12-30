@@ -5,6 +5,7 @@ import { logger } from 'src/logger';
 import { requireRoleApi } from 'src/middleware/requireRole.server';
 import { sessionMiddleware } from 'src/middleware/session.server';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { clearAcademyCache } from 'src/services/academyCache.server';
 import { AcademyServiceServer } from 'src/services/academyService.server';
 import {
   toAcademyMenuPosition,
@@ -16,6 +17,7 @@ import { methodNotAllowedError } from 'src/utils/httpException';
 export const middleware: MiddlewareFunction<Response>[] = [
   sessionMiddleware,
   requireRoleApi(UserRole.ADMIN),
+  clearAcademyCache,
 ];
 
 export const action = async ({ request }: ActionFunctionArgs) => {

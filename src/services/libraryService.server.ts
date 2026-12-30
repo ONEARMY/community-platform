@@ -111,7 +111,12 @@ export class LibraryServiceServer {
     {
       moderation,
       states = CONTENT_STATES,
-    }: { moderation?: Moderation; states?: readonly ContentState[] } = {},
+      searchQuery = null,
+    }: {
+      moderation?: Moderation;
+      states?: readonly ContentState[];
+      searchQuery?: string | null;
+    } = {},
   ) {
     const from = (page - 1) * pageSize;
     let query = this.client.from('projects').select(
@@ -144,6 +149,10 @@ export class LibraryServiceServer {
       query = query.or(stateQuery);
     }
 
+    if (searchQuery) {
+      query = query.or(searchQuery);
+    }
+
     const [{ data, count, error }, unfiltered] = await Promise.all([
       query
         .order('created_at', { ascending: false })
@@ -164,10 +173,27 @@ export class LibraryServiceServer {
       throw error;
     }
 
+    let otherStatesCount = 0;
+    if (searchQuery && !count && stateQuery) {
+      let otherStates = this.client
+        .from('projects')
+        .select('id', { count: 'exact', head: true })
+        .or(searchQuery);
+      if (moderation) {
+        otherStates = otherStates.eq('moderation', moderation);
+      }
+      const other = await otherStates;
+      if (other.error) {
+        throw other.error;
+      }
+      otherStatesCount = other.count ?? 0;
+    }
+
     return {
       projects: (data as unknown as DBAdminProject[]).map(AdminProject.fromDB),
       totalCount: count ?? 0,
       unfilteredCount: unfiltered.count ?? 0,
+      ...(searchQuery ? { otherStatesCount } : {}),
     };
   }
 

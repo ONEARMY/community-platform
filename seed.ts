@@ -832,6 +832,13 @@ const main = async () => {
     throw new Error(`Could not access local Supabase Auth: ${error.message}`);
   }
 
+  const { error: schemaError } = await supabase.from('academy_pages').select('id').limit(1);
+  if (schemaError) {
+    throw new Error(
+      `Could not read academy_pages: ${schemaError.message}. Run supabase migration up --local before seeding.`,
+    );
+  }
+
   const profiles = profilesSeed(tenant_id);
   const emails = profiles.map(({ username }) => `${username}@seed.com`);
   const client = new Client({

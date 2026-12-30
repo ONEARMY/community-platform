@@ -20,6 +20,6 @@ The seed inserts the values in `seed.ts` and `seed/` through `supabase-js` using
 
 ## Academy pages
 
-`seed/academy.json` holds nine pages from the [Precious Plastic Academy](https://onearmy.github.io/academy/), licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Tables became lists, because the editor has no tables. Images load from the old Academy. A tenth page, Content examples, shows every element a page can contain.
+`seed/academy.json` holds nine pages from the [Precious Plastic Academy](https://onearmy.github.io/academy/), licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The fixtures use lists for the original tables and load images from the old Academy. A tenth page, Content examples, shows sample page content.
 
 `level` is the page's place in the menu, from 1 to 4. Leave it as `null` to keep a page out of the menu.

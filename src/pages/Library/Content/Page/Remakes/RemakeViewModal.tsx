@@ -1,7 +1,6 @@
 import { EllipsisVerticalIcon } from 'lucide-react';
 import { Button, Icon } from 'oa-components';
 import type { Remake } from 'oa-shared';
-import { UserRole } from 'oa-shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import DefaultMemberImage from 'src/assets/images/default_member.svg';
 import { Button as UiButton } from 'src/components/ui/button';
@@ -13,6 +12,7 @@ import {
 } from 'src/components/ui/dropdown-menu';
 import { contentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
+import { canEditRemake } from 'src/utils/permissions';
 import { Box, Flex, Image, Text } from 'theme-ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -98,11 +98,7 @@ export const RemakeViewModal = (props: IProps) => {
       return false;
     }
 
-    return (
-      profile.username === remake.author.username ||
-      !!profile.roles?.includes(UserRole.ADMIN) ||
-      !!profile.roles?.includes(UserRole.EDITOR)
-    );
+    return canEditRemake(profile, remake);
   }, [profile, remake]);
 
   if (!remake) {

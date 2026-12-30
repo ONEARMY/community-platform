@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import { logger } from 'src/logger';
 import { isGif, sanitizeFileName } from 'src/utils/storage';
 
-const SVG_RENDER_SIZE = 1024;
+const MAX_SVG_SIZE = 200 * 1024;
 
 export const getMaxDocumentSize = (roles: string[]) =>
   (roles.includes(UserRole.ADMIN) ? 300 : 50) * 1048576;
@@ -91,7 +91,7 @@ export class StorageServiceServer {
   async uploadImage(
     files: File[],
     path: string,
-    options: { preserveFileName?: boolean; upsert?: boolean; keepSvg?: boolean } = {},
+    options: { preserveFileName?: boolean; upsert?: boolean } = {},
   ): Promise<{
     media: DBMedia[];
     errors: string[];
@@ -112,7 +112,7 @@ export class StorageServiceServer {
         // Check if image needs processing
         // Always process JPEG/PNG for WebP conversion
         // Process other formats if: dimensions too large OR file size > 1MB
-        // SVG can hold scripts, so it only stays an SVG when the caller trusts the uploader
+        // SVG can hold scripts, so it is cleaned instead of processed
         const isSvg = metadata.format === 'svg';
         const isJpegOrPng = metadata.format === 'jpeg' || metadata.format === 'png';
         const needsProcessing =
@@ -126,13 +126,15 @@ export class StorageServiceServer {
         const safeFileName = sanitizeFileName(file.name);
         let finalFileName = safeFileName;
 
-        if (isSvg && !options.keepSvg) {
-          finalBuffer = await sharp(buffer, sharpOptions)
-            .resize(SVG_RENDER_SIZE, SVG_RENDER_SIZE, { fit: 'inside' })
-            .webp()
-            .toBuffer();
-          finalContentType = 'image/webp';
-          finalFileName = `${safeFileName.replace(/\.svg$/i, '')}.webp`;
+        if (isSvg) {
+          if (buffer.length > MAX_SVG_SIZE) {
+            throw new Error('This SVG is over 200KB. Save it as a PNG and try again.');
+          }
+
+          const { sanitizeSvg } = await import('src/utils/sanitizeSvg.server');
+          finalBuffer = Buffer.from(sanitizeSvg(buffer.toString('utf8')));
+          finalContentType = 'image/svg+xml';
+          finalFileName = safeFileName.replace(/(\.[^.]+)?$/, '.svg');
         } else if (needsProcessing) {
           let processedImage = sharp(buffer, sharpOptions).autoOrient();
 

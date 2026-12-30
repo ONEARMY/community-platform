@@ -27,6 +27,15 @@ const content = `
     <li><p><strong>Weight:</strong> 90 kg</p></li>
     <li><p><strong>Output:</strong> 10 kg an hour</p></li>
   </ul>
+  <div style="overflow-x:auto;">
+    <table>
+      <tbody>
+        <tr><th scope="col"><p>Plastic</p></th><th scope="col"><p>Output</p></th></tr>
+        <tr><td><p>PP</p></td><td><p>10 kg an hour</p></td></tr>
+        <tr><td><p>HDPE</p></td><td><p>8 kg an hour</p></td></tr>
+      </tbody>
+    </table>
+  </div>
   <blockquote><p>Wear gloves when you clean the blades.</p></blockquote>
 `;
 

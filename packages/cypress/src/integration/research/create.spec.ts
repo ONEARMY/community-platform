@@ -29,7 +29,10 @@ describe('[Research.Create]', () => {
     cy.get('[data-cy=create-research]').should('not.exist');
     cy.get('[data-cy=complete-profile-research]').should('be.visible');
     cy.visit('/research/create');
-    cy.url().should('contain', '/forbidden');
+    cy.get('[data-cy=incomplete-profile-message]')
+      .should('be.visible')
+      .and('contain', 'Complete your profile to add your research');
+    cy.url().should('not.contain', '/forbidden');
 
     cy.logout();
     cy.signIn(admin.email, admin.password);

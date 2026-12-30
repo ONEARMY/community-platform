@@ -1,8 +1,10 @@
 import type { AcademyMenuLink } from 'oa-shared';
 import Main from 'src/pages/common/Layout/Main';
+import { PageLoadingArea } from 'src/pages/common/PageLoadingArea';
 import { RichTextContent } from 'src/pages/common/RichTextContent/RichTextContent';
 import { Badge } from '@/components/ui/badge';
 import { AcademyNav } from './AcademyNav';
+import { AcademyPageLinks } from './AcademyPageLinks';
 
 interface IProps {
   menu: AcademyMenuLink[];
@@ -21,17 +23,20 @@ export function NativeAcademyPage({ menu, page }: IProps) {
         {menu.length > 0 && <AcademyNav menu={menu} pageId={page?.id ?? null} />}
 
         {page ? (
-          <article className="min-w-0 max-w-126 flex-1">
-            {page.isDraft && (
-              <div className="mb-3">
-                <Badge data-cy="draft-tag">Draft</Badge>
-              </div>
-            )}
-            <h1 className="mb-6 font-heading text-3xl" data-cy="academy-title">
-              {page.title}
-            </h1>
-            <RichTextContent data-cy="academy-content" html={page.bodyHtml} />
-          </article>
+          <PageLoadingArea className="min-w-0 max-w-126 flex-1">
+            <article>
+              {page.isDraft && (
+                <div className="mb-3">
+                  <Badge data-cy="draft-tag">Draft</Badge>
+                </div>
+              )}
+              <h1 className="mb-6 font-heading text-3xl" data-cy="academy-title">
+                {page.title}
+              </h1>
+              <RichTextContent data-cy="academy-content" html={page.bodyHtml} />
+            </article>
+            <AcademyPageLinks menu={menu} pageId={page.id} />
+          </PageLoadingArea>
         ) : (
           <div className="flex flex-1 flex-col gap-1 py-10 text-center">
             <h1 className="font-heading text-xl">No Academy content yet</h1>

@@ -7,10 +7,10 @@ import type {
 import { Link, Outlet, useLoaderData } from 'react-router';
 import { requireRole } from 'src/middleware/requireRole.server';
 import { sessionMiddleware } from 'src/middleware/session.server';
-import { AdminPageArea } from 'src/pages/Admin/AdminPageArea';
 import { AdminSidebar } from 'src/pages/Admin/AdminSidebar';
 import { findAdminPage, getAdminTitle } from 'src/pages/Admin/adminSections';
 import Main from 'src/pages/common/Layout/Main';
+import { PageLoadingArea } from 'src/pages/common/PageLoadingArea';
 import { ForbiddenPage } from 'src/pages/Forbidden/labels';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
@@ -64,9 +64,9 @@ export default function AdminLayout() {
   if (!current || current.section.pages.length === 1) {
     return (
       <Main style={{ flex: 1 }} ignoreMaxWidth>
-        <AdminPageArea className="flex w-full flex-1 flex-col">
+        <PageLoadingArea className="flex w-full flex-1 flex-col">
           <Outlet />
-        </AdminPageArea>
+        </PageLoadingArea>
       </Main>
     );
   }
@@ -102,9 +102,9 @@ export default function AdminLayout() {
               </BreadcrumbList>
             </Breadcrumb>
           </header>
-          <AdminPageArea className="flex-1 overflow-auto p-4">
+          <PageLoadingArea className="flex-1 overflow-auto p-4">
             <Outlet />
-          </AdminPageArea>
+          </PageLoadingArea>
         </SidebarInset>
       </SidebarProvider>
     </Main>

@@ -9,6 +9,8 @@ describe('[Academy Beta]', () => {
   it('[Restricts access to beta testers and lets admins edit content]', () => {
     const title = 'Native Academy Foundation';
     const slug = 'native-academy-foundation';
+    const subpageTitle = 'Working with plastic';
+    const subpageSlug = 'working-with-plastic';
     const firstBody = 'A first version of the page.';
     const body = 'Welcome to the new native Academy experience.';
 
@@ -62,6 +64,13 @@ describe('[Academy Beta]', () => {
     cy.get('#academy-title').should('have.value', title);
     cy.get('.ProseMirror').should('contain.text', body);
 
+    cy.step('Admins can publish a subpage');
+    cy.academyPageAction(title, 'Add subpage');
+    cy.expectToast('Draft added');
+    cy.get('#academy-title').type(subpageTitle);
+    cy.contains('button', 'Publish').click();
+    cy.expectToast('Page published');
+
     cy.step('Admins can open the published Academy page');
     cy.visit('/academy-v2');
     cy.get('[data-cy=academy-title]').should('contain.text', title);
@@ -78,6 +87,30 @@ describe('[Academy Beta]', () => {
     cy.get('[data-cy=academy-content]').should('contain.text', body);
     cy.get('[data-cy=academy-nav]').contains('a', title).should('have.attr', 'aria-current', 'page');
     cy.get('footer').should('be.visible');
+
+    cy.step('Beta testers can close and open a section without leaving the page');
+    cy.get('[data-cy=academy-nav-expand]').click();
+    cy.get('[data-cy=academy-nav]').contains(subpageTitle).should('not.exist');
+    cy.get('[data-cy=academy-nav-expand]').click();
+    cy.get('[data-cy=academy-nav]').contains('a', subpageTitle).should('be.visible');
+    cy.location('pathname').should('eq', '/academy-v2');
+
+    cy.step('Beta testers can go to the next page and back');
+    cy.contains('[data-cy=academy-next]', subpageTitle).click();
+    cy.location('pathname').should('eq', `/academy-v2/${subpageSlug}`);
+    cy.get('[data-cy=academy-title]').should('contain.text', subpageTitle);
+    cy.get('[data-cy=academy-next]').should('not.exist');
+    cy.contains('[data-cy=academy-previous]', title).click();
+    cy.location('pathname').should('eq', `/academy-v2/${slug}`);
+
+    cy.step('On a phone, the menu stays open until they pick a page without subpages');
+    cy.viewport(375, 812);
+    cy.get('[data-cy=academy-nav-toggle]').click();
+    cy.get('[role=dialog]').contains('a', title).click();
+    cy.get('[role=dialog]').contains('a', subpageTitle).click();
+    cy.get('[role=dialog]').should('not.exist');
+    cy.location('pathname').should('eq', `/academy-v2/${subpageSlug}`);
+    cy.viewport(1000, 1000);
     cy.logout();
 
     cy.step('Admins can unpublish the page');

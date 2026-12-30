@@ -1,16 +1,16 @@
 import { act, render, screen } from '@testing-library/react';
 import { useNavigation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AdminPageArea, LOADING_DELAY_MS } from './AdminPageArea';
+import { PageLoadingArea, LOADING_DELAY_MS } from './PageLoadingArea';
 
 vi.mock('react-router', () => ({ useNavigation: vi.fn() }));
 
 const navigate = (navigation: object) =>
   vi.mocked(useNavigation).mockReturnValue(navigation as ReturnType<typeof useNavigation>);
 
-const page = () => <AdminPageArea>Page content</AdminPageArea>;
+const page = () => <PageLoadingArea>Page content</PageLoadingArea>;
 
-describe('AdminPageArea', () => {
+describe('PageLoadingArea', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 

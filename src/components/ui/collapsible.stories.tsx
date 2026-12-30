@@ -52,6 +52,29 @@ export const DefaultOpen: Story = {
   ),
 };
 
+export const Slide: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Slides open instead of appearing at once. Use it in a menu, so people see where the new items came from. It stays still for people who ask for reduced motion.',
+      },
+    },
+  },
+  render: () => (
+    <Collapsible style={{ width: 320 }}>
+      <CollapsibleTrigger render={<Button variant="outline" />}>3. Build</CollapsibleTrigger>
+      <CollapsibleContent motion="slide">
+        <ul style={{ paddingTop: 8, fontSize: 14 }}>
+          <li>Shredder</li>
+          <li>Extrusion</li>
+          <li>Injection</li>
+        </ul>
+      </CollapsibleContent>
+    </Collapsible>
+  ),
+};
+
 export const SidebarNavGroup: Story = {
   render: () => (
     <SidebarProvider style={{ minHeight: 260 }}>

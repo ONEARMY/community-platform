@@ -1,6 +1,6 @@
-import { UserRole } from 'oa-shared';
 import { Link } from 'react-router';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
+import { canCreateNews } from 'src/utils/permissions';
 import { Button, Flex, Heading, Text } from 'theme-ui';
 
 import DraftButton from '../common/Drafts/DraftButton';
@@ -14,7 +14,7 @@ interface IProps {
 
 export const NewsListHeader = (props: IProps) => {
   const { draftCount, handleShowDrafts, showDrafts } = props;
-  const { profile, isUserAuthorized } = useProfileStore();
+  const { profile } = useProfileStore();
 
   return (
     <Flex
@@ -48,7 +48,7 @@ export const NewsListHeader = (props: IProps) => {
           </>
         )}
       </Flex>
-      {isUserAuthorized([UserRole.ADMIN, UserRole.EDITOR]) && (
+      {canCreateNews(profile) && (
         <Flex
           sx={{
             justifyContent: 'space-between',

@@ -1,4 +1,3 @@
-import { UserRole } from 'oa-shared';
 import { FactoryUser } from 'src/test/factories/User';
 import { describe, expect, it } from 'vitest';
 
@@ -6,7 +5,6 @@ import {
   capitalizeFirstLetter,
   escapeFilterValue,
   formatLowerNoSpecial,
-  hasAdminRights,
   isContactable,
   isUserContactable,
   numberWithCommas,
@@ -29,27 +27,6 @@ describe('src/utils/helpers', () => {
 
   it('capitalizeFirstLetter should return string with first letter capitalized', () => {
     expect(capitalizeFirstLetter('hello world')).toBe('Hello world');
-  });
-
-  describe('hasAdminRights', () => {
-    it('should return false when user is not provided', () => {
-      expect(hasAdminRights()).toBe(false);
-    });
-
-    it('should return false when user does not have any roles', () => {
-      const user = FactoryUser({ roles: [] });
-      expect(hasAdminRights(user)).toBe(false);
-    });
-
-    it('should return false when user does not have admin or super-admin roles', () => {
-      const user = FactoryUser({ roles: [UserRole.BETA_TESTER] });
-      expect(hasAdminRights(user)).toBe(false);
-    });
-
-    it('should return true when user has admin role', () => {
-      const user = FactoryUser({ roles: [UserRole.ADMIN] });
-      expect(hasAdminRights(user)).toBe(true);
-    });
   });
 
   describe('isUserContactable', () => {

@@ -65,7 +65,7 @@ describe('[Admin - Activity - Comments]', () => {
     cy.contains('tr', fixedQuestionComment).should('not.exist');
 
     cy.step('The deleted comment still shows under Deleted');
-    cy.contains('button', 'Filter').click();
+    cy.contains('button', 'State Published').click();
     cy.contains('label', 'Deleted').click();
     cy.location('search').should('eq', '?state=all');
     cy.get('body').type('{esc}');

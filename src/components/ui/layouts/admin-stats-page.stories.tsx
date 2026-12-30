@@ -196,7 +196,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'An admin page that counts something, with totals first, then a chart over time, then a table. Nothing can be changed on it. Mirrors `SharesPage` in `src/pages/Admin/Shares` (`/admin/shares`) and its `AdminPageHeader`. Member names link to their profile on the real page. Built from Card, Chart, Table and the Site header and Admin section patterns.',
+          'An admin page that counts something, with totals first, then a chart over time, then a table. Nothing can be changed on it. Mirrors `SharesPage` in `src/pages/Admin/Shares` (`/admin/shares`) and its `AdminPageHeader`. Member names open the Admin user panel pattern on the real page. Built from Card, Chart, Table and the Site header and Admin section patterns.',
       },
     },
   },

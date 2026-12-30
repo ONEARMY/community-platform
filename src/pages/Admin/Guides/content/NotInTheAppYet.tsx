@@ -21,6 +21,11 @@ export function NotInTheAppYet() {
         Send the username, and say why the ban should be undone. Anything deleted with the ban may
         not come back.
       </p>
+      <h2>Choosing who can start research</h2>
+      <p>
+        Tell the developer which roles should be able to. If no roles are chosen, everyone who's
+        logged in can start research.
+      </p>
     </>
   );
 }

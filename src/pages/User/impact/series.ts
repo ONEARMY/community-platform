@@ -1,5 +1,5 @@
 import type { IImpactDataField, ImpactMetric, IUserImpact } from 'oa-shared';
-import { numberWithCommas } from 'src/utils/helpers';
+import { shortFormatNumber } from 'src/utils/helpers';
 
 export interface ImpactPoint {
   year: number;
@@ -12,7 +12,7 @@ export interface ImpactSeries {
 }
 
 export const formatImpactValue = (value: number, unit?: string) =>
-  unit ? `${numberWithCommas(value)} ${unit}` : numberWithCommas(value);
+  unit ? `${shortFormatNumber(value)} ${unit}` : shortFormatNumber(value);
 
 export const toImpactNumber = (value: unknown) => {
   if (typeof value === 'number') {

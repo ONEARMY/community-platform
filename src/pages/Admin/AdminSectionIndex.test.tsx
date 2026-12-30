@@ -69,7 +69,7 @@ describe('ContentIndexPage', () => {
   it('counts what each page lists', () => {
     renderPage(<ContentIndexPage counts={contentCounts} />);
 
-    expect(cardFor('Projects')).toHaveTextContent('1,264 published');
+    expect(cardFor('Projects')).toHaveTextContent('1.3K published');
     expect(cardFor('Projects')).toHaveTextContent('2 to moderate');
     expect(cardFor('Remakes')).toHaveTextContent('1 remake');
     expect(cardFor('Categories')).toHaveTextContent('1 category');

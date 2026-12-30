@@ -569,6 +569,7 @@ export class SupabaseTestsService {
         cover_image: await this.seedCoverImage('projects', item.coverImage),
         deleted: item.deleted,
         moderation: item.moderation,
+        total_views: item.totalViews ?? 0,
         tenant_id: this.tenantId,
         published_at: item.createdAt,
         ...(item.moderationFeedback ? { moderation_feedback: item.moderationFeedback } : {}),

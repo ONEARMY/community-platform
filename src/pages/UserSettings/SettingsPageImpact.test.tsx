@@ -55,7 +55,7 @@ describe('SettingsPageImpact', () => {
     });
 
     await waitFor(() => {
-      expect(wrapper.getAllByText('Plastic recycled: 43,000 kg')).toHaveLength(1);
+      expect(wrapper.getAllByText('Plastic recycled: 43K kg')).toHaveLength(1);
       expect(wrapper.getAllByText('Volunteers: 45 people')).toHaveLength(1);
 
       expect(wrapper.getAllByText(buttons.impact.edit, { exact: false })).toHaveLength(7);

@@ -1,3 +1,4 @@
+import { Card } from '@/components/ui/card';
 import { TabsContent } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 
@@ -20,9 +21,9 @@ export const SettingsFormTab = (props: IProps) => {
       {tab.bare ? (
         <tab.body />
       ) : (
-        <div className={cn(CARD, 'bg-card')}>
+        <Card variant="panel" className="-mx-2 sm:mx-0">
           <tab.body />
-        </div>
+        </Card>
       )}
     </TabsContent>
   );

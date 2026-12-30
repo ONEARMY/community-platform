@@ -75,7 +75,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The settings page: tabs down the side, then cards of settings with a save button below. Tabs move to the top on small screens. Mirrors `SettingsPage` and `SettingsPageUserProfile` (`/settings/profile`). Built from Tabs, Card, Input, Button and the SettingsToggleSection pattern. Every tab shows the profile here. The tab icons, the page frame and the image and map fields are left out: they still come from `oa-components` or `theme-ui`.',
+          'The settings page: tabs down the side, then cards of settings with a save button below. Tabs move to the top on small screens. Mirrors `SettingsPage`, `SettingsFormTab` and `SettingsPageUserProfile` (`/settings/profile`). Built from Tabs, Card, Input, Button and the SettingsToggleSection pattern. Every tab uses this spacing. Every tab shows the profile here. The tab icons, the page frame and the image and map fields are left out: they still come from `oa-components` or `theme-ui`.',
       },
     },
   },

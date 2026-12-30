@@ -40,7 +40,7 @@ describe('AmbassadorsPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Ambassadors' })).toBeInTheDocument();
     expect(screen.getByText('View only.')).toBeInTheDocument();
     expect(screen.getByRole('note')).toHaveTextContent("New supporters aren't counted here yet.");
-    expect(screen.getByText('1,250')).toBeInTheDocument();
+    expect(screen.getByText('1.3K')).toBeInTheDocument();
     expect(screen.getByText('48')).toBeInTheDocument();
     expect(screen.getByText('17')).toBeInTheDocument();
   });

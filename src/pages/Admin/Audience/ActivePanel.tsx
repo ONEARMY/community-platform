@@ -1,5 +1,6 @@
 import type { ActiveDetails, ActiveProfileTypeRow } from 'oa-shared';
 import { formatShare } from 'src/pages/Admin/Notifications/notificationStats';
+import { shortFormatNumber } from 'src/utils/helpers';
 import {
   Table,
   TableBody,
@@ -8,7 +9,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatCount } from './formatCount';
 import { audienceLabels } from './labels';
 import { BarSection, PanelSection, SegmentPanel, StatTile } from './SegmentPanel';
 
@@ -43,7 +43,7 @@ function ProfileTypeTable({ rows, hasMessaging }: ProfileTypeTableProps) {
         {rows.map(({ profile_type_id, display_name, accounts, active, contributed, messaged }) => (
           <TableRow key={profile_type_id}>
             <TableCell variant="strong">{display_name}</TableCell>
-            <TableCell>{formatCount(accounts)}</TableCell>
+            <TableCell>{shortFormatNumber(accounts)}</TableCell>
             <TableCell>{formatShare(active, accounts)}</TableCell>
             <TableCell>{formatShare(contributed, accounts)}</TableCell>
             {hasMessaging && <TableCell>{formatShare(messaged, accounts)}</TableCell>}

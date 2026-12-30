@@ -1,5 +1,6 @@
 import type { ProfileListItem } from 'oa-shared';
 import { type ComponentType, type ReactElement, type SVGProps, useState } from 'react';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { cn } from '@/lib/utils';
 import ChevronDown from './icons/chevron-down.svg?react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
@@ -79,7 +80,7 @@ export function ContentStatistics({ statistics, alwaysShow = false }: ContentSta
                 aria-label={`${stat} ${label}`}
               >
                 <Icon aria-hidden="true" className="size-icon opacity-50" />
-                {stat}
+                {shortFormatNumber(stat)}
               </TooltipTrigger>
               <TooltipContent>{title}</TooltipContent>
             </Tooltip>

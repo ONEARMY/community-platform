@@ -10,6 +10,7 @@ import { MemberName } from 'src/pages/Admin/MemberName';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
 import { type ModerationStatusFilter, moderationFilter } from 'src/pages/Admin/ModerationFilter';
 import type { ContentState } from 'src/utils/contentState';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
@@ -126,10 +127,10 @@ export function ProjectsPage({
                 <TableCell>
                   {project.publishedAt && PUBLISHED_AT_FORMAT.format(project.publishedAt)}
                 </TableCell>
-                <TableCell>{project.stepCount}</TableCell>
-                <TableCell>{project.commentCount}</TableCell>
-                <TableCell>{project.totalViews}</TableCell>
-                <TableCell>{project.remakeCount}</TableCell>
+                <TableCell>{shortFormatNumber(project.stepCount)}</TableCell>
+                <TableCell>{shortFormatNumber(project.commentCount)}</TableCell>
+                <TableCell>{shortFormatNumber(project.totalViews)}</TableCell>
+                <TableCell>{shortFormatNumber(project.remakeCount)}</TableCell>
               </TableRow>
             ))
           )}

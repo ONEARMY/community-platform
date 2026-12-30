@@ -59,6 +59,7 @@ export function AcademyNav({ menu, pageId }: IProps) {
               >
                 <Link
                   to={`/academy-v2/${item.slug}`}
+                  prefetch="intent"
                   aria-current={item.page_id === pageId ? 'page' : undefined}
                   onClick={() => setIsOpen(false)}
                   className={cn(

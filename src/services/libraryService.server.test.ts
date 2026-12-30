@@ -113,6 +113,15 @@ describe('LibraryServiceServer.getAdminPage', () => {
     expect(requests[1].searchParams.has('or')).toBe(false);
   });
 
+  it('filters projects by category', async () => {
+    const { client, requests } = buildClient();
+
+    await new LibraryServiceServer(client).getAdminPage(1, 20, { categoryId: 12 });
+
+    expect(requests[0].searchParams.get('category')).toBe('eq.12');
+    expect(requests[1].searchParams.has('category')).toBe(false);
+  });
+
   it('maps each row and returns the total count', async () => {
     const { client } = buildClient();
 

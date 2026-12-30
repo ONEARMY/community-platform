@@ -38,6 +38,8 @@ const renderPage = (
       <NewsPage
         news={news}
         states={states}
+        categories={[]}
+        categoryId={null}
         page={page}
         totalPages={totalPages}
         totalCount={news.length}

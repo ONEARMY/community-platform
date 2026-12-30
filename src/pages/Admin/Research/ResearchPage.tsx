@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
+import { type CategoryOption, categoryFilter } from 'src/pages/Admin/categoryFilter';
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
 import type { ContentState } from 'src/utils/contentState';
 import { Badge } from '@/components/ui/badge';
@@ -48,6 +49,8 @@ export interface AdminResearchItem {
 export interface ResearchPageProps {
   research: AdminResearchItem[];
   states: ContentState[];
+  categories: CategoryOption[];
+  categoryId: number | null;
   page: number;
   totalPages: number;
   totalCount: number;
@@ -67,6 +70,8 @@ function StatusBadge({ status }: { status: string | null }) {
 export function ResearchPage({
   research,
   states,
+  categories,
+  categoryId,
   page,
   totalPages,
   totalCount,
@@ -83,7 +88,7 @@ export function ResearchPage({
       >
         <AdminFilterMenu
           id="research-filters"
-          filters={[contentStateFilter(states)]}
+          filters={[contentStateFilter(states), categoryFilter(categories, categoryId)]}
           shownCount={totalCount}
           totalCount={unfilteredCount}
         />

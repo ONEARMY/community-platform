@@ -15,6 +15,20 @@ export interface CategoryInput {
 export class CategoryServiceServer {
   constructor(private client: SupabaseClient<Database>) {}
 
+  async getOptions(type: ContentType) {
+    const { data, error } = await this.client
+      .from('categories')
+      .select('id, name')
+      .eq('type', type)
+      .order('name');
+
+    if (error) {
+      throw error;
+    }
+
+    return data;
+  }
+
   async create(data: CategoryInput) {
     const result = await this.client
       .from('categories')

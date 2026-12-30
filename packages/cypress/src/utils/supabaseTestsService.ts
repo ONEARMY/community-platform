@@ -437,11 +437,11 @@ export class SupabaseTestsService {
     const { categories } = await this.seedCategories('news');
 
     const { news } = await this.seedDatabase({
-      news: MOCK_DATA.news.map(({ profile_badges, ...news }) => ({
+      news: MOCK_DATA.news.map(({ profile_badges, ...news }, i) => ({
         ...news,
         created_by: profiles[0].id,
         tags: [tagsData.data[0].id, tagsData.data[1].id],
-        category: categories.data[0].id,
+        category: categories.data[i % 2].id,
         tenant_id: this.tenantId,
         published_at: news.created_at,
       })),

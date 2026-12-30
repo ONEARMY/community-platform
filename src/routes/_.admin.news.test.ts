@@ -51,7 +51,12 @@ describe('_.admin.news route loader', () => {
             select: tagsSelectBuilder,
           };
         }
-        return { select: vi.fn() };
+        const categoriesBuilder = {
+          select: vi.fn().mockReturnThis(),
+          eq: vi.fn().mockReturnThis(),
+          order: vi.fn().mockResolvedValue({ data: [], error: null }),
+        };
+        return categoriesBuilder;
       }),
     };
     (createSupabaseServerClient as unknown as ReturnType<typeof vi.fn>).mockReturnValue({

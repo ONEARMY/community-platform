@@ -1,8 +1,10 @@
 import type { LoaderFunctionArgs } from 'react-router';
 import { redirect, useLoaderData } from 'react-router';
+import { parseCategoryId } from 'src/pages/Admin/categoryFilter';
 import type { AdminResearchItem } from 'src/pages/Admin/Research/ResearchPage';
 import { ResearchPage } from 'src/pages/Admin/Research/ResearchPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { CategoryServiceServer } from 'src/services/categoryService.server';
 import { getAdminPagination } from 'src/utils/adminPagination';
 import { contentStateQuery, parseStates } from 'src/utils/contentState';
 
@@ -14,6 +16,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const states = parseStates(url.searchParams);
   const stateQuery = contentStateQuery(states);
   const { client } = createSupabaseServerClient(request);
+  const categories = await new CategoryServiceServer(client).getOptions('research');
+  const categoryId = parseCategoryId(url.searchParams, categories);
 
   let query = client.from('research').select(
     `
@@ -36,6 +40,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   if (stateQuery) {
     query = query.or(stateQuery);
+  }
+
+  if (categoryId !== null) {
+    query = query.eq('category', categoryId);
   }
 
   const [{ data, count, error }, unfiltered] = await Promise.all([
@@ -104,6 +112,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   return {
     research,
     states,
+    categories,
+    categoryId,
     page,
     totalPages,
     totalCount,

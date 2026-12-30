@@ -111,7 +111,12 @@ export class LibraryServiceServer {
     {
       moderation,
       states = CONTENT_STATES,
-    }: { moderation?: Moderation; states?: readonly ContentState[] } = {},
+      categoryId = null,
+    }: {
+      moderation?: Moderation;
+      states?: readonly ContentState[];
+      categoryId?: number | null;
+    } = {},
   ) {
     const from = (page - 1) * pageSize;
     let query = this.client.from('projects').select(
@@ -142,6 +147,10 @@ export class LibraryServiceServer {
     const stateQuery = contentStateQuery(states);
     if (stateQuery) {
       query = query.or(stateQuery);
+    }
+
+    if (categoryId !== null) {
+      query = query.eq('category', categoryId);
     }
 
     const [{ data, count, error }, unfiltered] = await Promise.all([

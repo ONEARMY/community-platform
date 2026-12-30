@@ -3,6 +3,10 @@ import { redirect, useLoaderData } from 'react-router';
 import type { AdminResearchItem } from 'src/pages/Admin/Research/ResearchPage';
 import { ResearchPage } from 'src/pages/Admin/Research/ResearchPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import {
+  countAdminSearchInOtherStates,
+  getAdminContentSearch,
+} from 'src/services/adminContentSearch.server';
 import { getAdminPagination } from 'src/utils/adminPagination';
 import { contentStateQuery, parseStates } from 'src/utils/contentState';
 
@@ -14,6 +18,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const states = parseStates(url.searchParams);
   const stateQuery = contentStateQuery(states);
   const { client } = createSupabaseServerClient(request);
+  const searchQuery = await getAdminContentSearch(client, url.searchParams);
 
   let query = client.from('research').select(
     `
@@ -36,6 +41,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   if (stateQuery) {
     query = query.or(stateQuery);
+  }
+
+  if (searchQuery) {
+    query = query.or(searchQuery);
   }
 
   const [{ data, count, error }, unfiltered] = await Promise.all([
@@ -80,6 +89,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
   }
 
   const totalCount = count || 0;
+  const otherStatesCount = await countAdminSearchInOtherStates(
+    client,
+    'research',
+    searchQuery,
+    { count, error },
+    states,
+  );
   const totalPages = getTotalPages(totalCount);
 
   const research: AdminResearchItem[] = (data || []).map((item: any) => ({
@@ -112,6 +128,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     totalPages,
     totalCount,
     unfilteredCount: unfiltered.count || 0,
+    otherStatesCount,
   };
 }
 

@@ -24,6 +24,8 @@ export interface AdminActivityCounts {
   messages: number;
   notifications: number;
   notificationsRead: number;
+  emails: number;
+  emailsOpened: number;
   shares: number;
   visits: number;
   auditChanges: number;
@@ -137,26 +139,41 @@ export class AdminCountsServiceServer {
     const rows = {
       messages: () => recent(this.client.from('messages').select('id', COUNT)),
       notifications: () => recent(this.client.from('notifications').select('id', COUNT)),
+      emails: () =>
+        inPeriod(this.client.from('emails').select('id', COUNT), tenantId, period, 'sent_at'),
       shareEvents: () => recent(this.client.from('share_events').select('id', COUNT)),
       auditLog: () => recent(this.client.from('audit_log').select('id', COUNT)),
     };
 
-    const [comments, messages, notifications, notificationsRead, shares, visits, auditChanges] =
-      await Promise.all([
-        this.countComments(tenantId, period),
-        toCount(rows.messages()),
-        toCount(rows.notifications()),
-        toCount(rows.notifications().eq('is_read', true)),
-        this.countShares(tenantId, period),
-        toCount(rows.shareEvents().eq('event', 'visit')),
-        toCount(rows.auditLog().eq('table_name', 'profiles')),
-      ]);
+    const [
+      comments,
+      messages,
+      notifications,
+      notificationsRead,
+      emails,
+      emailsOpened,
+      shares,
+      visits,
+      auditChanges,
+    ] = await Promise.all([
+      this.countComments(tenantId, period),
+      toCount(rows.messages()),
+      toCount(rows.notifications()),
+      toCount(rows.notifications().eq('is_read', true)),
+      toCount(rows.emails()),
+      toCount(rows.emails().gt('open_count', 0)),
+      this.countShares(tenantId, period),
+      toCount(rows.shareEvents().eq('event', 'visit')),
+      toCount(rows.auditLog().eq('table_name', 'profiles')),
+    ]);
 
     return {
       comments,
       messages,
       notifications,
       notificationsRead,
+      emails,
+      emailsOpened,
       shares,
       visits,
       auditChanges,

@@ -7,6 +7,7 @@ const STATUS_BY_EVENT_TYPE: Record<string, string> = {
   'email.complained': 'complained',
   'email.bounced': 'bounced',
   'email.failed': 'failed',
+  'email.suppressed': 'failed',
 };
 
 type ResendTags = Record<string, string> | { name: string; value: string }[];
@@ -17,7 +18,6 @@ export type ResendEvent = {
   data: {
     email_id?: string;
     created_at?: string;
-    to?: string[];
     tags?: ResendTags;
     bounce?: { type: string };
   };
@@ -63,7 +63,6 @@ export async function handleResendEvent(
     p_profile_id: toId(tags.profile),
     p_source_type: tags.source_type ?? null,
     p_source_id: toId(tags.source_id),
-    p_to_email: event.data.to?.[0] ?? null,
     p_sent_at: event.data.created_at,
     p_status: status,
     p_status_at: event.created_at,

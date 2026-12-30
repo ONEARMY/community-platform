@@ -508,7 +508,6 @@ export class SupabaseTestsService {
             p_profile_id: null,
             p_source_type: 'news',
             p_source_id: news.id,
-            p_to_email: null,
             p_sent_at: new Date(Date.UTC(2026, 0, 1, 9)).toISOString(),
             p_status: status,
             p_status_at: eventAt,

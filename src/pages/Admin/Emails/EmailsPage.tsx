@@ -19,6 +19,7 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', time
 const CATEGORY_LABELS: Record<EmailCategory, string> = {
   message: 'Message',
   welcome: 'Welcome email',
+  welcome_preview: 'Welcome email preview',
   'moderation_awaiting-moderation': 'Organisation application received',
   'moderation_improvements-needed': 'Organisation needs improvements',
   moderation_accepted: 'Organisation accepted',

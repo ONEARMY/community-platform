@@ -281,7 +281,7 @@ jobs:
   test_e2e:
     docker: *docker
     resource_class: medium+
-    parallelism: 8
+    parallelism: 6
     parameters:
       CI_BROWSER:
         type: string

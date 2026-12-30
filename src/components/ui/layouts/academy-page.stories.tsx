@@ -1,24 +1,37 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import type { AcademyMenuLink } from 'oa-shared';
+import type { MouseEvent } from 'react';
+import { AcademyNav } from 'src/pages/Academy/AcademyNav';
+import { AcademyPageLinks } from 'src/pages/Academy/AcademyPageLinks';
 import { RichTextContent } from 'src/pages/common/RichTextContent/RichTextContent';
-import { cn } from '@/lib/utils';
 import { Badge } from '../badge';
-import { Button } from '../button';
-import ChevronDown from '../icons/chevron-down.svg?react';
-import ChevronUp from '../icons/chevron-up.svg?react';
 import { SiteHeader } from '../patterns/site-header.stories';
 
-type MenuLink = { name: string; level: number };
+const toMenu = (rows: [name: string, level: number][]): AcademyMenuLink[] =>
+  rows.map(([name, level], index) => ({ page_id: index + 1, level, name, slug: `page-${index + 1}` }));
 
-const menuLinks: MenuLink[] = [
-  { name: '1. Intro', level: 1 },
-  { name: '2. Plastic', level: 1 },
-  { name: '3. Build', level: 1 },
-  { name: 'Shredder', level: 2 },
-  { name: 'Shredder Pro', level: 3 },
-  { name: 'Extrusion', level: 2 },
-  { name: '4. Collect', level: 1 },
-];
+const menu = toMenu([
+  ['1. Intro', 1],
+  ['2. Plastic', 1],
+  ['Safety and fumes', 2],
+  ['3. Build', 1],
+  ['Shredder', 2],
+  ['Shredder Pro', 3],
+  ['Extrusion', 2],
+  ['4. Collect', 1],
+]);
+
+const SHREDDER_ID = 5;
+
+const longMenu = toMenu(
+  Array.from({ length: 12 }, (_, section) => section + 1).flatMap((section) => [
+    [`${section}. Section`, 1] as [string, number],
+    ...Array.from(
+      { length: 12 },
+      (_, page) => [`Page ${page + 1} of section ${section}`, 2] as [string, number],
+    ),
+  ]),
+);
 
 const content = `
   <h2>What is this machine?</h2>
@@ -39,77 +52,38 @@ const content = `
   <blockquote><p>Wear gloves when you clean the blades.</p></blockquote>
 `;
 
-const subpageIndent = ['', 'pl-3', 'pl-6', 'pl-9'];
+const stayOnStory = (event: MouseEvent<HTMLElement>) => {
+  if ((event.target as Element).closest('a')) {
+    event.preventDefault();
+  }
+};
 
 type AcademyPageProps = {
-  links: MenuLink[];
-  section: string;
-  current: string;
+  menu: AcademyMenuLink[];
+  pageId: number;
   isDraft: boolean;
 };
 
-function AcademyPage({ links, section, current, isDraft }: AcademyPageProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const Chevron = isOpen ? ChevronUp : ChevronDown;
-
+function AcademyPage({ menu, pageId, isDraft }: AcademyPageProps) {
   return (
     <SiteHeader isLoggedIn active="academy">
-      <main className="mx-auto w-full max-w-7xl">
+      <main className="mx-auto w-full max-w-7xl" onClickCapture={stayOnStory}>
         <div className="flex flex-col gap-6 px-4 py-6 desktop-nav:flex-row desktop-nav:gap-10 desktop-nav:py-10">
-          {links.length > 0 && (
-            <div className="shrink-0 desktop-nav:w-56">
-              <Button
-                variant="outline"
-                size="lg"
-                className="w-full justify-between desktop-nav:hidden"
-                aria-expanded={isOpen}
-                aria-controls="story-academy-nav"
-                onClick={() => setIsOpen(!isOpen)}
-              >
-                <span className="truncate">{section}</span>
-                <Chevron />
-              </Button>
-              <nav
-                id="story-academy-nav"
-                aria-label="Academy"
-                className={cn('pt-4 desktop-nav:block desktop-nav:pt-0', !isOpen && 'hidden')}
-              >
-                <ul>
-                  {links.map(({ name, level }) => (
-                    <li
-                      key={name}
-                      className={cn(level > 1 && 'ml-3 border-l-4 border-primary')}
-                    >
-                      <a
-                        href="#academy"
-                        aria-current={name === current ? 'page' : undefined}
-                        className={cn(
-                          'flex min-h-9 items-center rounded-md px-3 py-1 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50',
-                          level === 1 ? 'font-heading' : 'text-sm',
-                          subpageIndent[level - 1],
-                          name === section && 'bg-foreground/10',
-                          name === current && level > 1 && 'bg-primary-soft',
-                        )}
-                      >
-                        {name}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </div>
-          )}
+          {menu.length > 0 && <AcademyNav menu={menu} pageId={pageId} />}
 
-          {links.length > 0 ? (
-            <article className="min-w-0 max-w-126 flex-1">
-              {isDraft && (
-                <div className="mb-3">
-                  <Badge>Draft</Badge>
-                </div>
-              )}
-              <h1 className="mb-6 font-heading text-3xl">Build a shredder machine</h1>
-              <RichTextContent html={content} />
-            </article>
+          {menu.length > 0 ? (
+            <div className="min-w-0 max-w-126 flex-1">
+              <article>
+                {isDraft && (
+                  <div className="mb-3">
+                    <Badge>Draft</Badge>
+                  </div>
+                )}
+                <h1 className="mb-6 font-heading text-3xl">Build a shredder machine</h1>
+                <RichTextContent html={content} />
+              </article>
+              <AcademyPageLinks menu={menu} pageId={pageId} />
+            </div>
           ) : (
             <div className="flex flex-1 flex-col gap-1 py-10 text-center">
               <h1 className="font-heading text-xl">No Academy content yet</h1>
@@ -127,13 +101,13 @@ function AcademyPage({ links, section, current, isDraft }: AcademyPageProps) {
 const meta = {
   title: 'Layouts/AcademyPage',
   component: AcademyPage,
-  args: { links: menuLinks, section: '3. Build', current: 'Shredder', isDraft: false },
+  args: { menu, pageId: SHREDDER_ID, isDraft: false },
   parameters: {
     layout: 'fullscreen',
     docs: {
       description: {
         component:
-          'A page of the Academy, with the menu on the left. Only the section being read is open. On small screens the menu opens from a button that names the section. Mirrors `NativeAcademyPage` and `AcademyNav` in `src/pages/Academy` (`/academy-v2`). Its content uses the real `RichTextContent` from `src/pages/common`, which news articles use too. Built from Button, Badge and the Site header pattern.',
+          'A page of the Academy, with the menu on the left and links to the pages before and after it. Only the section being read is open, and the arrows open the others. On small screens the menu opens from a button that names the section and stays at the top of the screen. A long menu scrolls on its own. Mirrors `NativeAcademyPage` in `src/pages/Academy` (`/academy-v2`), and uses its real `AcademyNav` and `AcademyPageLinks`. Its content uses the real `RichTextContent` from `src/pages/common`, which news articles use too. Built from Button, Badge, Collapsible, Popover and the Site header pattern.',
       },
     },
   },
@@ -144,14 +118,23 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const LongMenu: Story = {
+  args: { menu: longMenu, pageId: 60 },
+};
+
 export const DraftPage: Story = {
   args: { isDraft: true },
 };
 
 export const Empty: Story = {
-  args: { links: [] },
+  args: { menu: [] },
 };
 
 export const Mobile: Story = {
+  globals: { viewport: { value: 'mobile' } },
+};
+
+export const MobileLongMenu: Story = {
+  args: { menu: longMenu, pageId: 60 },
   globals: { viewport: { value: 'mobile' } },
 };

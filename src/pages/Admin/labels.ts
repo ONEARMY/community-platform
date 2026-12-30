@@ -3,7 +3,6 @@ import type { ContentState } from 'src/utils/contentState';
 
 export const adminLabels = {
   loadError: 'We could not load this page. Refresh the page to try again.',
-  loadingPage: 'Loading page',
   guides: 'Guides for Admins',
   viewOnly: 'View only',
   moderationMeanings: {

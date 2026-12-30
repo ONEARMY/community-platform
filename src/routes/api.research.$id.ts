@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { HTTPException } from 'hono/http-exception';
 import type { Database, DBMedia, DBResearchItem, ResearchDTO } from 'oa-shared';
-import { ResearchItem, UserRole } from 'oa-shared';
+import { ResearchItem } from 'oa-shared';
 import type { ActionFunctionArgs, MiddlewareFunction } from 'react-router';
 import { Session, sessionContext } from 'src/context';
 import { logger } from 'src/logger';
@@ -17,6 +17,7 @@ import {
   methodNotAllowedError,
   validationError,
 } from 'src/utils/httpException';
+import { canEditResearch } from 'src/utils/permissions';
 import { convertToSlug } from 'src/utils/slug';
 
 export const middleware: MiddlewareFunction<Response>[] = [sessionMiddleware];
@@ -112,13 +113,13 @@ async function deleteResearch(request: Request, id: number, session: Session) {
       return Response.json({}, { headers, status: 401 });
     }
 
-    const canEdit = await new ResearchServiceServer(client).isAllowedToEditResearchById(id, {
+    const canDelete = await new ResearchServiceServer(client).isAllowedToDeleteResearchById(id, {
       id: session.profileId,
       username: session.username,
       roles: session.roles,
     });
 
-    if (!canEdit) {
+    if (!canDelete) {
       return Response.json({}, { status: 403, headers });
     }
 
@@ -177,13 +178,11 @@ async function validateRequest(
     throw validationError('You must set a username before editing content', 'username');
   }
 
-  if (session.roles.includes(UserRole.ADMIN)) {
-    return;
-  }
-
   if (
-    research.created_by !== session.profileId &&
-    !(session.username && research.collaborators?.includes(session.username))
+    !canEditResearch(
+      { id: session.profileId, username: session.username, roles: session.roles },
+      research,
+    )
   ) {
     throw forbiddenError();
   }

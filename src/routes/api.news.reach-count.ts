@@ -1,5 +1,5 @@
 import { HTTPException } from 'hono/http-exception';
-import { toNewsContentReach, UserRole } from 'oa-shared';
+import { toNewsContentReach } from 'oa-shared';
 import type { LoaderFunctionArgs, MiddlewareFunction } from 'react-router';
 import { logger } from 'src/logger';
 import { requireAnyRoleApi } from 'src/middleware/requireRole.server';
@@ -7,10 +7,11 @@ import { sessionMiddleware } from 'src/middleware/session.server';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { NotificationsSupabaseServiceServer } from 'src/services/notificationsSupabaseService.server';
 import { validationError } from 'src/utils/httpException';
+import { newsEditorRoles } from 'src/utils/permissions';
 
 export const middleware: MiddlewareFunction<Response>[] = [
   sessionMiddleware,
-  requireAnyRoleApi([UserRole.ADMIN, UserRole.EDITOR]),
+  requireAnyRoleApi(newsEditorRoles),
 ];
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {

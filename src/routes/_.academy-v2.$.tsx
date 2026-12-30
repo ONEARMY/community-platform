@@ -1,5 +1,5 @@
 import { processStandaloneYouTubeUrls, processYouTubeLinks, UserRole } from 'oa-shared';
-import type { LoaderFunctionArgs, MiddlewareFunction } from 'react-router';
+import type { HeadersFunction, LoaderFunctionArgs, MiddlewareFunction } from 'react-router';
 import { data, useLoaderData } from 'react-router';
 import { sessionContext } from 'src/context';
 import { sessionMiddleware } from 'src/middleware/session.server';
@@ -10,6 +10,8 @@ import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { AcademyServiceServer } from 'src/services/academyService.server';
 import { renderTiptapHtml } from 'src/utils/renderTiptapHtml';
 import { pageMeta } from 'src/utils/seo.utils';
+
+const PREFETCH_CACHE = 'private, max-age=10';
 
 export const middleware: MiddlewareFunction<Response>[] = [sessionMiddleware];
 
@@ -24,10 +26,12 @@ export async function loader({ request, context, params }: LoaderFunctionArgs) {
 
   const slug = params['*']?.replace(/\/+$/, '');
   const academyService = new AcademyServiceServer(client);
-  const menu = await academyService.getPublishedMenu();
-  const page = slug
-    ? await academyService.getPageBySlug(slug)
-    : menu.length > 0 && (await academyService.getPage(menu[0].page_id));
+  const [menu, pageBySlug] = await Promise.all([
+    academyService.getPublishedMenu(),
+    slug ? academyService.getPageBySlug(slug) : null,
+  ]);
+  const page =
+    slug || menu.length === 0 ? pageBySlug : await academyService.getPage(menu[0].page_id);
 
   if ((slug && !page) || (page && page.isDraft && !session?.roles.includes(UserRole.ADMIN))) {
     return notFound();
@@ -47,8 +51,14 @@ export async function loader({ request, context, params }: LoaderFunctionArgs) {
       : null,
   };
 
+  if (request.headers.get('Sec-Purpose')?.startsWith('prefetch')) {
+    headers.set('Cache-Control', PREFETCH_CACHE);
+  }
+
   return data({ academy }, { headers });
 }
+
+export const headers: HeadersFunction = ({ loaderHeaders }) => loaderHeaders;
 
 export const meta = pageMeta<typeof loader>(({ loaderData }) =>
   loaderData?.academy ? { title: loaderData.academy.page?.title || 'Academy' } : null,

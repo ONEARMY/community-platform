@@ -149,7 +149,7 @@ describe('NewsPage', () => {
   it('says so when no news matches the filter', () => {
     renderPage([], { states: ['draft'], unfilteredCount: 4 });
     expect(screen.getByText('No news matches this filter.')).toBeInTheDocument();
-    expect(screen.getByText('State: Draft')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'State Draft' })).toBeInTheDocument();
     expect(screen.getByText('0 of 4')).toBeInTheDocument();
   });
 
@@ -162,8 +162,9 @@ describe('NewsPage', () => {
   it('has no create, edit or delete controls', () => {
     renderPage([mockNews]);
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
-      'Filter',
-      '', 'Jane Doe',
+      'Search',
+      'State Published',
+      'Jane Doe',
     ]);
   });
 });

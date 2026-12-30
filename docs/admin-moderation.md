@@ -118,7 +118,7 @@ These numbers and posts come from `/api/admin/home`, which the page asks for aft
 | --- | --- |
 | **Overview** (`/admin/content`) | How many of each kind of content there are, and how many projects are awaiting moderation. Drafts and deleted items aren't counted. |
 | **News** (`/admin/news`) | Every post with its author, state, status, views, comments and poll. |
-| **Projects** (`/admin/projects`) | Every project with its state, moderation status, views, remakes and comments. Filter by moderation status in the Filter menu. |
+| **Projects** (`/admin/projects`) | Every project with its state, moderation status, views, remakes and comments. Filter by moderation status in the filter box. |
 | **Remakes** (`/admin/remakes`) | Every remake and the project it's of. Filter by the project's state. |
 | **Research** (`/admin/research`) | Every research with its state, updates, collaborators and useful votes. |
 | **Questions** (`/admin/questions`) | Every question with its state, status and views. |
@@ -126,7 +126,9 @@ These numbers and posts come from `/api/admin/home`, which the page asks for aft
 | **Categories** (`/admin/categories`) | Categories for each content type. |
 | **Tags** (`/admin/tags`) | Tags members can add. |
 
-News, Projects, Research, Questions and Remakes show only published items at first. Open **Filter** to see drafts or deleted items too. Remove the **State: Published** chip to see everything. Choose **Reset to default** to go back. The count beside Filter shows how many items match, such as "8 of 13". A deleted draft counts as deleted. The filter is kept in the address, so you can share it. For example, `?state=published,draft` or `?state=all`.
+News, Projects, Research, Questions, Remakes and Comments show only published items at first. The filter box between the page header and the table shows each filter and its current value. Open **State** to see drafts or deleted items too, and tick every state to see everything. A filter you have changed is filled with colour. The count on the right of the box shows how many items match, such as "8 of 13". Choose **Reset** to clear the search and go back to the default filters. A deleted draft counts as deleted. The filter is kept in the address, so you can share it. For example, `?state=published,draft` or `?state=all`.
+
+News, Projects, Research and Questions can also be searched by part of a title, or part of the author's display name or username. The search is kept in the address as `?q=` and works together with the filters. If a search only finds items in other states, choose **Show 1 in other states** (or the matching number) to see them.
 
 ### Academy
 
@@ -139,7 +141,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 | Screen | What it's for |
 | --- | --- |
 | **Overview** (`/admin/activity`) | What happened in the last 7 days. Messages are only counted, never shown. |
-| **Comments** (`/admin/comments`) | Every comment with its state. You can edit or delete a comment here. Deleted comments are hidden until you choose them in Filter. |
+| **Comments** (`/admin/comments`) | Every comment with its state. You can edit or delete a comment here. Deleted comments show when you tick Deleted in State. |
 | **Messages** (`/admin/messages`) | Every member-to-member message, with sender and receiver. **These are private messages**, so they stay hidden until you choose **Show messages**. Only open them to deal with a report of abuse or spam. |
 | **Notifications** (`/admin/notifications`) | How many notifications went out each week by type, and how many were read. A notification is read once the member opens it or chooses **Mark all read**. |
 | **Shares** (`/admin/shares`) | How often members share their link from the grow page, how often those links are opened, and the 10 members whose links are opened most. |

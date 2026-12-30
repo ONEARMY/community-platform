@@ -19,7 +19,7 @@ describe('[Admin - Content - Projects]', () => {
     cy.contains("You can't accept them here yet, so ask a developer.");
 
     cy.step('Only published projects are listed at first');
-    cy.contains('State: Published');
+    cy.contains('button', 'State Published');
     cy.contains(`${publishedCount} of ${MOCK_DATA.projects.length}`);
     cy.expectTableRows(publishedCount);
     cy.contains('tr', deletedProject.title).should('not.exist');
@@ -29,18 +29,21 @@ describe('[Admin - Content - Projects]', () => {
     cy.expectModerationStatus(projectNeedingImprovements.title, 'Improvements needed');
 
     cy.step('The moderation filter shows projects in that status');
-    cy.contains('button', 'Filter').click();
     cy.selectOption('Moderation', 'Improvements needed');
     cy.location('search').should('eq', '?status=improvements-needed');
     cy.contains('tr', projectNeedingImprovements.title);
     cy.contains('tr', project.title).should('not.exist');
 
-    cy.step('Removing the state chip shows deleted projects too');
-    cy.contains('button', 'Reset to default').click();
+    cy.step('Ticking every state shows deleted projects too');
+    cy.contains('button', 'Reset').click();
     cy.location('search').should('eq', '');
-    cy.get('body').type('{esc}');
-    cy.get('[aria-label="Remove State: Published"]').click();
+    cy.contains('button', 'State Published').click();
+    cy.contains('label', 'Draft').click();
+    cy.location('search').should('eq', '?state=published%2Cdraft');
+    cy.contains('label', 'Deleted').click();
     cy.location('search').should('eq', '?state=all');
+    cy.get('body').type('{esc}');
+    cy.contains('button', 'State Published, Draft, Deleted');
     cy.expectTableRows(MOCK_DATA.projects.length);
     cy.contains('tr', deletedProject.title).should('contain', 'Deleted');
     cy.visit('/admin/projects');

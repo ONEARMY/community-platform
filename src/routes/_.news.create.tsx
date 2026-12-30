@@ -1,15 +1,15 @@
-import { UserRole } from 'oa-shared';
 import type { MiddlewareFunction } from 'react-router';
 import { UserAction } from 'src/common/UserAction';
 import { requireAnyRole } from 'src/middleware/requireRole.server';
 import { sessionMiddleware } from 'src/middleware/session.server';
 import { ForbiddenPage } from 'src/pages/Forbidden/labels';
 import { NewsForm } from 'src/pages/News/NewsForm';
+import { newsEditorRoles } from 'src/utils/permissions';
 import { Box } from 'theme-ui';
 
 export const middleware: MiddlewareFunction<Response>[] = [
   sessionMiddleware,
-  requireAnyRole([UserRole.ADMIN, UserRole.EDITOR], ForbiddenPage.NEWS_CREATE),
+  requireAnyRole(newsEditorRoles, ForbiddenPage.NEWS_CREATE),
 ];
 
 export default function Index() {

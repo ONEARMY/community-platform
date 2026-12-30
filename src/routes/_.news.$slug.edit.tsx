@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from 'oa-shared';
-import { DBNews, NewsFormData, UserRole } from 'oa-shared';
+import { DBNews, NewsFormData } from 'oa-shared';
 import type { LoaderFunctionArgs } from 'react-router';
 import { data, redirect, useLoaderData } from 'react-router';
 import { ForbiddenPage } from 'src/pages/Forbidden/labels';
@@ -9,6 +9,7 @@ import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { NewsServiceServer } from 'src/services/newsService.server';
 import { redirectServiceServer } from 'src/services/redirectService.server';
 import { StorageServiceServer } from 'src/services/storageService.server';
+import { canEditNews } from 'src/utils/permissions';
 import { PollServiceServer } from '../services/pollService.server';
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -59,11 +60,7 @@ async function isAllowedToEdit(
     .eq('auth_id', userAuthId)
     .single();
 
-  return (
-    data?.roles?.includes(UserRole.ADMIN) ||
-    data?.roles?.includes(UserRole.EDITOR) ||
-    (userProfileId && data?.id === userProfileId)
-  );
+  return canEditNews(data, { created_by: userProfileId });
 }
 
 export default function Index() {

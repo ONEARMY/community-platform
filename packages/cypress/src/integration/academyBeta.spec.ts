@@ -61,7 +61,8 @@ describe('[Academy Beta]', () => {
     cy.get('[aria-label="Edit table"]').click();
     cy.contains('[role=menuitem]', 'Add row below').click();
     cy.get('.ProseMirror tr').should('have.length', 4);
-    cy.focused().type(' type');
+    cy.get('[role=menu]').should('not.exist');
+    cy.get('.ProseMirror').should('have.focus').type(' type');
     cy.contains('button', 'Publish').click();
     cy.expectToast('Page published');
     cy.get('[data-cy=draft]').should('not.exist');

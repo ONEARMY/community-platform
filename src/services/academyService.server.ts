@@ -29,20 +29,32 @@ export interface AcademyPageInput {
 
 export interface AcademyPage extends AcademyPageSummary {
   content: JSONContent | null;
+  modifiedAt: string;
 }
+
+export interface SavedAcademyPage {
+  id: number;
+  slug: string;
+  modifiedAt: string;
+}
+
+type AcademyPageChanges = Database['public']['Tables']['academy_pages']['Update'];
 
 interface AcademyMenuPlace {
   position?: AcademyMenuPosition | null;
   menuModifiedAt?: string;
 }
 
-const PAGE_COLUMNS = 'id, title, menu_title, slug, content, is_draft';
+const PAGE_COLUMNS = 'id, title, menu_title, slug, content, is_draft, modified_at';
 const FALLBACK_SLUG = 'page';
 const UNIQUE_VIOLATION = '23505';
 const MENU_CHANGED = 'PT409';
 
 const slugTakenError = () =>
   conflictError('Another page already uses this address. Try a different one');
+
+const pageChangedError = () =>
+  conflictError('This page changed after you opened it. Copy your changes, then refresh the page');
 
 const menuChangedError = () =>
   conflictError('Someone else changed the menu. Refresh the page and try again');
@@ -97,58 +109,22 @@ export class AcademyServiceServer {
     return { id: data };
   }
 
-  async updatePage(id: number, input: AcademyPageInput): Promise<{ id: number; slug: string }> {
-    const slug = input.slug === null ? await this.getFreeSlug(input.title, id) : input.slug;
-    const query = this.client
-      .from('academy_pages')
-      .update({
-        title: input.title,
-        menu_title: input.menuTitle,
-        slug,
-        content: input.content as Json,
-        is_draft: input.isDraft,
-        modified_at: new Date().toISOString(),
-      })
-      .eq('id', id)
-      .eq('tenant_id', process.env.TENANT_ID!);
-
-    const { data, error } = await (input.isDraft ? query.eq('is_draft', true) : query)
-      .select('id, slug')
-      .maybeSingle();
-
-    if (error?.code === UNIQUE_VIOLATION) {
-      throw slugTakenError();
-    }
-    if (error) {
-      throw error;
-    }
-    if (data) {
-      return data;
-    }
-    if (await this.findPage('id', id)) {
-      throw conflictError('This page is already published, so it can’t be saved as a draft');
-    }
-
-    throw notFoundError('Page');
+  async updatePage(
+    id: number,
+    input: AcademyPageInput,
+    modifiedAt: string,
+  ): Promise<SavedAcademyPage> {
+    return this.changePage(id, modifiedAt, {
+      title: input.title,
+      menu_title: input.menuTitle,
+      slug: input.slug === null ? await this.getFreeSlug(input.title, id) : input.slug,
+      content: input.content as Json,
+      is_draft: input.isDraft,
+    });
   }
 
-  async unpublishPage(id: number): Promise<{ id: number }> {
-    const { data, error } = await this.client
-      .from('academy_pages')
-      .update({ is_draft: true, modified_at: new Date().toISOString() })
-      .eq('id', id)
-      .eq('tenant_id', process.env.TENANT_ID!)
-      .select('id')
-      .maybeSingle();
-
-    if (error) {
-      throw error;
-    }
-    if (!data) {
-      throw notFoundError('Page');
-    }
-
-    return data;
+  async unpublishPage(id: number, modifiedAt: string): Promise<SavedAcademyPage> {
+    return this.changePage(id, modifiedAt, { is_draft: true });
   }
 
   async deletePage(id: number): Promise<AcademyMenu> {
@@ -257,6 +233,36 @@ export class AcademyServiceServer {
     };
   }
 
+  private async changePage(
+    id: number,
+    modifiedAt: string,
+    changes: AcademyPageChanges,
+  ): Promise<SavedAcademyPage> {
+    const { data, error } = await this.client
+      .from('academy_pages')
+      .update({ ...changes, modified_at: new Date().toISOString() })
+      .eq('id', id)
+      .eq('tenant_id', process.env.TENANT_ID!)
+      .eq('modified_at', modifiedAt)
+      .select('id, slug, modified_at')
+      .maybeSingle();
+
+    if (error?.code === UNIQUE_VIOLATION) {
+      throw slugTakenError();
+    }
+    if (error) {
+      throw error;
+    }
+    if (data) {
+      return { id: data.id, slug: data.slug, modifiedAt: data.modified_at };
+    }
+    if (await this.findPage('id', id)) {
+      throw pageChangedError();
+    }
+
+    throw notFoundError('Page');
+  }
+
   private async findPage(column: 'id' | 'slug', value: number | string) {
     const { data, error } = await this.client
       .from('academy_pages')
@@ -277,6 +283,7 @@ export class AcademyServiceServer {
         slug: data.slug,
         content: data.content as JSONContent | null,
         isDraft: data.is_draft,
+        modifiedAt: data.modified_at,
       }
     );
   }

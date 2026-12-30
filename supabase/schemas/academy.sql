@@ -82,8 +82,20 @@ CREATE POLICY "academy_pages_update_admin" ON "public"."academy_pages"
         )
     );
 
+CREATE POLICY "academy_pages_delete_admin" ON "public"."academy_pages"
+    FOR DELETE
+    TO "authenticated"
+    USING (
+        EXISTS (
+            SELECT 1
+            FROM "public"."profiles" p
+            WHERE p.auth_id = auth.uid()
+              AND 'admin' = ANY(p.roles)
+        )
+    );
+
 REVOKE ALL ON TABLE "public"."academy_pages" FROM "anon", "authenticated";
-GRANT SELECT, INSERT, UPDATE ON TABLE "public"."academy_pages" TO "authenticated";
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "public"."academy_pages" TO "authenticated";
 GRANT ALL ON TABLE "public"."academy_pages" TO "service_role";
 
 CREATE OR REPLACE FUNCTION "public"."is_valid_academy_menu"("menu" "jsonb") RETURNS boolean
@@ -147,6 +159,37 @@ END;
 $$;
 
 CREATE OR REPLACE FUNCTION "public"."delete_academy_page"(
+    "p_id" bigint,
+    "p_menu" "jsonb",
+    "p_menu_modified_at" timestamp with time zone
+) RETURNS boolean
+    LANGUAGE "plpgsql"
+    SET search_path = public, pg_temp
+    AS $$
+DECLARE
+  page_tenant_id text;
+BEGIN
+  DELETE FROM academy_pages WHERE id = p_id RETURNING tenant_id INTO page_tenant_id;
+
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+
+  UPDATE tenant_settings
+  SET academy_menu = p_menu,
+      academy_menu_modified_at = clock_timestamp()
+  WHERE tenant_id = page_tenant_id
+    AND academy_menu_modified_at = p_menu_modified_at;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'The academy menu has changed' USING ERRCODE = 'PT409';
+  END IF;
+
+  RETURN true;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION "public"."soft_delete_academy_page"(
     "p_id" bigint,
     "p_menu" "jsonb",
     "p_menu_modified_at" timestamp with time zone

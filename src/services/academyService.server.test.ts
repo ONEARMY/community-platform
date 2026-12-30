@@ -321,7 +321,7 @@ describe('AcademyServiceServer', () => {
         items: [{ page_id: 1, level: 1 }],
         modifiedAt: MODIFIED_AT,
       });
-      expect(rpc).toHaveBeenCalledWith('delete_academy_page', {
+      expect(rpc).toHaveBeenCalledWith('soft_delete_academy_page', {
         p_id: 2,
         p_menu: [
           { page_id: 1, level: 1 },

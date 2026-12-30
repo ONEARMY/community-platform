@@ -200,7 +200,7 @@ export class AcademyServiceServer {
 
   async deletePage(id: number): Promise<AcademyMenu> {
     const { menu } = await this.getMenu();
-    const { data: isDeleted, error } = await this.client.rpc('delete_academy_page', {
+    const { data: isDeleted, error } = await this.client.rpc('soft_delete_academy_page', {
       p_id: id,
       p_menu: takeOutPage(menu.items, id) as unknown as Json,
       p_menu_modified_at: menu.modifiedAt,

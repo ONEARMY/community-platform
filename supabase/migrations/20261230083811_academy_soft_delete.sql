@@ -30,11 +30,7 @@ ALTER POLICY "academy_pages_select_beta_or_admin" ON "public"."academy_pages"
         )
     );
 
-DROP POLICY "academy_pages_delete_admin" ON "public"."academy_pages";
-
-REVOKE DELETE ON TABLE "public"."academy_pages" FROM "authenticated";
-
-CREATE OR REPLACE FUNCTION "public"."delete_academy_page"(
+CREATE OR REPLACE FUNCTION "public"."soft_delete_academy_page"(
     "p_id" bigint,
     "p_menu" "jsonb",
     "p_menu_modified_at" timestamp with time zone

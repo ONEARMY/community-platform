@@ -2550,6 +2550,10 @@ export type Database = {
         Args: { p_profile_id: number; p_roles: string[] };
         Returns: undefined;
       };
+      soft_delete_academy_page: {
+        Args: { p_id: number; p_menu: Json; p_menu_modified_at: string };
+        Returns: boolean;
+      };
     };
     Enums: {
       content_reach: 'all' | 'important' | 'none';

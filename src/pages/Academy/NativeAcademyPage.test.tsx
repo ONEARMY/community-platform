@@ -1,7 +1,8 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { AcademyMenuLink } from 'oa-shared';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
+import { addHeadingLinks } from 'src/utils/headingLinks';
 import { describe, expect, it } from 'vitest';
 import { NativeAcademyPage } from './NativeAcademyPage';
 
@@ -21,13 +22,18 @@ const menu = [
   link(6, 1, 'Collect'),
 ];
 
+const CurrentHash = () => <output>{useLocation().hash}</output>;
+
+const bodyHtml = addHeadingLinks('<h2>Safety</h2><p>Hello</p>', 'A page');
+
 const renderPage = (id: number | null, isDraft = false) =>
   render(
     <MemoryRouter>
       <NativeAcademyPage
         menu={menu}
-        page={id === null ? null : { id, title: 'A page', bodyHtml: '<p>Hello</p>', isDraft }}
+        page={id === null ? null : { id, title: 'A page', bodyHtml, isDraft }}
       />
+      <CurrentHash />
     </MemoryRouter>,
   );
 
@@ -59,6 +65,18 @@ describe('NativeAcademyPage', () => {
 
     expect(getLinks()).toEqual(['Intro', 'Build', 'Collect']);
     expect(screen.getByText('Draft')).toBeInTheDocument();
+  });
+
+  it('links the title and every heading to its place on the page', () => {
+    renderPage(1);
+
+    fireEvent.click(screen.getByRole('link', { name: 'Link to Safety' }));
+    expect(screen.getByRole('status')).toHaveTextContent('#safety');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('id', 'safety');
+
+    fireEvent.click(screen.getByRole('link', { name: 'Link to A page' }));
+    expect(screen.getByRole('status')).toHaveTextContent('#a-page');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('id', 'a-page');
   });
 
   it('says when there is nothing to read yet', () => {

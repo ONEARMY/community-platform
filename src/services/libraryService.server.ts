@@ -111,7 +111,12 @@ export class LibraryServiceServer {
     {
       moderation,
       states = CONTENT_STATES,
-    }: { moderation?: Moderation; states?: readonly ContentState[] } = {},
+      categoryId = null,
+    }: {
+      moderation?: Moderation;
+      states?: readonly ContentState[];
+      categoryId?: number | null;
+    } = {},
   ) {
     const from = (page - 1) * pageSize;
     let query = this.client.from('projects').select(
@@ -127,7 +132,7 @@ export class LibraryServiceServer {
         comment_count,
         total_views,
         deleted,
-        profile:profiles(username, display_name),
+        profile:profiles(id, username, display_name),
         category:categories(name),
         steps:project_steps(count),
         remakes(count)
@@ -142,6 +147,10 @@ export class LibraryServiceServer {
     const stateQuery = contentStateQuery(states);
     if (stateQuery) {
       query = query.or(stateQuery);
+    }
+
+    if (categoryId !== null) {
+      query = query.eq('category', categoryId);
     }
 
     const [{ data, count, error }, unfiltered] = await Promise.all([
@@ -217,9 +226,9 @@ export class LibraryServiceServer {
       .eq('id', id)
       .single();
 
-    const project = projectResult.data as unknown as DBProject;
+    const project = projectResult.data as unknown as DBProject | null;
 
-    return this.isAllowedToEditProject(project, profile);
+    return !!project && this.isAllowedToEditProject(project, profile);
   }
 
   async getById(id: number) {

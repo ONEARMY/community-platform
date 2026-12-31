@@ -14,7 +14,9 @@ const stepErrors = (stepErrors: IStepErrorsList): IErrorsListSet[] => {
 const introErrors = (errors: ITopLevelErrorsList): IErrorsListSet => {
   const labels = introLabels;
   const title = introLabels.heading.title;
-  const keys = errors ? Object.keys(errors).filter((key) => introLabels[key]) : [];
+  const keys = errors
+    ? Object.keys(errors).filter((key) => introLabels[key as keyof typeof introLabels])
+    : [];
 
   return { errors, keys, labels, title };
 };

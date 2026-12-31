@@ -1,13 +1,14 @@
 import Keyv from 'keyv';
 import type { DBMapSettings, DefaultMapFilters, FilterResponse, MapFilters } from 'oa-shared';
 import { ProfileBadge, ProfileTag, ProfileType } from 'oa-shared';
+import type { LoaderFunctionArgs } from 'react-router';
 import { isProductionEnvironment } from 'src/config/config';
 import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 
 const cache = new Keyv<FilterResponse>({ ttl: 3600000 }); // expires 60 minutes after being set
 
-export const loader = async ({ request }) => {
+export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
 
   try {

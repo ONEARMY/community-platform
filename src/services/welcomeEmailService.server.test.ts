@@ -67,6 +67,7 @@ describe('sendWelcomeEmail', () => {
     const payload = sent()[0][0];
     expect(payload.from).toBe('Dave <hello@onearmy.earth>');
     expect(payload.subject).toBe('Welcome, Ana');
+    expect(payload.tracking.category).toBe('welcome');
     expect(payload.idempotencyKey).toBe('welcome-email/in_1');
     expect(await render(payload.emailTemplate)).toContain('Hi Ana, thanks!');
   });
@@ -101,6 +102,7 @@ describe('sendWelcomeEmail', () => {
     });
 
     expect(sent()[0][0].subject).toBe('Draft');
+    expect(sent()[0][0].tracking.category).toBe('welcome_preview');
   });
 
   it('throws when the email fails to send', async () => {
@@ -146,6 +148,7 @@ describe('sendMembershipWelcomeEmail', () => {
     expect(payload.to).toBe('ana@example.com');
     expect(payload.subject).toBe('Welcome, Ana Stripe');
     expect(payload.idempotencyKey).toBe('welcome-email/in_1');
+    expect(payload.tracking).toEqual({ category: 'welcome', profileId: undefined });
   });
 
   it('prefers the profile display name', async () => {
@@ -157,6 +160,7 @@ describe('sendMembershipWelcomeEmail', () => {
     await welcome(invoiceEvent('subscription_create'));
 
     expect(sent()[0][0].subject).toBe('Welcome, ana_p');
+    expect(sent()[0][0].tracking).toEqual({ category: 'welcome', profileId: 1 });
   });
 
   it.each([

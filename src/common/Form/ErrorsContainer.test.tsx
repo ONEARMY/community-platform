@@ -14,7 +14,7 @@ describe('ErrorsContainer', () => {
   });
 
   it('renders nothing when not visible', async () => {
-    const errorsListSet = [];
+    const errorsListSet: string[] = [];
     const { container } = render(<ErrorsContainer serverErrors={errorsListSet} />);
 
     expect(container.innerHTML).toBe('');

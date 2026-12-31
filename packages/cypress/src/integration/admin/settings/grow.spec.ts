@@ -27,6 +27,13 @@ describe('[Admin - Settings - Grow]', () => {
     cy.get('[aria-labelledby=grow-hero-heading] img').should('have.length', 1);
     cy.get('textarea').should('have.value', newMessage);
 
+    cy.step('A shared community link shows its name and the photo');
+    cy.visit('/');
+    cy.location('pathname').should('eq', '/news');
+    cy.title().should('eq', 'News - Test Site');
+    cy.get('meta[property="og:title"]').should('have.attr', 'content', 'Test Site');
+    cy.get('meta[property="og:image"]').should('have.attr', 'content').and('include', 'howto-intro');
+
     cy.step('Admin removes the photo');
     cy.visit('/admin/settings/grow');
     cy.get('button[aria-label="Remove photo 1"]').click();

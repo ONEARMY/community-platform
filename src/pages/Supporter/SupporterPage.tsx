@@ -165,6 +165,7 @@ export const SupporterPage = ({
     const customerParam = searchParams.get('customer');
     const emailParam = searchParams.get('email');
     const nameParam = searchParams.get('name');
+    const clientSecretParam = searchParams.get('payment_intent_client_secret');
     const accountExistsParam = searchParams.get('accountExists');
 
     if (!customerParam || !emailParam) {
@@ -173,6 +174,7 @@ export const SupporterPage = ({
 
     setStripeCustomerId(customerParam);
     setEmail(emailParam);
+    setClientSecret(clientSecretParam);
     if (nameParam) {
       setName(nameParam);
     }
@@ -183,11 +185,14 @@ export const SupporterPage = ({
         return;
       }
 
+      if (!clientSecretParam) {
+        return;
+      }
+
       try {
         const result = await stripeService.createSupporterAccount({
-          email: emailParam,
           name: nameParam || emailParam.split('@')[0],
-          stripeCustomerId: customerParam,
+          clientSecret: clientSecretParam,
         });
         if (result.ok) {
           setAccountCreated(true);
@@ -266,12 +271,11 @@ export const SupporterPage = ({
       return;
     }
 
-    if (!accountExists && stripeCustomerId) {
+    if (!accountExists && clientSecret) {
       try {
         const result = await stripeService.createSupporterAccount({
-          email,
           name: name || email.split('@')[0],
-          stripeCustomerId,
+          clientSecret,
         });
         if (result.ok) {
           setAccountCreated(true);

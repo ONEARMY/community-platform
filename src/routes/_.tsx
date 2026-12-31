@@ -19,7 +19,6 @@ import { TenantSettingsService } from 'src/services/tenantSettingsService.server
 import { ProfileStoreProvider } from 'src/stores/Profile/profile.store';
 import { SubscriptionStoreProvider } from 'src/stores/Subscription/subscription.store';
 import { UsefulVoteStoreProvider } from 'src/stores/UsefulVote/usefulVote.store';
-import { FALLBACK_SITE_NAME, generateTags, mergeMeta } from 'src/utils/seo.utils';
 import { skipAcademyRevalidation } from 'src/utils/skipAcademyRevalidation';
 import { Flex } from 'theme-ui';
 
@@ -37,13 +36,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   return data({ tenantSettings, claims: claims.data?.claims || null }, { headers });
 }
-
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
-  return generateTags(
-    loaderData?.tenantSettings.siteName || FALLBACK_SITE_NAME,
-    loaderData?.tenantSettings.siteDescription,
-  );
-});
 
 export const shouldRevalidate = skipAcademyRevalidation;
 

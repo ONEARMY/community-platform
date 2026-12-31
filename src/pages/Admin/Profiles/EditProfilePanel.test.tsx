@@ -1,11 +1,11 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { AdminProfileNotification, Profile } from 'oa-shared';
+import type { Profile } from 'oa-shared';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { AdminProfileError, adminProfileService } from 'src/services/adminProfileService';
 import { profileService } from 'src/services/profileService';
-import { FactoryAdminProfile } from 'src/test/factories/profile';
+import { FactoryAdminOverview } from 'src/test/factories/adminOverview';
 import { FactoryUser } from 'src/test/factories/User';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EditProfilePanel } from './EditProfilePanel';
@@ -50,27 +50,26 @@ const renderPanel = async (overloads: Partial<Profile> = {}) => {
   }) as Profile;
   const onClose = vi.fn();
   const onChanged = vi.fn();
+  const onBanned = vi.fn();
 
-  vi.spyOn(adminProfileService, 'get').mockResolvedValue({
+  const details = {
     profile,
     signupSource: 'sign_up',
     badgeOptions,
-  });
+    profileTypes,
+    overview: FactoryAdminOverview({ email: 'maker@example.com' }),
+  };
   const update = vi.spyOn(adminProfileService, 'update').mockResolvedValue();
-  const getNotifications = vi
-    .spyOn(adminProfileService, 'getNotifications')
-    .mockResolvedValue({ notifications: [], totalPages: 1 });
-
   const router = createMemoryRouter([
     {
       path: '/',
       element: (
         <EditProfilePanel
-          account={FactoryAdminProfile({ id: profile.id, email: 'maker@example.com' })}
+          details={details}
           name="Maker One"
-          profileTypes={profileTypes}
           onClose={onClose}
           onChanged={onChanged}
+          onBanned={onBanned}
         />
       ),
     },
@@ -78,21 +77,8 @@ const renderPanel = async (overloads: Partial<Profile> = {}) => {
   render(<RouterProvider router={router} />);
   await screen.findByRole('tab', { name: 'Profile' });
 
-  return { user: userEvent.setup(), update, getNotifications, onClose, onChanged };
+  return { user: userEvent.setup(), update, onClose, onChanged, onBanned };
 };
-
-const notification = (
-  overloads: Partial<AdminProfileNotification>,
-): AdminProfileNotification => ({
-  id: 1,
-  createdAt: '2026-12-01T10:00:00Z',
-  actionType: 'newNews',
-  title: 'Big update',
-  isRead: false,
-  isDeleted: false,
-  link: '/redirect?id=3&ct=news',
-  ...overloads,
-});
 
 describe('EditProfilePanel', () => {
   beforeEach(() => {
@@ -220,14 +206,14 @@ describe('EditProfilePanel', () => {
 
   it('stays in the admin area after a ban', async () => {
     const ban = vi.spyOn(profileService, 'ban').mockResolvedValue(undefined as never);
-    const { user, onChanged } = await renderPanel();
+    const { user, onBanned } = await renderPanel();
 
     await user.click(screen.getByRole('tab', { name: 'Access' }));
     await user.click(screen.getByRole('button', { name: 'Ban user' }));
     await user.click(await screen.findByTestId('Confirm.modal: Checkbox'));
     await user.click(screen.getByTestId('Confirm.modal: Confirm'));
 
-    await waitFor(() => expect(onChanged).toHaveBeenCalled());
+    await waitFor(() => expect(onBanned).toHaveBeenCalled());
     expect(ban).toHaveBeenCalledWith(7, expect.any(Array));
   });
 
@@ -243,39 +229,5 @@ describe('EditProfilePanel', () => {
       'aria-disabled',
       'true',
     );
-  });
-
-  it('lists news notifications first, then any type', async () => {
-    const { user, getNotifications } = await renderPanel();
-    getNotifications.mockResolvedValue({
-      notifications: [
-        notification({ id: 1 }),
-        notification({ id: 2, title: 'Old post', isRead: true, isDeleted: true, link: null }),
-      ],
-      totalPages: 1,
-    });
-
-    await user.click(screen.getByRole('tab', { name: 'Notifications' }));
-
-    expect(await screen.findByRole('link', { name: 'Big update' })).toHaveAttribute(
-      'href',
-      '/redirect?id=3&ct=news',
-    );
-    expect(screen.getByText('Old post (deleted)')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Old post/ })).not.toBeInTheDocument();
-    expect(getNotifications).toHaveBeenLastCalledWith(7, 'newNews', 1);
-    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('combobox', { name: 'Show' }));
-    await user.click(await screen.findByRole('option', { name: 'All types' }));
-    await waitFor(() => expect(getNotifications).toHaveBeenLastCalledWith(7, null, 1));
-  });
-
-  it('says when there are no notifications', async () => {
-    const { user } = await renderPanel();
-
-    await user.click(screen.getByRole('tab', { name: 'Notifications' }));
-
-    expect(await screen.findByText('No news notifications yet.')).toBeInTheDocument();
   });
 });

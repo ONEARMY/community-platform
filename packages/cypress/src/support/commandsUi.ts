@@ -92,6 +92,8 @@ declare global {
       expectNoBanner(): Chainable<void>;
       clickBanner(): Chainable<void>;
       closeBanner(): Chainable<void>;
+      expectLightboxImage(image: string): Chainable<void>;
+      closeLightbox(): Chainable<void>;
       expectFirstImpactTile(label: string, value: string): Chainable<void>;
       expectCommentsInView(): Chainable<void>;
       sortComments(option: 'Oldest' | 'Newest' | 'Most Useful'): Chainable<void>;
@@ -494,6 +496,27 @@ Cypress.Commands.add('closeBanner', () => {
   Cypress.log({ displayName: 'closeBanner', message: 'Close the banner' });
 
   cy.get('[data-cy=site-banner-close]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('expectLightboxImage', (image: string) => {
+  Cypress.log({ displayName: 'expectLightboxImage', message: `Expect the lightbox to show: ${image}` });
+
+  cy.get('.pswp', { log: false }).should('be.visible').and('have.class', 'pswp--open');
+  cy.get('.pswp', { log: false }).should(($pswp) => {
+    const animated = [$pswp[0], $pswp.find('.pswp__bg')[0]];
+    const finished = animated.some((el) => el && getComputedStyle(el).transitionProperty === 'none');
+    expect(finished, 'lightbox opening animation finished').to.be.true;
+  });
+  cy.get('.pswp__item[aria-hidden=false] img.pswp__img:not(.pswp__img--placeholder)', { log: false })
+    .should('have.attr', 'src')
+    .and('include', image);
+});
+
+Cypress.Commands.add('closeLightbox', () => {
+  Cypress.log({ displayName: 'closeLightbox', message: 'Close the lightbox' });
+
+  cy.get('button[title="Close"]', { log: false }).click({ log: false });
+  cy.get('.pswp', { log: false }).should('not.exist');
 });
 
 Cypress.Commands.add('expectFirstImpactTile', (label: string, value: string) => {

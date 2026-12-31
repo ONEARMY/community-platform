@@ -85,7 +85,7 @@ export class AdminComment {
   deleted: boolean;
   liveUrl: string | null;
   notificationCount: number;
-  author: { username: string | null; displayName: string } | null;
+  author: { id?: number; username: string | null; displayName: string } | null;
 
   constructor(obj: AdminComment) {
     Object.assign(this, obj);
@@ -106,7 +106,7 @@ export class AdminComment {
     });
   }
 
-  private static toLiveUrl(obj: DBAdminComment) {
+  static toLiveUrl(obj: Pick<DBAdminComment, 'id' | 'source_type' | 'source_id' | 'source_slug'>) {
     if (!obj.source_slug) {
       return null;
     }

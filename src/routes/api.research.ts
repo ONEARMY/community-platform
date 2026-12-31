@@ -117,12 +117,6 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     validateRequest(request, data);
 
-    const slug = convertToSlug(data.title);
-
-    if (await new ContentServiceServer(client).isDuplicateNewSlug(slug, 'research')) {
-      throw conflictError('This research already exists');
-    }
-
     const profileService = new ProfileServiceServer(client);
     const profile = await profileService.getByAuthId(claims.data.claims.sub);
 
@@ -130,14 +124,20 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       throw validationError('User not found');
     }
 
-    if (!profile.username) {
-      throw validationError('You must set a username before creating content', 'username');
-    }
-
     const createResearchRoles = await new TenantSettingsService(client).getCreateResearchRoles();
 
     if (!canCreateResearch(profile, createResearchRoles)) {
       throw forbiddenError();
+    }
+
+    const slug = convertToSlug(data.title);
+
+    if (await new ContentServiceServer(client).isDuplicateNewSlug(slug, 'research')) {
+      throw conflictError('This research already exists');
+    }
+
+    if (!profile.username) {
+      throw validationError('You must set a username before creating content', 'username');
     }
 
     const researchStatus: ResearchStatus = 'in-progress';

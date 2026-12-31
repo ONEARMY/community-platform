@@ -27,8 +27,8 @@ const imageUpload = async (id: number | null, contentType: ImageFolder, imageFil
     throw new Error(errorMessage, { cause: response.status });
   }
 
-  const data: { image } = await response.json();
-  return data.image as MediaWithPublicUrl;
+  const data: { image: MediaWithPublicUrl } = await response.json();
+  return data.image;
 };
 
 const fileUpload = async (id: number | null, contentType: ContentType, file: File) => {

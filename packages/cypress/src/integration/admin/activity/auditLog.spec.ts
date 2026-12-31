@@ -21,8 +21,8 @@ describe('[Admin - Activity - Audit log]', () => {
 
     cy.step('It shows who made the change');
     cy.contains('tr', toBeAccepted.displayName)
-      .contains('a', admin.displayName)
-      .should('have.attr', 'href', `/u/${admin.username}`);
+      .contains('button', admin.displayName)
+      .should('have.attr', 'aria-haspopup', 'dialog');
 
     cy.step('The public can see the approved organisation');
     cy.logout();

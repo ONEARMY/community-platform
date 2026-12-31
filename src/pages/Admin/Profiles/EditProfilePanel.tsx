@@ -1,16 +1,13 @@
-import type { AdminProfile, AdminProfileDetails } from 'oa-shared';
-import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import type { AdminProfileDetails } from 'oa-shared';
+import { type FormEvent, useMemo, useRef, useState } from 'react';
 import { Form } from 'react-final-form';
 import { useToast } from 'src/common/Toast';
 import { AdminProfileError, adminProfileService } from 'src/services/adminProfileService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Button } from '@/components/ui/button';
 import { SheetFooter } from '@/components/ui/sheet';
-import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AccessTab } from './AccessTab';
-import { NotificationsTab } from './NotificationsTab';
-import type { ProfileTypeOption } from './ProfilesPage';
 import { ProfileTab } from './ProfileTab';
 import {
   getInitialValues,
@@ -23,21 +20,17 @@ import { SpaceTab } from './SpaceTab';
 
 const FIELDS_WITH_ERRORS = ['displayName', 'username', 'website'];
 
-type TabName = 'profile' | 'space' | 'access' | 'notifications';
+type TabName = 'profile' | 'space' | 'access';
 
 interface IProps {
-  account: AdminProfile;
+  details: AdminProfileDetails;
   name: string;
-  profileTypes: ProfileTypeOption[];
   onClose: () => void;
   onChanged: () => void;
+  onBanned: () => void;
 }
 
-interface FormProps extends IProps {
-  details: AdminProfileDetails;
-}
-
-function EditProfileForm({ account, name, profileTypes, details, onClose, onChanged }: FormProps) {
+export function EditProfilePanel({ name, details, onClose, onChanged, onBanned }: IProps) {
   const { profile } = details;
   const initialValues = useMemo(() => getInitialValues(details), [details]);
   const [tab, setTab] = useState<TabName>('profile');
@@ -106,12 +99,11 @@ function EditProfileForm({ account, name, profileTypes, details, onClose, onChan
                   <TabsTrigger value="profile">Profile</TabsTrigger>
                   {profile.type?.isSpace && <TabsTrigger value="space">Space</TabsTrigger>}
                   <TabsTrigger value="access">Access</TabsTrigger>
-                  <TabsTrigger value="notifications">Notifications</TabsTrigger>
                 </TabsList>
                 <div className="flex min-h-0 flex-1 flex-col border-y">
                   <TabsContent value="profile" keepMounted className="overflow-y-auto">
                     <div className="p-4">
-                      <ProfileTab account={account} details={details} profileTypes={profileTypes} />
+                      <ProfileTab details={details} />
                     </div>
                   </TabsContent>
                   {profile.type?.isSpace && (
@@ -123,26 +115,19 @@ function EditProfileForm({ account, name, profileTypes, details, onClose, onChan
                   )}
                   <TabsContent value="access" keepMounted className="overflow-y-auto">
                     <div className="p-4">
-                      <AccessTab profile={profile} onBanned={onChanged} />
-                    </div>
-                  </TabsContent>
-                  <TabsContent value="notifications" className="overflow-y-auto">
-                    <div className="p-4">
-                      <NotificationsTab profileId={profile.id} />
+                      <AccessTab profile={profile} onBanned={onBanned} />
                     </div>
                   </TabsContent>
                 </div>
               </Tabs>
-              {tab !== 'notifications' && (
-                <SheetFooter className="flex-row justify-end">
-                  <Button variant="outline" size="lg" onClick={onClose}>
-                    Cancel
-                  </Button>
-                  <Button type="submit" size="lg" disabled={submitting}>
-                    Save
-                  </Button>
-                </SheetFooter>
-              )}
+              <SheetFooter className="flex-row justify-end">
+                <Button variant="outline" size="lg" onClick={onClose}>
+                  Cancel
+                </Button>
+                <Button type="submit" size="lg" disabled={submitting}>
+                  Save
+                </Button>
+              </SheetFooter>
             </form>
             <RoleChangeConfirm
               name={name}
@@ -159,33 +144,4 @@ function EditProfileForm({ account, name, profileTypes, details, onClose, onChan
       }}
     </Form>
   );
-}
-
-export function EditProfilePanel(props: IProps) {
-  const [details, setDetails] = useState<AdminProfileDetails | null>(null);
-  const [hasError, setHasError] = useState(false);
-  const { id } = props.account;
-
-  useEffect(() => {
-    let isCurrent = true;
-
-    adminProfileService
-      .get(id)
-      .then((result) => isCurrent && setDetails(result))
-      .catch(() => isCurrent && setHasError(true));
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [id]);
-
-  if (hasError) {
-    return (
-      <p role="alert" className="p-4">
-        We couldn't load this profile. Close this and try again.
-      </p>
-    );
-  }
-
-  return details ? <EditProfileForm {...props} details={details} /> : <Spinner />;
 }

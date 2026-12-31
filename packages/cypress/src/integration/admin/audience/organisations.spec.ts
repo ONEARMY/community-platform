@@ -31,7 +31,9 @@ describe('[Admin - Audience - Organisations]', () => {
     cy.step('Searching by username finds organisations in any status');
     cy.visit('/admin/organisations');
     cy.get('[aria-label="Search organisations"]').type(`${rejected.username}{enter}`);
-    cy.contains('a', rejected.displayName).click();
+    cy.openUserPanel(rejected.displayName, rejected.displayName);
+    cy.contains('[data-slot=sheet-content] a', 'See live profile');
+    cy.visit(`/u/${rejected.username}`);
     cy.location('pathname').should('eq', `/u/${rejected.username}`);
 
     cy.step('Before acceptance, the applicant sees their application is under review');

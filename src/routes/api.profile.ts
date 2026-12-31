@@ -1,13 +1,13 @@
 import { HTTPException } from 'hono/http-exception';
 import type { DBMedia, DBProfile, ProfileDTO, UserVisitorPreference } from 'oa-shared';
-import { type ActionFunctionArgs, data } from 'react-router';
+import { type ActionFunctionArgs, data, type LoaderFunctionArgs } from 'react-router';
 import { ProfileFactory } from 'src/factories/profileFactory.server';
 import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import { validationError } from 'src/utils/httpException';
 
-export const loader = async ({ request }) => {
+export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
 
   try {

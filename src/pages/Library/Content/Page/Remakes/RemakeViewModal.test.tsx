@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { theme } from 'oa-themes';
 import { useState } from 'react';
@@ -175,7 +175,9 @@ describe('RemakeViewModal', () => {
 
     expect(screen.getByAltText('Remake image 1 of 2')).toBeInTheDocument();
 
-    await userEvent.keyboard('{Escape}{ArrowRight}');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    await userEvent.keyboard('{ArrowRight}');
 
     expect(screen.getByAltText('Remake image 2 of 2')).toBeInTheDocument();
   });

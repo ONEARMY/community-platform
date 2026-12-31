@@ -16,6 +16,7 @@ declare global {
       adminAction(action: AdminAction, name: string): Chainable<void>;
       academyPageAction(name: string, action: AcademyPageAction): Chainable<void>;
       adminRowAction(action: AdminAction, rowText: string): Chainable<void>;
+      openUserPanel(rowText: string, name: string): Chainable<void>;
       expectRowActionsDisabled(rowText: string): Chainable<void>;
       expectModerationStatus(rowText: string, status: string): Chainable<void>;
       expectStatusChange(rowText: string, from: string, to: string): Chainable<void>;
@@ -137,6 +138,12 @@ Cypress.Commands.add('adminRowAction', (action: AdminAction, rowText: string) =>
   logStep('adminRowAction', `Click "${action}" on the row with: ${rowText}`);
 
   clickOnly(findRowActions(action, rowText));
+});
+
+Cypress.Commands.add('openUserPanel', (rowText: string, name: string) => {
+  logStep('openUserPanel', `Open ${name} from the row with: ${rowText}`);
+
+  cy.contains('tr', rowText, quiet).contains('button[aria-haspopup=dialog]', name, quiet).click(quiet);
 });
 
 Cypress.Commands.add('expectRowActionsDisabled', (rowText: string) => {

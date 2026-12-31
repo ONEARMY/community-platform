@@ -30,7 +30,8 @@ export class DBProfile {
   readonly created_at: string;
   readonly tags?: DBProfileTagJoin[];
   readonly badges?: DBProfileBadgeJoin[];
-  readonly pin?: Pick<DBMapPin, 'id' | 'moderation'>[];
+  readonly pin?: (Pick<DBMapPin, 'id' | 'moderation'> &
+    Partial<Pick<DBMapPin, 'name' | 'country'>>)[];
   readonly type?: DBProfileType | null;
   username: string | null;
   display_name: string;
@@ -44,6 +45,7 @@ export class DBProfile {
   impact: Json | null;
   is_contactable: boolean | null;
   last_active: string | null;
+  readonly last_visited?: string | null;
   website: string | null;
   total_views: number | null;
   auth_id: string | null;
@@ -680,10 +682,37 @@ export type AdminBadgeOption = {
   isSetByStripe: boolean;
 };
 
+export type AdminMembershipStatus = 'active' | 'pause_planned' | 'paused' | 'set_to_end';
+
+export type AdminUserOverview = {
+  email: string | null;
+  emailConfirmed: boolean;
+  lastSignInAt: string | null;
+  lastVisited: string | null;
+  mapPin: { name: string | null; country: string | null } | null;
+  membership: AdminMembershipStatus | null;
+  stripeUrl: string | null;
+  emails: {
+    comments: boolean;
+    replies: boolean;
+    researchUpdates: boolean;
+    newsReach: string | null;
+    isUnsubscribed: boolean;
+  };
+  sharing: {
+    ambassadorCode: string | null;
+    shares: number;
+    visits: number;
+    hasDownloadedApp: boolean;
+  };
+};
+
 export type AdminProfileDetails = {
   profile: Profile;
   signupSource: string | null;
   badgeOptions: AdminBadgeOption[];
+  profileTypes: { id: number; displayName: string; isSpace: boolean }[];
+  overview: AdminUserOverview;
 };
 
 export type AdminProfileChanges = Partial<{
@@ -703,6 +732,35 @@ export type AdminProfileChanges = Partial<{
   isBlockedFromMessaging: boolean;
   roles: string[];
 }>;
+
+export const ADMIN_ACTIVITY_TYPES = [
+  'comments',
+  'questions',
+  'projects',
+  'research',
+  'remakes',
+  'news',
+] as const;
+
+export type AdminActivityType = (typeof ADMIN_ACTIVITY_TYPES)[number];
+
+export type AdminActivityItem = {
+  id: number;
+  title: string;
+  context: string | null;
+  createdAt: string;
+  link: string | null;
+  isDraft: boolean;
+  deleted: boolean;
+};
+
+export type AdminProfileActivity = {
+  counts: Record<AdminActivityType, number>;
+  totals: { messages: number; useful: number; following: number; downloads: number };
+  type: AdminActivityType | null;
+  items: AdminActivityItem[];
+  totalPages: number;
+};
 
 export type AdminProfileNotification = {
   id: number;

@@ -1,4 +1,4 @@
-import type { AdminProfile, AdminProfileDetails } from 'oa-shared';
+import type { AdminProfileDetails } from 'oa-shared';
 import { Field } from 'react-final-form';
 import { TextareaField } from 'src/common/Form/Textarea.field';
 import {
@@ -10,7 +10,6 @@ import { ProfileAvatarField } from 'src/pages/UserSettings/content/fields/Profil
 import { countryOptions } from 'src/pages/UserSettings/content/sections/UserInfos.section';
 import { BadgesField } from './BadgesField';
 import { fieldId, ProfileSelect, ProfileTextField } from './fields';
-import type { ProfileTypeOption } from './ProfilesPage';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
 
@@ -23,13 +22,11 @@ const formatDate = (date: Date | string | null) =>
   date ? DATE_FORMAT.format(new Date(date)) : 'Never';
 
 interface IProps {
-  account: AdminProfile;
   details: AdminProfileDetails;
-  profileTypes: ProfileTypeOption[];
 }
 
-export function ProfileTab({ account, details, profileTypes }: IProps) {
-  const { profile, signupSource, badgeOptions } = details;
+export function ProfileTab({ details }: IProps) {
+  const { profile, signupSource, badgeOptions, profileTypes, overview } = details;
   const isSpace = !!profile.type?.isSpace;
   const hasListedCountry = countryOptions.some(({ value }) => value === profile.country);
   const countries: { value: string; label: string }[] = [
@@ -41,9 +38,9 @@ export function ProfileTab({ account, details, profileTypes }: IProps) {
   ];
 
   const facts = [
-    { label: 'Email', value: account.email ?? '-', isWide: true },
-    { label: 'Email confirmed', value: account.emailConfirmed ? 'Yes' : 'No' },
-    { label: 'Last sign in', value: formatDate(account.lastSignInAt) },
+    { label: 'Email', value: overview.email ?? '-', isWide: true },
+    { label: 'Email confirmed', value: overview.emailConfirmed ? 'Yes' : 'No' },
+    { label: 'Last sign in', value: formatDate(overview.lastSignInAt) },
     { label: 'Joined', value: formatDate(profile.createdAt) },
     { label: 'Last active', value: formatDate(profile.lastActive) },
     { label: 'Total views', value: profile.totalViews },
@@ -79,7 +76,7 @@ export function ProfileTab({ account, details, profileTypes }: IProps) {
       <ProfileAvatarField profileId={profile.id} displayName={profile.displayName || ''} />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <ProfileTextField name="displayName" label="Display name" />
+        <ProfileTextField name="displayName" label="Display name" autoFocus />
         <ProfileTextField name="username" label="Username" />
         <Field name="country">
           {({ input }) => (

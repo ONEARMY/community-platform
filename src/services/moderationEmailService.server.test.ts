@@ -41,6 +41,7 @@ const args = {
   authId: 'auth-1',
   client: {} as SupabaseClient,
   feedback: 'Add a photo of the machines.',
+  profileId: 12,
   requestOrigin: 'http://localhost:3000',
   username: 'the_shop',
 };
@@ -58,6 +59,17 @@ describe('sendModerationEmail', () => {
     expect(sent).toBe(true);
     expect(sentPayload().from).toBe('One Army <hello@onearmy.earth>');
     expect(sentPayload().to).toBe('org@example.com');
+  });
+
+  it('tracks the outcome against the applicant', async () => {
+    setup();
+
+    await sendModerationEmail({ ...args, moderation: 'improvements-needed' });
+
+    expect(sentPayload().tracking).toEqual({
+      category: 'moderation_improvements-needed',
+      profileId: 12,
+    });
   });
 
   it('subjects each outcome differently', async () => {

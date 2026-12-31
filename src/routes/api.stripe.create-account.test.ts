@@ -35,11 +35,15 @@ describe('creating an account after paying', () => {
     vi.stubEnv('TENANT_ID', 'tenant-1');
   });
 
-  const createAccount = async (syncSubscription = vi.fn()) => {
+  const createAccount = async (
+    syncSubscription = vi.fn(),
+    paidCustomerId: string | null = 'cus_1',
+  ) => {
     const admin = { linkCustomerToAuthUser: vi.fn(), syncSubscription };
     (StripeAdminService as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
       return admin;
     });
+    vi.mocked(StripeServiceServer.getPaidCustomerId).mockResolvedValue(paidCustomerId);
     vi.mocked(StripeServiceServer.getStripeCustomer).mockResolvedValue({
       id: 'cus_1',
       email: 'guest@example.com',
@@ -55,9 +59,8 @@ describe('creating an account after paying', () => {
       request: new Request('http://localhost/api/stripe/create-account', {
         method: 'POST',
         body: JSON.stringify({
-          email: 'guest@example.com',
           name: 'Guest',
-          stripeCustomerId: 'cus_1',
+          clientSecret: 'pi_1_secret_1',
         }),
       }),
       params: {},
@@ -74,6 +77,15 @@ describe('creating an account after paying', () => {
     expect(res.status).toBe(200);
     expect(admin.syncSubscription).toHaveBeenCalledExactlyOnceWith('cus_1', 'user-1', 'tenant-1');
     expect(admin.linkCustomerToAuthUser).toHaveBeenCalledBefore(admin.syncSubscription);
+  });
+
+  it('refuses a caller who cannot prove they made the payment', async () => {
+    const { admin, res } = await createAccount(vi.fn(), null);
+
+    expect(res.status).toBe(403);
+    expect(StripeServiceServer.getPaidCustomerId).toHaveBeenCalledWith('pi_1_secret_1');
+    expect(admin.linkCustomerToAuthUser).not.toHaveBeenCalled();
+    expect(signInSupporter).not.toHaveBeenCalled();
   });
 
   it('still logs the supporter in when the membership cannot be saved', async () => {

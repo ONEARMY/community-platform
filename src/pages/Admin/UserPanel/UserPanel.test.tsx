@@ -188,4 +188,51 @@ describe('UserPanel', () => {
     await user.click(await screen.findByRole('option', { name: 'All types' }));
     await waitFor(() => expect(getNotifications).toHaveBeenLastCalledWith(7, null, 1));
   });
+
+  it('lists activity by type with totals', async () => {
+    const getActivity = vi.spyOn(adminProfileService, 'getActivity').mockResolvedValue({
+      counts: { comments: 1, questions: 0, projects: 2, research: 0, remakes: 0, news: 0 },
+      totals: { messages: 4, useful: 0, following: 0, downloads: 0 },
+      type: 'comments',
+      items: [
+        {
+          id: 3,
+          title: 'Nice build',
+          context: 'On the project "Bench"',
+          createdAt: '2026-12-01T10:00:00Z',
+          link: null,
+          isDraft: false,
+          deleted: true,
+        },
+      ],
+      totalPages: 1,
+    });
+    const { user } = await openPanel();
+
+    expect(getActivity).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('tab', { name: 'Activity' }));
+
+    expect(await screen.findByText('Nice build')).toBeInTheDocument();
+    expect(screen.getByText('Deleted')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Nice build' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Questions/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Also' })).toHaveTextContent('Messages sent4');
+    await user.click(screen.getByRole('button', { name: 'Projects 2' }));
+    await waitFor(() => expect(getActivity).toHaveBeenLastCalledWith(7, 'projects', 1));
+  });
+
+  it('says when someone has not posted', async () => {
+    vi.spyOn(adminProfileService, 'getActivity').mockResolvedValue({
+      counts: { comments: 0, questions: 0, projects: 0, research: 0, remakes: 0, news: 0 },
+      totals: { messages: 0, useful: 0, following: 0, downloads: 0 },
+      type: null,
+      items: [],
+      totalPages: 1,
+    });
+    const { user } = await openPanel();
+
+    await user.click(screen.getByRole('tab', { name: 'Activity' }));
+
+    expect(await screen.findByText('Nothing posted yet.')).toBeInTheDocument();
+  });
 });

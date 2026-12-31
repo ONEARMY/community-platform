@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ActivityTab } from './ActivityTab';
 import { UserOverview } from './UserOverview';
 
 interface IProps {
@@ -119,12 +120,18 @@ export function UserPanel({ profileId, startInEdit, onChanged, onRemoved }: IPro
         <Tabs defaultValue="overview" className="min-h-0 flex-1">
           <TabsList variant="line" className="mx-3 mb-2">
             <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="activity">Activity</TabsTrigger>
             <TabsTrigger value="notifications">Notifications</TabsTrigger>
           </TabsList>
           <div className="flex min-h-0 flex-1 flex-col border-t">
             <TabsContent value="overview" className="overflow-y-auto">
               <div className="p-4">
                 <UserOverview details={details} />
+              </div>
+            </TabsContent>
+            <TabsContent value="activity" className="overflow-y-auto">
+              <div className="p-4">
+                <ActivityTab profileId={profile.id} />
               </div>
             </TabsContent>
             <TabsContent value="notifications" className="overflow-y-auto">

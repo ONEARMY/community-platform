@@ -6,13 +6,10 @@ import NavAudience from '@/components/ui/icons/nav-audience.svg?react';
 import NavAuditLog from '@/components/ui/icons/nav-audit-log.svg?react';
 import NavBadges from '@/components/ui/icons/nav-badges.svg?react';
 import NavBanner from '@/components/ui/icons/nav-banner.svg?react';
-import NavCare from '@/components/ui/icons/nav-care.svg?react';
 import NavCategories from '@/components/ui/icons/nav-categories.svg?react';
 import NavColourTheme from '@/components/ui/icons/nav-colour-theme.svg?react';
 import NavComments from '@/components/ui/icons/nav-comments.svg?react';
 import NavContent from '@/components/ui/icons/nav-content.svg?react';
-import NavDesignGuide from '@/components/ui/icons/nav-design-guide.svg?react';
-import NavEmails from '@/components/ui/icons/nav-emails.svg?react';
 import NavGuides from '@/components/ui/icons/nav-guides.svg?react';
 import NavHome from '@/components/ui/icons/nav-home.svg?react';
 import NavImpact from '@/components/ui/icons/nav-impact.svg?react';
@@ -20,7 +17,6 @@ import NavLibrary from '@/components/ui/icons/nav-library.svg?react';
 import NavMap from '@/components/ui/icons/nav-map.svg?react';
 import NavMessages from '@/components/ui/icons/nav-messages.svg?react';
 import NavNewsCta from '@/components/ui/icons/nav-news-cta.svg?react';
-import NavNotYet from '@/components/ui/icons/nav-not-yet.svg?react';
 import NavNotifications from '@/components/ui/icons/nav-notifications.svg?react';
 import NavOnboarding from '@/components/ui/icons/nav-onboarding.svg?react';
 import NavOrganisations from '@/components/ui/icons/nav-organisations.svg?react';
@@ -29,7 +25,6 @@ import NavProfileTypes from '@/components/ui/icons/nav-profile-types.svg?react';
 import NavQuestions from '@/components/ui/icons/nav-questions.svg?react';
 import NavRemakes from '@/components/ui/icons/nav-remakes.svg?react';
 import NavResearch from '@/components/ui/icons/nav-research.svg?react';
-import NavRoles from '@/components/ui/icons/nav-roles.svg?react';
 import NavSegments from '@/components/ui/icons/nav-segments.svg?react';
 import NavSettings from '@/components/ui/icons/nav-settings.svg?react';
 import NavShare from '@/components/ui/icons/nav-share.svg?react';
@@ -38,7 +33,7 @@ import NavSupporter from '@/components/ui/icons/nav-supporter.svg?react';
 import NavTags from '@/components/ui/icons/nav-tags.svg?react';
 import NavUpdates from '@/components/ui/icons/nav-updates.svg?react';
 import NavWelcomeEmail from '@/components/ui/icons/nav-welcome-email.svg?react';
-import { ADMIN_GUIDES, type AdminGuideSlug, GUIDES_PATH, getGuideHref } from './Guides/guides';
+import { ADMIN_GUIDES, GUIDES_PATH, getGuideHref } from './Guides/guides';
 import { adminLabels } from './labels';
 
 interface AdminPage {
@@ -59,17 +54,6 @@ interface AdminSection {
   pages: AdminPage[];
   hasDividerBefore?: boolean;
 }
-
-const GUIDE_ICONS: Record<AdminGuideSlug, NavIcon> = {
-  'who-can-do-what': NavRoles,
-  'handle-with-care': NavCare,
-  'not-in-the-app-yet': NavNotYet,
-  'reviewing-organisations': NavOrganisations,
-  'audience-segments': NavSegments,
-  badges: NavBadges,
-  'emails-we-send': NavEmails,
-  'our-design-guide': NavDesignGuide,
-};
 
 const CONTENT_GROUPS = { posts: 'What people post', sorting: "How it's sorted" };
 
@@ -174,7 +158,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   {
     label: 'Academy',
     icon: NavAcademy,
-    pages: [{ label: 'Academy page', href: '/admin/academy', icon: NavAcademy }],
+    pages: [{ label: 'Academy pages', href: '/admin/academy', icon: NavAcademy }],
   },
   {
     label: 'Activity',
@@ -260,10 +244,10 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     hasDividerBefore: true,
     pages: [
       { label: 'All guides', href: GUIDES_PATH, icon: NavGuides },
-      ...ADMIN_GUIDES.map(({ slug, title }) => ({
+      ...ADMIN_GUIDES.map(({ slug, title, icon }) => ({
         label: title,
         href: getGuideHref(slug),
-        icon: GUIDE_ICONS[slug],
+        icon,
         tabTitle: `Guide: ${title}`,
       })),
     ],

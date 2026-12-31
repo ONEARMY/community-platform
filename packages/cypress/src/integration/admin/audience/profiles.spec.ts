@@ -10,6 +10,12 @@ const editProfile = (username: string) => {
   cy.adminRowAction('Edit', `@${username}`);
 };
 
+const viewNotifications = ({ username, displayName }: { username: string; displayName: string }) => {
+  cy.visit(`/admin/profiles?q=${username}`);
+  cy.openUserPanel(`@${username}`, displayName);
+  cy.openDialogTab('Notifications');
+};
+
 describe('[Admin - Audience - Profiles]', () => {
   it('[Admin finds, edits and bans people]', () => {
     const randomId = generateAlphaNumeric(6).toLowerCase();
@@ -25,8 +31,9 @@ describe('[Admin - Audience - Profiles]', () => {
     cy.contains('tr', accepted.displayName);
     cy.contains('tr', admin.email).should('not.exist');
 
-    cy.step('The name opens the live profile');
-    cy.contains('a', accepted.displayName).click();
+    cy.step('The name opens the panel, which links to the live profile');
+    cy.openUserPanel(`@${accepted.username}`, accepted.displayName);
+    cy.contains('a', 'See live profile').click();
     cy.location('pathname').should('eq', `/u/${accepted.username}`);
 
     cy.step('A username that is taken shows an error');
@@ -47,7 +54,9 @@ describe('[Admin - Audience - Profiles]', () => {
     cy.typeInDialog('Display name', newName);
     cy.saveDialog();
     cy.expectToast('Profile saved');
-    cy.contains('tr', newName).contains('a', newName).click();
+    cy.closeDialog();
+    cy.openUserPanel(`@${member.username}`, newName);
+    cy.contains('a', 'See live profile').click();
     cy.location('pathname').should('eq', `/u/${member.username}`);
     cy.contains(newName).should('be.visible');
     cy.contains(member.about!).should('be.visible');
@@ -70,13 +79,14 @@ describe('[Admin - Audience - Profiles]', () => {
     cy.contains(`Change ${accepted.displayName}'s roles?`);
     cy.confirmDialog();
     cy.expectToast('Profile saved');
+    cy.closeDialog();
     cy.contains('tr', accepted.displayName).should('contain', 'moderator');
 
     cy.step('The audit log shows who changed the role');
     cy.visit('/admin/audit-log');
     cy.contains('tr', accepted.displayName)
       .should('contain', 'moderator')
-      .contains('a', admin.displayName!);
+      .contains('button', admin.displayName!);
 
     cy.step('Someone with a protected role cannot be banned');
     editProfile(accepted.username);
@@ -106,25 +116,21 @@ describe('[Admin - Audience - Profiles]', () => {
     cy.contains('h1', newsTitle);
 
     cy.step('It shows in the log of someone it notified');
-    editProfile(badgeHolder.username);
-    cy.openDialogTab('Notifications');
+    viewNotifications(badgeHolder);
     cy.contains('tr', newsTitle).should('contain', 'No');
 
     cy.step("It doesn't show for someone it didn't notify");
-    editProfile(member.username);
-    cy.openDialogTab('Notifications');
+    viewNotifications({ username: member.username, displayName: newName });
     cy.contains('No news notifications yet.');
 
     cy.step('Deleted news stays in the log without a link');
-    editProfile(badgeHolder.username);
-    cy.openDialogTab('Notifications');
+    viewNotifications(badgeHolder);
     cy.contains('a', newsTitle).click();
     cy.get('[data-cy=edit]').click();
     cy.get('[data-cy=delete]').click();
     cy.confirmDialog();
     cy.location('pathname').should('eq', '/news');
-    editProfile(badgeHolder.username);
-    cy.openDialogTab('Notifications');
+    viewNotifications(badgeHolder);
     cy.contains('tr', `${newsTitle} (deleted)`).find('a').should('not.exist');
 
     cy.step('After a ban, the admin stays on the list and it updates');
@@ -136,5 +142,14 @@ describe('[Admin - Audience - Profiles]', () => {
     cy.expectToast('User banned successfully');
     cy.location('pathname').should('eq', '/admin/profiles');
     cy.contains('No profiles found.');
+
+    cy.step('The audit log keeps the name of a banned and deleted member');
+    cy.visit(`/admin/audit-log?q=${member.username}`);
+    cy.contains('tr', 'Banned')
+      .should('contain', newName)
+      .within(() => {
+        cy.contains('button', newName).should('not.exist');
+        cy.contains('button', admin.displayName!);
+      });
   });
 });

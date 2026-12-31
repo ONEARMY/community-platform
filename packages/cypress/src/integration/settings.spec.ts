@@ -147,6 +147,7 @@ describe('[Settings]', () => {
 
   it('Can create space', () => {
     const coverImage = 'profile-cover-1-edited';
+    const secondCoverImage = 'profile-cover-2-edited';
     const userImage = 'avatar';
     const displayName = 'new_ff_space';
     const description = 'We have some space to run a workplace';
@@ -176,6 +177,7 @@ describe('[Settings]', () => {
 
     cy.step('Can update the profile from settings');
     cy.setSettingImage(userImage, 'userImage');
+    cy.setSettingImage(secondCoverImage, 'coverImages-1');
     cy.selectTag(tag, '[data-cy=profile-tag-select]');
     cy.saveSettingsForm();
 
@@ -190,6 +192,18 @@ describe('[Settings]', () => {
     cy.get('[data-cy="profile-cover-image"]').should('have.attr', 'src').and('include', coverImage);
 
     cy.get('[data-cy="profile-website"]').should('have.attr', 'href', website);
+
+    cy.step('Clicking the cover image opens it in the lightbox');
+    cy.get('[data-cy=profile-cover-image]').click();
+    cy.expectLightboxImage(coverImage);
+    cy.closeLightbox();
+
+    cy.step('The lightbox opens on the image being shown');
+    cy.get('button[aria-label="Next image"]').click();
+    cy.get('.pswp').should('not.exist');
+    cy.get('[data-cy=profile-cover-image]').click();
+    cy.expectLightboxImage(secondCoverImage);
+    cy.closeLightbox();
 
     cy.step('Own contact button explains that others can contact you');
     cy.get('[data-cy=SendMessageButton]').click();

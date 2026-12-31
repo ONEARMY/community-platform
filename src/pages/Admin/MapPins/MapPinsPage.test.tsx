@@ -70,15 +70,17 @@ describe('MapPinsPage', () => {
     expect(screen.getByText('Awaiting moderation')).toBeInTheDocument();
   });
 
-  it('links to owning profile live page', () => {
+  it('opens the user panel from the owning profile', () => {
     render(
       <MemoryRouter>
         <MapPinsPage mapPins={mockMapPins} page={1} totalPages={1} totalCount={2} />
       </MemoryRouter>,
     );
 
-    const link = screen.getByText('Precious Workspace NL').closest('a');
-    expect(link).toHaveAttribute('href', '/u/precious-workspace');
+    expect(screen.getByRole('button', { name: 'Precious Workspace NL' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
   });
 
   it('renders fallback for un-named pin and missing profile', () => {
@@ -105,8 +107,7 @@ describe('MapPinsPage', () => {
     );
 
     expect(screen.getByText('Profile #103')).toBeInTheDocument();
-    const link = screen.getByText('Profile #103').closest('a');
-    expect(link).toHaveAttribute('href', '/u/103');
+    expect(screen.queryByRole('button', { name: 'Profile #103' })).not.toBeInTheDocument();
   });
 
   it('renders empty state when no pins exist', () => {

@@ -3,7 +3,9 @@ import { Link } from 'react-router';
 import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
+import { type CategoryOption, categoryFilter } from 'src/pages/Admin/categoryFilter';
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
 import type { ContentState } from 'src/utils/contentState';
 import { Pagination } from '@/components/ui/pagination';
@@ -25,13 +27,24 @@ const PUBLISHED_AT_FORMAT = new Intl.DateTimeFormat('en-GB', {
 interface IProps {
   news: AdminNews[];
   states: ContentState[];
+  categories: CategoryOption[];
+  categoryId: number | null;
   page: number;
   totalPages: number;
   totalCount: number;
   unfilteredCount: number;
 }
 
-export function NewsPage({ news, states, page, totalPages, totalCount, unfilteredCount }: IProps) {
+export function NewsPage({
+  news,
+  states,
+  categories,
+  categoryId,
+  page,
+  totalPages,
+  totalCount,
+  unfilteredCount,
+}: IProps) {
   const getPageHref = usePageHref();
 
   return (
@@ -43,7 +56,7 @@ export function NewsPage({ news, states, page, totalPages, totalCount, unfiltere
       >
         <AdminFilterMenu
           id="news-filters"
-          filters={[contentStateFilter(states)]}
+          filters={[contentStateFilter(states), categoryFilter(categories, categoryId)]}
           shownCount={totalCount}
           totalCount={unfilteredCount}
         />
@@ -81,12 +94,11 @@ export function NewsPage({ news, states, page, totalPages, totalCount, unfiltere
                 <TableCell>
                   {!item.authorDisplayName && !item.authorUserName ? (
                     <span className="text-muted-foreground">—</span>
-                  ) : item.authorUserName ? (
-                    <Link to={`/u/${item.authorUserName}`} className="hover:underline">
-                      {item.authorDisplayName || item.authorUserName}
-                    </Link>
                   ) : (
-                    item.authorDisplayName
+                    <MemberName
+                      id={item.authorId}
+                      name={item.authorDisplayName || item.authorUserName}
+                    />
                   )}
                 </TableCell>
                 <TableCell>

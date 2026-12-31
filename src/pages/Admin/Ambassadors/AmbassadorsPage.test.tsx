@@ -49,9 +49,9 @@ describe('AmbassadorsPage', () => {
     renderPage();
 
     const row = screen.getByRole('row', { name: /MAKERONE-X4K2/ });
-    expect(within(row).getByRole('link', { name: 'Maker One' })).toHaveAttribute(
-      'href',
-      '/u/maker',
+    expect(within(row).getByRole('button', { name: 'Maker One' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
     );
     expect(within(row).getByRole('cell', { name: '4' })).toBeInTheDocument();
     expect(within(row).getByRole('cell', { name: '20' })).toBeInTheDocument();

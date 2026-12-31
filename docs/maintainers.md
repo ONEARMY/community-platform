@@ -13,6 +13,7 @@
 
 - The PR is merged into the `main` branch.
 - `main` branch triggers an automated CircleCI build.
+- A new build on `main` cancels older ones that are still running. Builds waiting for approval or already approved carry on.
 - Production deployment requires approval by a maintainer on CircleCI.
 - After approval, an automated build deploys to production sites.
 

@@ -3,7 +3,7 @@ import styled from '@emotion/styled';
 
 interface IFormElement {
   invalid?: boolean;
-  customChange?: (location) => void;
+  customChange?: (location: unknown) => void;
 }
 
 const inputStyles = ({ invalid }: IFormElement) => css`

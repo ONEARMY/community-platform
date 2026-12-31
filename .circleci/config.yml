@@ -80,6 +80,16 @@ commands:
 #  Jobs - Independently specified lists of tasks and environments for execution
 ######################################################################################################
 jobs:
+  cancel_older_main_runs:
+    docker: *docker
+    resource_class: small
+    environment:
+      CURRENT_PIPELINE: << pipeline.number >>
+    steps:
+      - checkout
+      - run:
+          name: Cancel older runs on main
+          command: bash .circleci/cancel-older-main-runs.sh || echo "Could not check for older runs. Is CIRCLECI_CANCEL_TOKEN still valid?"
   lint:
     docker: *docker
     resource_class: medium+
@@ -271,7 +281,7 @@ jobs:
   test_e2e:
     docker: *docker
     resource_class: medium+
-    parallelism: 8
+    parallelism: 6
     parameters:
       CI_BROWSER:
         type: string
@@ -318,9 +328,13 @@ jobs:
 workflows:
   version: 2
   main_workflow:
-    max_auto_reruns: 1
     # by default jobs will run concurrently, so specify requires if want to run sequentially
     jobs:
+      - cancel_older_main_runs:
+          name: Cancel older main runs
+          context:
+            - cancel-main-runs
+          <<: *filter_only_default_branch
       - lint:
           name: Lint code
       #---------------------- Test ----------------------

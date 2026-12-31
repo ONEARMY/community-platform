@@ -42,6 +42,7 @@ function Harness({
         cancelVariant={props.cancelVariant}
         confirmVariant={props.confirmVariant}
         checkboxLabel={props.checkboxLabel}
+        isSubmitting={props.isSubmitting}
       >
         {props.children}
       </ConfirmModal>
@@ -297,6 +298,29 @@ describe('ConfirmModal', () => {
       expect(
         screen.getByRole('button', { name: 'Confirm Confirm action' }),
       ).toBeDisabled();
+    });
+  });
+
+  describe('submitting', () => {
+    it('disables both actions until the submission finishes', async () => {
+      const user = userEvent.setup();
+      const handleConfirm = vi.fn();
+      const handleCancel = vi.fn();
+      const props = { handleConfirm, handleCancel };
+      const { rerender } = render(<Harness {...props} isSubmitting />);
+
+      const confirm = screen.getByRole('button', { name: 'Confirm Confirm action' });
+      const cancel = screen.getByRole('button', { name: 'Cancel' });
+      expect(confirm).toBeDisabled();
+      expect(cancel).toBeDisabled();
+      await user.click(confirm);
+      await user.click(cancel);
+      expect(handleConfirm).not.toHaveBeenCalled();
+      expect(handleCancel).not.toHaveBeenCalled();
+
+      rerender(<Harness {...props} />);
+      expect(confirm).toBeEnabled();
+      expect(cancel).toBeEnabled();
     });
   });
 

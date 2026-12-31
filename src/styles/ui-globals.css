@@ -92,6 +92,8 @@
   --spacing-flag-height: 14px;
   --spacing-useful-control: 2.75rem;
   --spacing-useful-icon: 1rem;
+  --spacing-useful-lite-control: 2rem;
+  --spacing-useful-lite-icon: 1.5rem;
   --container-dialog: calc(100% - 2rem);
   --container-viewer: min(calc(100% - 7rem), 67rem);
   --aspect-hero: 2 / 1;

@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Field } from 'react-final-form';
+import { Field, type FieldRenderProps } from 'react-final-form';
 import { ProfileTagsSelect } from 'src/common/Tags/ProfileTagsSelect';
 import { fields } from 'src/pages/UserSettings/labels';
 import { COMPARISONS } from 'src/utils/comparisons';
@@ -13,10 +13,10 @@ export const ProfileTags = ({ typeName }: IProps) => {
   const { description, title } = fields.tags;
 
   const renderTagsSelect = useCallback(
-    ({ input }) => (
+    ({ input }: FieldRenderProps<number[]>) => (
       <ProfileTagsSelect
         value={input.value}
-        onChange={(tags) => input.onChange(tags)}
+        onChange={(tags: number[]) => input.onChange(tags)}
         maxTotal={5}
         profileType={typeName}
         isForm

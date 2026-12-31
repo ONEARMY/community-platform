@@ -1,7 +1,7 @@
 import arrayMutators from 'final-form-arrays';
 import { FormApi } from 'node_modules/final-form/dist';
 import { Button } from 'oa-components';
-import type { NewsFormData } from 'oa-shared';
+import type { MediaWithPublicUrl, NewsFormData } from 'oa-shared';
 import { useCallback, useMemo, useState } from 'react';
 import { Form } from 'react-final-form';
 import { useNavigate } from 'react-router';
@@ -35,6 +35,8 @@ interface IProps {
   formData: NewsFormData | null;
   formAction: MainFormAction;
 }
+
+type NewsFormValues = NewsFormData & { existingHeroImage?: MediaWithPublicUrl | null };
 
 export const NewsForm = (props: IProps) => {
   const toast = useToast();
@@ -139,8 +141,8 @@ export const NewsForm = (props: IProps) => {
     [props.id],
   );
 
-  const validateForm = useCallback((values) => {
-    const errors = {};
+  const validateForm = useCallback((values: NewsFormValues) => {
+    const errors: Record<string, string> = {};
     if (!extractPlainTextFromTiptapJson(values.body).trim()) {
       errors['body'] = 'Write something in the body.';
     }

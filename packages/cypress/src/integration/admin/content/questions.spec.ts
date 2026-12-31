@@ -15,10 +15,10 @@ describe('[Admin - Content - Questions]', () => {
     cy.location('pathname').should('eq', `/questions/${question.slug}`);
     cy.go('back');
 
-    cy.step('Question author links to their profile');
-    cy.contains('tr', question.title).find('a[href^="/u/"]').click();
-    cy.location('pathname').should('match', /^\/u\//);
-    cy.go('back');
+    cy.step('Question author name opens their panel');
+    cy.contains('tr', question.title).find('button[aria-haspopup=dialog]').first().click();
+    cy.contains('[data-slot=sheet-content] a', 'See live profile');
+    cy.closeDialog();
 
     cy.step('Edit links to the question edit page');
     cy.adminAction('Edit', question.title);
@@ -28,9 +28,8 @@ describe('[Admin - Content - Questions]', () => {
 
     cy.step('Delete asks for confirmation and can be cancelled');
     cy.adminAction('Delete', question.title);
-    cy.contains('[data-slot=dialog-content]', 'Delete Question');
-    cy.contains('[data-slot=dialog-footer] button', 'Cancel').click();
-    cy.get('[data-slot=dialog-content]').should('not.exist');
+    cy.contains(`Are you sure you want to delete "${question.title}"? This cannot be undone.`);
+    cy.cancelConfirmModal();
 
     cy.step('Admin can delete a question');
     cy.adminAction('Delete', question.title);

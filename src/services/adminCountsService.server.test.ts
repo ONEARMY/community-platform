@@ -25,6 +25,8 @@ const withCount = (count: number) =>
 
 const tableOf = (url: URL) => url.pathname.split('/').pop()!;
 
+const CONTENT_TABLES = ['news', 'projects', 'research', 'questions'];
+
 const counted = () => withCount(4);
 
 const failOn = (table: string) => (url: URL) =>
@@ -40,6 +42,7 @@ describe('AdminCountsServiceServer', () => {
 
     await service.getContentCounts();
     await service.getActivityCounts('precious-plastic');
+    await service.getWeekCounts('precious-plastic');
 
     expect(new Set(requests.map(({ method }) => method))).toEqual(new Set(['HEAD']));
   });
@@ -68,6 +71,65 @@ describe('AdminCountsServiceServer', () => {
     }
   });
 
+  it('compares the last 7 days with the 7 days before', async () => {
+    vi.useFakeTimers({ now: NOW });
+    const { service, requests } = createService((url) =>
+      withCount(url.search.includes('lt.2026-12-13T12') ? 5 : 2),
+    );
+
+    await expect(service.getWeekCounts('precious-plastic')).resolves.toEqual({
+      accounts: { thisWeek: 2, lastWeek: 5 },
+      posts: { thisWeek: 10, lastWeek: 25 },
+      comments: { thisWeek: 2, lastWeek: 5 },
+      shares: { thisWeek: 2, lastWeek: 5 },
+    });
+
+    for (const { url } of requests) {
+      const column = CONTENT_TABLES.includes(tableOf(url)) ? 'published_at' : 'created_at';
+
+      expect(url.searchParams.get('tenant_id')).toBe('eq.precious-plastic');
+      expect([
+        ['gte.2026-12-13T12:00:00.000Z'],
+        ['gte.2026-12-06T12:00:00.000Z', 'lt.2026-12-13T12:00:00.000Z'],
+      ]).toContainEqual(url.searchParams.getAll(column));
+    }
+  });
+
+  it('leaves out posts that are not on the site', async () => {
+    const { service, requests } = createService(counted);
+
+    await service.getWeekCounts('precious-plastic');
+
+    const posts = requests.filter(({ url }) => CONTENT_TABLES.includes(tableOf(url)));
+    const projects = requests.filter(({ url }) => tableOf(url) === 'projects');
+    const remakes = requests.filter(({ url }) => tableOf(url) === 'remakes');
+
+    expect(posts).toHaveLength(8);
+    for (const { url } of posts) {
+      expect(url.searchParams.get('or')).toBe('(and(is_draft.not.is.true,deleted.not.is.true))');
+    }
+    for (const { url } of projects) {
+      expect(url.searchParams.get('moderation')).toBe('eq.accepted');
+    }
+    for (const { url } of remakes) {
+      expect(url.searchParams.get('project.deleted')).toBe('not.is.true');
+    }
+  });
+
+  it.each(['comments', 'share_events'])('counts %s like the activity overview', async (table) => {
+    vi.useFakeTimers({ now: NOW });
+    const { service, requests } = createService(counted);
+    const firstSearch = () => requests.find(({ url }) => tableOf(url) === table)?.url.search;
+
+    await service.getActivityCounts('precious-plastic');
+    const activity = firstSearch();
+    requests.length = 0;
+    await service.getWeekCounts('precious-plastic');
+
+    expect(activity).toBeDefined();
+    expect(firstSearch()).toBe(activity);
+  });
+
   it.each([
     'news',
     'projects',
@@ -89,4 +151,19 @@ describe('AdminCountsServiceServer', () => {
       await expect(service.getActivityCounts('precious-plastic')).rejects.toBeDefined();
     },
   );
+
+  it.each([
+    'profiles',
+    'news',
+    'projects',
+    'remakes',
+    'research',
+    'questions',
+    'comments',
+    'share_events',
+  ])('throws when %s cannot be compared', async (table) => {
+    const { service } = createService(failOn(table));
+
+    await expect(service.getWeekCounts('precious-plastic')).rejects.toBeDefined();
+  });
 });

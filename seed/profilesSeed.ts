@@ -1,17 +1,20 @@
-import type { profilesChildInputs, profilesScalars } from '@snaplet/seed';
+import type { TablesInsert } from '../shared/database.types';
 
-const _PROFILES_BASE: (tenant_id: string) => Partial<profilesScalars> = (tenant_id: string) => ({
-  tenant_id,
-  type: 'member',
-  roles: [],
-  photo: null,
-  impact: null,
-  is_blocked_from_messaging: false,
-  is_contactable: true,
-  total_views: 0,
-});
+const _PROFILES_BASE = (tenant_id: string) =>
+  ({
+    tenant_id,
+    type: 'member',
+    roles: [],
+    photo: null,
+    impact: null,
+    is_blocked_from_messaging: false,
+    is_contactable: true,
+    total_views: 0,
+  }) satisfies Partial<TablesInsert<'profiles'>>;
 
-export const profilesSeed = (tenant_id: string): profilesChildInputs => [
+export const profilesSeed = (
+  tenant_id: string,
+): (TablesInsert<'profiles'> & { username: string })[] => [
   {
     ..._PROFILES_BASE(tenant_id),
     username: 'jereerickson92',

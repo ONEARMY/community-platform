@@ -22,6 +22,8 @@ export const adminLabels = {
     state: 'State',
     projectState: 'Project state',
     moderation: 'Moderation',
+    category: 'Category',
+    all: 'All',
     reset: 'Reset to default',
     remove: (name: string) => `Remove ${name}`,
     shown: (shown: number, total: number) => `${shown} of ${total}`,

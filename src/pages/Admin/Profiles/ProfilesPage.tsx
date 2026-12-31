@@ -1,7 +1,9 @@
 import type { AdminProfile } from 'oa-shared';
-import { type FormEvent, useState } from 'react';
-import { Link, useRevalidator, useSearchParams } from 'react-router';
+import { type FormEvent } from 'react';
+import { useSearchParams } from 'react-router';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { MemberName } from 'src/pages/Admin/MemberName';
+import { useUserPanel } from 'src/pages/Admin/UserPanel/UserPanelContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import {
   Table,
   TableBody,
@@ -24,7 +25,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { usePageHref } from '@/hooks/use-page-href';
-import { EditProfilePanel } from './EditProfilePanel';
 
 export const ALL = 'all';
 
@@ -33,8 +33,6 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', time
 export type ProfileTypeOption = { id: number; displayName: string; isSpace: boolean };
 
 const getName = (profile: AdminProfile) => profile.displayName || profile.username || 'No name yet';
-
-const getHref = (profile: AdminProfile) => `/u/${profile.username || profile.id}`;
 
 interface IProps {
   profiles: AdminProfile[];
@@ -61,21 +59,7 @@ export function ProfilesPage({
 }: IProps) {
   const getPageHref = usePageHref();
   const [, setSearchParams] = useSearchParams();
-  const revalidator = useRevalidator();
-  const [isEditing, setIsEditing] = useState(false);
-  const [editedProfile, setEditedProfile] = useState<AdminProfile | null>(null);
-
-  const openEditor = (profile: AdminProfile) => {
-    setEditedProfile(profile);
-    setIsEditing(true);
-  };
-
-  const closeEditor = () => setIsEditing(false);
-
-  const closeAndRefresh = () => {
-    closeEditor();
-    revalidator.revalidate();
-  };
+  const { openUserPanel } = useUserPanel();
 
   const updateFilters = (next: {
     q?: string | null;
@@ -189,9 +173,7 @@ export function ProfilesPage({
             profiles.map((profile) => (
               <TableRow key={profile.id}>
                 <TableCell sticky="left">
-                  <Link to={getHref(profile)} className="font-medium hover:underline">
-                    {getName(profile)}
-                  </Link>
+                  <MemberName id={profile.id} name={getName(profile)} className="font-medium" />
                 </TableCell>
                 <TableCell>{profile.username ? `@${profile.username}` : '-'}</TableCell>
                 <TableCell>{profile.country ?? '-'}</TableCell>
@@ -219,7 +201,7 @@ export function ProfilesPage({
                     variant="outline"
                     size="sm"
                     aria-label={`Edit ${getName(profile)}`}
-                    onClick={() => openEditor(profile)}
+                    onClick={() => openUserPanel(profile.id, { isEditing: true })}
                   >
                     Edit
                   </Button>
@@ -231,28 +213,6 @@ export function ProfilesPage({
       </Table>
 
       <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
-
-      <Sheet open={isEditing} onOpenChange={setIsEditing}>
-        <SheetContent size="lg">
-          {editedProfile && (
-            <>
-              <SheetHeader className="-mb-4">
-                <SheetTitle>{getName(editedProfile)}</SheetTitle>
-                <Link to={getHref(editedProfile)} className="w-fit underline">
-                  See live profile
-                </Link>
-              </SheetHeader>
-              <EditProfilePanel
-                account={editedProfile}
-                name={getName(editedProfile)}
-                profileTypes={profileTypes}
-                onClose={closeEditor}
-                onChanged={closeAndRefresh}
-              />
-            </>
-          )}
-        </SheetContent>
-      </Sheet>
     </div>
   );
 }

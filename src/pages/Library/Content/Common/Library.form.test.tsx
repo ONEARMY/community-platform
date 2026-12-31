@@ -1,7 +1,7 @@
 import { intro } from 'src/pages/Library/labels';
 import '@testing-library/jest-dom/vitest';
 import { createRoutesStub } from 'react-router';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, type RenderResult } from '@testing-library/react';
 import { ThemeProvider } from '@theme-ui/core';
 import { ProfileStoreProvider } from 'src/stores/Profile/profile.store';
 import { FactoryProjectFormData } from 'src/test/factories/Library';
@@ -28,7 +28,7 @@ describe('Library form', () => {
       // Arrange
       const project = FactoryProjectFormData();
       // Act
-      let wrapper;
+      let wrapper!: RenderResult;
       act(() => {
         wrapper = Wrapper(project);
       });
@@ -51,7 +51,7 @@ describe('Library form', () => {
         files: null,
       });
       // Act
-      let wrapper;
+      let wrapper!: RenderResult;
       act(() => {
         wrapper = Wrapper(project);
       });
@@ -79,7 +79,7 @@ describe('Library form', () => {
       });
 
       // Act
-      let wrapper;
+      let wrapper!: RenderResult;
       act(() => {
         wrapper = Wrapper(project);
       });
@@ -107,7 +107,7 @@ describe('Library form', () => {
       });
 
       // Act
-      let wrapper;
+      let wrapper!: RenderResult;
       act(() => {
         wrapper = Wrapper(project);
       });
@@ -135,7 +135,7 @@ describe('Library form', () => {
       });
 
       // Act
-      let wrapper;
+      let wrapper!: RenderResult;
       act(() => {
         wrapper = Wrapper(project);
       });

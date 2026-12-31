@@ -29,6 +29,14 @@ export const tenantSettings = (id: TenantId): TenantSettings =>
 
 export const heroImage = () => `${storybookUrl()}/assets/img/precious-plastic/donation-banner.jpg`;
 
+const tableRow = (type: 'tableHeader' | 'tableCell', ...cells: string[]): JSONContent => ({
+  type: 'tableRow',
+  content: cells.map((text) => ({
+    type,
+    content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+  })),
+});
+
 export const tiptapContent: JSONContent = {
   type: 'doc',
   content: [
@@ -56,6 +64,14 @@ export const tiptapContent: JSONContent = {
           type: 'listItem',
           content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Fewer custom parts' }] }],
         },
+      ],
+    },
+    {
+      type: 'table',
+      content: [
+        tableRow('tableHeader', 'Plastic', 'Output'),
+        tableRow('tableCell', 'PP', '10 kg an hour'),
+        tableRow('tableCell', 'HDPE', '8 kg an hour'),
       ],
     },
     {

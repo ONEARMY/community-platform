@@ -85,7 +85,7 @@ export class AdminComment {
   deleted: boolean;
   liveUrl: string | null;
   notificationCount: number;
-  author: { username: string | null; displayName: string } | null;
+  author: { id?: number; username: string | null; displayName: string } | null;
 
   constructor(obj: AdminComment) {
     Object.assign(this, obj);

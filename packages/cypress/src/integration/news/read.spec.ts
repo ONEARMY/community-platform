@@ -66,19 +66,8 @@ describe('[News.Read]', () => {
       // Check content images
       cy.get('[data-cy=news-body] img').first().should('have.css', 'cursor', 'pointer').click();
 
-      // Lightbox should open
-      cy.get('.pswp').should('be.visible').and('have.class', 'pswp--open');
-      cy.get('.pswp').should(($pswp) => {
-        const animated = [$pswp[0], $pswp.find('.pswp__bg')[0]];
-        const finished = animated.some(
-          (el) => el && getComputedStyle(el).transitionProperty === 'none',
-        );
-        expect(finished, 'lightbox opening animation finished').to.be.true;
-      });
-
-      // Close lightbox
-      cy.get('button[title="Close"]').click();
-      cy.get('.pswp').should('not.exist');
+      cy.expectLightboxImage('pp-logo');
+      cy.closeLightbox();
     });
 
     it('[By a logged out member, from a news email]', () => {

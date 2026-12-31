@@ -18,7 +18,7 @@ export const STATUS_FILTERS: ModerationStatusFilter[] = [...MODERATIONS, 'all'];
 
 const STATUS_FILTER_OPTIONS = STATUS_FILTERS.map((value) => ({
   value,
-  label: value === 'all' ? 'All' : ModerationRecord[value],
+  label: value === 'all' ? adminLabels.filters.all : ModerationRecord[value],
 }));
 
 export const STATUS_PARAM = 'status';

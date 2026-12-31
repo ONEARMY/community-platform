@@ -3,7 +3,9 @@ import { Link } from 'react-router';
 import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
+import { type CategoryOption, categoryFilter } from 'src/pages/Admin/categoryFilter';
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import type { ContentState } from 'src/utils/contentState';
 import { Badge } from '@/components/ui/badge';
 import { Pagination } from '@/components/ui/pagination';
@@ -42,12 +44,14 @@ export interface AdminResearchItem {
   updateCount: number;
   collaboratorCount: number;
   category: string | null;
-  author: { username: string | null; displayName: string } | null;
+  author: { id?: number; username: string | null; displayName: string } | null;
 }
 
 export interface ResearchPageProps {
   research: AdminResearchItem[];
   states: ContentState[];
+  categories: CategoryOption[];
+  categoryId: number | null;
   page: number;
   totalPages: number;
   totalCount: number;
@@ -67,6 +71,8 @@ function StatusBadge({ status }: { status: string | null }) {
 export function ResearchPage({
   research,
   states,
+  categories,
+  categoryId,
   page,
   totalPages,
   totalCount,
@@ -83,7 +89,7 @@ export function ResearchPage({
       >
         <AdminFilterMenu
           id="research-filters"
-          filters={[contentStateFilter(states)]}
+          filters={[contentStateFilter(states), categoryFilter(categories, categoryId)]}
           shownCount={totalCount}
           totalCount={unfilteredCount}
         />
@@ -122,12 +128,8 @@ export function ResearchPage({
                 <TableCell>
                   {!item.author ? (
                     <span className="text-muted-foreground">-</span>
-                  ) : item.author.username ? (
-                    <Link to={`/u/${item.author.username}`} className="hover:underline">
-                      {item.author.displayName}
-                    </Link>
                   ) : (
-                    item.author.displayName
+                    <MemberName id={item.author.id} name={item.author.displayName} />
                   )}
                 </TableCell>
                 <TableCell>{item.category || '-'}</TableCell>

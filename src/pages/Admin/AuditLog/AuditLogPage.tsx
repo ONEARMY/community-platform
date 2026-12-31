@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
 import { Input } from '@/components/ui/input';
 import { Pagination } from '@/components/ui/pagination';
@@ -27,6 +28,7 @@ const VIA_LABELS: Record<string, string> = {
 };
 
 export interface AuditProfile {
+  id?: number;
   username: string | null;
   displayName: string;
 }
@@ -52,15 +54,7 @@ interface IProps {
 function ProfileName({ profile, fallback }: { profile: AuditProfile | null; fallback: string }) {
   const name = profile?.displayName || profile?.username || fallback;
 
-  if (!profile?.username) {
-    return <span>{name}</span>;
-  }
-
-  return (
-    <Link to={`/u/${profile.username}`} className="font-medium hover:underline">
-      {name}
-    </Link>
-  );
+  return <MemberName id={profile?.id} name={name} className="font-medium" />;
 }
 
 function ChangeValue({ value, isOld }: { value: AuditValue; isOld?: boolean }) {
@@ -89,7 +83,7 @@ export function AuditLogPage({ entries, page, totalPages, search, filteredProfil
     <div className="flex flex-col gap-4">
       <AdminPageHeader
         title="Audit log"
-        description="Changes to profile status, feedback, type and roles. Newest first. Times are in UTC."
+        description="Bans, and changes to profile status, feedback, type and roles. Newest first. Times are in UTC."
       >
         <form role="search" onSubmit={handleSearch}>
           <Input

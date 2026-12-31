@@ -54,7 +54,6 @@ export const UserProfile = ({ docs, isViewingOwnProfile, user }: IProps) => {
   const showEmptyProfileAlert = isViewingOwnProfile && isComplete === false;
   const location = pin && [pin.administrative, pin.country].filter(Boolean).join(', ');
 
-  console.log({ showImpact, impact, impactMetrics });
   return (
     <div
       data-cy={isMember ? 'MemberProfile' : 'SpaceProfile'}

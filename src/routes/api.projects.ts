@@ -174,7 +174,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 };
 
 async function uploadSteps(
-  data,
+  data: ProjectDTO,
   formData: FormData,
   projectDb: DBProject,
   client: SupabaseClient<Database>,

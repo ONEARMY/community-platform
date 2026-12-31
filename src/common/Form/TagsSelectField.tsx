@@ -1,6 +1,7 @@
+import type { FieldRenderProps } from 'react-final-form';
 import { TagsSelect } from '../Tags/TagsSelect';
 
-export const TagsSelectField = ({ input, ...rest }) => (
+export const TagsSelectField = ({ input, ...rest }: FieldRenderProps<number[]>) => (
   <TagsSelect
     styleVariant="selector"
     placeholder="Select up to 4 tags"

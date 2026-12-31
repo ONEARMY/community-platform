@@ -1,7 +1,22 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { Client } from 'pg';
 import academyJson from './seed/academy.json';
-import libraryJson from './seed/library.json';
+import {
+  buildMapPins,
+  buildPostInteractions,
+  idFinder,
+  type SeedContext,
+  seedCategories,
+  seedTags,
+} from './seed/content';
+import {
+  buildNews,
+  buildNewsBadges,
+  buildPollOptions,
+  buildPolls,
+  buildPollVotes,
+  seedNews,
+} from './seed/news';
 import {
   buildBadgeRelations,
   buildNotificationsPreferences,
@@ -14,203 +29,17 @@ import {
   seedProfileTypes,
   seedStripeTierConfig,
 } from './seed/people';
-import questionsJson from './seed/questions.json';
+import { buildProjectSteps, buildProjects, buildRemakes, seedProjects } from './seed/projects';
+import {
+  buildAcceptedAnswers,
+  buildAnswers,
+  buildQuestions,
+  seedQuestions,
+} from './seed/questions';
+import { buildResearch, buildResearchUpdates, seedResearch } from './seed/research';
 import type { Database, Tables, TablesInsert } from './shared/database.types';
 
-const convertToSlug = (text: string) => {
-  const specialCharactersPattern = /[^a-zA-Z0-9_-]/gi;
-  const stripSpecialCharacters = (text: string) => {
-    return text ? text.split(' ').join('-').replace(specialCharactersPattern, '') : '';
-  };
-
-  return stripSpecialCharacters(text).toLowerCase();
-};
-
 const tenant_id = `precious-plastic`;
-
-const _QUESTIONS_BASE = {
-  tenant_id,
-  moderation: 'accepted',
-  previous_slugs: [],
-  images: [],
-  deleted: false,
-  tags: [],
-} satisfies Partial<TablesInsert<'questions'>>;
-
-const _PROJECT_BASE = {
-  tenant_id,
-  moderation: 'accepted',
-  previous_slugs: [],
-  deleted: false,
-  tags: [],
-  is_draft: false,
-  file_download_count: 0,
-  total_views: 0,
-  comment_count: 0,
-} satisfies Partial<TablesInsert<'projects'>>;
-
-const _PROJECT_STEP_BASE = {
-  tenant_id,
-  images: null,
-  video_url: null,
-};
-
-const seedTags = (): TablesInsert<'tags'>[] => [{ tenant_id, name: 'tag 1' }];
-
-const seedCategories = (): TablesInsert<'categories'>[] => [
-  { tenant_id, name: 'Questions', type: 'questions' },
-  { tenant_id, name: 'Research', type: 'research' },
-  { tenant_id, name: 'Guides', type: 'projects' },
-  { tenant_id, name: 'Machines', type: 'projects' },
-  { tenant_id, name: 'Moulds', type: 'projects' },
-  { tenant_id, name: 'Products', type: 'projects' },
-  { tenant_id, name: 'Important Updates', type: 'news' },
-];
-
-const questionsByUsername: Record<
-  string,
-  { title: string; description: string; comments?: unknown[] }[]
-> = questionsJson;
-
-const seedQuestions = (profile: Tables<'profiles'>): TablesInsert<'questions'>[] =>
-  (questionsByUsername[profile.username ?? ''] ?? []).map((question) => ({
-    ..._QUESTIONS_BASE,
-    created_by: profile.id,
-    slug: convertToSlug(question.title),
-    title: question.title,
-    description: question.description,
-    comment_count: question.comments?.length ?? 0,
-  }));
-
-const bigBlockOfMarkdown = `# h1 Heading 8-)
-
-## h2 Heading
-
-### h3 Heading
-
-#### h4 Heading
-
-##### h5 Heading
-
-###### h6 Heading
-
-## Horizontal Rule
-
-***
-
-## Typographic replacements
-
-Enable typographer option to see result.
-
-(c) (C) (r) (R) (tm) (TM) (p) (P) +-
-
-test.. test... test..... test?..... test!....
-
-!!!!!! ???? ,,  -- ---
-
-"Smartypants, double quotes" and 'single quotes'
-
-![Image](https://firebasestorage.googleapis.com/v0/b/precious-plastics-v4-dev.appspot.com/o/uploads%2Fusers%2Fbenfurber%2F_DSC4756-19271d67d1f-19610bd3504.jpg?alt=media&token=27751401-8000-4592-9f7e-800497463dce)
-
-## Emphasis
-
-**This is bold text**
-
-**This is bold text**
-
-*This is italic text*
-
-*This is italic text*
-
-~~Strikethrough~~
-
-## Blockquotes
-
-> Blockquotes can also be nested...> ...by using additional greater-than signs right next to each other...> ...or with spaces between arrows.
-
-## Lists
-
-Unordered
-
-* Sub-lists are made by indenting 2 spaces:
-  * Marker character change forces new list start:
-    * Ac tristique libero volutpat at
-    - Facilisis in pretium nisl aliquet
-    * Nulla volutpat aliquam velit
-* Very easy!
-
-Ordered
-
-1. Lorem ipsum dolor sit amet
-2. Consectetur adipiscing elit
-3. Integer molestie lorem at massa
-4. You can use sequential numbers...
-
-Start numbering with offset:
-
-1. foo
-2. bar
-
-| ddd  | ddd | 333 |
-| ---- | --- | --- |
-| rthd | dfb | rr  |
-| fbnv | gf  | r   |
-
-## Links
-
-[link text](http://dev.nodeca.com)
-
-[link with title](http://nodeca.github.io/pica/demo/ "title text!")
-
-Autoconverted link [https://github.com/nodeca/pica](https://github.com/nodeca/pica) (enable linkify to see)
-`;
-
-const base_news = {
-  comment_count: 0,
-  hero_image: null,
-  moderation: null,
-  previous_slugs: [],
-  tenant_id,
-  total_views: 0,
-} satisfies Partial<TablesInsert<'news'>>;
-
-const seedNews: TablesInsert<'news'>[] = [
-  {
-    ...base_news,
-    title: 'First news article!',
-    body: bigBlockOfMarkdown,
-    slug: 'first-news-article',
-    summary: 'The first',
-  },
-];
-
-const seedLibrary = (): TablesInsert<'projects'>[] =>
-  libraryJson.map((project) => ({
-    ..._PROJECT_BASE,
-    slug: convertToSlug(project.title),
-    title: project.title,
-    description: project.description,
-    difficulty_level: project.difficulty_level,
-    time: project.time,
-    moderation: project.moderation,
-    file_link: project.file_link,
-    comment_count: project.comments?.length ?? 0,
-  }));
-
-const seedProjectSteps = (projects: Tables<'projects'>[]): TablesInsert<'project_steps'>[] =>
-  projects.flatMap((project) =>
-    (libraryJson.find((item) => convertToSlug(item.title) === project.slug)?.steps ?? []).map(
-      (step, index) => ({
-        ..._PROJECT_STEP_BASE,
-        project_id: project.id,
-        title: step.title,
-        description: step.description,
-        images: step.images,
-        video_url: step.video_url,
-        order: index,
-      }),
-    ),
-  );
 
 const seedAcademyPages = (): TablesInsert<'academy_pages'>[] =>
   academyJson.map(({ level, ...page }) => ({ ...page, tenant_id }));
@@ -220,127 +49,6 @@ const getAcademyMenu = (pages: Tables<'academy_pages'>[]) =>
     const page = pages.find((candidate) => candidate.slug === slug);
     return page && level ? [{ page_id: page.id, level }] : [];
   });
-
-const baseResearch = {
-  status: 'in-progress',
-  previous_slugs: [],
-  tenant_id,
-  total_views: 0,
-  collaborators: [],
-} satisfies Partial<TablesInsert<'research'>>;
-
-const mapPins = [
-  {
-    lat: 38.7223,
-    lng: -9.1393,
-    administrative: 'Lisbon',
-    country: 'Portugal',
-    country_code: 'pt',
-    moderation: 'accepted',
-    name: 'Lisbon',
-    post_code: '1700',
-  },
-  {
-    lat: 40.7128,
-    lng: -74.006,
-    administrative: 'New York',
-    country: 'United States',
-    country_code: 'us',
-    moderation: 'accepted',
-    name: 'New York City',
-    post_code: '10001',
-  },
-  {
-    lat: 51.5074,
-    lng: -0.1278,
-    administrative: 'London',
-    country: 'United Kingdom',
-    country_code: 'gb',
-    moderation: 'accepted',
-    name: 'London',
-    post_code: 'SW1A',
-  },
-  {
-    lat: 48.8566,
-    lng: 2.3522,
-    administrative: 'Paris',
-    country: 'France',
-    country_code: 'fr',
-    moderation: 'accepted',
-    name: 'Paris',
-    post_code: '75001',
-  },
-  {
-    lat: 35.6762,
-    lng: 139.6503,
-    administrative: 'Tokyo',
-    country: 'Japan',
-    country_code: 'jp',
-    moderation: 'accepted',
-    name: 'Tokyo',
-    post_code: '100-0001',
-  },
-  {
-    lat: -33.8688,
-    lng: 151.2093,
-    administrative: 'Sydney',
-    country: 'Australia',
-    country_code: 'au',
-    moderation: 'accepted',
-    name: 'Sydney',
-    post_code: '2000',
-  },
-  {
-    lat: 52.52,
-    lng: 13.405,
-    administrative: 'Berlin',
-    country: 'Germany',
-    country_code: 'de',
-    moderation: 'accepted',
-    name: 'Berlin',
-    post_code: '10115',
-  },
-  {
-    lat: 19.4326,
-    lng: -99.1332,
-    administrative: 'Mexico City',
-    country: 'Mexico',
-    country_code: 'mx',
-    moderation: 'accepted',
-    name: 'Mexico City',
-    post_code: '06000',
-  },
-  {
-    lat: -22.9068,
-    lng: -43.1729,
-    administrative: 'Rio de Janeiro',
-    country: 'Brazil',
-    country_code: 'br',
-    moderation: 'accepted',
-    name: 'Rio de Janeiro',
-    post_code: '20040',
-  },
-];
-
-const seedMapPins = (profiles: Tables<'profiles'>[]): TablesInsert<'map_pins'>[] => {
-  const pinnedProfiles = profiles.filter((profile) => profile.username !== null);
-  return mapPins.slice(0, pinnedProfiles.length).map(({ lat, lng, ...pin }, index) => ({
-    ...pin,
-    tenant_id,
-    profile_id: pinnedProfiles[index].id,
-    lat: String(lat),
-    lng: String(lng),
-  }));
-};
-
-const seedResearch: TablesInsert<'research'>[] = [
-  {
-    ...baseResearch,
-    title: 'The First Big Old Research Topic',
-    description: 'This is a super important area to investigate.',
-    slug: 'the-first-big-old-research-topic',
-  },
-];
 
 const seedPassword = 'seed-local-password';
 
@@ -577,55 +285,58 @@ const seedCommunity = async (
   );
   await insert('stripe_tier_config', seedStripeTierConfig(tenant_id, badges));
 
-  await insert('map_pins', seedMapPins(profiles));
-  const [tag] = await insert('tags', seedTags());
-  const categories = await insert('categories', seedCategories());
-  const questions = await insert('questions', profiles.flatMap(seedQuestions));
+  const tags = await insert('tags', seedTags(tenant_id));
+  const categories = await insert('categories', seedCategories(tenant_id));
+  const context: SeedContext = {
+    tenant_id,
+    now,
+    profileId: idFinder(
+      'person',
+      profiles.map(({ id, username }) => [username, id]),
+    ),
+    categoryId: idFinder(
+      'category',
+      categories.map(({ id, name }) => [name, id]),
+    ),
+    tagId: idFinder(
+      'tag',
+      tags.map(({ id, name }) => [name, id]),
+    ),
+  };
 
-  const questionInteractions = profiles.flatMap((profile) =>
-    questions
-      .filter(({ created_by }) => created_by !== profile.id)
-      .map(({ id }) => ({
-        tenant_id,
-        content_id: id,
-        user_id: profile.id,
-        content_type: 'questions' as const,
-      })),
-  );
-  await insert('subscribers', questionInteractions);
-  await insert('useful_votes', questionInteractions);
+  await insert('map_pins', buildMapPins(context, people));
 
-  const authorId = profiles[0].id;
-  await insert(
-    'news',
-    seedNews.map((item) => ({
-      ...item,
-      category: categories.find((category) => category.type === 'news')?.id,
-      created_by: authorId,
-      tags: [tag.id],
-    })),
-  );
+  const projects = await insert('projects', buildProjects(context));
+  await insert('project_steps', buildProjectSteps(context, projects));
+  await insert('remakes', buildRemakes(context, projects));
 
-  const projects = await insert(
-    'projects',
-    seedLibrary().map((item) => ({
-      ...item,
-      category: categories.find((category) => category.type === 'projects')?.id,
-      created_by: authorId,
-      tags: [tag.name],
-    })),
-  );
+  const research = await insert('research', buildResearch(context));
+  await insert('research_updates', buildResearchUpdates(context, research));
 
-  await insert('project_steps', seedProjectSteps(projects));
-  await insert(
-    'research',
-    seedResearch.map((item) => ({
-      ...item,
-      category: categories.find((category) => category.type === 'research')?.id,
-      created_by: authorId,
-      tags: [String(tag.id)],
-    })),
-  );
+  const questions = await insert('questions', buildQuestions(context));
+  const answers = await insert('comments', buildAnswers(context, questions));
+  for (const { questionId, ...acceptedAnswer } of buildAcceptedAnswers(now, answers)) {
+    const { error } = await supabase.from('questions').update(acceptedAnswer).eq('id', questionId);
+    if (error) {
+      throw new Error(`Could not accept an answer: ${error.message}`);
+    }
+  }
+
+  const polls = await insert('polls', buildPolls(tenant_id));
+  const pollOptions = await insert('poll_options', buildPollOptions(tenant_id, polls));
+  await insert('poll_votes', buildPollVotes(context, pollOptions));
+  const news = await insert('news', buildNews(context, polls));
+  await insert('news_badges_relations', buildNewsBadges(tenant_id, news, [memberBadge, ...badges]));
+
+  for (const { useful_votes, subscribers } of [
+    buildPostInteractions(context, 'projects', seedProjects, projects),
+    buildPostInteractions(context, 'research', seedResearch, research),
+    buildPostInteractions(context, 'questions', seedQuestions, questions),
+    buildPostInteractions(context, 'news', seedNews, news),
+  ]) {
+    await insert('useful_votes', useful_votes);
+    await insert('subscribers', subscribers);
+  }
 };
 
 const main = async () => {

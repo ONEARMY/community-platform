@@ -138,6 +138,9 @@ export const canEditProject = (user: PermissionUser, project: OwnedContent): boo
 export const canDeleteProject = (user: PermissionUser, project: OwnedContent): boolean =>
   canManage(user, project, projectEditorRoles);
 
+export const canPublishProjectWithoutModeration = (user: PermissionUser): boolean =>
+  hasAnyRole(user, [UserRole.ADMIN]);
+
 export const canEditRemake = (user: PermissionUser, remake: OwnedContent): boolean =>
   canManage(user, remake, remakeEditorRoles);
 

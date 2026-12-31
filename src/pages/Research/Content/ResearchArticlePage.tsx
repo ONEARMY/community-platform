@@ -49,22 +49,11 @@ export const ResearchArticlePage = observer(({ research }: IProps) => {
       <PageHeader
         actions={
           isEditable && (
-            <Flex
-              sx={{
-                gap: 2,
-                paddingLeft: 2,
-                width: ['100%', 'auto', 'auto'],
-                justifyContent: 'flex-end',
-              }}
-            >
-              {isEditable && (
-                <Link to={'/research/' + research.slug + '/edit'}>
-                  <Button type="button" variant="primary" data-cy="edit">
-                    {contentLabels.edit}
-                  </Button>
-                </Link>
-              )}
-            </Flex>
+            <Link to={'/research/' + research.slug + '/edit'}>
+              <Button type="button" variant="primary" data-cy="edit">
+                {contentLabels.edit}
+              </Button>
+            </Link>
           )
         }
       >

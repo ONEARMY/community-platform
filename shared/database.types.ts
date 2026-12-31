@@ -3,30 +3,39 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
-      academy_content: {
+      academy_pages: {
         Row: {
           content: Json | null;
           created_at: string;
           id: number;
+          is_draft: boolean;
+          menu_title: string | null;
+          modified_at: string;
+          slug: string;
           tenant_id: string;
           title: string;
-          updated_at: string;
         };
         Insert: {
           content?: Json | null;
           created_at?: string;
           id?: number;
+          is_draft?: boolean;
+          menu_title?: string | null;
+          modified_at?: string;
+          slug: string;
           tenant_id: string;
-          title?: string;
-          updated_at?: string;
+          title: string;
         };
         Update: {
           content?: Json | null;
           created_at?: string;
           id?: number;
+          is_draft?: boolean;
+          menu_title?: string | null;
+          modified_at?: string;
+          slug?: string;
           tenant_id?: string;
           title?: string;
-          updated_at?: string;
         };
         Relationships: [];
       };
@@ -95,30 +104,36 @@ export type Database = {
           changed_via: string;
           changes: Json;
           created_at: string;
+          display_name: string | null;
           id: number;
           record_id: number;
           table_name: string;
           tenant_id: string;
+          username: string | null;
         };
         Insert: {
           changed_by?: string | null;
           changed_via: string;
           changes: Json;
           created_at?: string;
+          display_name?: string | null;
           id?: number;
           record_id: number;
           table_name: string;
           tenant_id: string;
+          username?: string | null;
         };
         Update: {
           changed_by?: string | null;
           changed_via?: string;
           changes?: Json;
           created_at?: string;
+          display_name?: string | null;
           id?: number;
           record_id?: number;
           table_name?: string;
           tenant_id?: string;
+          username?: string | null;
         };
         Relationships: [];
       };
@@ -1884,6 +1899,8 @@ export type Database = {
       };
       tenant_settings: {
         Row: {
+          academy_menu: Json;
+          academy_menu_modified_at: string;
           academy_resource: string | null;
           color_accent: string | null;
           color_accent_hover: string | null;
@@ -1928,6 +1945,8 @@ export type Database = {
           welcome_email_subject: string | null;
         };
         Insert: {
+          academy_menu?: Json;
+          academy_menu_modified_at?: string;
           academy_resource?: string | null;
           color_accent?: string | null;
           color_accent_hover?: string | null;
@@ -1972,6 +1991,8 @@ export type Database = {
           welcome_email_subject?: string | null;
         };
         Update: {
+          academy_menu?: Json;
+          academy_menu_modified_at?: string;
           academy_resource?: string | null;
           color_accent?: string | null;
           color_accent_hover?: string | null;
@@ -2078,8 +2099,26 @@ export type Database = {
         Args: { source_id_input: number };
         Returns: string[];
       };
+      create_academy_page: {
+        Args: {
+          p_content?: Json;
+          p_is_draft: boolean;
+          p_menu_index?: number;
+          p_menu_level?: number;
+          p_menu_modified_at?: string;
+          p_menu_title?: string;
+          p_slug: string;
+          p_tenant_id: string;
+          p_title: string;
+        };
+        Returns: number;
+      };
+      delete_academy_page: {
+        Args: { p_id: number; p_menu: Json; p_menu_modified_at: string };
+        Returns: boolean;
+      };
       get_admin_comments: {
-        Args: { p_limit: number; p_offset: number };
+        Args: { p_limit: number; p_offset: number; p_states: string[] };
         Returns: {
           comment: string;
           created_at: string;
@@ -2107,11 +2146,41 @@ export type Database = {
         Args: { p_tenant_id: string; p_weeks?: number };
         Returns: Json;
       };
+      get_admin_profiles: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_profile_type?: number;
+          p_role?: string;
+          p_search?: string;
+          p_tenant_id: string;
+        };
+        Returns: {
+          about: string;
+          badges: string[];
+          country: string;
+          created_at: string;
+          display_name: string;
+          email: string;
+          email_confirmed: boolean;
+          id: number;
+          last_sign_in_at: string;
+          profile_type_id: number;
+          profile_type_name: string;
+          roles: string[];
+          total_count: number;
+          username: string;
+        }[];
+      };
       get_admin_share_stats: {
         Args: { p_tenant_id: string };
         Returns: Json;
       };
       get_audience_active_details: {
+        Args: { p_tenant_id: string };
+        Returns: Json;
+      };
+      get_audience_casual_details: {
         Args: { p_tenant_id: string };
         Returns: Json;
       };
@@ -2505,6 +2574,7 @@ export type Database = {
         Args: { exclude_profile_id?: number; username: string };
         Returns: boolean;
       };
+      is_valid_academy_menu: { Args: { menu: Json }; Returns: boolean };
       is_valid_impact_metrics: { Args: { metrics: Json }; Returns: boolean };
       news_search_fields: {
         Args: { '': Database['public']['Tables']['news']['Row'] };
@@ -2532,6 +2602,10 @@ export type Database = {
       read_secret: { Args: { secret_name: string }; Returns: string };
       record_share_visit: { Args: { p_code: string }; Returns: undefined };
       save_audience_snapshots: { Args: never; Returns: undefined };
+      set_profile_roles: {
+        Args: { p_profile_id: number; p_roles: string[] };
+        Returns: undefined;
+      };
     };
     Enums: {
       content_reach: 'all' | 'important' | 'none';

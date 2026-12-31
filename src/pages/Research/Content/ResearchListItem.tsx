@@ -1,19 +1,23 @@
 import { formatDistanceToNow } from 'date-fns';
 import { observer } from 'mobx-react';
-import { Category, FollowIcon, Icon } from 'oa-components';
+import { Icon } from 'oa-components';
 import { type ResearchItem, ResearchStatusRecord, UserRole } from 'oa-shared';
 import { Link } from 'react-router';
 import { AuthWrapper } from 'src/common/AuthWrapper';
 import { useSubscription } from 'src/stores/Subscription/useSubscription';
 import { shortFormatNumber } from 'src/utils/helpers';
 import { Box, Card, Flex, Grid, Heading, Image, Text } from 'theme-ui';
+import { Badge } from '@/components/ui/badge';
 import CommentIcon from '@/components/ui/icons/comment.svg?react';
 import StarActiveIcon from '@/components/ui/icons/star-active.svg?react';
+import ThunderboltIcon from '@/components/ui/icons/thunderbolt.svg?react';
 import UpdateIcon from '@/components/ui/icons/update.svg?react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Username } from '@/components/ui/username';
 import defaultResearchThumbnail from '../../../assets/images/default-research-thumbnail.jpg';
 import { researchStatusColour } from '../researchHelpers';
+
+const FOLLOWING = "You're following updates";
 
 const USEFUL = 'How useful it is';
 
@@ -86,21 +90,17 @@ const ResearchListItem = observer(({ item, showWeeklyVotes }: IProps) => {
               crossOrigin=""
             />
             {isSubscribed && (
-              <FollowIcon
-                tooltip="You're following updates"
-                sx={{
-                  position: 'absolute',
-                  top: 1,
-                  right: 1,
-                  zIndex: 1,
-                  backgroundColor: 'white',
-                  borderWidth: '2px',
-                  borderStyle: 'solid',
-                  borderColor: 'black',
-                  borderRadius: '50%',
-                  padding: 1,
-                }}
-              />
+              <Tooltip>
+                <TooltipTrigger
+                  render={<span role="img" aria-label={FOLLOWING} tabIndex={0} />}
+                  data-cy="follow-icon"
+                  data-testid="follow-icon"
+                  className="absolute top-1 right-1 z-1 flex size-6 items-center justify-center rounded-full border-2 border-outline bg-background"
+                >
+                  <ThunderboltIcon className="size-icon" aria-hidden="true" />
+                </TooltipTrigger>
+                <TooltipContent>{FOLLOWING}</TooltipContent>
+              </Tooltip>
             )}
           </Box>
           <Flex
@@ -222,7 +222,9 @@ const ResearchListItem = observer(({ item, showWeeklyVotes }: IProps) => {
                 >
                   {item.category && item.category.name?.trim() ? (
                     <Box sx={{ display: ['none', 'block', 'block'] }}>
-                      <Category category={item.category} sx={{ fontSize: 1 }} />
+                      <Badge variant="category" data-cy="category">
+                        {item.category.name}
+                      </Badge>
                     </Box>
                   ) : null}
                   <Text

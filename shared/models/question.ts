@@ -142,7 +142,7 @@ export class DBAdminQuestion {
   readonly total_views?: number;
   readonly slug: string;
   readonly moderation: string;
-  readonly profiles: { display_name: string; username: string };
+  readonly profiles: { id?: number; display_name: string; username: string };
 
   constructor(question: DBAdminQuestion) {
     Object.assign(this, question);
@@ -160,6 +160,7 @@ export class AdminQuestion {
   title: string;
   totalViews: number;
   moderation: string | null;
+  authorId?: number | null;
   authorDisplayName: string | null;
   authorUserName: string | null;
 
@@ -179,6 +180,7 @@ export class AdminQuestion {
       slug: obj.slug,
       title: obj.title,
       totalViews: obj.total_views || 0,
+      authorId: obj.profiles?.id ?? null,
       authorDisplayName: obj.profiles?.display_name,
       authorUserName: obj.profiles?.username,
     });

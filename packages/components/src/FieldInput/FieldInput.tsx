@@ -2,15 +2,13 @@ import type { FieldRenderProps } from 'react-final-form';
 import { Box, Flex, Input, Text } from 'theme-ui';
 import { CharacterCount } from '../CharacterCount/CharacterCount';
 
-type FieldProps = FieldRenderProps<any, any> & { children?: React.ReactNode };
+type FieldProps = FieldRenderProps<any, any>;
 
 export interface Props extends FieldProps {
   // additional fields intending to pass down
   disabled?: boolean;
-  children?: React.ReactNode;
   showCharacterCount?: boolean;
   'data-cy'?: string;
-  customOnBlur?: (event: any) => void;
   endAdornment?: any;
 }
 
@@ -39,7 +37,6 @@ export const FieldInput = ({
   meta,
   disabled,
   modifiers,
-  customOnBlur,
   showCharacterCount,
   minLength,
   maxLength,
@@ -60,9 +57,6 @@ export const FieldInput = ({
         if (modifiers) {
           e.target.value = processInputModifiers(e.target.value, modifiers);
           input.onChange(e.target.value);
-        }
-        if (customOnBlur) {
-          customOnBlur(e);
         }
         input.onBlur();
       }}

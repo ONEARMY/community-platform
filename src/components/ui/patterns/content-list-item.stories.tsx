@@ -2,7 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { Author } from 'oa-shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { Badge } from '../badge';
 import { Card } from '../card';
+import ThunderboltIcon from '../icons/thunderbolt.svg?react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../tooltip';
 import { DisplayDate } from '../display-date';
 import avatar from '../fixtures/avatar.svg';
 import starActive from '../icons/star-active.svg';
@@ -24,9 +27,11 @@ type ContentListItemProps = {
   title: string;
   description: string;
   tags: string[];
+  category?: string;
+  following?: boolean;
 };
 
-export function ContentListItem({ title, description, tags }: ContentListItemProps) {
+export function ContentListItem({ title, description, tags, category = 'Research', following = false }: ContentListItemProps) {
   const [hasVoted, setHasVoted] = useState(false);
 
   return (
@@ -35,6 +40,19 @@ export function ContentListItem({ title, description, tags }: ContentListItemPro
         <Link to="/research/shredding-pet-bottles">{title}</Link>
       </h2>
       <div className="flex flex-wrap items-center gap-1">
+        {following && (
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger
+                render={<span role="img" aria-label="You're following updates" tabIndex={0} />}
+                className="inline-flex size-6 items-center justify-center rounded-full border-2 border-outline bg-background"
+              >
+                <ThunderboltIcon className="size-icon" aria-hidden="true" />
+              </TooltipTrigger>
+              <TooltipContent>You're following updates</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        )}
         <Username user={author} variant="inline" />
         <DisplayDate
           createdAt={daysAgo(30)}
@@ -45,7 +63,12 @@ export function ContentListItem({ title, description, tags }: ContentListItemPro
       </div>
       <p className="m-0 line-clamp-3 text-muted-foreground break-words">{description}</p>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <TagList tags={tags} />
+        <div className="flex flex-wrap items-center gap-1">
+          <div className="hidden sm:block">
+            <Badge variant="category">{category}</Badge>
+          </div>
+          <TagList tags={tags} />
+        </div>
         <UsefulButton
           isLoggedIn
           hasUserVotedUseful={hasVoted}
@@ -70,7 +93,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'One item in a list of content, such as research, news or questions. Mirrors `ResearchListItem` on the research list (`/research`). The thumbnail, category, status label and comment count are left out: they still come from `oa-components`.',
+          'One item in a list of content, such as research, news or questions. Mirrors `ResearchListItem` on the research list (`/research`). The thumbnail, status label and comment count are left out: they still come from `oa-components`.',
       },
     },
   },
@@ -80,6 +103,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const Following: Story = { args: { following: true } };
 
 export const LongContent: Story = {
   args: {

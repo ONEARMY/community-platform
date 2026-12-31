@@ -36,8 +36,8 @@ describe('AdminSidebar', () => {
   it('shows only the pages of the current section', () => {
     renderAt('/admin/comments');
 
-    expect(linksIn('Activity')).toEqual(['Comments', 'Messages', 'Notifications', 'Shares', 'Audit log']);
-    expect(screen.queryByRole('link', { name: 'Overview' })).not.toBeInTheDocument();
+    expect(linksIn('Activity')).toEqual(['Overview', 'Comments', 'Messages', 'Notifications', 'Shares', 'Audit log']);
+    expect(screen.queryByRole('link', { name: 'News' })).not.toBeInTheDocument();
   });
 
   it('shows the section name at the top', () => {
@@ -89,5 +89,16 @@ describe('AdminSidebar', () => {
     renderAt('/admin/users');
 
     expect(itemFor('Organisations').queryByText('to review')).not.toBeInTheDocument();
+  });
+
+  it('shows a decorative icon for every page alongside eyes and counts', () => {
+    renderAt('/admin/users', 3);
+
+    for (const link of screen.getAllByRole('link')) {
+      expect(link.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument();
+    }
+
+    expect(itemFor('Overview').getByRole('img', { name: adminLabels.viewOnly })).toBeInTheDocument();
+    expect(itemFor('Organisations').getByText('3')).toHaveTextContent('3 to review');
   });
 });

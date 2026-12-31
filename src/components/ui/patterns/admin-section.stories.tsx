@@ -1,9 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
+import { AdminLoadError } from 'src/pages/Admin/AdminLoadError';
+import { ADMIN_SECTIONS } from 'src/pages/Admin/adminSections';
 import { Badge } from '../badge';
 import {
   Breadcrumb,
   BreadcrumbItem,
+  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
@@ -34,6 +37,11 @@ type AdminSectionProps = {
   children?: ReactNode;
 };
 
+const pageIcon = (sectionLabel: string, pageLabel: string) =>
+  ADMIN_SECTIONS.find((section) => section.label === sectionLabel)?.pages.find(
+    (page) => page.label === pageLabel,
+  )?.icon;
+
 export function AdminSection({
   section,
   pages,
@@ -42,6 +50,10 @@ export function AdminSection({
   counts = {},
   children,
 }: AdminSectionProps) {
+  const hasSectionLink = ADMIN_SECTIONS.find(({ label }) => label === section)?.pages.some(
+    ({ isOverview }) => isOverview,
+  );
+
   return (
     <SidebarProvider className="min-h-160">
       <Sidebar collapsible="offcanvas">
@@ -53,32 +65,36 @@ export function AdminSection({
             <SidebarGroupContent>
               <nav aria-label={section}>
                 <SidebarMenu>
-                  {pages.map((label) => (
-                    <SidebarMenuItem key={label}>
-                      <SidebarMenuButton isActive={label === page}>
-                        <span>{label}</span>
-                        {viewOnlyPages.includes(label) && (
-                          <Tooltip>
-                            <TooltipTrigger
-                              render={<span />}
-                              className="ml-auto text-muted-foreground"
-                            >
-                              <Eye role="img" aria-label="View only" />
-                            </TooltipTrigger>
-                            <TooltipContent side="right">View only</TooltipContent>
-                          </Tooltip>
+                  {pages.map((label) => {
+                    const Icon = pageIcon(section, label);
+                    return (
+                      <SidebarMenuItem key={label}>
+                        <SidebarMenuButton isActive={label === page}>
+                          {Icon && <Icon aria-hidden="true" />}
+                          <span className="truncate">{label}</span>
+                          {viewOnlyPages.includes(label) && (
+                            <Tooltip>
+                              <TooltipTrigger
+                                render={<span />}
+                                className="ml-auto shrink-0 text-muted-foreground"
+                              >
+                                <Eye role="img" aria-label="View only" />
+                              </TooltipTrigger>
+                              <TooltipContent side="right">View only</TooltipContent>
+                            </Tooltip>
+                          )}
+                        </SidebarMenuButton>
+                        {counts[label] > 0 && (
+                          <SidebarMenuBadge>
+                            <Badge variant="warning">
+                              {counts[label]}
+                              <span className="sr-only"> to review</span>
+                            </Badge>
+                          </SidebarMenuBadge>
                         )}
-                      </SidebarMenuButton>
-                      {counts[label] > 0 && (
-                        <SidebarMenuBadge>
-                          <Badge variant="warning">
-                            {counts[label]}
-                            <span className="sr-only"> to review</span>
-                          </Badge>
-                        </SidebarMenuBadge>
-                      )}
-                    </SidebarMenuItem>
-                  ))}
+                      </SidebarMenuItem>
+                    );
+                  })}
                 </SidebarMenu>
               </nav>
             </SidebarGroupContent>
@@ -95,7 +111,11 @@ export function AdminSection({
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden desktop-nav:block" />
               <BreadcrumbItem>
-                <span className="px-3 py-1 whitespace-nowrap">{section}</span>
+                {hasSectionLink ? (
+                  <BreadcrumbLink href={`#${section}`}>{section}</BreadcrumbLink>
+                ) : (
+                  <span className="px-3 py-1 whitespace-nowrap">{section}</span>
+                )}
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
@@ -116,7 +136,7 @@ const meta = {
   excludeStories: ['AdminSection'],
   args: {
     section: 'Activity',
-    pages: ['Comments', 'Messages', 'Notifications', 'Shares', 'Audit log'],
+    pages: ['Overview', 'Comments', 'Messages', 'Notifications', 'Shares', 'Audit log'],
     page: 'Messages',
     viewOnlyPages: ['Messages', 'Notifications', 'Shares', 'Audit log'],
     children: <div className="h-40 rounded-card bg-muted" />,
@@ -126,7 +146,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The sidebar and breadcrumb around every admin page. The sidebar only lists the pages of the section the page belongs to. An eye with a View only tooltip marks the pages where nothing can be changed. A number counts what is waiting for a review. On small screens the sidebar opens from the button. Mirrors `AdminLayout` in `src/routes/_.admin.tsx` and `AdminSidebar` in `src/pages/Admin`. The sections and their pages come from `adminSections.ts`. The grey block stands in for the page.',
+          'The sidebar and breadcrumb around the admin pages. A section with a single page, such as Academy, goes without them. The sidebar only lists the pages of the section the page belongs to. An eye with a View only tooltip marks the pages where nothing can be changed. A number counts what is waiting for a review. In sections with their own overview, the section name in the breadcrumb links to it. On small screens the sidebar opens from the button. Mirrors `AdminLayout` in `src/routes/_.admin.tsx` and `AdminSidebar` in `src/pages/Admin`. The sections and their pages come from `adminSections.ts`. The error mirrors `AdminLoadError` on the News page. The grey block stands in for the page.',
       },
     },
   },
@@ -144,6 +164,16 @@ export const WaitingForReview: Story = {
     page: 'Organisations',
     viewOnlyPages: ['Overview', 'Segments', 'Onboarding', 'Supporters', 'Ambassadors'],
     counts: { Organisations: 3 },
+  },
+};
+
+export const LoadError: Story = {
+  args: {
+    section: 'Content',
+    pages: ['Overview', 'News', 'Projects', 'Remakes', 'Research', 'Questions', 'Map pins', 'Categories', 'Tags'],
+    page: 'News',
+    viewOnlyPages: ['News', 'Projects', 'Remakes', 'Research', 'Map pins'],
+    children: <AdminLoadError />,
   },
 };
 

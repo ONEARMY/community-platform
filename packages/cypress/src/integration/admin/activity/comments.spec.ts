@@ -31,9 +31,19 @@ describe('[Admin - Activity - Comments]', () => {
     cy.contains('tr', questionComment).should('contain', 'Question');
     cy.contains('tr', newsComment).should('contain', 'News');
     cy.contains('tr', newsReply).should('contain', 'News (reply)');
-    cy.contains('tr', questionComment)
-      .contains('a', member.displayName)
-      .should('have.attr', 'href', `/u/${member.username}`);
+    cy.step('Admin opens the commenter, edits their name and stays on the page');
+    const newName = `${member.displayName} edited`;
+    cy.openUserPanel(questionComment, member.displayName);
+    cy.contains('[data-slot=sheet-content]', member.email);
+    cy.contains('[data-slot=sheet-content] button', 'Edit').click();
+    cy.typeInDialog('Display name', newName);
+    cy.saveDialog();
+    cy.expectToast('Profile saved');
+    cy.contains('[data-slot=sheet-content] [role=tab]', 'Overview');
+    cy.contains('[data-slot=sheet-content]', newName);
+    cy.closeDialog();
+    cy.contains('tr', questionComment).contains(newName);
+    cy.location('pathname').should('eq', '/admin/comments');
 
     cy.step('Admin edits a comment');
     cy.adminRowAction('Edit', questionComment);
@@ -52,6 +62,14 @@ describe('[Admin - Activity - Comments]', () => {
     cy.adminRowAction('Delete', fixedQuestionComment);
     cy.confirmDialog();
     cy.expectToast('Comment deleted');
+    cy.contains('tr', fixedQuestionComment).should('not.exist');
+
+    cy.step('The deleted comment still shows under Deleted');
+    cy.contains('button', 'Filter').click();
+    cy.contains('label', 'Deleted').click();
+    cy.location('search').should('eq', '?state=all');
+    cy.get('body').type('{esc}');
+    cy.contains('tr', fixedQuestionComment).should('contain', 'Deleted');
     cy.expectRowActionsDisabled(fixedQuestionComment);
 
     cy.step('The deleted comment is gone from the question');
@@ -66,6 +84,9 @@ describe('[Admin - Activity - Comments]', () => {
     cy.adminRowAction('Delete', newsComment);
     cy.confirmDialog();
     cy.expectToast('Comment deleted');
+    cy.contains('tr', newsComment).should('not.exist');
+    cy.visit('/admin/comments?state=deleted');
+    cy.contains('tr', newsComment).should('contain', 'Deleted');
     cy.expectRowActionsDisabled(newsComment);
 
     cy.step('The news post marks the comment as deleted and keeps the reply');

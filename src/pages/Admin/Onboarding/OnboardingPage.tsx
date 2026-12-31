@@ -1,6 +1,7 @@
 import type { ChecklistStats } from 'oa-shared';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
-import { formatShare, percentage } from 'src/pages/Admin/Notifications/notificationStats';
+import { BarList } from 'src/pages/Admin/BarList';
+import { getChecklistSteps } from 'src/pages/Admin/Onboarding/checklistSteps';
 import { StatCard } from 'src/pages/Admin/StatCard';
 import { checklist } from 'src/pages/News/labels';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,13 +14,6 @@ interface IProps {
 }
 
 export function OnboardingPage({ stats, since }: IProps) {
-  const steps = [
-    { label: checklist.actions.createAccount, total: stats.members },
-    { label: checklist.actions.completeProfile, total: stats.complete_profile },
-    { label: checklist.actions.shareCommunity, total: stats.share_community },
-    { label: checklist.actions.downloadApp, total: stats.download_app },
-  ];
-
   return (
     <div className="flex flex-col gap-4">
       <AdminPageHeader
@@ -56,27 +50,7 @@ export function OnboardingPage({ stats, since }: IProps) {
           {stats.members === 0 ? (
             <p className="text-sm text-muted-foreground">No new members yet.</p>
           ) : (
-            <ol className="flex flex-col gap-4 text-sm">
-              {steps.map(({ label, total }) => (
-                <li key={label} className="flex flex-col gap-1">
-                  <span className="flex justify-between gap-2">
-                    <span>{label}</span>
-                    <span className="whitespace-nowrap text-muted-foreground">
-                      {formatShare(total, stats.members)}
-                    </span>
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="block h-2 w-full overflow-hidden rounded-full bg-muted"
-                  >
-                    <span
-                      className="block h-full rounded-full bg-chart-1"
-                      style={{ width: `${percentage(total, stats.members)}%` }}
-                    />
-                  </span>
-                </li>
-              ))}
-            </ol>
+            <BarList items={getChecklistSteps(stats)} of={stats.members} />
           )}
         </CardContent>
       </Card>

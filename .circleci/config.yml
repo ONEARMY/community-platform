@@ -38,7 +38,7 @@ aliases:
   - &install_bun
     run:
       name: Install Bun
-      command: curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.4" && echo 'export PATH="$HOME/.bun/bin:$PATH"' >> $BASH_ENV
+      command: curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.4" && ln -sf bun "$HOME/.bun/bin/bunx" && echo 'export PATH="$HOME/.bun/bin:$PATH"' >> $BASH_ENV
   - &restore_bun_cache
     restore_cache:
       name: Restore bun cache
@@ -80,6 +80,16 @@ commands:
 #  Jobs - Independently specified lists of tasks and environments for execution
 ######################################################################################################
 jobs:
+  cancel_older_main_runs:
+    docker: *docker
+    resource_class: small
+    environment:
+      CURRENT_PIPELINE: << pipeline.number >>
+    steps:
+      - checkout
+      - run:
+          name: Cancel older runs on main
+          command: bash .circleci/cancel-older-main-runs.sh || echo "Could not check for older runs. Is CIRCLECI_CANCEL_TOKEN still valid?"
   lint:
     docker: *docker
     resource_class: medium+
@@ -110,22 +120,25 @@ jobs:
     steps:
       - setup_repo
       - run:
-          # NOTE - run-in-band to try reduce memory leaks (https://github.com/facebook/jest/issues/7874)
-          command: bun run test:unit
+          name: Build packages
+          command: bun run build:themes && bun run build:components
       - run:
-          command: bun run test:components
-      - store_artifacts:
-          path: coverage
-      - store_artifacts:
-          path: packages/components/coverage
-      - store_artifacts:
-          path: packages/components/reports
-      - store_test_results:
-          path: packages/components/reports
-      - store_artifacts:
-          path: reports
-      - store_test_results:
-          path: reports
+          name: Run unit tests
+          command: circleci testsuite run "unit tests"
+
+  test_components:
+    docker: *docker
+    resource_class: medium+
+    environment:
+      CYPRESS_INSTALL_BINARY: 0
+    steps:
+      - setup_repo
+      - run:
+          name: Build packages
+          command: bun run build:shared && bun run build:themes && bun run build:components
+      - run:
+          name: Run component tests
+          command: cd packages/components && circleci testsuite run "component tests"
 
   build:
     <<: *docker_matrix
@@ -164,9 +177,6 @@ jobs:
       - setup_repo
       - attach_workspace:
           at: '.'
-      - run:
-          name: Build legacy Storybook
-          command: bun run storybook:build
       - run:
           name: Build Platform UI Storybook
           command: bun run storybook:ui:build
@@ -271,7 +281,7 @@ jobs:
   test_e2e:
     docker: *docker
     resource_class: medium+
-    parallelism: 4
+    parallelism: 6
     parameters:
       CI_BROWSER:
         type: string
@@ -318,9 +328,13 @@ jobs:
 workflows:
   version: 2
   main_workflow:
-    max_auto_reruns: 1
     # by default jobs will run concurrently, so specify requires if want to run sequentially
     jobs:
+      - cancel_older_main_runs:
+          name: Cancel older main runs
+          context:
+            - cancel-main-runs
+          <<: *filter_only_default_branch
       - lint:
           name: Lint code
       #---------------------- Test ----------------------
@@ -333,6 +347,10 @@ workflows:
           name: 'Unit tests'
           requires:
             - 'Lint code'
+      - test_components:
+          name: 'Component tests'
+          requires:
+            - 'Lint code'
       - storybook:
           name: Build Storybook
           requires:
@@ -341,8 +359,6 @@ workflows:
           name: e2e-<< matrix.CI_BROWSER >>
           requires:
             - 'Build Application'
-            - 'Unit tests'
-            - 'Build Storybook'
           context:
             - e2e-tests
           matrix:
@@ -354,6 +370,9 @@ workflows:
           name: 'Approve Production deployment'
           requires:
             - test_e2e
+            - 'Unit tests'
+            - 'Component tests'
+            - 'Build Storybook'
           <<: *filter_only_default_branch
       #---------------------- Deploy ----------------------
       # - deploy-supabase:

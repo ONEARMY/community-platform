@@ -26,9 +26,10 @@ const DEFAULT_DELETE = DELETE_OPTIONS.map(({ value }) => value);
 
 interface BanUserButtonProps {
   profile: Profile;
+  onBanned?: () => void;
 }
 
-export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
+export const BanUserButton = observer(({ profile, onBanned }: BanUserButtonProps) => {
   const { profile: activeUser, isUserAuthorized } = useProfileStore();
   const toast = useToast();
   const navigate = useNavigate();
@@ -74,7 +75,9 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
     toast.promise(profileService.ban(profile.id, toDelete), {
       loading: 'Banning user…',
       success: () => {
-        if (toDelete.includes('profile')) {
+        if (onBanned) {
+          onBanned();
+        } else if (toDelete.includes('profile')) {
           navigate('/');
         }
         return {

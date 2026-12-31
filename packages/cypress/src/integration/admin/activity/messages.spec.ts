@@ -1,20 +1,22 @@
 import { MOCK_DATA } from '../../../data';
-import { getTenantUser } from '../../../utils/TestUtils';
+import { generateAlphaNumeric, getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
 
 describe('[Admin - Activity - Messages]', () => {
   it('[Admin reads a message a member sent]', () => {
     const sender = getTenantUser(MOCK_DATA.users.howto_creator);
-    const receiver = MOCK_DATA.organisations.accepted;
-    const message =
-      'Hi! We run a small recycling workspace nearby. Could we visit next month to see how you sort and shred your plastic?';
+    const receiver = getTenantUser(MOCK_DATA.organisations.accepted);
+    const message = `Hi! We run a small recycling workspace nearby. Could we visit next month to see how you sort and shred your plastic? ${generateAlphaNumeric(8)}`;
 
     cy.step("A member sends a message through a profile's contact form");
     cy.signIn(sender.email, sender.password);
     cy.visit(`/u/${receiver.username}`);
     cy.sendMessage(message);
     cy.expectToast("Message sent. We've emailed it to them.");
+
+    cy.step('The person they contacted gets the message by email');
+    cy.expectEmail(receiver.email, `${sender.username} sent you a message via Test Site!`, message);
 
     cy.step('Messages stay hidden when the admin opens the page');
     cy.logout();

@@ -1,5 +1,5 @@
 import { MOCK_DATA } from '../../../data';
-import { getTenantUser } from '../../../utils/TestUtils';
+import { generateAlphaNumeric, getTenantUser } from '../../../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
 const { accepted, improvementsNeeded, rejected, toBeAccepted, toBeImproved, toBeRejected } =
@@ -31,7 +31,9 @@ describe('[Admin - Audience - Organisations]', () => {
     cy.step('Searching by username finds organisations in any status');
     cy.visit('/admin/organisations');
     cy.get('[aria-label="Search organisations"]').type(`${rejected.username}{enter}`);
-    cy.contains('a', rejected.displayName).click();
+    cy.openUserPanel(rejected.displayName, rejected.displayName);
+    cy.contains('[data-slot=sheet-content] a', 'See live profile');
+    cy.visit(`/u/${rejected.username}`);
     cy.location('pathname').should('eq', `/u/${rejected.username}`);
 
     cy.step('Before acceptance, the applicant sees their application is under review');
@@ -96,7 +98,7 @@ describe('[Admin - Audience - Organisations]', () => {
 
   it('[An organisation updates its application after feedback]', () => {
     const applicant = getTenantUser(toBeImproved);
-    const feedback = 'Please tell us more about the machines you use.';
+    const feedback = `Please tell us more about the machines you use. ${generateAlphaNumeric(8)}`;
 
     cy.step('Asking for improvements needs feedback');
     cy.signIn(admin.email, admin.password);
@@ -112,6 +114,13 @@ describe('[Admin - Audience - Organisations]', () => {
     cy.saveDialog();
     cy.expectToast('Moderation saved');
     cy.contains('tr', toBeImproved.displayName).should('not.exist');
+
+    cy.step('The applicant gets the feedback by email');
+    cy.expectEmail(
+      applicant.email,
+      'Almost there — your organisation profile needs a few changes',
+      `What to update: ${feedback}`,
+    );
 
     cy.step('The applicant sees the feedback in their settings');
     cy.logout();

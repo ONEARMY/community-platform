@@ -9,7 +9,7 @@ interface Props {
   fields: IImpactDataField[] | undefined;
   formId: string;
   metrics: ImpactMetric[];
-  setIsEditMode: (boolean) => void;
+  setIsEditMode: (isEditMode: boolean) => void;
 }
 
 export const ImpactYearDisplayField = observer((props: Props) => {

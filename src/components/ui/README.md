@@ -8,7 +8,7 @@ A new component library built with [shadcn](https://ui.shadcn.com/) and [Base UI
 
 ## Location
 
-Components live in `src/components/ui/` — app-local, not a separate Bun workspace package. `oa-components` is only really consumed by this one app (its own Storybook is just a dev harness), so a new workspace package would only add build/export-condition overhead (`tsc --build`, dual `bun`/`import` package.json exports) that this app's Vite setup doesn't actually need — Vite already consumes `.tsx` source directly.
+Components live in `src/components/ui/` — app-local, not a separate Bun workspace package. `oa-components` is only really consumed by this one app, so a new workspace package would only add build/export-condition overhead (`tsc --build`, dual `bun`/`import` package.json exports) that this app's Vite setup doesn't actually need — Vite already consumes `.tsx` source directly.
 
 ## Base UI, not Radix
 
@@ -55,7 +55,7 @@ So this library and the legacy `oa-themes`/theme-ui setup both read from the exa
 
 For exact hover-color parity with the legacy `Button` (which swaps to `--color-primary-hover` outright rather than an opacity-based hover), the default button variant uses an arbitrary Tailwind value: `hover:bg-[var(--color-primary-hover)]`.
 
-In Storybook, `.storybook/tenants.ts` mirrors each tenant's `tenant_settings` colours (primary, accent and secondary) and is shared by both Storybooks. Pick a tenant from the paintbrush toolbar menu, or pick **All tenants** to see a story in every tenant's colours side by side. Overlays that render into a portal, such as Dialog, use Precious Plastic's colours in that view.
+In Storybook, `.storybook/tenants.ts` mirrors each tenant's `tenant_settings` colours (primary, accent and secondary). Pick a tenant from the paintbrush toolbar menu, or pick **All tenants** to see a story in every tenant's colours side by side. Overlays that render into a portal, such as Dialog, use Precious Plastic's colours in that view.
 
 ## Icons: custom SVGs, not an icon library
 
@@ -84,15 +84,15 @@ For content that comes pre-rendered as HTML (e.g. `dangerouslySetInnerHTML`) rat
 
 ## Storybook
 
-This library has its **own** Storybook instance, independent of `oa-components`'s (`packages/components/.storybook`, port 6006):
+Run it locally:
 
 ```
 bun run storybook:ui
 ```
 
-It's deployed at [storybook.onearmy.earth](https://storybook.onearmy.earth). CI builds it on every PR (`bun run storybook:ui:build`) and deploys it on every merge to `main`. The legacy `oa-components` Storybook isn't deployed. Run it locally with `bun run storybook`.
+It's deployed at [storybook.onearmy.earth](https://storybook.onearmy.earth). CI builds it on every PR (`bun run storybook:ui:build`) and deploys it on every merge to `main`.
 
-Runs on port 6008, config at `.storybook` (repo root). It intentionally does not reuse the app's root `vite.config.ts` (React Router's SSR plugin, VitePWA, and Leaflet chunking are irrelevant to isolated component rendering, and the React Router plugin actually can't run outside the real app — see `.storybook/main.ts`'s `viteConfigPath` for why an explicit empty `vite.config.ts` is pointed to instead of letting `@storybook/builder-vite` auto-discover the nearest one). It has its own lean plugin set (Tailwind, SVGR, tsconfig-paths) via `viteFinal`, and shares its tenant switcher and colours (`.storybook/tenants.ts`) with the legacy Storybook, so both libraries can be checked under the same tenant brand colors.
+Runs on port 6008, config at `.storybook` (repo root). It intentionally does not reuse the app's root `vite.config.ts` (React Router's SSR plugin, VitePWA, and Leaflet chunking are irrelevant to isolated component rendering, and the React Router plugin actually can't run outside the real app — see `.storybook/main.ts`'s `viteConfigPath` for why an explicit empty `vite.config.ts` is pointed to instead of letting `@storybook/builder-vite` auto-discover the nearest one). It has its own lean plugin set (Tailwind, SVGR, tsconfig-paths) via `viteFinal`.
 
 ### Story checklist
 

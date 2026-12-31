@@ -1,15 +1,28 @@
 export {};
 
-type AdminAction = 'Edit' | 'Delete' | 'Disable' | 'Enable' | 'Moderate';
+type AcademyPageAction =
+  | 'Add subpage'
+  | 'Move up a level'
+  | 'Move down a level'
+  | 'Take out of the menu'
+  | 'Add to the menu'
+  | 'Delete page';
+
+type AdminAction = 'Archive' | 'Edit' | 'Delete' | 'Disable' | 'Enable' | 'Moderate';
 
 declare global {
   namespace Cypress {
     interface Chainable {
       adminAction(action: AdminAction, name: string): Chainable<void>;
+      academyPageAction(name: string, action: AcademyPageAction): Chainable<void>;
       adminRowAction(action: AdminAction, rowText: string): Chainable<void>;
+      openUserPanel(rowText: string, name: string): Chainable<void>;
       expectRowActionsDisabled(rowText: string): Chainable<void>;
       expectModerationStatus(rowText: string, status: string): Chainable<void>;
+      expectStatusChange(rowText: string, from: string, to: string): Chainable<void>;
       expectTableRows(count: number): Chainable<void>;
+      expectIndexCard(page: string, fact: string): Chainable<void>;
+      openIndexCard(page: string): Chainable<void>;
       expectStat(label: string, value: number): Chainable<void>;
       expectSegment(name: string, count: number): Chainable<void>;
       selectSegment(name: string): Chainable<void>;
@@ -22,6 +35,8 @@ declare global {
       confirmDialog(): Chainable<void>;
       closeDialog(): Chainable<void>;
       saveDialog(): Chainable<void>;
+      openDialogTab(name: string): Chainable<void>;
+      toggleDialogCheckbox(label: string): Chainable<void>;
       expectFormError(error: string): Chainable<void>;
       expectFieldError(field: string): Chainable<void>;
       selectOption(label: string, option: string): Chainable<void>;
@@ -40,19 +55,26 @@ declare global {
 
 const quiet = { log: false };
 
-const DIALOG = '[data-slot=dialog-content]';
-const DIALOG_FOOTER_BUTTONS = `${DIALOG} [data-slot=dialog-footer] button`;
-const DIALOG_SUBMIT_BUTTON = `${DIALOG} button[type=submit]`;
-const DIALOG_LABELS = `${DIALOG} label`;
-const DIALOG_FIELDS = `${DIALOG} :is(input, textarea, select)`;
-const DIALOG_FILE_INPUT = `${DIALOG} input[type=file]`;
+const inDialog = (selector: string) =>
+  `[data-slot=dialog-content] ${selector}, [data-slot=sheet-content] ${selector}`;
+
+const DIALOG = '[data-slot=dialog-content], [data-slot=sheet-content]';
+const DIALOG_FOOTER_BUTTONS = '[data-slot=dialog-content] [data-slot=dialog-footer] button';
+const DIALOG_BUTTONS = inDialog('button');
+const DIALOG_SUBMIT_BUTTON = inDialog('button[type=submit]');
+const DIALOG_LABELS = inDialog('label');
+const DIALOG_TABS = inDialog('[role=tab]');
+const DIALOG_FIELDS = inDialog(':is(input, textarea, select)');
+const DIALOG_FILE_INPUT = inDialog('input[type=file]');
 const CONFIRM_MODAL_BUTTONS = '[data-slot=confirm-modal] button';
 const SELECT_OPTIONS = '[data-slot=select-item]';
+const MENU_ITEMS = '[data-slot=dropdown-menu-item]';
 const TOAST_MESSAGE = '[data-cy=toast-message]';
-const MODERATION_BADGE = '[data-slot=badge]';
+const MODERATION_BADGE = '[data-slot=tooltip-trigger] [data-slot=badge]';
 const TABLE_ROWS = '[data-slot=table-body] [data-slot=table-row]';
 const PAGE_SUBMIT_BUTTON = 'form button[type=submit]';
 const RICH_TEXT = '.ProseMirror';
+const INDEX_CARDS = 'li:has([data-slot=card])';
 const STAT_LABELS = '[data-slot=card-content] span';
 const SEGMENT_TABS = '[role=tab]';
 const SEGMENT_PANEL = '[role=tabpanel]';
@@ -106,10 +128,22 @@ Cypress.Commands.add('adminAction', (action: AdminAction, name: string) => {
   clickOnly(findByLabel(`${action} ${name}`));
 });
 
+Cypress.Commands.add('academyPageAction', (name: string, action: AcademyPageAction) => {
+  logStep(action, name);
+  clickOnly(findByLabel(`Actions for ${name}`));
+  clickOnly(cy.get(MENU_ITEMS, quiet).filter(hasText(action), quiet));
+});
+
 Cypress.Commands.add('adminRowAction', (action: AdminAction, rowText: string) => {
   logStep('adminRowAction', `Click "${action}" on the row with: ${rowText}`);
 
   clickOnly(findRowActions(action, rowText));
+});
+
+Cypress.Commands.add('openUserPanel', (rowText: string, name: string) => {
+  logStep('openUserPanel', `Open ${name} from the row with: ${rowText}`);
+
+  cy.contains('tr', rowText, quiet).contains('button[aria-haspopup=dialog]', name, quiet).click(quiet);
 });
 
 Cypress.Commands.add('expectRowActionsDisabled', (rowText: string) => {
@@ -124,10 +158,34 @@ Cypress.Commands.add('expectModerationStatus', (rowText: string, status: string)
   cy.contains('tr', rowText, quiet).find(MODERATION_BADGE, quiet).should('have.text', status);
 });
 
+Cypress.Commands.add('expectStatusChange', (rowText: string, from: string, to: string) => {
+  logStep('expectStatusChange', `Expect "${from}" to "${to}" on the row with: ${rowText}`);
+
+  cy.contains('tr', rowText, quiet)
+    .contains('dt', 'Status', quiet)
+    .next(quiet)
+    .find(MODERATION_BADGE, quiet)
+    .should(($badges) => {
+      expect($badges.toArray().map((badge) => badge.textContent)).to.deep.equal([from, to]);
+    });
+});
+
 Cypress.Commands.add('expectTableRows', (count: number) => {
   logStep('expectTableRows', `Expect ${count} rows in the table`);
 
   cy.get(TABLE_ROWS, quiet).should('have.length', count);
+});
+
+Cypress.Commands.add('expectIndexCard', (page: string, fact: string) => {
+  logStep('expectIndexCard', `Expect the ${page} card to say "${fact}"`);
+
+  cy.contains(INDEX_CARDS, page, quiet).should('contain', fact);
+});
+
+Cypress.Commands.add('openIndexCard', (page: string) => {
+  logStep('openIndexCard', `Open the ${page} card`);
+
+  cy.contains(`${INDEX_CARDS} a`, page, quiet).click(quiet);
 });
 
 Cypress.Commands.add('expectStat', (label: string, value: number) => {
@@ -213,7 +271,7 @@ Cypress.Commands.add('confirmDialog', () => {
 Cypress.Commands.add('closeDialog', () => {
   logStep('closeDialog', 'Close dialog');
 
-  clickOnly(cy.contains(`${DIALOG} button`, 'Close', quiet));
+  clickOnly(cy.contains(DIALOG_BUTTONS, 'Close', quiet));
   cy.get(DIALOG, quiet).should('not.exist');
 });
 
@@ -221,6 +279,18 @@ Cypress.Commands.add('saveDialog', () => {
   logStep('saveDialog', 'Save dialog');
 
   clickOnly(cy.get(DIALOG_SUBMIT_BUTTON, quiet));
+});
+
+Cypress.Commands.add('openDialogTab', (name: string) => {
+  logStep('openDialogTab', `Open the tab: ${name}`);
+
+  clickOnly(cy.get(DIALOG_TABS, quiet).filter(hasText(name), quiet));
+});
+
+Cypress.Commands.add('toggleDialogCheckbox', (label: string) => {
+  logStep('toggleDialogCheckbox', `Toggle in dialog: ${label}`);
+
+  clickOnly(cy.get(DIALOG_LABELS, quiet).filter(hasText(label), quiet).find('[role=checkbox]', quiet));
 });
 
 Cypress.Commands.add('expectFormError', (error: string) => {

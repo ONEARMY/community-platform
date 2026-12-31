@@ -15,6 +15,8 @@ export interface AuditChange {
 }
 
 const FIELD_LABELS: Record<string, string> = {
+  account: 'Account',
+  deleted: 'Deleted',
   moderation: 'Status',
   moderation_feedback: 'Feedback',
   profile_type: 'Type',

@@ -21,6 +21,25 @@ describe('[Common]', () => {
     cy.url().should('include', '/library');
   });
 
+  it('[Terms and Privacy]', () => {
+    cy.step('Terms of Service opens from the footer');
+    cy.visit('/library');
+    cy.contains('footer a', 'Terms of Service').click();
+    cy.location('pathname').should('eq', '/terms');
+    cy.contains('h1', 'Terms of Service');
+    cy.contains('Last updated');
+
+    cy.step('Privacy Policy opens from the footer');
+    cy.contains('footer a', 'Privacy Policy').click();
+    cy.location('pathname').should('eq', '/privacy');
+    cy.contains('h1', 'Privacy Policy');
+    cy.contains('Last updated');
+
+    cy.step('The privacy page links back to the terms');
+    cy.contains('main a', 'Terms of Service').click();
+    cy.location('pathname').should('eq', '/terms');
+  });
+
   describe('[User Menu]', () => {
     it('[By Anonymous]', () => {
       cy.step('Login and Join buttons are available');
@@ -38,6 +57,24 @@ describe('[Common]', () => {
       cy.visit('/library');
       cy.get('[data-cy=login]', { timeout: 20000 }).should('not.exist');
       cy.get('[data-cy=join]').should('not.exist');
+
+      cy.step('On a phone, the bottom navigation reaches each section');
+      cy.viewport(375, 812);
+      cy.tapBottomNav('Questions');
+      cy.location('pathname').should('eq', '/questions');
+      cy.get('[data-cy=question-list-item]').should('be.visible');
+      cy.tapBottomNav('Updates');
+      cy.location('pathname').should('eq', '/news');
+      cy.get('[data-cy=news-list-item]').should('be.visible');
+      cy.tapBottomNav('Projects');
+      cy.tapBottomNav('Research');
+      cy.location('pathname').should('eq', '/research');
+      cy.get('[data-cy=ResearchListItem]').should('be.visible');
+      cy.tapBottomNav('Projects');
+      cy.tapBottomNav('Library');
+      cy.location('pathname').should('eq', '/library');
+      cy.get('[data-cy=card]').should('be.visible');
+      cy.viewport(1000, 1000);
 
       cy.step('User Menu is toggle');
       cy.toggleUserMenuOn();

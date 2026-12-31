@@ -9,12 +9,27 @@ describe('[Questions.Discussions]', () => {
     randomId = generateAlphaNumeric(8).toLowerCase();
   });
 
-  it('shows existing comments', () => {
+  it('shows existing comments and sorts them', () => {
     const question = MOCK_DATA.questions[0];
     cy.visit(`/questions/${question.slug}`);
     cy.get(`[data-cy=comment-text]`).contains('First comment');
     cy.get('[data-cy=show-replies]').first().click();
     cy.get(`[data-cy="ReplyItem"]`).contains('First Reply');
+
+    cy.step('A member adds a newer comment');
+    const commenter = getTenantUser(MOCK_DATA.users.member_two);
+    const newerComment = 'The category filter works well too.';
+    cy.signIn(commenter.email, commenter.password);
+    cy.visit(`/questions/${question.slug}`);
+    cy.addComment(newerComment);
+
+    cy.step('Comments can be sorted by newest or oldest');
+    cy.reload();
+    cy.expectCommentOrder(['First comment', newerComment]);
+    cy.sortComments('Newest');
+    cy.expectCommentOrder([newerComment, 'First comment']);
+    cy.sortComments('Oldest');
+    cy.expectCommentOrder(['First comment', newerComment]);
   });
 
   it('allows authenticated users to contribute to discussions', () => {

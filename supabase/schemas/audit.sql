@@ -6,7 +6,9 @@ CREATE TABLE IF NOT EXISTS "public"."audit_log" (
     "record_id" bigint NOT NULL,
     "changed_by" "uuid",
     "changed_via" "text" NOT NULL,
-    "changes" "jsonb" NOT NULL
+    "changes" "jsonb" NOT NULL,
+    "display_name" "text",
+    "username" "text"
 );
 
 CREATE INDEX "audit_log_record_idx" ON "public"."audit_log" USING "btree" ("tenant_id", "table_name", "record_id", "created_at" DESC);

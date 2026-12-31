@@ -14,8 +14,7 @@ const BASE_BUTTON = {
   height: '2.75rem',
 };
 
-const { black, white, softblue, red2, betaGreen, blue, grey, background, lightgrey } =
-  commonStyles.colors;
+const { black, white, softblue, red2, betaGreen, blue, lightgrey } = commonStyles.colors;
 
 export const buttons = {
   primary: {
@@ -121,21 +120,6 @@ export const buttons = {
       backgroundColor: 'transparent',
     },
   },
-  quiet: {
-    ...BASE_BUTTON,
-    border: '2px dashed ' + grey,
-    color: grey,
-    backgroundColor: 'transparent',
-    '&:hover': {
-      backgroundColor: background,
-    },
-    fontSize: 1,
-  },
-  imageInput: {
-    border: '2px dashed #e0e0e0',
-    color: '#e0e0e0',
-    backgroundColor: 'transparent',
-  },
   subtle: {
     ...BASE_BUTTON,
     borderWidth: 0,
@@ -152,5 +136,3 @@ export const buttons = {
     },
   },
 };
-
-export type ButtonVariants = 'primary' | 'secondary' | 'outline' | 'disabled' | 'subtle';

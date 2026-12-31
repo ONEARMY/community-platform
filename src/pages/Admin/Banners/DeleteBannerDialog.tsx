@@ -3,15 +3,7 @@ import { useState } from 'react';
 import { useRevalidator } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
 import { bannerService } from 'src/pages/common/banner.service';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { ConfirmModal } from '@/components/ui/confirm-modal';
 
 interface IProps {
   banner: Banner | null;
@@ -24,7 +16,7 @@ export function DeleteBannerDialog({ banner, onOpenChange }: IProps) {
   const toast = useToast();
 
   const handleDelete = () => {
-    if (!banner) {
+    if (!banner || submitting) {
       return;
     }
 
@@ -44,23 +36,16 @@ export function DeleteBannerDialog({ banner, onOpenChange }: IProps) {
   };
 
   return (
-    <Dialog open={!!banner} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Delete banner</DialogTitle>
-          <DialogDescription>
-            Are you sure you want to delete the banner? It will no longer be shown on the site.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
-            Cancel
-          </Button>
-          <Button variant="destructive" onClick={handleDelete} disabled={submitting}>
-            Delete
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmModal
+      isOpen={!!banner}
+      message="Delete the banner?"
+      confirmButtonText="Delete"
+      confirmVariant="destructive"
+      isSubmitting={submitting}
+      handleCancel={() => onOpenChange(false)}
+      handleConfirm={handleDelete}
+    >
+      <p>It will no longer be shown on the site.</p>
+    </ConfirmModal>
   );
 }

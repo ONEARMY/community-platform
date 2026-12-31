@@ -2,6 +2,7 @@ import type {
   ActiveDetails,
   AudienceDetails,
   AudienceSummary,
+  CasualDetails,
   CoreDetails,
   MembersDetails,
 } from 'oa-shared';
@@ -42,14 +43,15 @@ const getDetails = async <T extends AudienceDetails>(
 export async function loader() {
   const client = createSupabaseAdminServerClient();
 
-  const [summary, coreDetails, membersDetails, activeDetails] = await Promise.all([
+  const [summary, coreDetails, membersDetails, activeDetails, casualDetails] = await Promise.all([
     getSummary(client),
     getDetails<CoreDetails>(client, 'core'),
     getDetails<MembersDetails>(client, 'members'),
     getDetails<ActiveDetails>(client, 'active'),
+    getDetails<CasualDetails>(client, 'casual'),
   ]);
 
-  return { summary, coreDetails, membersDetails, activeDetails };
+  return { summary, coreDetails, membersDetails, activeDetails, casualDetails };
 }
 
 export default function Index() {

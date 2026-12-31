@@ -66,7 +66,10 @@ export function CorePanel({ details }: { details: CoreDetails }) {
           {details.accounts.map((account) => (
             <TableRow key={account.profile_id}>
               <TableCell variant="strong">
-                <MemberName member={account} />
+                <MemberName
+                  id={account.profile_id}
+                  name={account.display_name || account.username}
+                />
               </TableCell>
               <TableCell>
                 {account.roles.map((role) => ROLE_NAMES[role] ?? role).join(', ')}

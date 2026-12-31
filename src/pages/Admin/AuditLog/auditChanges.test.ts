@@ -2,6 +2,29 @@ import { describe, expect, it } from 'vitest';
 import { formatAuditChanges, profileTypeIds } from './auditChanges';
 
 describe('formatAuditChanges', () => {
+  it('labels a ban and lists what was deleted', () => {
+    const changes = formatAuditChanges(
+      {
+        account: { old: 'Active', new: 'Banned' },
+        deleted: { old: null, new: ['Projects', 'Profile'] },
+      },
+      {},
+    );
+
+    expect(changes).toEqual([
+      {
+        field: 'Account',
+        from: { text: 'Active', status: null },
+        to: { text: 'Banned', status: null },
+      },
+      {
+        field: 'Deleted',
+        from: { text: null, status: null },
+        to: { text: 'Projects, Profile', status: null },
+      },
+    ]);
+  });
+
   it('names each field and shows readable values', () => {
     const changes = formatAuditChanges(
       {

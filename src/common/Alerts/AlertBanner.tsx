@@ -37,10 +37,16 @@ export const AlertBanner = () => {
   }
 
   const bannerContent = (
-    <Banner variant="accent" className="justify-between">
+    <Banner variant="accent" className="justify-between" data-cy="site-banner">
       <div className="size-8 shrink-0" />
       <span>{banner.text}</span>
-      <Button variant="ghost" size="icon" aria-label="Close banner" onClick={onClose}>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Close banner"
+        data-cy="site-banner-close"
+        onClick={onClose}
+      >
         <CloseIcon className="text-black" />
       </Button>
     </Banner>

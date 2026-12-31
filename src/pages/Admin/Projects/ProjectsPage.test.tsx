@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import type { AdminProject } from 'oa-shared';
 import { MemoryRouter } from 'react-router';
 import type { ModerationStatusFilter } from 'src/pages/Admin/ModerationFilter';
+import type { ContentState } from 'src/utils/contentState';
 import { FactoryAdminProject } from 'src/test/factories/Library';
 import { describe, expect, it } from 'vitest';
 import { ProjectsPage } from './ProjectsPage';
@@ -10,7 +11,7 @@ import { ProjectsPage } from './ProjectsPage';
 const project = FactoryAdminProject({
   title: 'Plastic bench',
   slug: 'plastic-bench',
-  author: { username: 'maker', displayName: 'Maker One' },
+  author: { id: 13, username: 'maker', displayName: 'Maker One' },
   category: 'Furniture',
   difficultyLevel: 'very-hard',
   moderation: 'awaiting-moderation',
@@ -26,15 +27,21 @@ const renderPage = (
   page = 1,
   totalPages = 1,
   status: ModerationStatusFilter = 'all',
+  states: ContentState[] = ['published'],
+  unfilteredCount = projects.length,
 ) =>
   render(
     <MemoryRouter>
       <ProjectsPage
         projects={projects}
         status={status}
+        states={states}
+        categories={[]}
+        categoryId={null}
         page={page}
         totalPages={totalPages}
         totalCount={projects.length}
+        unfilteredCount={unfilteredCount}
       />
     </MemoryRouter>,
   );
@@ -47,12 +54,16 @@ describe('ProjectsPage', () => {
     renderPage([project]);
 
     expect(screen.getByRole('heading', { name: 'Projects' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Maker One' })).toHaveAttribute('href', '/u/maker');
+    expect(screen.getByRole('button', { name: 'Maker One' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
     expect(cellsOf('Plastic bench').map((cell) => cell.textContent)).toEqual([
       'Plastic bench',
       'Maker One',
       'Furniture',
       'Very Hard',
+      'Published',
       'Awaiting moderation',
       '20 Aug 2026',
       '7',
@@ -71,18 +82,23 @@ describe('ProjectsPage', () => {
     );
   });
 
-  it('shows drafts as Draft instead of a published date', () => {
-    renderPage([FactoryAdminProject({ ...project, isDraft: true, publishedAt: null })]);
+  it('shows the state of a draft in the State column', () => {
+    renderPage([FactoryAdminProject({ ...project, isDraft: true, publishedAt: null })], 1, 1, 'all', [
+      'draft',
+    ]);
 
-    expect(cellsOf('Plastic bench')[5]).toHaveTextContent('Draft');
+    expect(cellsOf('Plastic bench')[4]).toHaveTextContent('Draft');
+    expect(cellsOf('Plastic bench')[6]).toBeEmptyDOMElement();
   });
 
   it('greys out a deleted project and does not link to it', () => {
-    renderPage([FactoryAdminProject({ ...project, deleted: true })]);
+    renderPage([FactoryAdminProject({ ...project, deleted: true, isDraft: true })], 1, 1, 'all', [
+      'deleted',
+    ]);
 
-    expect(screen.getByText('Plastic bench (marked for deletion)').closest('tr')).toHaveClass(
-      'bg-muted',
-    );
+    expect(cellsOf('Plastic bench')[0]).toHaveTextContent(/^Plastic bench$/);
+    expect(cellsOf('Plastic bench')[4]).toHaveTextContent('Deleted');
+    expect(screen.getByText('Plastic bench').closest('tr')).toHaveClass('bg-muted');
     expect(screen.queryByRole('link', { name: 'Plastic bench' })).not.toBeInTheDocument();
   });
 
@@ -98,7 +114,7 @@ describe('ProjectsPage', () => {
     ]);
 
     const cells = cellsOf('Plastic bench');
-    for (const index of [2, 3, 4, 5]) {
+    for (const index of [2, 3, 5, 6]) {
       expect(cells[index]).toBeEmptyDOMElement();
     }
   });
@@ -123,11 +139,18 @@ describe('ProjectsPage', () => {
     expect(screen.getByText('No projects yet.')).toBeInTheDocument();
   });
 
-  it('says so when no projects have the chosen status', () => {
-    renderPage([], 1, 1, 'rejected');
+  it('says so when no projects match the chosen filters', () => {
+    renderPage([], 1, 1, 'rejected', ['published'], 13);
 
-    expect(screen.getByLabelText('Status')).toHaveTextContent('Rejected');
-    expect(screen.getByText('No projects with this status.')).toBeInTheDocument();
+    expect(screen.getByText('Moderation: Rejected')).toBeInTheDocument();
+    expect(screen.getByText('No projects match this filter.')).toBeInTheDocument();
+  });
+
+  it('shows the published filter and how many projects it hides', () => {
+    renderPage([project], 1, 1, 'all', ['published'], 13);
+
+    expect(screen.getByText('State: Published')).toBeInTheDocument();
+    expect(screen.getByText('1 of 13')).toBeInTheDocument();
   });
 
   it("says projects can't be accepted here", () => {
@@ -139,7 +162,11 @@ describe('ProjectsPage', () => {
   it('has no create, edit or delete controls', () => {
     renderPage([project]);
 
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Filter',
+      '', 'Maker One',
+    ]);
+    expect(screen.getByRole('button', { name: 'Remove State: Published' })).toBeInTheDocument();
   });
 
   it('pages through the projects', () => {

@@ -95,7 +95,6 @@ export const DownloadWrapper = (props: IProps) => {
                   <DownloadStaticFile
                     file={file}
                     key={file ? file.url : `file-${index}`}
-                    fileDownloadCount={props.fileDownloadCount}
                     handleClick={() => {
                       setLink(file.url!);
                       setOpenModal(true);

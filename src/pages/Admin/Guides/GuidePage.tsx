@@ -1,9 +1,11 @@
 import type { ComponentType } from 'react';
+import { AdminPageHeader } from '../AdminPageHeader';
 import { AudienceSegments } from './content/AudienceSegments';
 import { Badges } from './content/Badges';
 import { EmailsWeSend } from './content/EmailsWeSend';
 import { HandleWithCare } from './content/HandleWithCare';
 import { NotInTheAppYet } from './content/NotInTheAppYet';
+import { OurDesignGuide } from './content/OurDesignGuide';
 import { ReviewingOrganisations } from './content/ReviewingOrganisations';
 import { WhoCanDoWhat } from './content/WhoCanDoWhat';
 import type { AdminGuide, AdminGuideSlug } from './guides';
@@ -16,19 +18,22 @@ const GUIDE_CONTENT: Record<AdminGuideSlug, ComponentType> = {
   'audience-segments': AudienceSegments,
   badges: Badges,
   'emails-we-send': EmailsWeSend,
+  'our-design-guide': OurDesignGuide,
 };
 
 interface IProps {
-  guide: AdminGuide;
+  guide: Pick<AdminGuide, 'slug' | 'title' | 'summary'>;
 }
 
 export function GuidePage({ guide }: IProps) {
   const Content = GUIDE_CONTENT[guide.slug];
 
   return (
-    <article className="prose pb-8 dark:prose-invert">
-      <h1>{guide.title}</h1>
-      <Content />
-    </article>
+    <div className="flex flex-col gap-4 pb-8">
+      <AdminPageHeader title={guide.title} description={guide.summary} />
+      <article className="prose dark:prose-invert">
+        <Content />
+      </article>
+    </div>
   );
 }

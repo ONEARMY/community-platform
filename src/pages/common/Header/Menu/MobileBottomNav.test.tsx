@@ -2,19 +2,21 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
 import { ThemeProvider } from '@theme-ui/core';
 import { theme } from 'oa-themes';
-import { MemoryRouter } from 'react-router';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { ADMIN_NAVIGATION } from 'src/pages/Admin/adminSections';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MobileBottomNav from './MobileBottomNav';
 
-const renderAt = (path: string) =>
-  render(
+const renderAt = (path: string) => {
+  const nav = <MobileBottomNav navigation={ADMIN_NAVIGATION} label="Admin sections" compact />;
+  const router = createMemoryRouter([{ path: '*', element: nav }], { initialEntries: [path] });
+
+  return render(
     <ThemeProvider theme={theme}>
-      <MemoryRouter initialEntries={[path]}>
-        <MobileBottomNav navigation={ADMIN_NAVIGATION} label="Admin sections" compact />
-      </MemoryRouter>
+      <RouterProvider router={router} />
     </ThemeProvider>,
   );
+};
 
 describe('MobileBottomNav', () => {
   beforeEach(() => {

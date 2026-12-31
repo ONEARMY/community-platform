@@ -23,7 +23,7 @@ type FieldProps = FieldRenderProps<any, any> & {
   children?: React.ReactNode;
   disabled?: boolean;
   'data-cy'?: string;
-  customOnBlur?: (event) => void;
+  customOnBlur?: (event: React.FocusEvent) => void;
 };
 
 const HiddenInputField = ({ input, meta, ...rest }: FieldProps) => (
@@ -104,7 +104,7 @@ export const ProfileTypeRadioField = (props: IProps) => {
         checked={isSelected}
         validate={required ? isRequired : undefined}
         validateFields={[]}
-        onChange={(v) => props.onChange(v.target.value)}
+        onChange={(v: React.ChangeEvent<HTMLInputElement>) => props.onChange(v.target.value)}
       />
       <Flex
         sx={{

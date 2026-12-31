@@ -5,22 +5,27 @@ import { AuditLogPage } from 'src/pages/Admin/AuditLog/AuditLogPage';
 import type { RawAuditChanges } from 'src/pages/Admin/AuditLog/auditChanges';
 import { formatAuditChanges, profileTypeIds } from 'src/pages/Admin/AuditLog/auditChanges';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
+import { getAdminPagination } from 'src/utils/adminPagination';
 import { escapeFilterValue } from 'src/utils/helpers';
 
 const PAGE_SIZE = 25;
 const MAX_MATCHING_PROFILES = 100;
 
-const toAuditProfile = (profile: { username: string | null; display_name: string | null }) => ({
+const toAuditProfile = (profile: {
+  id?: number;
+  username: string | null;
+  display_name: string | null;
+}) => ({
+  id: profile.id,
   username: profile.username,
   displayName: profile.display_name || '',
 });
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
-  const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+  const { page, from, to, getTotalPages } = getAdminPagination(url.searchParams, PAGE_SIZE);
   const profileId = Number(url.searchParams.get('profile')) || null;
   const search = profileId ? null : url.searchParams.get('q')?.trim() || null;
-  const from = (page - 1) * PAGE_SIZE;
   const client = createSupabaseAdminServerClient();
   const tenantId = process.env.TENANT_ID!;
 
@@ -53,7 +58,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const filteredProfile = profileId && matching?.[0] ? toAuditProfile(matching[0]) : null;
 
-  if (matching?.length === 0) {
+  if (profileId && matching?.length === 0) {
     return { entries: [], page, totalPages: 1, search, filteredProfile };
   }
 
@@ -66,10 +71,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
   if (matching) {
     const ids = matching.map((profile) => profile.id).join(',');
     const authIds = matching.flatMap((profile) => (profile.auth_id ? [profile.auth_id] : []));
+    const term = search ? escapeFilterValue(search) : null;
     logQuery = logQuery.or(
       [
-        `record_id.in.(${ids})`,
+        ...(ids ? [`record_id.in.(${ids})`] : []),
         ...(authIds.length ? [`changed_by.in.(${authIds.join(',')})`] : []),
+        ...(term ? [`username.ilike."%${term}%"`, `display_name.ilike."%${term}%"`] : []),
       ].join(','),
     );
   }
@@ -77,7 +84,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const logResult = await logQuery
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
-    .range(from, from + PAGE_SIZE - 1);
+    .range(from, to);
 
   if (logResult.error?.code === 'PGRST103') {
     throw redirect('/admin/audit-log');
@@ -97,7 +104,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     client.from('profiles').select('id, username, display_name').in('id', profileIds),
     client
       .from('profiles')
-      .select('auth_id, username, display_name')
+      .select('id, auth_id, username, display_name')
       .eq('tenant_id', tenantId)
       .in('auth_id', authIds),
     client.from('profile_types').select('id, display_name').in('id', typeIds),
@@ -123,7 +130,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
     id: row.id,
     createdAt: row.created_at,
     recordId: row.record_id,
-    profile: profiles.get(row.record_id) ?? null,
+    profile:
+      profiles.get(row.record_id) ??
+      (row.display_name || row.username
+        ? { username: null, displayName: row.display_name || row.username! }
+        : null),
     changes: formatAuditChanges(changesById.get(row.id)!, typeNames),
     changedBy: row.changed_by
       ? (authors.get(row.changed_by) ?? { username: null, displayName: 'Deleted user' })
@@ -131,7 +142,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     changedVia: row.changed_via,
   }));
 
-  const totalPages = Math.ceil((logResult.count || 0) / PAGE_SIZE) || 1;
+  const totalPages = getTotalPages(logResult.count);
 
   return { entries, page, totalPages, search, filteredProfile };
 }

@@ -3,15 +3,7 @@ import { useState } from 'react';
 import { useRevalidator } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
 import { adminLabels } from 'src/pages/Admin/labels';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { profileTypesService } from '@/services/profileTypesService';
 
 interface IProps {
@@ -25,7 +17,7 @@ export function DeleteProfileTypeDialog({ profileType, onOpenChange }: IProps) {
   const toast = useToast();
 
   const handleDelete = () => {
-    if (!profileType) {
+    if (!profileType || submitting) {
       return;
     }
 
@@ -47,23 +39,14 @@ export function DeleteProfileTypeDialog({ profileType, onOpenChange }: IProps) {
   };
 
   return (
-    <Dialog open={!!profileType} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Delete Profile Type</DialogTitle>
-          <DialogDescription>
-            {adminLabels.confirmDelete(profileType?.name ?? '')}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
-            Cancel
-          </Button>
-          <Button variant="destructive" onClick={handleDelete} disabled={submitting}>
-            Delete
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmModal
+      isOpen={!!profileType}
+      message={adminLabels.confirmDelete(profileType?.name ?? '')}
+      confirmButtonText="Delete"
+      confirmVariant="destructive"
+      isSubmitting={submitting}
+      handleCancel={() => onOpenChange(false)}
+      handleConfirm={handleDelete}
+    />
   );
 }

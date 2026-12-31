@@ -11,7 +11,7 @@ const expectProfileTypeCount = (name: string) => {
   const profileType = MOCK_DATA.profileTypes.find((type) => type.name === name);
   const count = accounts.filter((account) => account.profileType === name).length;
 
-  cy.expectStat(profileType.display_name, count);
+  cy.contains('li', profileType.display_name).should('contain', `${count} (`);
 };
 
 describe('[Admin - Audience - Overview]', () => {
@@ -27,7 +27,7 @@ describe('[Admin - Audience - Overview]', () => {
     expectProfileTypeCount('community-point');
     expectProfileTypeCount('collection-point');
 
-    cy.step('The Supporters card links to the full list');
+    cy.step('The tier card links to the full list');
     cy.contains('a', 'View all').click();
     cy.location('pathname').should('eq', '/admin/supporters');
     cy.contains('h1', 'Supporters');

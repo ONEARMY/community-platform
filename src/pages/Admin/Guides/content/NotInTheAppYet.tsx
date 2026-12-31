@@ -1,16 +1,9 @@
 import { Link } from 'react-router';
-import { getGuideHref } from '../guides';
 
 export function NotInTheAppYet() {
   return (
     <>
       <p>You won't find buttons for these. Ask a developer to do them for you.</p>
-
-      <h2>Giving someone a role</h2>
-      <p>
-        Send the username and the role you want them to have.{' '}
-        <Link to={getGuideHref('who-can-do-what')}>Who can do what</Link> explains each role.
-      </p>
 
       <h2>Accepting a library project</h2>
       <p>

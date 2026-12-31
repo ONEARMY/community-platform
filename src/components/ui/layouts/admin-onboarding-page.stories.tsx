@@ -50,7 +50,7 @@ function AdminOnboardingPage({ members, finished, closed, steps }: AdminOnboardi
       >
         <div className="flex flex-col gap-4">
           <div className="flex max-w-160 flex-col gap-1">
-            <h1 className="text-lg font-semibold">Onboarding</h1>
+            <h1 className="font-heading text-2xl">Onboarding</h1>
             <p className="text-sm text-muted-foreground">
               How far new members get with the checklist on the news page.
             </p>

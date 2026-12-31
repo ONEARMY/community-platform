@@ -8,6 +8,7 @@ const cardVariants = cva(
     variants: {
       variant: {
         default: 'border',
+        featured: 'border bg-primary-soft py-6 text-primary-foreground',
         outline: 'border-2 border-outline',
         flush: 'gap-0 border-2 border-outline py-0',
         flat: 'gap-2.5 rounded-card-flat border-2 border-outline p-2.5 shadow-none sm:p-4 md:p-5',
@@ -45,11 +46,15 @@ function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
   );
 }
 
-function CardDescription({ className, ...props }: React.ComponentProps<'div'>) {
+function CardDescription({
+  className,
+  variant = 'muted',
+  ...props
+}: React.ComponentProps<'div'> & { variant?: 'muted' | 'inherit' }) {
   return (
     <div
       data-slot="card-description"
-      className={cn('text-sm text-muted-foreground', className)}
+      className={cn('text-sm', variant === 'muted' && 'text-muted-foreground', className)}
       {...props}
     />
   );

@@ -3,9 +3,14 @@ import type { AdminComment, DiscussionContentType } from 'oa-shared';
 import { useState } from 'react';
 import { Link, useRevalidator } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
+import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
+import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import { EditCommentDialog } from 'src/pages/common/Comments/EditCommentDialog';
 import { commentService } from 'src/services/commentService';
+import { COMMENT_STATES, type ContentState } from 'src/utils/contentState';
 import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Pagination } from '@/components/ui/pagination';
@@ -33,11 +38,21 @@ const SOURCE_TYPE_LABELS: Record<DiscussionContentType, string> = {
 
 interface IProps {
   comments: AdminComment[];
+  states: ContentState[];
   page: number;
   totalPages: number;
+  totalCount: number;
+  unfilteredCount: number;
 }
 
-export function CommentsPage({ comments, page, totalPages }: IProps) {
+export function CommentsPage({
+  comments,
+  states,
+  page,
+  totalPages,
+  totalCount,
+  unfilteredCount,
+}: IProps) {
   const getPageHref = usePageHref();
   const [editing, setEditing] = useState<AdminComment | null>(null);
   const [deleting, setDeleting] = useState<AdminComment | null>(null);
@@ -75,8 +90,15 @@ export function CommentsPage({ comments, page, totalPages }: IProps) {
     <div className="flex flex-col gap-4">
       <AdminPageHeader
         title="Comments"
-        description="Every comment on the site. You can edit or delete them here."
-      />
+        description="Every comment on the site. You can edit or delete them here. Deleted ones are hidden until you filter for them."
+      >
+        <AdminFilterMenu
+          id="comment-filters"
+          filters={[contentStateFilter(states, COMMENT_STATES)]}
+          shownCount={totalCount}
+          totalCount={unfilteredCount}
+        />
+      </AdminPageHeader>
 
       <Table>
         <TableHeader>
@@ -84,6 +106,7 @@ export function CommentsPage({ comments, page, totalPages }: IProps) {
             <TableHead>Type</TableHead>
             <TableHead>Comment</TableHead>
             <TableHead>Creator</TableHead>
+            <TableHead>State</TableHead>
             <TableHead>Created</TableHead>
             <TableHead className="text-right">Notifications</TableHead>
             <TableHead>Actions</TableHead>
@@ -92,8 +115,8 @@ export function CommentsPage({ comments, page, totalPages }: IProps) {
         <TableBody>
           {comments.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={6} variant="muted" className="h-24 text-center">
-                No comments yet.
+              <TableCell colSpan={7} variant="muted" className="h-24 text-center">
+                {unfilteredCount === 0 ? 'No comments yet.' : 'No comments match this filter.'}
               </TableCell>
             </TableRow>
           ) : (
@@ -115,13 +138,12 @@ export function CommentsPage({ comments, page, totalPages }: IProps) {
                 <TableCell>
                   {!comment.author ? (
                     <span className="text-muted-foreground">Creator unavailable</span>
-                  ) : comment.author.username ? (
-                    <Link to={`/u/${comment.author.username}`} className="hover:underline">
-                      {comment.author.displayName}
-                    </Link>
                   ) : (
-                    comment.author.displayName
+                    <MemberName id={comment.author.id} name={comment.author.displayName} />
                   )}
+                </TableCell>
+                <TableCell>
+                  <ContentStateBadge deleted={comment.deleted} />
                 </TableCell>
                 <TableCell variant="muted">{CREATED_AT_FORMAT.format(comment.createdAt)}</TableCell>
                 <TableCell className="text-right">{comment.notificationCount}</TableCell>
@@ -171,7 +193,9 @@ export function CommentsPage({ comments, page, totalPages }: IProps) {
         handleCancel={() => setDeleting(null)}
         handleConfirm={() => handleDelete(deleting!)}
       >
-        <p>Deleted comments stay here, greyed out, but disappear from the site.</p>
+        <p>
+          It disappears from the site. You can still find it here by filtering for deleted comments.
+        </p>
       </ConfirmModal>
     </div>
   );

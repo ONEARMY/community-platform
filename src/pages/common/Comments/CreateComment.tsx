@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react';
-import { Button, ReturnPathLink } from 'oa-components';
+import { Button } from 'oa-components';
 import type { DiscussionContentType } from 'oa-shared';
 import type { ChangeEvent } from 'react';
 import { useMemo, useState } from 'react';
@@ -11,6 +11,7 @@ import type { ThemeUIStyleObject } from 'theme-ui';
 import { Box, Flex, Text, Textarea } from 'theme-ui';
 import { Avatar, AvatarImage } from '@/components/ui/avatar';
 import { MemberBadge } from '@/components/ui/member-badge';
+import { useReturnPath } from '@/hooks/use-return-path';
 
 import './CreateComment.css';
 
@@ -180,19 +181,20 @@ export const CreateComment = observer((props: IProps) => {
 });
 
 const LoginPrompt = ({ isReply, label }: { isReply?: boolean; label: string }) => {
+  const signInPath = useReturnPath('/sign-in');
   return (
     <Box sx={{ padding: [3, 4] }}>
       <Text data-cy="comments-login-prompt">
         {isReply ? 'Want to reply?' : GREETING}{' '}
-        <ReturnPathLink
-          to="/sign-in"
+        <Link
+          to={signInPath}
           style={{
             textDecoration: 'underline',
             color: 'inherit',
           }}
         >
           {isReply ? 'Log in first' : label}
-        </ReturnPathLink>
+        </Link>
       </Text>
     </Box>
   );

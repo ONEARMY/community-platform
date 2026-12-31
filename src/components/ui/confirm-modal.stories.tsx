@@ -31,6 +31,7 @@ function ConfirmModalHarness(props: Partial<ConfirmModalProps>) {
         confirmVariant={props.confirmVariant}
         cancelVariant={props.cancelVariant}
         checkboxLabel={props.checkboxLabel}
+        isSubmitting={props.isSubmitting}
         width={props.width}
         isOpen={isOpen}
         handleCancel={() => setIsOpen(false)}
@@ -54,6 +55,10 @@ export const Destructive: Story = {
       confirmVariant="destructive"
     />
   ),
+};
+
+export const Submitting: Story = {
+  render: () => <ConfirmModalHarness confirmVariant="destructive" isSubmitting />,
 };
 
 export const WithCheckbox: Story = {

@@ -30,7 +30,8 @@ export class DBProfile {
   readonly created_at: string;
   readonly tags?: DBProfileTagJoin[];
   readonly badges?: DBProfileBadgeJoin[];
-  readonly pin?: Pick<DBMapPin, 'id' | 'moderation'>[];
+  readonly pin?: (Pick<DBMapPin, 'id' | 'moderation'> &
+    Partial<Pick<DBMapPin, 'name' | 'country'>>)[];
   readonly type?: DBProfileType | null;
   username: string | null;
   display_name: string;
@@ -44,6 +45,7 @@ export class DBProfile {
   impact: Json | null;
   is_contactable: boolean | null;
   last_active: string | null;
+  readonly last_visited?: string | null;
   website: string | null;
   total_views: number | null;
   auth_id: string | null;
@@ -51,6 +53,7 @@ export class DBProfile {
   donations_enabled: boolean;
   moderation: Moderation | null;
   moderation_feedback: string | null;
+  readonly signup_source?: string;
 
   constructor(obj: DBProfile) {
     Object.assign(this, obj);
@@ -618,3 +621,124 @@ export class AdminOrganisation {
     });
   }
 }
+
+export type DBAdminProfile = {
+  id: number;
+  created_at: string;
+  display_name: string;
+  username: string | null;
+  country: string | null;
+  about: string | null;
+  roles: string[];
+  email: string | null;
+  email_confirmed: boolean;
+  last_sign_in_at: string | null;
+  profile_type_id: number | null;
+  profile_type_name: string | null;
+  badges: string[];
+};
+
+export class AdminProfile {
+  id: number;
+  createdAt: Date;
+  displayName: string;
+  username: string | null;
+  country: string | null;
+  about: string | null;
+  roles: string[];
+  email: string | null;
+  emailConfirmed: boolean;
+  lastSignInAt: Date | null;
+  profileTypeId: number | null;
+  profileTypeName: string | null;
+  badges: string[];
+
+  constructor(obj: AdminProfile) {
+    Object.assign(this, obj);
+  }
+
+  static fromDB(obj: DBAdminProfile) {
+    return new AdminProfile({
+      id: obj.id,
+      createdAt: new Date(obj.created_at),
+      displayName: obj.display_name,
+      username: obj.username,
+      country: obj.country,
+      about: obj.about,
+      roles: obj.roles ?? [],
+      email: obj.email,
+      emailConfirmed: obj.email_confirmed,
+      lastSignInAt: obj.last_sign_in_at ? new Date(obj.last_sign_in_at) : null,
+      profileTypeId: obj.profile_type_id,
+      profileTypeName: obj.profile_type_name,
+      badges: obj.badges ?? [],
+    });
+  }
+}
+
+export type AdminBadgeOption = {
+  id: number;
+  displayName: string;
+  isSetByStripe: boolean;
+};
+
+export type AdminMembershipStatus = 'active' | 'pause_planned' | 'paused' | 'set_to_end';
+
+export type AdminUserOverview = {
+  email: string | null;
+  emailConfirmed: boolean;
+  lastSignInAt: string | null;
+  lastVisited: string | null;
+  mapPin: { name: string | null; country: string | null } | null;
+  membership: AdminMembershipStatus | null;
+  stripeUrl: string | null;
+  emails: {
+    comments: boolean;
+    replies: boolean;
+    researchUpdates: boolean;
+    newsReach: string | null;
+    isUnsubscribed: boolean;
+  };
+  sharing: {
+    ambassadorCode: string | null;
+    shares: number;
+    visits: number;
+    hasDownloadedApp: boolean;
+  };
+};
+
+export type AdminProfileDetails = {
+  profile: Profile;
+  signupSource: string | null;
+  badgeOptions: AdminBadgeOption[];
+  profileTypes: { id: number; displayName: string; isSpace: boolean }[];
+  overview: AdminUserOverview;
+};
+
+export type AdminProfileChanges = Partial<{
+  displayName: string;
+  username: string;
+  country: string | null;
+  about: string;
+  website: string | null;
+  photo: DBMedia | null;
+  badgeIds: number[];
+  profileTypeId: number;
+  coverImages: DBMedia[];
+  visitorPolicy: UserVisitorPreference | null;
+  donationsEnabled: boolean;
+  impact: IUserImpact;
+  isContactable: boolean;
+  isBlockedFromMessaging: boolean;
+  roles: string[];
+}>;
+
+export type AdminProfileNotification = {
+  id: number;
+  createdAt: string;
+  actionType: NotificationActionType;
+  title: string;
+  isRead: boolean;
+  isDeleted: boolean;
+  link: string | null;
+};

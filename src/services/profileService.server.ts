@@ -1,17 +1,21 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import type {
+  AdminProfileChanges,
   Database,
   DBAdminOrganisation,
+  DBAdminProfile,
   DBAuthorVotes,
   DBMedia,
   DBProfile,
   Moderation,
   ProfileDTO,
+  TablesUpdate,
 } from 'oa-shared';
-import { AdminOrganisation } from 'oa-shared';
+import { AdminOrganisation, AdminProfile } from 'oa-shared';
 import { ProfileFactory } from 'src/factories/profileFactory.server';
 import { logger } from 'src/logger';
 import { escapeFilterValue } from 'src/utils/helpers';
+import { validationError } from 'src/utils/httpException';
 
 type CreateOrganisationProfileArgs = {
   authId: string;
@@ -95,7 +99,9 @@ export class ProfileServiceServer {
         ),
         pin:map_pins(
           id,
-          moderation
+          moderation,
+          name,
+          country
         )`,
       )
       .eq('id', id)
@@ -214,6 +220,27 @@ export class ProfileServiceServer {
     }
 
     return data as DBAuthorVotes[];
+  }
+
+  async validateUsername(id: number, username: string | undefined) {
+    if (!username) {
+      throw validationError('Username is required', 'username');
+    }
+
+    if (/[^a-zA-Z0-9_-]/.test(username)) {
+      throw validationError('Username contains invalid characters', 'username');
+    }
+
+    const usernameCheck = await this.client.rpc('is_username_available', {
+      username,
+      exclude_profile_id: id,
+    });
+
+    if (!usernameCheck.data) {
+      throw validationError('Username is already taken', 'username');
+    }
+
+    return username;
   }
 
   async updateUsername(id: number, username: string) {
@@ -336,6 +363,43 @@ export class ProfileServiceServer {
     };
   }
 
+  // Needs the service role client: the RPC reads auth.users for email and sign-in data.
+  async getAdminProfiles({
+    tenantId,
+    search,
+    profileType,
+    role,
+    page,
+    pageSize,
+  }: {
+    tenantId: string;
+    search: string | null;
+    profileType: number | null;
+    role: string | null;
+    page: number;
+    pageSize: number;
+  }) {
+    const { data, error } = await this.client.rpc('get_admin_profiles', {
+      p_tenant_id: tenantId,
+      p_search: search ? search.replace(/[\\%_]/g, '\\$&') : undefined,
+      p_profile_type: profileType ?? undefined,
+      p_role: role ?? undefined,
+      p_limit: pageSize,
+      p_offset: (page - 1) * pageSize,
+    });
+
+    if (error) {
+      throw error;
+    }
+
+    const rows = (data ?? []) as unknown as (DBAdminProfile & { total_count: number })[];
+
+    return {
+      profiles: rows.map(AdminProfile.fromDB),
+      totalCount: Number(rows[0]?.total_count ?? 0),
+    };
+  }
+
   async updateModeration(
     id: number,
     moderation: Moderation,
@@ -378,6 +442,98 @@ export class ProfileServiceServer {
     const { error } = await this.client
       .from('profiles')
       .update({ profile_type: memberType.data.id, moderation: null, moderation_feedback: null })
+      .eq('id', id);
+
+    if (error) {
+      throw error;
+    }
+  }
+
+  async convertToSpace(id: number, profileTypeId: number) {
+    const pinResult = await this.client
+      .from('map_pins')
+      .update({ moderation: 'awaiting-moderation', moderation_feedback: null })
+      .eq('profile_id', id);
+
+    if (pinResult.error) {
+      throw pinResult.error;
+    }
+
+    const { error } = await this.client
+      .from('profiles')
+      .update({
+        profile_type: profileTypeId,
+        moderation: 'awaiting-moderation',
+        moderation_feedback: null,
+      })
+      .eq('id', id);
+
+    if (error) {
+      throw error;
+    }
+  }
+
+  async setRoles(id: number, roles: string[]) {
+    const { error } = await this.client.rpc('set_profile_roles', {
+      p_profile_id: id,
+      p_roles: roles,
+    });
+
+    if (error) {
+      throw error;
+    }
+  }
+
+  async updateBadges(id: number, badgeIdsToAdd: number[], badgeIdsToRemove: number[]) {
+    if (badgeIdsToRemove.length > 0) {
+      const { error } = await this.client
+        .from('profile_badges_relations')
+        .delete()
+        .eq('profile_id', id)
+        .in('profile_badge_id', badgeIdsToRemove);
+
+      if (error) {
+        throw error;
+      }
+    }
+
+    if (badgeIdsToAdd.length > 0) {
+      const { error } = await this.client.from('profile_badges_relations').insert(
+        badgeIdsToAdd.map((badgeId) => ({
+          profile_id: id,
+          profile_badge_id: badgeId,
+          tenant_id: process.env.TENANT_ID!,
+        })),
+      );
+
+      if (error) {
+        throw error;
+      }
+    }
+  }
+
+  async updateChangedFields(id: number, changes: AdminProfileChanges) {
+    const columns = {
+      display_name: changes.displayName,
+      username: changes.username,
+      country: changes.country,
+      about: changes.about,
+      website: changes.website,
+      photo: changes.photo,
+      cover_images: changes.coverImages,
+      visitor_policy: changes.visitorPolicy && JSON.stringify(changes.visitorPolicy),
+      donations_enabled: changes.donationsEnabled,
+      is_contactable: changes.isContactable,
+      is_blocked_from_messaging: changes.isBlockedFromMessaging,
+    };
+
+    if (Object.values(columns).every((value) => value === undefined)) {
+      return;
+    }
+
+    const { error } = await this.client
+      .from('profiles')
+      .update(columns as TablesUpdate<'profiles'>)
       .eq('id', id);
 
     if (error) {

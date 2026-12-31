@@ -1,8 +1,9 @@
-import { Button, FieldInput, HeroBanner } from 'oa-components';
+import { Button, FieldInput } from 'oa-components';
 import { useEffect } from 'react';
 import { Form } from 'react-final-form';
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import { data, Link, redirect, useActionData, useLoaderData, useNavigate } from 'react-router';
+import celebration from 'src/assets/images/celebration.svg';
 import { PasswordField } from 'src/common/Form/PasswordField';
 import Main from 'src/pages/common/Layout/Main';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
@@ -101,7 +102,7 @@ export default function Index() {
                 }}
               >
                 <Flex sx={{ flexDirection: 'column', width: '100%' }}>
-                  <HeroBanner type="celebration" />
+                  <img src={celebration} loading="lazy" alt="" />
                   <Card sx={{ borderRadius: 3 }}>
                     <Flex
                       sx={{

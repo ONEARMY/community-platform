@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import Keyv from 'keyv';
-import type { Database, DBProfileBadge } from 'oa-shared';
+import type { AdminBadgeOption, Database, DBProfileBadge } from 'oa-shared';
 import { ProfileBadge } from 'oa-shared';
 import { isProductionEnvironment } from 'src/config/config';
 import type { AdminProfileBadge, ProfileBadgeInput } from 'src/utils/profileBadges';
@@ -59,6 +59,23 @@ export class ProfileBadgeServiceServer {
         articles: firstCount(row.articles),
         stripeLinked: firstCount(row.stripe_products) + firstCount(row.stripe_tiers) > 0,
       },
+    }));
+  }
+
+  async getAdminOptions(): Promise<AdminBadgeOption[]> {
+    const { data, error } = await this.client
+      .from('profile_badges')
+      .select('id, display_name, premium_tier, stripe_products:stripe_badge_products(count)')
+      .order('display_name');
+
+    if (error) {
+      throw error;
+    }
+
+    return (data || []).map((row) => ({
+      id: row.id,
+      displayName: row.display_name,
+      isSetByStripe: row.premium_tier !== null || firstCount(row.stripe_products) > 0,
     }));
   }
 

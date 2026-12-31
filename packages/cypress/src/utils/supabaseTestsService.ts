@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { readFileSync } from 'node:fs';
 
 import { MOCK_DATA } from '../data';
 
@@ -11,6 +12,22 @@ import type {
   Profile,
   TenantSettings,
 } from 'oa-shared';
+
+const AUTH_BATCH_SIZE = 6;
+
+const runInBatches = async <Item, Result>(
+  items: Item[],
+  run: (item: Item) => Promise<Result>,
+): Promise<Result[]> => {
+  const results: Result[] = [];
+
+  for (let start = 0; start < items.length; start += AUTH_BATCH_SIZE) {
+    const batch = items.slice(start, start + AUTH_BATCH_SIZE);
+    results.push(...(await Promise.all(batch.map(run))));
+  }
+
+  return results;
+};
 
 type SeedData = {
   [tableName: string]: Array<Record<string, any>>;
@@ -64,7 +81,7 @@ export class SupabaseTestsService {
     );
 
     console.log(`Deleting ${toDelete.size} auth users for tenant ${this.tenantId}`);
-    await Promise.all([...toDelete].map((id) => this.adminClient.auth.admin.deleteUser(id)));
+    await runInBatches([...toDelete], (id) => this.adminClient.auth.admin.deleteUser(id));
     SupabaseTestsService.seededAuthIds.clear();
   }
 
@@ -215,6 +232,7 @@ export class SupabaseTestsService {
         published_at: item.is_draft ? null : item.created_at,
         tags: [tagsData.data[0].id, tagsData.data[1].id],
         category: categories.data[i % 2].id,
+        image: await this.seedCoverImage('research', item.cover_image),
         tenant_id: this.tenantId,
       });
     }
@@ -435,11 +453,11 @@ export class SupabaseTestsService {
     const { categories } = await this.seedCategories('news');
 
     const { news } = await this.seedDatabase({
-      news: MOCK_DATA.news.map(({ profile_badges, ...news }) => ({
+      news: MOCK_DATA.news.map(({ profile_badges, ...news }, i) => ({
         ...news,
         created_by: profiles[0].id,
         tags: [tagsData.data[0].id, tagsData.data[1].id],
-        category: categories.data[0].id,
+        category: categories.data[i % 2].id,
         tenant_id: this.tenantId,
         published_at: news.created_at,
       })),
@@ -490,6 +508,7 @@ export class SupabaseTestsService {
         created_by: profiles.find((x) => x.username === item.createdBy)?.id || null,
         tags: [tagsData.data[0].id, tagsData.data[1].id],
         category: categories.data[i % 2].id,
+        cover_image: await this.seedCoverImage('projects', item.coverImage),
         deleted: item.deleted,
         moderation: item.moderation,
         tenant_id: this.tenantId,
@@ -581,6 +600,23 @@ export class SupabaseTestsService {
     return [image1Data, image2Data];
   }
 
+  async seedCoverImage(folder: 'projects' | 'research', fileName?: string) {
+    if (!fileName) {
+      return null;
+    }
+
+    const { data, error } = await this.client.storage
+      .from(this.tenantId)
+      .upload(`${folder}/${fileName}`, readFileSync(`src/fixtures/images/${fileName}`), {
+        contentType: 'image/jpeg',
+        upsert: true,
+      });
+
+    if (error) throw new Error(`Seeding cover image ${fileName} failed: ${error.message}`);
+
+    return data;
+  }
+
   async seedAccounts(profileBadges, profileTags, profileTypes, profileImages) {
     const accounts = [...Object.values(MOCK_DATA.users), ...Object.values(MOCK_DATA.organisations)].map((user) => ({
       ...user,
@@ -588,18 +624,16 @@ export class SupabaseTestsService {
       password: user['password'],
     }));
 
-    const profiles: (DBProfile | null)[] = await Promise.all(
-      accounts.map((account) => {
-        const profileType = profileTypes.find((t) => t.name === account.profileType) || profileTypes[0];
-        return this.createAuthAndProfile(
-          account,
-          profileBadges[0].id,
-          [profileTags[0].id, profileTags[1].id],
-          profileType.id,
-          profileImages,
-        );
-      }),
-    );
+    const profiles: (DBProfile | null)[] = await runInBatches(accounts, (account) => {
+      const profileType = profileTypes.find((t) => t.name === account.profileType) || profileTypes[0];
+      return this.createAuthAndProfile(
+        account,
+        profileBadges[0].id,
+        [profileTags[0].id, profileTags[1].id],
+        profileType.id,
+        profileImages,
+      );
+    });
 
     return { profiles: profiles.filter(Boolean) };
   }
@@ -724,7 +758,7 @@ export class SupabaseTestsService {
       cover_images: user.coverImages || ([] as any),
       impact: JSON.stringify(user.impact) || null,
       is_blocked_from_messaging: user.isBlockedFromMessaging || false,
-      is_contactable: user.isContactable || true,
+      is_contactable: user.isContactable ?? true,
       last_active: user.lastActive || null,
       website: user.website || null,
       moderation: user.moderation || null,

@@ -1,8 +1,9 @@
 import { MOCK_DATA } from '../data';
-import { getTenantUser } from '../utils/TestUtils';
+import { generateAlphaNumeric, getTenantUser } from '../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
-const regularUser = MOCK_DATA.users.member_one;
+const regularUser = getTenantUser(MOCK_DATA.users.member_one);
+const question = MOCK_DATA.questions[2];
 
 describe('[Ban User]', () => {
   beforeEach(() => {
@@ -11,8 +12,30 @@ describe('[Ban User]', () => {
 
   describe('[By Admin]', () => {
     it('[Admin can ban a regular user]', () => {
-      cy.step('Admin logs in');
+      const questionPath = `/questions/${question.slug}`;
+      const reply = `Buy cheap shredders here ${generateAlphaNumeric(8).toLowerCase()}`;
+
+      cy.step('Admin comments on a question');
       cy.signIn(admin.email, admin.password);
+      cy.visit(questionPath);
+      cy.addComment('Which screenings have worked for you?');
+
+      cy.step('A member replies');
+      cy.logout();
+      cy.signIn(regularUser.email, regularUser.password);
+      cy.visit(questionPath);
+      cy.addReply(reply);
+
+      cy.step('Admin is notified about the reply');
+      cy.logout();
+      cy.signIn(admin.email, admin.password);
+      cy.waitForUnreadNotification();
+      cy.reload();
+      cy.expectNewNotification({
+        content: reply,
+        path: questionPath,
+        username: regularUser.username,
+      });
 
       cy.step('Go to regular user profile');
       cy.visit(`/u/${regularUser.username}`);
@@ -45,6 +68,10 @@ describe('[Ban User]', () => {
       cy.visit(`/u/${regularUser.username}`, { failOnStatusCode: false });
       cy.url().should('include', `/u/${regularUser.username}`);
       cy.contains('User not found');
+
+      cy.step('Notification for the reply is removed');
+      cy.visit('/');
+      cy.expectNoNotificationContaining(reply);
     });
   });
 });

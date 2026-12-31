@@ -2,6 +2,7 @@ import Placeholder from '@tiptap/extension-placeholder';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { useEffect } from 'react';
 import type { FieldRenderProps } from 'react-final-form';
+import { tableStyles } from 'src/pages/common/RichTextContent/tableStyles';
 import { TIPTAP_EXTENSIONS } from 'src/utils/tiptapExtensions';
 import { Box, Flex, Text } from 'theme-ui';
 import { handleImagePaste } from './handleImagePaste';
@@ -133,6 +134,7 @@ export const FieldRichText = (props: IProps) => {
             backgroundColor: '#f4f8fd',
             borderLeft: '3px solid #c8d8ec',
           },
+          ...tableStyles,
         }}
         {...rest}
       >

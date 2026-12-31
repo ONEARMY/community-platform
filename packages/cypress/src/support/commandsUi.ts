@@ -86,7 +86,22 @@ declare global {
       expectNewsMemberCta(text: string): Chainable<void>;
       expectNoNewsMemberCta(): Chainable<void>;
       clickNewsCtaLogIn(): Chainable<void>;
+      visitAndLoadBanner(path: string): Chainable<void>;
+      reloadAndLoadBanner(): Chainable<void>;
+      expectBanner(text: string): Chainable<void>;
+      expectNoBanner(): Chainable<void>;
+      clickBanner(): Chainable<void>;
+      closeBanner(): Chainable<void>;
+      expectLightboxImage(image: string): Chainable<void>;
+      closeLightbox(): Chainable<void>;
+      expectFirstImpactTile(label: string, value: string): Chainable<void>;
       expectCommentsInView(): Chainable<void>;
+      sortComments(option: 'Oldest' | 'Newest' | 'Most Useful'): Chainable<void>;
+      expectCommentOrder(comments: string[]): Chainable<void>;
+      moveResearchUpdateUp(title: string): Chainable<void>;
+      moveResearchUpdateDown(title: string): Chainable<void>;
+      expectResearchUpdateOrder(titles: string[]): Chainable<void>;
+      expectPublishedResearchUpdateOrder(titles: string[]): Chainable<void>;
       setSettingVisitorPolicy(policyText: string, details?: string): Chainable<void>;
       clearSettingVisitorPolicy(): Chainable<void>;
       setSettingBasicUserInfo(info: IInfo): Chainable<void>;
@@ -97,7 +112,6 @@ declare global {
       signUpNewUser(user?: IUserSignUpDetails): Chainable<void>;
       signUpNewOrganisation(user: IUserSignUpDetails): Chainable<void>;
       fillOrganisationApplicationForm(application: IOrganisationApplication): Chainable<void>;
-      signUpCompletedUser(user?: IUserSignUpDetails): Chainable<void>;
       completeUserProfile(username: string): Chainable<void>;
       setProfileUsername(username: string): Chainable<void>;
       confirmUser(username: string): Chainable<void>;
@@ -437,6 +451,131 @@ Cypress.Commands.add('clickNewsCtaLogIn', () => {
   cy.get('[data-cy=news-cta-log-in]', { log: false }).click({ log: false });
 });
 
+const waitForBannerAfter = (loadPage: () => void) => {
+  const alias = Cypress._.uniqueId('banner');
+
+  cy.intercept({ method: 'GET', pathname: '/api/banner' }).as(alias);
+  loadPage();
+  cy.wait(`@${alias}`, { log: false });
+};
+
+Cypress.Commands.add('visitAndLoadBanner', (path: string) => {
+  Cypress.log({ displayName: 'visitAndLoadBanner', message: `Visit ${path} and wait for the banner to load` });
+
+  waitForBannerAfter(() => cy.visit(path, { log: false }));
+});
+
+Cypress.Commands.add('reloadAndLoadBanner', () => {
+  Cypress.log({ displayName: 'reloadAndLoadBanner', message: 'Reload and wait for the banner to load' });
+
+  waitForBannerAfter(() => cy.reload({ log: false }));
+});
+
+Cypress.Commands.add('expectBanner', (text: string) => {
+  Cypress.log({ displayName: 'expectBanner', message: `Expect the banner: ${text}` });
+
+  cy.contains('[data-cy=site-banner]', text, { log: false }).should('be.visible');
+});
+
+Cypress.Commands.add('expectNoBanner', () => {
+  Cypress.log({ displayName: 'expectNoBanner', message: 'Expect no banner' });
+
+  cy.get('[data-cy=site-banner]', { log: false }).should('not.exist');
+});
+
+Cypress.Commands.add('clickBanner', () => {
+  Cypress.log({ displayName: 'clickBanner', message: 'Click the banner, staying in this tab' });
+
+  cy.get('[data-cy=site-banner]', { log: false })
+    .closest('a', { log: false })
+    .invoke({ log: false }, 'removeAttr', 'target')
+    .click({ log: false });
+});
+
+Cypress.Commands.add('closeBanner', () => {
+  Cypress.log({ displayName: 'closeBanner', message: 'Close the banner' });
+
+  cy.get('[data-cy=site-banner-close]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('expectLightboxImage', (image: string) => {
+  Cypress.log({ displayName: 'expectLightboxImage', message: `Expect the lightbox to show: ${image}` });
+
+  cy.get('.pswp', { log: false }).should('be.visible').and('have.class', 'pswp--open');
+  cy.get('.pswp', { log: false }).should(($pswp) => {
+    const animated = [$pswp[0], $pswp.find('.pswp__bg')[0]];
+    const finished = animated.some((el) => el && getComputedStyle(el).transitionProperty === 'none');
+    expect(finished, 'lightbox opening animation finished').to.be.true;
+  });
+  cy.get('.pswp__item[aria-hidden=false] img.pswp__img:not(.pswp__img--placeholder)', { log: false })
+    .should('have.attr', 'src')
+    .and('include', image);
+});
+
+Cypress.Commands.add('closeLightbox', () => {
+  Cypress.log({ displayName: 'closeLightbox', message: 'Close the lightbox' });
+
+  cy.get('button[title="Close"]', { log: false }).click({ log: false });
+  cy.get('.pswp', { log: false }).should('not.exist');
+});
+
+Cypress.Commands.add('expectFirstImpactTile', (label: string, value: string) => {
+  Cypress.log({ displayName: 'expectFirstImpactTile', message: `Expect the first impact tile: ${label}, ${value}` });
+
+  cy.get('[data-cy=ImpactPanel] [data-cy^=ImpactTile]', { log: false })
+    .first({ log: false })
+    .should('contain', label)
+    .and('contain', value);
+});
+
+Cypress.Commands.add('sortComments', (option) => {
+  Cypress.log({ displayName: 'sortComments', message: `Sort comments by: ${option}` });
+
+  cy.get('[data-cy=comment-sort-select] input', { log: false }).click({ force: true, log: false });
+  cy.contains('[data-cy=comment-sort-select] .data-cy__menu-list div', option, { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('expectCommentOrder', (comments: string[]) => {
+  Cypress.log({ displayName: 'expectCommentOrder', message: `Expect comments in order: ${comments.join(', ')}` });
+
+  cy.get('[data-cy=comment-text]', { log: false }).should(($comments) => {
+    expect($comments.toArray().map((comment) => comment.innerText.trim())).to.deep.equal(comments);
+  });
+});
+
+const RESEARCH_OVERVIEW_ITEM = 'li:has([data-cy=move-update-up])';
+
+const expectOrder = (selector: string, titles: string[]) => {
+  cy.get(selector, { log: false }).should(($items) => {
+    expect($items).to.have.length(titles.length);
+    titles.map((title, index) => expect($items.eq(index)).to.contain(title));
+  });
+};
+
+Cypress.Commands.add('moveResearchUpdateUp', (title: string) => {
+  Cypress.log({ displayName: 'moveResearchUpdateUp', message: `Move ${title} up` });
+
+  cy.contains(RESEARCH_OVERVIEW_ITEM, title, { log: false }).find('[data-cy=move-update-up]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('moveResearchUpdateDown', (title: string) => {
+  Cypress.log({ displayName: 'moveResearchUpdateDown', message: `Move ${title} down` });
+
+  cy.contains(RESEARCH_OVERVIEW_ITEM, title, { log: false }).find('[data-cy=move-update-down]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('expectResearchUpdateOrder', (titles: string[]) => {
+  Cypress.log({ displayName: 'expectResearchUpdateOrder', message: `Expect updates in order: ${titles.join(', ')}` });
+
+  expectOrder(RESEARCH_OVERVIEW_ITEM, titles);
+});
+
+Cypress.Commands.add('expectPublishedResearchUpdateOrder', (titles: string[]) => {
+  Cypress.log({ displayName: 'expectPublishedResearchUpdateOrder', message: `Expect updates on the page in order: ${titles.join(', ')}` });
+
+  expectOrder('[data-cy^="ResearchUpdate:"]', titles);
+});
+
 Cypress.Commands.add('expectCommentsInView', () => {
   Cypress.log({ displayName: 'expectCommentsInView', message: 'Expect the page to be scrolled to the comments' });
 
@@ -537,10 +676,4 @@ Cypress.Commands.add('setProfileUsername', (username: string) => {
   cy.get('[data-cy=save]').click({ force: true });
   cy.get('[data-cy=errors-container]').should('not.exist');
   cy.expectToast('Username updated.');
-});
-
-Cypress.Commands.add('signUpCompletedUser', (user?) => {
-  const { username } = user || generateNewUserDetails();
-  cy.signUpNewUser(user);
-  cy.completeUserProfile(username);
 });

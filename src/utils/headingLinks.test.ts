@@ -52,6 +52,13 @@ describe('addHeadingLinks', () => {
     expect(getIds('<h2>Pre<strong>cious</strong><br>Plastic</h2>')).toEqual(['precious-plastic']);
   });
 
+  it('never lets a tag through to the link name', () => {
+    const html = addHeadingLinks('<h2>Hi <scr<b>ipt>alert(1)</h2><h2>Bye <script</h2>', 'Title');
+    const labels = [...html.matchAll(/aria-label="([^"]*)"/g)].map(([, label]) => label);
+
+    expect(labels).toEqual(['Link to Hi iptalert(1)', 'Link to Bye script']);
+  });
+
   it('skips empty headings', () => {
     expect(getHeadings('<h2></h2>')[0].querySelector('a')).toBeNull();
   });

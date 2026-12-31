@@ -4,7 +4,9 @@ const FALLBACK_ID = 'section';
 const toText = (html: string) =>
   html
     .replace(/<br>/g, ' ')
-    .replace(/<[^>]+>/g, '')
+    .split(/<[^>]*>/)
+    .join('')
+    .replace(/[<>]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 

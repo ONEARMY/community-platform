@@ -48,7 +48,7 @@ describe('EmailsPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Emails' })).toBeInTheDocument();
     expect(screen.getByText('View only.')).toBeInTheDocument();
-    expect(screen.getByText('1,200')).toBeInTheDocument();
+    expect(screen.getByText('1.2K')).toBeInTheDocument();
     expect(screen.getByText('480')).toBeInTheDocument();
     expect(screen.getByText('7')).toBeInTheDocument();
     expect(screen.queryByText(OPEN_TRACKING_NOTE)).not.toBeInTheDocument();

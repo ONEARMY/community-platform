@@ -91,7 +91,7 @@ describe('[Research]', () => {
         cy.get('meta[name="description"]').should('have.attr', 'content', description);
 
         // OpenGraph (facebook)
-        cy.get('meta[property="og:title"]').should('have.attr', 'content', pageTitle);
+        cy.get('meta[property="og:title"]').should('have.attr', 'content', article.title);
         cy.get('meta[property="og:description"]').should('have.attr', 'content', description);
         // cy.get('meta[property="og:image"]').should(
         //   'have.attr',
@@ -100,7 +100,7 @@ describe('[Research]', () => {
         // )
 
         // Twitter
-        cy.get('meta[name="twitter:title"]').should('have.attr', 'content', pageTitle);
+        cy.get('meta[name="twitter:title"]').should('have.attr', 'content', article.title);
         cy.get('meta[name="twitter:description"]').should('have.attr', 'content', description);
         // cy.get('meta[name="twitter:image"]').should(
         //   'have.attr',

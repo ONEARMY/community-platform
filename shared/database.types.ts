@@ -285,6 +285,62 @@ export type Database = {
           },
         ];
       };
+      emails: {
+        Row: {
+          bounce_type: string | null;
+          category: string;
+          id: number;
+          last_opened_at: string | null;
+          open_count: number;
+          profile_id: number | null;
+          resend_id: string;
+          sent_at: string;
+          source_id: number | null;
+          source_type: string | null;
+          status: Database['public']['Enums']['email_status'];
+          status_at: string;
+          tenant_id: string;
+        };
+        Insert: {
+          bounce_type?: string | null;
+          category: string;
+          id?: number;
+          last_opened_at?: string | null;
+          open_count?: number;
+          profile_id?: number | null;
+          resend_id: string;
+          sent_at: string;
+          source_id?: number | null;
+          source_type?: string | null;
+          status: Database['public']['Enums']['email_status'];
+          status_at: string;
+          tenant_id: string;
+        };
+        Update: {
+          bounce_type?: string | null;
+          category?: string;
+          id?: number;
+          last_opened_at?: string | null;
+          open_count?: number;
+          profile_id?: number | null;
+          resend_id?: string;
+          sent_at?: string;
+          source_id?: number | null;
+          source_type?: string | null;
+          status?: Database['public']['Enums']['email_status'];
+          status_at?: string;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'emails_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       file_downloads: {
         Row: {
           content_id: number;
@@ -2069,6 +2125,7 @@ export type Database = {
         Args: { p_since: string; p_tenant_id: string };
         Returns: Json;
       };
+      get_admin_email_stats: { Args: { p_tenant_id: string }; Returns: Json };
       get_admin_notification_stats: {
         Args: { p_tenant_id: string; p_weeks?: number };
         Returns: Json;
@@ -2527,6 +2584,23 @@ export type Database = {
         } & 'the function public.questions_search_fields with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
       };
       read_secret: { Args: { secret_name: string }; Returns: string };
+      record_email_event: {
+        Args: {
+          p_bounce_type: string;
+          p_category: string;
+          p_last_opened_at: string;
+          p_open_count: number;
+          p_profile_id: number;
+          p_resend_id: string;
+          p_sent_at: string;
+          p_source_id: number;
+          p_source_type: string;
+          p_status: Database['public']['Enums']['email_status'];
+          p_status_at: string;
+          p_tenant_id: string;
+        };
+        Returns: undefined;
+      };
       record_share_visit: { Args: { p_code: string }; Returns: undefined };
       save_audience_snapshots: { Args: never; Returns: undefined };
       set_profile_roles: {
@@ -2537,6 +2611,15 @@ export type Database = {
     Enums: {
       content_reach: 'all' | 'important' | 'none';
       content_types: 'questions' | 'projects' | 'research' | 'news' | 'comments';
+      email_status:
+        | 'sent'
+        | 'delayed'
+        | 'delivered'
+        | 'opened'
+        | 'clicked'
+        | 'complained'
+        | 'bounced'
+        | 'failed';
       notification_action_types: 'newComment' | 'newContent' | 'newReply' | 'newNews';
       notification_content_types:
         | 'news'
@@ -2686,6 +2769,16 @@ export const Constants = {
     Enums: {
       content_reach: ['all', 'important', 'none'],
       content_types: ['questions', 'projects', 'research', 'news', 'comments'],
+      email_status: [
+        'sent',
+        'delayed',
+        'delivered',
+        'opened',
+        'clicked',
+        'complained',
+        'bounced',
+        'failed',
+      ],
       notification_action_types: ['newComment', 'newContent', 'newReply', 'newNews'],
       notification_content_types: [
         'news',

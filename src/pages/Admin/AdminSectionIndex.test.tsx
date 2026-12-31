@@ -25,6 +25,8 @@ const activityCounts = {
   messages: 3,
   notifications: 20,
   notificationsRead: 8,
+  emails: 14,
+  emailsOpened: 6,
   shares: 1,
   visits: 11,
   auditChanges: 2,
@@ -96,6 +98,7 @@ describe('ActivityIndexPage', () => {
 
     expect(cardFor('Messages')).toHaveTextContent('3 sent');
     expect(cardFor('Notifications')).toHaveTextContent('20 sent8 read');
+    expect(cardFor('Emails')).toHaveTextContent('14 sent6 opened');
     expect(cardFor('Shares')).toHaveTextContent('1 share11 opened');
   });
 });

@@ -62,6 +62,12 @@ export default defineConfig({
           return await supabaseService.getPasswordResetToken(email);
         },
 
+        async 'recordNewsEmails'(newsEmails) {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          await supabaseService.recordNewsEmails(newsEmails);
+          return null;
+        },
+
         async 'countListedItems'(table: 'projects' | 'questions' | 'research') {
           const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
           return await supabaseService.countListedItems(table);
@@ -156,6 +162,7 @@ export default defineConfig({
               'organisation_applications',
               'new_member_checklist',
               'share_events',
+              'emails',
               'banners',
               'academy_pages',
               'profiles',

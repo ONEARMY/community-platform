@@ -142,6 +142,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 | **Comments** (`/admin/comments`) | Every comment with its state. You can edit or delete a comment here. Deleted comments are hidden until you choose them in Filter. |
 | **Messages** (`/admin/messages`) | Every member-to-member message, with sender and receiver. **These are private messages**, so they stay hidden until you choose **Show messages**. Only open them to deal with a report of abuse or spam. |
 | **Notifications** (`/admin/notifications`) | How many notifications went out each week by type, and how many were read. A notification is read once the member opens it or chooses **Mark all read**. |
+| **Emails** (`/admin/emails`) | How many of our emails were delivered, opened or didn't arrive, by week and by type, and for the 10 latest news emails. See [Email](./email.md#tracking-what-happens-to-an-email). |
 | **Shares** (`/admin/shares`) | How often members share their link from the grow page, how often those links are opened, and the 10 members whose links are opened most. |
 | **Audit log** (`/admin/audit-log`) | Every ban, and every change to a profile's status, feedback, type and roles, with who made it. Newest first, and searchable. |
 
@@ -154,7 +155,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 | **Banner** (`/admin/banners`) | A message across the top of every page, with an optional link. |
 | **News CTA** (`/admin/settings/news-cta`) | The box shown to non-members on members-only news: title, body, image and a "How does it work?" link. |
 | **Welcome email** (`/admin/settings/welcome-email`) | The email new paying members get. Use `{name}` for their name. "Send test email to me" sends it to you. See [Email](./email.md). |
-| **Grow** (`/admin/settings/grow`) | The grow page (`/grow`), where members invite a friend: its photos and the message on its share card. |
+| **Grow** (`/admin/settings/grow`) | The grow page (`/grow`), where members invite a friend: its photos and the message on its share card. The first photo is also the picture for shared links to pages without their own. |
 
 Settings are cached for up to an hour per server in production. Saving from an admin screen clears the cache on the server you're using, so another server may show the old value for a while.
 

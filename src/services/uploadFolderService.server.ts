@@ -3,8 +3,12 @@ import type { Database } from 'oa-shared';
 import { isContentType, UserRole } from 'oa-shared';
 import type { Session } from 'src/context';
 import { forbiddenError, validationError } from 'src/utils/httpException';
-import { LibraryServiceServer } from './libraryService.server';
-import { ResearchServiceServer } from './researchService.server';
+import {
+  canEditNews,
+  canEditProject,
+  canEditQuestion,
+  canEditResearch,
+} from 'src/utils/permissions';
 
 export class UploadFolderServiceServer {
   constructor(private client: SupabaseClient<Database>) {}
@@ -25,7 +29,7 @@ export class UploadFolderServiceServer {
     contentType: string,
     id: number,
     { profileId, username, roles }: NonNullable<Session>,
-  ) {
+  ): Promise<boolean> {
     if (contentType === 'profiles') {
       return id === profileId || roles.includes(UserRole.ADMIN);
     }
@@ -41,20 +45,29 @@ export class UploadFolderServiceServer {
     const profile = { id: profileId, username, roles };
 
     if (contentType === 'research') {
-      return new ResearchServiceServer(this.client).isAllowedToEditResearchById(id, profile);
-    }
+      const { data } = await this.client
+        .from('research')
+        .select('created_by,collaborators')
+        .eq('id', id)
+        .single();
 
-    if (contentType === 'projects') {
-      return new LibraryServiceServer(this.client).isAllowedToEditProjectById(id, profile);
+      return !!data && canEditResearch(profile, data);
     }
 
     const { data } = await this.client.from(contentType).select('created_by').eq('id', id).single();
+    if (!data) {
+      return false;
+    }
 
-    return (
-      !!data &&
-      (data.created_by === profileId ||
-        roles.includes(UserRole.ADMIN) ||
-        (contentType === 'news' && roles.includes(UserRole.EDITOR)))
-    );
+    switch (contentType) {
+      case 'projects':
+        return canEditProject(profile, data);
+      case 'questions':
+        return canEditQuestion(profile, data);
+      case 'news':
+        return canEditNews(profile, data);
+    }
+
+    return false;
   }
 }

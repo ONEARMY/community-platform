@@ -45,6 +45,9 @@ function setup({ profiles = [{ id: 3 }, { id: 7 }], matches = true, otherStates 
         if (table === 'tags') {
           return Response.json([]);
         }
+        if (table === 'categories') {
+          return Response.json([{ id: 12, name: 'Events' }]);
+        }
         if (method === 'HEAD') {
           const count = url.searchParams.has('or') ? otherStates : 50;
           return new Response(null, { status: 200, headers: { 'Content-Range': '*/' + count } });
@@ -126,6 +129,21 @@ describe.each(pages)('Admin %s search', (page, loader) => {
     expect(fallback[0].url.searchParams.getAll('or')).toEqual([
       '(title.ilike."%draft%",created_by.in.(3,7))',
     ]);
+    expect(result.otherStatesCount).toBe(2);
+  });
+
+  it('combines search with the chosen category, including in other states', async () => {
+    setup({ matches: false, otherStates: 2 });
+    const result = await load(page, loader, { q: 'draft', category: '12' });
+
+    expect(result.categoryId).toBe(12);
+    expect(listRequest(page).searchParams.get('category')).toBe('eq.12');
+    expect(listRequest(page).searchParams.getAll('or')).toContain(
+      '(title.ilike."%draft%",created_by.in.(3,7))',
+    );
+    const fallback = fallbackRequests(page);
+    expect(fallback).toHaveLength(1);
+    expect(fallback[0].url.searchParams.get('category')).toBe('eq.12');
     expect(result.otherStatesCount).toBe(2);
   });
 

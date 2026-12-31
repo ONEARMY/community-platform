@@ -226,9 +226,9 @@ export class LibraryServiceServer {
       .eq('id', id)
       .single();
 
-    const project = projectResult.data as unknown as DBProject | null;
+    const project = projectResult.data as unknown as DBProject;
 
-    return !!project && this.isAllowedToEditProject(project, profile);
+    return this.isAllowedToEditProject(project, profile);
   }
 
   async getById(id: number) {

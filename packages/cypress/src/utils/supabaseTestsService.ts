@@ -229,6 +229,14 @@ export class SupabaseTestsService {
     return endedCustomerId;
   }
 
+  async setCreateResearchRoles(roles: string[] | null) {
+    await this.adminClient
+      .from('tenant_settings')
+      .update({ create_research_roles: roles })
+      .eq('tenant_id', this.tenantId)
+      .throwOnError();
+  }
+
   async seedResearch(profiles: DBProfile[], tagsData) {
     const { categories } = await this.seedCategories('research');
 

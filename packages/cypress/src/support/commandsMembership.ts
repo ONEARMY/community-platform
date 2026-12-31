@@ -46,11 +46,13 @@ Cypress.Commands.add('startMembershipInStripe', (email: string) => {
 Cypress.Commands.add('endMembershipInStripe', (email: string) => {
   Cypress.log({ displayName: 'endMembershipInStripe', message: `The membership of ${email} ends` });
 
-  cy.task(
-    'sendStripeEvent',
-    { type: 'customer.subscription.deleted', object: subscription(`cus_test_canceled_${email}`, 'canceled') },
-    { log: false },
-  );
+  cy.task<string>('endStripeCustomer', email, { log: false }).then((customer) => {
+    cy.task(
+      'sendStripeEvent',
+      { type: 'customer.subscription.deleted', object: subscription(customer, 'canceled') },
+      { log: false },
+    );
+  });
 });
 
 Cypress.Commands.add('expectSupporterBadge', () => {

@@ -136,9 +136,9 @@ const meta = {
   excludeStories: ['AdminSection'],
   args: {
     section: 'Activity',
-    pages: ['Overview', 'Comments', 'Messages', 'Notifications', 'Shares', 'Audit log'],
+    pages: ['Overview', 'Comments', 'Messages', 'Notifications', 'Emails', 'Shares', 'Audit log'],
     page: 'Messages',
-    viewOnlyPages: ['Messages', 'Notifications', 'Shares', 'Audit log'],
+    viewOnlyPages: ['Messages', 'Notifications', 'Emails', 'Shares', 'Audit log'],
     children: <div className="h-40 rounded-card bg-muted" />,
   },
   parameters: {

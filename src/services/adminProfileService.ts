@@ -1,4 +1,6 @@
 import type {
+  AdminActivityType,
+  AdminProfileActivity,
   AdminProfileChanges,
   AdminProfileDetails,
   AdminProfileNotification,
@@ -50,4 +52,12 @@ const getNotifications = async (id: number, type: NotificationActionType | null,
   };
 };
 
-export const adminProfileService = { get, update, getNotifications };
+const getActivity = async (id: number, type: AdminActivityType | null, page: number) => {
+  const params = new URLSearchParams({ page: String(page), ...(type && { type }) });
+  const response = await fetch(`/api/admin/profiles/${id}/activity?${params}`);
+  await throwOnError(response, 'Error loading activity');
+
+  return (await response.json()) as AdminProfileActivity;
+};
+
+export const adminProfileService = { get, update, getNotifications, getActivity };

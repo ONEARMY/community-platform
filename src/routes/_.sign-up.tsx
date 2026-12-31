@@ -15,7 +15,7 @@ import { TenantSettingsService } from 'src/services/tenantSettingsService.server
 import { getSiteUrl } from 'src/utils/redirect.server';
 import { pageMeta } from 'src/utils/seo.utils';
 import { required } from 'src/utils/validators';
-import { bool, object, ref, string } from 'yup';
+import { bool, object, ref, string, type ValidationError } from 'yup';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -118,9 +118,9 @@ export default function Index() {
             await validationSchema.validate(values, { abortEarly: false });
           } catch (err) {
             return err.inner.reduce(
-              (acc: any, error) => ({
+              (acc: any, error: ValidationError) => ({
                 ...acc,
-                [error.path]: error.message,
+                [error.path!]: error.message,
               }),
               {},
             );

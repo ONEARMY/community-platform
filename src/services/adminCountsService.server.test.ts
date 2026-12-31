@@ -64,10 +64,12 @@ describe('AdminCountsServiceServer', () => {
 
     await service.getActivityCounts('precious-plastic');
 
-    expect(requests).toHaveLength(7);
+    expect(requests).toHaveLength(9);
     for (const { url } of requests) {
       expect(url.searchParams.get('tenant_id')).toBe('eq.precious-plastic');
-      expect(url.searchParams.get('created_at')).toBe('gte.2026-12-13T12:00:00.000Z');
+      const column = tableOf(url) === 'emails' ? 'sent_at' : 'created_at';
+
+      expect(url.searchParams.get(column)).toBe('gte.2026-12-13T12:00:00.000Z');
     }
   });
 
@@ -143,7 +145,7 @@ describe('AdminCountsServiceServer', () => {
     await expect(createService(failOn(table)).service.getContentCounts()).rejects.toBeDefined();
   });
 
-  it.each(['comments', 'messages', 'notifications', 'share_events', 'audit_log'])(
+  it.each(['comments', 'messages', 'notifications', 'emails', 'share_events', 'audit_log'])(
     'throws when %s cannot be counted',
     async (table) => {
       const { service } = createService(failOn(table));

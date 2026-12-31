@@ -25,7 +25,7 @@ SUPABASE_KEY=<Authentication Key - Publishable>
 SUPABASE_SERVICE_ROLE_KEY=<Authentication Key - Secret>
 ```
 
-Run `bun run db:seed` to run the DB migration scripts and update your local database schema. You will have to run this again whenever there are DB schema changes. For more in-depth seeding, please check [Seeding](./db-seeding.md).
+Run `bun run db:seed` to load the [sample community](./db-seeding.md). Use `bun run db:reset` to reset the local database, apply migrations and seed it again.
 
 Now you can start the project with `bun start`.
 To sign-up locally, you can get the email confirmation link at http://localhost:54324/monitor

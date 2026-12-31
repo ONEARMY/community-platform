@@ -1,6 +1,11 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
+declare global {
+  var defined: boolean | undefined;
+  var resetBeforeEachTest: boolean | undefined;
+}
+
 // Mock HTMLDialogElement methods (not available in jsdom)
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true;

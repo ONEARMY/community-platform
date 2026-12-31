@@ -194,6 +194,50 @@ describe('pausing and resuming a membership', () => {
   });
 });
 
+describe('paying without logging in', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.stubEnv('TENANT_ID', 'tenant-1');
+  });
+
+  it.each([
+    ['uses the Stripe customer of a former member, without renaming it', 'cus_1', 'cus_1'],
+    ['creates a Stripe customer for an account without one', null, 'cus_new'],
+  ])('%s', async (_, customerId, expected) => {
+    setup({ customerId });
+    const rpc = vi.fn().mockResolvedValue({ data: [{ id: 'user-1' }] });
+    (createSupabaseServerClient as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+      client: { auth: { getClaims: vi.fn().mockResolvedValue({ data: null }) }, rpc },
+      headers: new Headers(),
+    });
+    vi.mocked(StripeServiceServer.createGuestCustomer).mockResolvedValue('cus_new');
+
+    const res = (await action({
+      request: new Request('http://localhost/api/stripe', {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'elements_subscription',
+          priceId: 'price_1',
+          currency: 'eur',
+          email: 'member@example.com',
+          name: 'Someone Else',
+        }),
+      }),
+      params: {},
+      context: {},
+      // biome-ignore lint/suspicious/noExplicitAny: minimal args stub
+    } as any)) as Response;
+
+    expect(await res.json()).toMatchObject({ stripeCustomerId: expected, accountExists: true });
+    expect(StripeServiceServer.createSubscriptionWithPaymentIntent).toHaveBeenCalledWith(
+      expected,
+      'price_1',
+      'eur',
+      undefined,
+    );
+  });
+});
+
 describe('membership status', () => {
   beforeEach(() => vi.resetAllMocks());
 

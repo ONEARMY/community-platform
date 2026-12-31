@@ -61,7 +61,7 @@ export const RemakeFormModal = (props: IProps) => {
     setSubmitError(null);
 
     try {
-      const uploadedImage = await storageService.imageUpload(project.id, 'projects', file);
+      const uploadedImage = await storageService.imageUpload(null, 'projects', file);
       setImages((currentImages) => {
         const uniqueImagesMap = new Map(
           [...currentImages, uploadedImage].map((image) => [image.id, image]),

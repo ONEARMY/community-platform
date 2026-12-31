@@ -65,7 +65,7 @@ export type RemakeDTO = {
 export type DBAdminRemake = Pick<DBRemake, 'id' | 'description' | 'images'> & {
   created_at: string;
   project: Pick<DBProject, 'slug' | 'title' | 'deleted'> | null;
-  profile: Pick<DBAuthor, 'username' | 'display_name'> | null;
+  profile: Pick<DBAuthor, 'id' | 'username' | 'display_name'> | null;
 };
 
 export class AdminRemake {
@@ -74,7 +74,7 @@ export class AdminRemake {
   description: string | null;
   imageUrl: string | null;
   project: { slug: string; title: string; deleted: boolean } | null;
-  author: { username: string | null; displayName: string } | null;
+  author: { id?: number; username: string | null; displayName: string } | null;
 
   constructor(obj: AdminRemake) {
     Object.assign(this, obj);
@@ -94,7 +94,11 @@ export class AdminRemake {
           }
         : null,
       author: obj.profile
-        ? { username: obj.profile.username, displayName: obj.profile.display_name }
+        ? {
+            id: obj.profile.id,
+            username: obj.profile.username,
+            displayName: obj.profile.display_name,
+          }
         : null,
     });
   }

@@ -29,8 +29,31 @@ export class CommentServiceServer {
       throw unfiltered.error;
     }
 
+    const authors = await this.client
+      .from('comments')
+      .select('id, created_by')
+      .in(
+        'id',
+        data.map(({ id }) => id),
+      );
+
+    if (authors.error) {
+      throw authors.error;
+    }
+
+    const authorIds = new Map(authors.data.map((row) => [row.id, row.created_by]));
+    const comments = data.map(AdminComment.fromDB).map((comment) => {
+      const authorId = authorIds.get(comment.id);
+
+      if (comment.author && authorId) {
+        comment.author.id = authorId;
+      }
+
+      return comment;
+    });
+
     return {
-      comments: data.map(AdminComment.fromDB),
+      comments,
       totalCount: data[0]?.total_count ?? 0,
       unfilteredCount: unfiltered.count ?? 0,
     };

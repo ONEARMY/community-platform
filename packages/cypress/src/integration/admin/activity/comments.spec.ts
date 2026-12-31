@@ -31,9 +31,25 @@ describe('[Admin - Activity - Comments]', () => {
     cy.contains('tr', questionComment).should('contain', 'Question');
     cy.contains('tr', newsComment).should('contain', 'News');
     cy.contains('tr', newsReply).should('contain', 'News (reply)');
-    cy.contains('tr', questionComment)
-      .contains('a', member.displayName)
-      .should('have.attr', 'href', `/u/${member.username}`);
+    cy.step('Admin opens the commenter, edits their name and stays on the page');
+    const newName = `${member.displayName} edited`;
+    cy.openUserPanel(questionComment, member.displayName);
+    cy.contains('[data-slot=sheet-content]', member.email);
+    cy.contains('[data-slot=sheet-content] button', 'Edit').click();
+    cy.typeInDialog('Display name', newName);
+    cy.saveDialog();
+    cy.expectToast('Profile saved');
+    cy.contains('[data-slot=sheet-content] [role=tab]', 'Overview');
+    cy.contains('[data-slot=sheet-content]', newName);
+
+    cy.step("Admin sees the commenter's comments in their activity");
+    cy.contains('[data-slot=sheet-content] [role=tab]', 'Activity').click();
+    cy.contains('[data-slot=sheet-content] li', questionComment);
+    cy.contains('[data-slot=sheet-content] li', newsComment);
+    cy.contains('[data-slot=sheet-content] li', newsReply);
+    cy.closeDialog();
+    cy.contains('tr', questionComment).contains(newName);
+    cy.location('pathname').should('eq', '/admin/comments');
 
     cy.step('Admin edits a comment');
     cy.adminRowAction('Edit', questionComment);
@@ -86,5 +102,17 @@ describe('[Admin - Activity - Comments]', () => {
     cy.contains(newsComment).should('not.exist');
     cy.get('[data-cy=show-replies]').first().click();
     cy.contains('[data-cy=ReplyItem]', newsReply);
+
+    cy.step('Deleted comments stay in the activity, labelled and with no link');
+    cy.logout();
+    cy.signIn(admin.email, admin.password);
+    cy.visit('/admin/comments');
+    cy.openUserPanel(newsReply, newName);
+    cy.contains('[data-slot=sheet-content] [role=tab]', 'Activity').click();
+    cy.contains('[data-slot=sheet-content] li', fixedQuestionComment)
+      .should('contain', 'Deleted')
+      .find('a')
+      .should('not.exist');
+    cy.contains('[data-slot=sheet-content] li a', newsReply);
   });
 });

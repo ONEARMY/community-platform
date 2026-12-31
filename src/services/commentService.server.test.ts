@@ -34,7 +34,11 @@ const getComment = async (overrides: Partial<DBAdminComment> = {}) => {
 describe('CommentServiceServer.getAdminPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    select.mockResolvedValue({ count: 50, error: null });
+    select.mockImplementation((columns: string) =>
+      columns === 'id, created_by'
+        ? { in: () => Promise.resolve({ data: [{ id: 7, created_by: 4 }], error: null }) }
+        : Promise.resolve({ count: 50, error: null }),
+    );
   });
 
   it('requests the page and returns the filtered and unfiltered counts', async () => {

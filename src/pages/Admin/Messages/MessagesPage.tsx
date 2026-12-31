@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -33,6 +33,7 @@ const DATE_TIME_FORMAT = new Intl.DateTimeFormat('en-GB', {
 });
 
 interface MessageProfile {
+  id?: number;
   username: string | null;
   displayName: string;
 }
@@ -57,15 +58,7 @@ function ProfileName({ profile }: { profile: MessageProfile | null }) {
     return <span className="text-muted-foreground">-</span>;
   }
 
-  if (!profile.username) {
-    return <>{profile.displayName}</>;
-  }
-
-  return (
-    <Link to={`/u/${profile.username}`} className="hover:underline">
-      {profile.displayName}
-    </Link>
-  );
+  return <MemberName id={profile.id} name={profile.displayName} />;
 }
 
 export function MessagesPage({ messages, page, totalPages, totalCount }: MessagesPageProps) {

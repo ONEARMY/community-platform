@@ -1,24 +1,29 @@
 import { HTTPException } from 'hono/http-exception';
-import type { ContentType, MediaWithPublicUrl } from 'oa-shared';
-import { type ActionFunctionArgs } from 'react-router';
+import type { MediaWithPublicUrl } from 'oa-shared';
+import type { ActionFunctionArgs, MiddlewareFunction } from 'react-router';
+import { sessionContext } from 'src/context';
 import { logger } from 'src/logger';
+import { sessionMiddleware } from 'src/middleware/session.server';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { StorageServiceServer } from 'src/services/storageService.server';
+import { UploadFolderServiceServer } from 'src/services/uploadFolderService.server';
 import { methodNotAllowedError, validationError } from 'src/utils/httpException';
 import { validateImage } from 'src/utils/storage';
 
-export const action = async ({ request }: ActionFunctionArgs) => {
+export const middleware: MiddlewareFunction<Response>[] = [sessionMiddleware];
+
+export const action = async ({ request, context }: ActionFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
 
   try {
     const formData = await request.formData();
-    const contentType = formData.get('contentType') as ContentType;
+    const contentType = formData.get('contentType') as string;
     const imageFile = formData.get('imageFile') as File;
     const id = formData.has('id') ? Number(formData.get('id') as string) : null;
 
-    const claims = await client.auth.getClaims();
+    const session = context.get(sessionContext);
 
-    if (!claims.data?.claims) {
+    if (!session) {
       return Response.json({}, { headers, status: 401 });
     }
 
@@ -26,10 +31,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     const storage = new StorageServiceServer(client);
 
-    const uploadResult = await storage.uploadImage(
-      [imageFile],
-      `${id ? contentType : 'users'}/${id ?? claims.data.claims.sub}`,
-    );
+    const folder = await new UploadFolderServiceServer(client).getFolder(contentType, id, session);
+    const uploadResult = await storage.uploadImage([imageFile], folder);
 
     if (uploadResult?.errors && uploadResult?.errors.length > 0) {
       throw validationError(uploadResult.errors.join(', '));

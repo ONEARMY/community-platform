@@ -1520,6 +1520,33 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "m2a8re",
+      "name": "Mariam Salem",
+      "avatar_url": "https://avatars.githubusercontent.com/u/147298707?v=4",
+      "profile": "https://mariam-salem.vercel.app",
+      "contributions": [
+        "design"
+      ]
+    },
+    {
+      "login": "gauribarve3",
+      "name": "Gauri Barve",
+      "avatar_url": "https://avatars.githubusercontent.com/u/229344980?v=4",
+      "profile": "https://github.com/gauribarve3",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "shinecode-art",
+      "name": "shinecode-art",
+      "avatar_url": "https://avatars.githubusercontent.com/u/373971157?v=4",
+      "profile": "https://github.com/shinecode-art",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "projectName": "community-platform",

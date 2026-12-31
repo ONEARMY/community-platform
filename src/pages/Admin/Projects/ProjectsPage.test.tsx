@@ -11,7 +11,7 @@ import { ProjectsPage } from './ProjectsPage';
 const project = FactoryAdminProject({
   title: 'Plastic bench',
   slug: 'plastic-bench',
-  author: { username: 'maker', displayName: 'Maker One' },
+  author: { id: 13, username: 'maker', displayName: 'Maker One' },
   category: 'Furniture',
   difficultyLevel: 'very-hard',
   moderation: 'awaiting-moderation',
@@ -36,6 +36,8 @@ const renderPage = (
         projects={projects}
         status={status}
         states={states}
+        categories={[]}
+        categoryId={null}
         page={page}
         totalPages={totalPages}
         totalCount={projects.length}
@@ -52,7 +54,10 @@ describe('ProjectsPage', () => {
     renderPage([project]);
 
     expect(screen.getByRole('heading', { name: 'Projects' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Maker One' })).toHaveAttribute('href', '/u/maker');
+    expect(screen.getByRole('button', { name: 'Maker One' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
     expect(cellsOf('Plastic bench').map((cell) => cell.textContent)).toEqual([
       'Plastic bench',
       'Maker One',
@@ -159,7 +164,7 @@ describe('ProjectsPage', () => {
 
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'Filter',
-      '',
+      '', 'Maker One',
     ]);
     expect(screen.getByRole('button', { name: 'Remove State: Published' })).toBeInTheDocument();
   });

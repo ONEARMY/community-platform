@@ -19,7 +19,7 @@ Admins, editors and moderators count as **staff**: they get news emails even for
 
 ### Giving someone a role
 
-Open the person in `/admin/profiles`, choose **Edit**, then **Access**. Saving asks you to confirm, and the audit log records who made the change.
+Click the person's name on any admin page (or find them in `/admin/profiles`), choose **Edit**, then **Access**. Saving asks you to confirm, and the audit log records who made the change.
 
 Nobody can write to `profiles.roles` directly: the `protect_profile_roles` trigger blocks every logged-in user, admins included. The screen calls the `set_profile_roles` database function instead, as the logged-in admin. It checks the caller is an admin of the same community, and it keeps their name for the audit log. The service role can still change roles, but the audit log then has no name.
 
@@ -30,6 +30,10 @@ Roles are cached in a signed cookie for up to 10 minutes, so the change can take
 Server-side, use the middleware in `src/middleware/requireRole.server.ts`: `requireRole` / `requireAnyRole` for pages, `requireRoleApi` / `requireAnyRoleApi` for `api.*` routes. The whole `/admin` area is gated once, in `_.admin.tsx`, with `requireRole(UserRole.ADMIN, ...)`. Admin API routes (`api.admin.*`) each gate themselves with `requireRoleApi(UserRole.ADMIN)`.
 
 Showing or hiding buttons in the UI is separate and reads `profile.roles` from the profile store. **Hiding a button isn't a permission check**; always gate the route too. See [Role Checks](./technical-decisions.md#role-checks).
+
+## The user panel
+
+Clicking a person's name on any admin page opens a side panel over the page you are on. It opens in view mode, with their account, membership, profile, space, access, email and sharing details, and their news notifications. **Edit** switches to the form, and saving returns to view mode. The panel links to their live profile and to their changes in the audit log. Deleted people show as plain text.
 
 ## Moderation
 
@@ -91,7 +95,7 @@ These numbers and posts come from `/api/admin/home`, which the page asks for aft
 | **Overview** (`/admin/users`) | Totals for accounts, new accounts in 30 days, supporters and organisations to review; new accounts each week for 12 weeks; onboarding steps; profile types; supporters by tier. |
 | **Segments** (`/admin/audience`) | Every account, sorted into core team, members, active community or casual community. Counts are worked out when the page loads. See [Audience segments](./audience.md). |
 | **Onboarding** (`/admin/onboarding`) | How many new members complete each step of the checklist on the news page. Counts members who joined since it started on 17 December 2026, without organisations. |
-| **Profiles** (`/admin/profiles`) | Every profile, with its email, last sign in, roles, profile type and badges. Searchable by name, username or email. **Edit** opens a panel to change the profile, its space details and its roles, ban the person, and see the notifications they got. See [Editing a profile](#editing-a-profile). |
+| **Profiles** (`/admin/profiles`) | Every profile, with its email, last sign in, roles, profile type and badges. Searchable by name, username or email. **Edit** opens a panel to change the profile, its space details and its roles, ban the person, and see the notifications they got. The panel's **Activity** tab lists what they posted, including drafts and deleted items, and counts the messages they sent without showing them. See [Editing a profile](#editing-a-profile). |
 | **Supporters** (`/admin/supporters`) | Paying members, with their email and tier. |
 | **Ambassadors** (`/admin/ambassadors`) | Every member with an ambassador code, with how often they shared their link and how often it was opened. It doesn't count new supporters yet. |
 | **Organisations** (`/admin/organisations`) | The organisation moderation queue (above). Searchable by name or username. |
@@ -122,7 +126,7 @@ These numbers and posts come from `/api/admin/home`, which the page asks for aft
 | **Categories** (`/admin/categories`) | Categories for each content type. |
 | **Tags** (`/admin/tags`) | Tags members can add. |
 
-News, Projects, Research, Questions and Remakes show only published items at first. Open **Filter** to see drafts or deleted items too. Remove the **State: Published** chip to see everything. Choose **Reset to default** to go back. The count beside Filter shows how many items match, such as "8 of 13". A deleted draft counts as deleted. The filter is kept in the address, so you can share it. For example, `?state=published,draft` or `?state=all`.
+News, Projects, Research, Questions and Remakes show only published items at first. Open **Filter** to see drafts or deleted items too. Remove the **State: Published** chip to see everything. On News, Projects, Research and Questions you can also choose one **Category**. Choose **Reset to default** to go back. The count beside Filter shows how many items match, such as "8 of 13". A deleted draft counts as deleted. The filter is kept in the address, so you can share it. For example, `?state=published,draft`, `?state=all` or `?category=12`.
 
 ### Academy
 
@@ -138,6 +142,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 | **Comments** (`/admin/comments`) | Every comment with its state. You can edit or delete a comment here. Deleted comments are hidden until you choose them in Filter. |
 | **Messages** (`/admin/messages`) | Every member-to-member message, with sender and receiver. **These are private messages**, so they stay hidden until you choose **Show messages**. Only open them to deal with a report of abuse or spam. |
 | **Notifications** (`/admin/notifications`) | How many notifications went out each week by type, and how many were read. A notification is read once the member opens it or chooses **Mark all read**. |
+| **Emails** (`/admin/emails`) | How many of our emails were delivered, opened or didn't arrive, by week and by type, and for the 10 latest news emails. See [Email](./email.md#tracking-what-happens-to-an-email). |
 | **Shares** (`/admin/shares`) | How often members share their link from the grow page, how often those links are opened, and the 10 members whose links are opened most. |
 | **Audit log** (`/admin/audit-log`) | Every ban, and every change to a profile's status, feedback, type and roles, with who made it. Newest first, and searchable. |
 
@@ -150,7 +155,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 | **Banner** (`/admin/banners`) | A message across the top of every page, with an optional link. |
 | **News CTA** (`/admin/settings/news-cta`) | The box shown to non-members on members-only news: title, body, image and a "How does it work?" link. |
 | **Welcome email** (`/admin/settings/welcome-email`) | The email new paying members get. Use `{name}` for their name. "Send test email to me" sends it to you. See [Email](./email.md). |
-| **Grow** (`/admin/settings/grow`) | The grow page (`/grow`), where members invite a friend: its photos and the message on its share card. |
+| **Grow** (`/admin/settings/grow`) | The grow page (`/grow`), where members invite a friend: its photos and the message on its share card. The first photo is also the picture for shared links to pages without their own. |
 
 Settings are cached for up to an hour per server in production. Saving from an admin screen clears the cache on the server you're using, so another server may show the old value for a while.
 

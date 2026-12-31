@@ -1,3 +1,4 @@
+import type { FormApi } from 'final-form';
 import { observer } from 'mobx-react';
 import type { Profile } from 'oa-shared';
 import { Form } from 'react-final-form';
@@ -13,6 +14,11 @@ interface Props {
   user: Profile;
 }
 
+interface ContactFormValues {
+  message: string;
+  name: string;
+}
+
 export const UserContactForm = observer(({ user }: Props) => {
   const toast = useToast();
 
@@ -20,7 +26,7 @@ export const UserContactForm = observer(({ user }: Props) => {
     return null;
   }
 
-  const onSubmit = async (formValues, form) => {
+  const onSubmit = async (formValues: ContactFormValues, form: FormApi<ContactFormValues>) => {
     const promise = messageService.sendMessage({
       to: user.username!,
       message: formValues.message,

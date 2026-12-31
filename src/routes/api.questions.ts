@@ -17,7 +17,7 @@ import { SubscribersServiceServer } from 'src/services/subscribersService.server
 import { conflictError, methodNotAllowedError, validationError } from 'src/utils/httpException';
 import { convertToSlug } from 'src/utils/slug';
 
-export const loader = async ({ request }) => {
+export const loader = async ({ request }: LoaderFunctionArgs) => {
   const url = new URL(request.url);
   const params = new URLSearchParams(url.search);
   const q = params.get('q');

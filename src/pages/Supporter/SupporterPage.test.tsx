@@ -596,7 +596,7 @@ describe('SupporterPage', () => {
       mockCreateSupporterAccount.mockResolvedValue({ ok: true });
 
       const { router } = renderPage(
-        '/support?payment=success&customer=cus_123&email=test@test.com&name=Test',
+        '/support?payment=success&customer=cus_123&email=test@test.com&name=Test&payment_intent_client_secret=pi_1_secret_1',
       );
 
       await waitFor(() => {
@@ -606,7 +606,7 @@ describe('SupporterPage', () => {
   });
 
   describe('choosing emails after paying', () => {
-    const paidUrl = '/support?payment=success&customer=cus_123&email=test@test.com&name=Test';
+    const paidUrl = '/support?payment=success&customer=cus_123&email=test@test.com&name=Test&payment_intent_client_secret=pi_1_secret_1';
     const assign = vi.fn();
 
     beforeEach(() => {
@@ -645,6 +645,10 @@ describe('SupporterPage', () => {
       renderPage(paidUrl);
 
       expect(await screen.findByText(emailPreferences.heading)).toBeInTheDocument();
+      expect(mockCreateSupporterAccount).toHaveBeenCalledWith({
+        name: 'Test',
+        clientSecret: 'pi_1_secret_1',
+      });
       expect(screen.queryByText('Set up your account')).not.toBeInTheDocument();
 
       await saveEmails();

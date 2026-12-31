@@ -76,7 +76,7 @@ export function ProfileTab({ details }: IProps) {
       <ProfileAvatarField profileId={profile.id} displayName={profile.displayName || ''} />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <ProfileTextField name="displayName" label="Display name" />
+        <ProfileTextField name="displayName" label="Display name" autoFocus />
         <ProfileTextField name="username" label="Username" />
         <Field name="country">
           {({ input }) => (

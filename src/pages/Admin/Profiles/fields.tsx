@@ -17,7 +17,13 @@ type FieldName = keyof ProfileFormValues;
 
 export const fieldId = (name: string) => `edit-profile-${name}`;
 
-export function ProfileTextField({ name, label }: { name: FieldName; label: string }) {
+interface ProfileTextFieldProps {
+  name: FieldName;
+  label: string;
+  autoFocus?: boolean;
+}
+
+export function ProfileTextField({ name, label, autoFocus }: ProfileTextFieldProps) {
   const id = fieldId(name);
 
   return (
@@ -32,6 +38,7 @@ export function ProfileTextField({ name, label }: { name: FieldName; label: stri
               <Input
                 {...input}
                 id={id}
+                autoFocus={autoFocus}
                 aria-invalid={!!error}
                 aria-describedby={error ? `${id}-error` : undefined}
               />

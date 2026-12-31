@@ -188,6 +188,9 @@ export class LibraryServiceServer {
       if (moderation) {
         otherStates = otherStates.eq('moderation', moderation);
       }
+      if (categoryId !== null) {
+        otherStates = otherStates.eq('category', categoryId);
+      }
       const other = await otherStates;
       if (other.error) {
         throw other.error;

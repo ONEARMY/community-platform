@@ -286,6 +286,13 @@ jobs:
       CI_BROWSER:
         type: string
     steps:
+      - checkout
+      - run:
+          name: Skip e2e when a PR only changes docs
+          command: |
+            if bash .circleci/is-docs-only.sh; then
+              circleci-agent step halt
+            fi
       - setup_repo
       # retrieve build folder
       - attach_workspace:

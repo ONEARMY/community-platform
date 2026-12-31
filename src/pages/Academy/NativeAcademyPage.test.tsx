@@ -1,8 +1,10 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen, within } from '@testing-library/react';
 import type { AcademyMenuLink } from 'oa-shared';
+import type { Edit } from 'src/pages/common/AdminBox/LastEdited';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
+import { contentLabels } from 'src/pages/common/labels';
 import { NativeAcademyPage } from './NativeAcademyPage';
 
 const link = (page_id: number, level: number, name: string): AcademyMenuLink => ({
@@ -21,12 +23,12 @@ const menu = [
   link(6, 1, 'Collect'),
 ];
 
-const renderPage = (id: number | null, isDraft = false) =>
+const renderPage = (id: number | null, isDraft = false, lastEdit: Edit | null = null) =>
   render(
     <MemoryRouter>
       <NativeAcademyPage
         menu={menu}
-        page={id === null ? null : { id, title: 'A page', bodyHtml: '<p>Hello</p>', isDraft }}
+        page={id === null ? null : { id, title: 'A page', bodyHtml: '<p>Hello</p>', isDraft, lastEdit }}
       />
     </MemoryRouter>,
   );
@@ -59,6 +61,27 @@ describe('NativeAcademyPage', () => {
 
     expect(getLinks()).toEqual(['Intro', 'Build', 'Collect']);
     expect(screen.getByText('Draft')).toBeInTheDocument();
+  });
+
+  it('shows admins who edited the page last, with a link to edit it', () => {
+    renderPage(3, false, {
+      at: new Date().toISOString(),
+      by: { username: 'dave', displayName: 'Dave Hakkens' },
+    });
+
+    const box = within(screen.getByRole('complementary', { name: 'Admin' }));
+
+    expect(box.getByText(/by Dave Hakkens/)).toBeInTheDocument();
+    expect(box.getByRole('button', { name: contentLabels.edit })).toHaveAttribute(
+      'href',
+      '/admin/academy?page=3',
+    );
+  });
+
+  it('has no admin box for other readers', () => {
+    renderPage(3);
+
+    expect(screen.queryByRole('complementary', { name: 'Admin' })).not.toBeInTheDocument();
   });
 
   it('says when there is nothing to read yet', () => {

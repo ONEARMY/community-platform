@@ -7,10 +7,13 @@ export type Database = {
         Row: {
           content: Json | null;
           created_at: string;
+          deleted: boolean | null;
           id: number;
           is_draft: boolean;
           menu_title: string | null;
           modified_at: string;
+          modified_by: number | null;
+          previous_slugs: string[];
           slug: string;
           tenant_id: string;
           title: string;
@@ -18,10 +21,13 @@ export type Database = {
         Insert: {
           content?: Json | null;
           created_at?: string;
+          deleted?: boolean | null;
           id?: number;
           is_draft?: boolean;
           menu_title?: string | null;
           modified_at?: string;
+          modified_by?: number | null;
+          previous_slugs?: string[];
           slug: string;
           tenant_id: string;
           title: string;
@@ -29,15 +35,26 @@ export type Database = {
         Update: {
           content?: Json | null;
           created_at?: string;
+          deleted?: boolean | null;
           id?: number;
           is_draft?: boolean;
           menu_title?: string | null;
           modified_at?: string;
+          modified_by?: number | null;
+          previous_slugs?: string[];
           slug?: string;
           tenant_id?: string;
           title?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'academy_pages_modified_by_fkey';
+            columns: ['modified_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       ambassador_codes: {
         Row: {
@@ -2532,6 +2549,10 @@ export type Database = {
       set_profile_roles: {
         Args: { p_profile_id: number; p_roles: string[] };
         Returns: undefined;
+      };
+      soft_delete_academy_page: {
+        Args: { p_id: number; p_menu: Json; p_menu_modified_at: string };
+        Returns: boolean;
       };
     };
     Enums: {

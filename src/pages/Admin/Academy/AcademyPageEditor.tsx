@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react';
 import { Link, useRevalidator } from 'react-router';
 import { UnsavedChangesDialog } from 'src/common/Form/UnsavedChangesDialog';
 import { useToast } from 'src/common/Toast/useToast';
+import { LastEdited } from 'src/pages/common/AdminBox/LastEdited';
 import { draftToasts } from 'src/pages/common/labels';
 import { FieldRichText } from 'src/pages/News/FormFields/FieldRichText/FieldRichText';
 import { academyService } from 'src/services/academyService';
@@ -136,6 +137,7 @@ export function AcademyPageEditor({ page, trail, isInMenu, subpageCount, isBeing
             {getStatusNote(page.isDraft, isInMenu)}
             {hasChanges && <strong className="font-semibold"> Not saved yet.</strong>}
           </p>
+          <LastEdited at={page.modifiedAt} by={page.modifiedBy} />
         </div>
         <div className="flex flex-wrap gap-3">
           <Button
@@ -231,7 +233,7 @@ export function AcademyPageEditor({ page, trail, isInMenu, subpageCount, isBeing
             </div>
             <p id="academy-slug-hint" className="text-sm text-muted-foreground">
               {!page.isDraft && form.slug !== savedForm.slug
-                ? 'Links to the old address will stop working.'
+                ? 'Links to the old address will still work.'
                 : 'Leave empty to make it from the title.'}
             </p>
           </div>

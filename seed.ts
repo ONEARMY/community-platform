@@ -422,7 +422,7 @@ const seedProjectSteps = (projects: Tables<'projects'>[]): TablesInsert<'project
   );
 
 const seedAcademyPages = (): TablesInsert<'academy_pages'>[] =>
-  academyJson.map(({ level, ...page }) => ({ ...page, tenant_id }));
+  academyJson.map(({ level, ...page }) => ({ ...page, tenant_id, deleted: false }));
 
 const getAcademyMenu = (pages: Tables<'academy_pages'>[]) =>
   academyJson.flatMap(({ slug, level }) => {

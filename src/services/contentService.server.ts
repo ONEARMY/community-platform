@@ -69,7 +69,10 @@ export class ContentServiceServer {
     return !!data;
   }
 
-  static updatePreviousSlugs(content: IDBContentDoc, newSlug: Slug) {
+  static updatePreviousSlugs(
+    content: Pick<IDBContentDoc, 'slug' | 'previous_slugs'>,
+    newSlug: Slug,
+  ) {
     if (content.slug !== newSlug) {
       return content.previous_slugs ? [...content.previous_slugs, content.slug] : [content.slug];
     }

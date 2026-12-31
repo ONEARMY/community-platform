@@ -1,6 +1,6 @@
 import { processStandaloneYouTubeUrls, processYouTubeLinks, UserRole } from 'oa-shared';
 import type { HeadersFunction, LoaderFunctionArgs, MiddlewareFunction } from 'react-router';
-import { data, useLoaderData } from 'react-router';
+import { data, redirect, useLoaderData } from 'react-router';
 import { sessionContext } from 'src/context';
 import { sessionMiddleware } from 'src/middleware/session.server';
 import { NativeAcademyPage } from 'src/pages/Academy/NativeAcademyPage';
@@ -24,6 +24,7 @@ export async function loader({ request, context, params }: LoaderFunctionArgs) {
     return notFound();
   }
 
+  const isAdmin = !!session?.roles.includes(UserRole.ADMIN);
   const slug = params['*']?.replace(/\/+$/, '');
   const academyService = new AcademyServiceServer(client);
   const [menu, pageBySlug] = await Promise.all([
@@ -33,8 +34,12 @@ export async function loader({ request, context, params }: LoaderFunctionArgs) {
   const page =
     slug || menu.length === 0 ? pageBySlug : await academyService.getPage(menu[0].page_id);
 
-  if ((slug && !page) || (page && page.isDraft && !session?.roles.includes(UserRole.ADMIN))) {
+  if ((slug && !page) || (page && page.isDraft && !isAdmin)) {
     return notFound();
+  }
+
+  if (slug && page && page.slug !== slug) {
+    return redirect(`/academy-v2/${page.slug}`, { headers });
   }
 
   const academy = {
@@ -47,6 +52,7 @@ export async function loader({ request, context, params }: LoaderFunctionArgs) {
             ? processStandaloneYouTubeUrls(processYouTubeLinks(renderTiptapHtml(page.content)))
             : '',
           isDraft: page.isDraft,
+          lastEdit: isAdmin ? { at: page.modifiedAt, by: page.modifiedBy } : null,
         }
       : null,
   };

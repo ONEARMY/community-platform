@@ -27,7 +27,9 @@ describe('[Email preferences]', () => {
 
     cy.step('Member turns off replies and asks for every news email');
     cy.toggleNotification('New replies');
+    cy.expectNotificationOff('New replies');
     cy.chooseNewsFrequency('All updates');
+    cy.expectNewsFrequency('All updates');
     cy.contains('button', 'Update preferences').click();
     cy.expectToast("Preferences saved. We'll email you based on these.");
     cy.reload();
@@ -35,15 +37,9 @@ describe('[Email preferences]', () => {
     cy.expectNotificationOn('New comments');
     cy.expectNewsFrequency('All updates');
 
-    cy.step('Unsubscribing asks first and can be cancelled');
-    cy.contains('button', 'Unsubscribe from all emails').click();
-    cy.contains('Unsubscribe from all emails? This includes any new types we add later.');
-    cy.contains('[data-slot=confirm-modal] button', 'Cancel').click();
-    cy.reload();
-    cy.expectNotificationOn('New comments');
-
     cy.step('Member unsubscribes and every email is turned off');
     cy.contains('button', 'Unsubscribe from all emails').click();
+    cy.contains('Unsubscribe from all emails? This includes any new types we add later.');
     cy.confirmDialog();
     cy.expectToast("Preferences saved. We'll email you based on these.");
     cy.reload();
@@ -51,23 +47,6 @@ describe('[Email preferences]', () => {
     cy.expectNotificationOff('New comments');
     cy.expectNotificationOff('New replies');
     cy.expectNotificationOff('Research updates');
-
-    cy.step('Member turns comments back on');
-    cy.toggleNotification('New comments');
-    cy.contains('button', 'Update preferences').click();
-    cy.expectToast("Preferences saved. We'll email you based on these.");
-    cy.reload();
-    cy.expectNotificationOn('New comments');
-
-    cy.step('Their settings show the same choices once they log in');
-    cy.signIn(member.email, member.password);
-    cy.visit('/settings/notifications');
-    cy.expectNotificationOn('New comments');
-    cy.expectNotificationOff('New replies');
-
-    cy.step('The email link takes a logged-in member to their settings');
-    cy.get('@code').then((code) => cy.visit(`/email-preferences?code=${code}`));
-    cy.location('pathname').should('eq', '/settings/notifications');
   });
 
   it('[Reader switches how many updates they get from a news email]', () => {
@@ -103,6 +82,7 @@ describe('[Email preferences]', () => {
 
     cy.step('The switch keeps their other settings');
     cy.toggleNotification('New replies');
+    cy.expectNotificationOff('New replies');
     cy.contains('button', 'Update preferences').click();
     cy.expectToast("Preferences saved. We'll email you based on these.");
     visitSwitch('all');

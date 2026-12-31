@@ -23,6 +23,16 @@ const getPreferences = async (userCode: string): Promise<PreferencesWithProfileC
   }
 };
 
+const save = async (url: string, body: FormData): Promise<Response> => {
+  const response = await fetch(url, { method: 'POST', body });
+
+  if (!response.ok) {
+    throw new Error("We couldn't save your choice. Try again.");
+  }
+
+  return response;
+};
+
 const setPreferences = async (
   data: NotificationsPreferencesViaEmailFormData,
 ): Promise<Response> => {
@@ -35,10 +45,7 @@ const setPreferences = async (
 
   body.append('contentReach', data.contentReach?.value || 'none');
 
-  return fetch(`/api/notifications-preferences-via-email/${data.userCode}`, {
-    method: 'POST',
-    body,
-  });
+  return save(`/api/notifications-preferences-via-email/${data.userCode}`, body);
 };
 
 const withSource = (userCode: string, source?: string) =>
@@ -53,10 +60,7 @@ const unsubscribe = async (userCode: string, source?: string): Promise<Response>
   body.append('isUnsubscribed', 'true');
   body.append('contentReach', 'none');
 
-  return fetch(withSource(userCode, source), {
-    method: 'POST',
-    body,
-  });
+  return save(withSource(userCode, source), body);
 };
 
 const setReach = async (userCode: string, reach: EmailReach, source?: string) => {
@@ -65,16 +69,7 @@ const setReach = async (userCode: string, reach: EmailReach, source?: string) =>
   body.append('intent', 'setReach');
   body.append('reach', reach);
 
-  const response = await fetch(withSource(userCode, source), {
-    method: 'POST',
-    body,
-  });
-
-  if (!response.ok) {
-    throw new Error("We couldn't save your choice. Try again.");
-  }
-
-  return response;
+  return save(withSource(userCode, source), body);
 };
 
 export const notificationsPreferencesViaEmailService = {

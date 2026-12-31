@@ -73,7 +73,7 @@ it('[Admin can manage questions]', () => {
 - **Check emails with `cy.expectEmail`.** A small server stands in for Resend and keeps what the app sends. Notification and news emails skip `@example.com`, `@test.com` and `@resend.dev`, so pick a seeded account with a `@community.test` address, such as `howto_creator` or `research_creator`.
 - **Put a random ID in the text you look for in an email.** The fake server keeps every email, so a retry could find one from the last try.
 - **To check that no email was sent,** first wait for another email from the same event, then use `cy.expectNoEmail`.
-- **Stripe events come from `cy.startMembershipInStripe` and `cy.endMembershipInStripe`.** The Stripe stub reads the email from the test customer ID: `cus_test_<email>` has an active membership, `cus_test_canceled_<email>` has one that ended.
+- **Stripe events come from `cy.startMembershipInStripe` and `cy.endMembershipInStripe`.** The Stripe stub reads the email from the test customer ID: `cus_test_<email>` has an active membership, `cus_test_canceled_<email>` has one that ended. `cy.endMembershipInStripe` moves a linked member from the first to the second.
 
 #### Commands
 

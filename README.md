@@ -70,7 +70,7 @@ Society and the environment are kind of screwed 💩 in many ways. We think free
 
 ## 🚀 &nbsp; Quickstart
 
-You'll need [Bun 1.4.4+](https://bun.sh/docs/installation) and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for local Supabase).
+You'll need [Bun 1.5.0+](https://bun.sh/docs/installation) and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for local Supabase).
 
 ```bash
 # 1. Install dependencies

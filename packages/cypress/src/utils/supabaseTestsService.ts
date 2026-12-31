@@ -214,6 +214,21 @@ export class SupabaseTestsService {
     return data.properties.hashed_token;
   }
 
+  async endStripeCustomer(email: string) {
+    const endedCustomerId = `cus_test_canceled_${email}`;
+
+    const { error } = await this.adminClient
+      .from('stripe_customers')
+      .update({ stripe_customer_id: endedCustomerId })
+      .eq('stripe_customer_id', `cus_test_${email}`)
+      .eq('tenant_id', this.tenantId)
+      .select('auth_id')
+      .single();
+    if (error) throw new Error(`Ending the membership of ${email} failed: ${error.message}`);
+
+    return endedCustomerId;
+  }
+
   async seedResearch(profiles: DBProfile[], tagsData) {
     const { categories } = await this.seedCategories('research');
 

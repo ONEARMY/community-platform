@@ -16,6 +16,7 @@ const {
   mockCustomersCreate,
   mockCustomersRetrieve,
   mockInvoicePaymentsList,
+  mockPaymentIntentsRetrieve,
   mockInvoicesList,
   mockGetSecret,
   mockLoggerError,
@@ -36,6 +37,7 @@ const {
   mockCustomersCreate: vi.fn(),
   mockCustomersRetrieve: vi.fn(),
   mockInvoicePaymentsList: vi.fn(),
+  mockPaymentIntentsRetrieve: vi.fn(),
   mockInvoicesList: vi.fn(),
   mockGetSecret: vi.fn(),
   mockLoggerError: vi.fn(),
@@ -70,6 +72,7 @@ vi.mock('stripe', () => ({
       retrieve: mockCustomersRetrieve,
     };
     invoicePayments = { list: mockInvoicePaymentsList };
+    paymentIntents = { retrieve: mockPaymentIntentsRetrieve };
     invoices = { list: mockInvoicesList };
   },
 }));
@@ -365,6 +368,76 @@ describe('cancelIncompleteSubscriptions', () => {
     expect(mockList).not.toHaveBeenCalled();
     expect(mockCancel).not.toHaveBeenCalled();
     expect(cancelled).toBe(0);
+  });
+});
+
+describe('createGuestCustomer', () => {
+  it('never hands a guest a customer that already exists for that email', async () => {
+    mockCustomersList.mockResolvedValue({ data: [{ id: 'cus_existing' }] });
+    mockCustomersCreate.mockResolvedValue({ id: 'cus_new' });
+
+    const customerId = await StripeServiceServer.createGuestCustomer('guest@example.com', 'Guest');
+
+    expect(customerId).toBe('cus_new');
+    expect(mockCustomersCreate).toHaveBeenCalledWith({ email: 'guest@example.com', name: 'Guest' });
+  });
+});
+
+describe('matching a Stripe customer to an account by email', () => {
+  const findAccount = (linkedCustomer: { id: number } | null) => {
+    mockCustomersRetrieve.mockResolvedValue({ id: 'cus_other', email: 'member@example.com' });
+    const query = {
+      select: () => query,
+      eq: () => query,
+      maybeSingle: async () => ({ data: linkedCustomer, error: null }),
+    };
+    const client = {
+      from: () => query,
+      rpc: async () => ({ data: [{ id: 'auth_1' }] }),
+    } as unknown as SupabaseClient;
+
+    return new StripeServiceServer(client).getUnlinkedAuthIdByStripeCustomerEmail(
+      'cus_other',
+      'tenant_1',
+    );
+  };
+
+  it('finds an account that has no Stripe customer yet', async () => {
+    expect(await findAccount(null)).toBe('auth_1');
+  });
+
+  it('leaves an account alone when it already has a Stripe customer', async () => {
+    expect(await findAccount({ id: 1 })).toBeNull();
+  });
+});
+
+describe('getPaidCustomerId', () => {
+  const paid = { client_secret: 'pi_1_secret_1', status: 'succeeded', customer: 'cus_1' };
+
+  it.each(['succeeded', 'processing'])(
+    'returns the customer who made the payment when it is %s',
+    async (status) => {
+      mockPaymentIntentsRetrieve.mockResolvedValue({ ...paid, status });
+
+      expect(await StripeServiceServer.getPaidCustomerId('pi_1_secret_1')).toBe('cus_1');
+      expect(mockPaymentIntentsRetrieve).toHaveBeenCalledWith('pi_1');
+    },
+  );
+
+  it.each([
+    ['the secret is wrong', { ...paid, client_secret: 'pi_1_secret_other' }],
+    ['the payment is not complete', { ...paid, status: 'requires_payment_method' }],
+    ['the payment has no customer', { ...paid, customer: null }],
+  ])('returns nothing when %s', async (_, paymentIntent) => {
+    mockPaymentIntentsRetrieve.mockResolvedValue(paymentIntent);
+
+    expect(await StripeServiceServer.getPaidCustomerId('pi_1_secret_1')).toBeNull();
+  });
+
+  it('returns nothing when the payment does not exist', async () => {
+    mockPaymentIntentsRetrieve.mockRejectedValue(new Error('No such payment_intent'));
+
+    expect(await StripeServiceServer.getPaidCustomerId('pi_1_secret_1')).toBeNull();
   });
 });
 

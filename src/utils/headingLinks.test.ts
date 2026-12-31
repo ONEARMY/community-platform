@@ -48,6 +48,18 @@ describe('addHeadingLinks', () => {
     );
   });
 
+  it('never lets a quote break out of the id', () => {
+    const [heading] = getHeadings('<h2>Hi" onclick="alert(1)</h2>');
+
+    expect(heading.id).toBe('hi-onclickalert1');
+    expect(heading.getAttributeNames()).toEqual(['id', 'class']);
+    expect(heading.querySelector('a')?.getAttributeNames()).toEqual([
+      'href',
+      'class',
+      'aria-label',
+    ]);
+  });
+
   it('keeps words whole when part of one is bold', () => {
     expect(getIds('<h2>Pre<strong>cious</strong><br>Plastic</h2>')).toEqual(['precious-plastic']);
   });

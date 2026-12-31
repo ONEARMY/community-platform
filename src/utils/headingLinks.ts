@@ -41,7 +41,8 @@ export const addHeadingLinks = (html: string, pageTitle: string) => {
       return heading;
     }
 
-    const id = getUniqueId(getHeadingId(text.replace(/&(amp|lt|gt);/g, '')), usedIds);
+    const idText = text.replace(/&(amp|lt|gt);/g, '').replace(/"/g, '');
+    const id = getUniqueId(getHeadingId(idText), usedIds);
     const label = getHeadingLinkLabel(text).replace(/"/g, '&quot;');
 
     return `<h${level} id="${id}" class="linked-heading"${attributes}>${content}<a href="#${id}" class="heading-link" aria-label="${label}"></a></h${level}>`;

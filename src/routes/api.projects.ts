@@ -12,7 +12,7 @@ import type {
   ProjectDTO,
   ProjectStepDTO,
 } from 'oa-shared';
-import { Project, ProjectStep, UserRole } from 'oa-shared';
+import { Project, ProjectStep } from 'oa-shared';
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import { IMAGE_SIZES } from 'src/config/imageTransforms';
 import { logger } from 'src/logger';
@@ -24,6 +24,7 @@ import { ProfileServiceServer } from 'src/services/profileService.server';
 import { StorageServiceServer } from 'src/services/storageService.server';
 import { SubscribersServiceServer } from 'src/services/subscribersService.server';
 import { conflictError, methodNotAllowedError, validationError } from 'src/utils/httpException';
+import { canPublishProjectWithoutModeration } from 'src/utils/permissions';
 import { convertToSlug } from 'src/utils/slug';
 import { isPathInFolders } from 'src/utils/storage';
 
@@ -135,7 +136,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     const profileService = new ProfileServiceServer(client);
     const profile = await profileService.getByAuthId(claims.data.claims.sub);
 
-    if (!data.isDraft && profile?.roles?.includes(UserRole.ADMIN)) {
+    if (!data.isDraft && canPublishProjectWithoutModeration(profile)) {
       moderation = 'accepted';
     }
 

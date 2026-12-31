@@ -103,6 +103,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     searchQuery,
     { count, error },
     states,
+    categoryId,
   );
   const totalPages = getTotalPages(totalCount);
 

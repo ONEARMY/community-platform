@@ -45,7 +45,8 @@ CREATE OR REPLACE FUNCTION "public"."record_email_event"(
     "p_status_at" timestamp with time zone,
     "p_open_count" integer,
     "p_last_opened_at" timestamp with time zone,
-    "p_bounce_type" "text"
+    "p_bounce_type" "text",
+    "p_auth_id" "uuid" DEFAULT NULL
 )
     RETURNS void
     LANGUAGE "sql" SECURITY DEFINER SET search_path = public, pg_temp
@@ -58,7 +59,12 @@ CREATE OR REPLACE FUNCTION "public"."record_email_event"(
     p_tenant_id,
     p_resend_id,
     p_category,
-    (SELECT id FROM profiles WHERE id = p_profile_id AND tenant_id = p_tenant_id),
+    (
+      SELECT id
+      FROM profiles
+      WHERE tenant_id = p_tenant_id
+        AND (id = p_profile_id OR (p_profile_id IS NULL AND auth_id = p_auth_id))
+    ),
     p_source_type,
     p_source_id,
     p_sent_at,
@@ -69,6 +75,7 @@ CREATE OR REPLACE FUNCTION "public"."record_email_event"(
     p_bounce_type
   )
   ON CONFLICT (resend_id) DO UPDATE SET
+    profile_id = COALESCE(emails.profile_id, EXCLUDED.profile_id),
     status = GREATEST(emails.status, EXCLUDED.status),
     status_at = CASE
       WHEN EXCLUDED.status > emails.status THEN EXCLUDED.status_at
@@ -82,8 +89,8 @@ CREATE OR REPLACE FUNCTION "public"."record_email_event"(
     bounce_type = COALESCE(emails.bounce_type, EXCLUDED.bounce_type);
 $$;
 
-REVOKE EXECUTE ON FUNCTION "public"."record_email_event"("text", "uuid", "text", bigint, "text", bigint, timestamp with time zone, "public"."email_status", timestamp with time zone, integer, timestamp with time zone, "text") FROM PUBLIC, "anon", "authenticated";
-GRANT EXECUTE ON FUNCTION "public"."record_email_event"("text", "uuid", "text", bigint, "text", bigint, timestamp with time zone, "public"."email_status", timestamp with time zone, integer, timestamp with time zone, "text") TO "service_role";
+REVOKE EXECUTE ON FUNCTION "public"."record_email_event"("text", "uuid", "text", bigint, "text", bigint, timestamp with time zone, "public"."email_status", timestamp with time zone, integer, timestamp with time zone, "text", "uuid") FROM PUBLIC, "anon", "authenticated";
+GRANT EXECUTE ON FUNCTION "public"."record_email_event"("text", "uuid", "text", bigint, "text", bigint, timestamp with time zone, "public"."email_status", timestamp with time zone, integer, timestamp with time zone, "text", "uuid") TO "service_role";
 
 CREATE OR REPLACE FUNCTION "public"."get_admin_email_stats"("p_tenant_id" "text")
     RETURNS jsonb

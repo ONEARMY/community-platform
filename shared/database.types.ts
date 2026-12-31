@@ -2586,6 +2586,7 @@ export type Database = {
       read_secret: { Args: { secret_name: string }; Returns: string };
       record_email_event: {
         Args: {
+          p_auth_id?: string;
           p_bounce_type: string;
           p_category: string;
           p_last_opened_at: string;

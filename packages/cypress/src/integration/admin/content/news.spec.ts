@@ -19,18 +19,16 @@ describe('[Admin - Content - News]', () => {
     cy.contains('tr', news.title).should('contain', category.name);
 
     cy.step('The category filter shows only posts in that category');
-    cy.contains('button', 'Filter').click();
     cy.selectOption('Category', otherCategory.name);
-    cy.contains(`Category: ${otherCategory.name}`);
+    cy.get('#news-filters-category').should('contain', `Category ${otherCategory.name}`);
     cy.contains(`${otherCategoryCount} of ${MOCK_DATA.news.length}`);
     cy.expectTableRows(otherCategoryCount);
     cy.contains('tr', otherNews.title).should('contain', otherCategory.name);
     cy.contains('tr', news.title).should('not.exist');
 
     cy.step('Reset shows every post again');
-    cy.contains('button', 'Reset to default').click();
+    cy.contains('button', 'Reset').click();
     cy.location('search').should('eq', '');
-    cy.get('body').type('{esc}');
     cy.expectTableRows(MOCK_DATA.news.length);
 
     cy.step('The title opens the post');

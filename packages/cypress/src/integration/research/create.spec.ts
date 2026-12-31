@@ -8,6 +8,10 @@ describe('[Research.Create]', () => {
     cy.visit('/research');
   });
 
+  afterEach(() => {
+    cy.task('setCreateResearchRoles', null);
+  });
+
   it('[By Authenticated]', () => {
     const randomId = generateAlphaNumeric(4).toLowerCase();
     const initialTitle = `${randomId} Initial title`;
@@ -35,6 +39,7 @@ describe('[Research.Create]', () => {
     cy.url().should('not.contain', '/forbidden');
 
     cy.step("Can't publish research without the role by going around the form");
+    cy.task('setCreateResearchRoles', ['admin', 'research_creator']);
     cy.request({
       method: 'POST',
       url: '/api/research',
@@ -44,6 +49,9 @@ describe('[Research.Create]', () => {
     })
       .its('status')
       .should('eq', 403);
+    cy.visit('/research/create');
+    cy.url().should('contain', '/forbidden');
+    cy.task('setCreateResearchRoles', null);
 
     cy.logout();
     cy.signIn(admin.email, admin.password);

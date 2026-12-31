@@ -10,7 +10,7 @@ type IdentityUpdate = Database['public']['Tables']['identities']['Update'];
 export class IdentityServiceServer {
   constructor(private client: SupabaseClient<Database>) {}
 
-  async updateByProfileId(profileId: number, values: IdentityUpdate) {
+  private async getIdentityId(profileId: number) {
     const { data: profile, error } = await this.client
       .from('profiles')
       .select('identity_id')
@@ -21,10 +21,21 @@ export class IdentityServiceServer {
       throw error;
     }
 
-    const result = await this.client
-      .from('identities')
-      .update(values)
-      .eq('id', profile.identity_id);
+    return profile.identity_id;
+  }
+
+  async updateByProfileId(profileId: number, values: IdentityUpdate) {
+    const identityId = await this.getIdentityId(profileId);
+    const result = await this.client.from('identities').update(values).eq('id', identityId);
+
+    if (result.error) {
+      throw result.error;
+    }
+  }
+
+  async deleteByProfileId(profileId: number) {
+    const identityId = await this.getIdentityId(profileId);
+    const result = await this.client.from('identities').delete().eq('id', identityId);
 
     if (result.error) {
       throw result.error;

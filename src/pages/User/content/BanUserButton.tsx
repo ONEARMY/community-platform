@@ -138,7 +138,7 @@ export const BanUserButton = observer(({ profile, onBanned }: BanUserButtonProps
             </label>
           ))}
         </fieldset>
-        <p>If you delete their profile, other kept content will show no author.</p>
+        <p>Deleting their profile removes it from every site. Content you keep shows no author.</p>
       </ConfirmModal>
     </>
   );

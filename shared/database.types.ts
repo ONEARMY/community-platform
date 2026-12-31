@@ -951,7 +951,7 @@ export type Database = {
           id: number;
           image_url: string;
           is_audience: boolean;
-          is_disabled: boolean;
+          is_disabled: boolean | null;
           name: string;
           premium_tier: number | null;
           tenant_id: string;
@@ -965,7 +965,7 @@ export type Database = {
           id?: number;
           image_url: string;
           is_audience?: boolean;
-          is_disabled?: boolean;
+          is_disabled?: boolean | null;
           name: string;
           premium_tier?: number | null;
           tenant_id: string;
@@ -979,7 +979,7 @@ export type Database = {
           id?: number;
           image_url?: string;
           is_audience?: boolean;
-          is_disabled?: boolean;
+          is_disabled?: boolean | null;
           name?: string;
           premium_tier?: number | null;
           tenant_id?: string;
@@ -2149,6 +2149,14 @@ export type Database = {
         Args: { p_id: number; p_menu: Json; p_menu_modified_at: string };
         Returns: boolean;
       };
+      get_admin_ambassador_stats: {
+        Args: { p_limit?: number; p_offset?: number; p_tenant_id: string };
+        Returns: Json;
+      };
+      get_admin_checklist_stats: {
+        Args: { p_since: string; p_tenant_id: string };
+        Returns: Json;
+      };
       get_admin_comments: {
         Args: { p_limit: number; p_offset: number; p_states: string[] };
         Returns: {
@@ -2165,14 +2173,6 @@ export type Database = {
           total_count: number;
           username: string;
         }[];
-      };
-      get_admin_ambassador_stats: {
-        Args: { p_limit?: number; p_offset?: number; p_tenant_id: string };
-        Returns: Json;
-      };
-      get_admin_checklist_stats: {
-        Args: { p_since: string; p_tenant_id: string };
-        Returns: Json;
       };
       get_admin_email_stats: { Args: { p_tenant_id: string }; Returns: Json };
       get_admin_notification_stats: {
@@ -2205,10 +2205,7 @@ export type Database = {
           username: string;
         }[];
       };
-      get_admin_share_stats: {
-        Args: { p_tenant_id: string };
-        Returns: Json;
-      };
+      get_admin_share_stats: { Args: { p_tenant_id: string }; Returns: Json };
       get_audience_active_details: {
         Args: { p_tenant_id: string };
         Returns: Json;

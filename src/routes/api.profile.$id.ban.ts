@@ -7,6 +7,7 @@ import { sessionMiddleware } from 'src/middleware/session.server';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
 import { CommentServiceServer } from 'src/services/commentService.server';
+import { IdentityServiceServer } from 'src/services/identityService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import {
   forbiddenError,
@@ -134,7 +135,7 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
     }
 
     if (toDelete.includes('profile')) {
-      await client.from('profiles').delete().eq('id', profileId);
+      await new IdentityServiceServer(adminClient).deleteByProfileId(profileId);
     }
 
     return Response.json({ success: true }, { headers, status: 200 });

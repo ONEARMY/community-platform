@@ -6,8 +6,8 @@ const insert = vi.fn();
 const updateUserById = vi.fn();
 const getById = vi.fn();
 const eq = vi.fn();
-const deleteProfile = vi.fn(() => ({ eq }));
-const from = vi.fn((_table: string) => ({ update: () => ({ eq }), delete: deleteProfile }));
+const from = vi.fn((_table: string) => ({ update: () => ({ eq }) }));
+const deleteIdentity = vi.fn();
 const deleteByAuthor = vi.fn();
 
 vi.mock('src/repository/supabase.server', () => ({
@@ -30,6 +30,12 @@ vi.mock('src/repository/supabaseAdmin.server', () => ({
 vi.mock('src/services/commentService.server', () => ({
   CommentServiceServer: class {
     deleteByAuthor = deleteByAuthor;
+  },
+}));
+
+vi.mock('src/services/identityService.server', () => ({
+  IdentityServiceServer: class {
+    deleteByProfileId = deleteIdentity;
   },
 }));
 
@@ -95,7 +101,7 @@ describe('ban action', () => {
     const response = await ban(['profile']);
 
     expect(response.status).toBe(200);
-    expect(eq).toHaveBeenCalled();
+    expect(deleteIdentity).toHaveBeenCalledWith(7);
   });
 
   it('adds nothing when the ban fails', async () => {
@@ -121,8 +127,7 @@ describe('ban action', () => {
 
     expect(response.status).toBe(200);
     expect(deleteByAuthor).toHaveBeenCalledWith(7);
-    expect(from).toHaveBeenCalledWith('profiles');
-    expect(deleteProfile).toHaveBeenCalledAfter(deleteByAuthor);
+    expect(deleteIdentity).toHaveBeenCalledAfter(deleteByAuthor);
   });
 
   it("keeps the comments when Comments isn't ticked", async () => {
@@ -131,7 +136,7 @@ describe('ban action', () => {
     expect(response.status).toBe(200);
     expect(deleteByAuthor).not.toHaveBeenCalled();
     expect(from).not.toHaveBeenCalledWith('comments');
-    expect(deleteProfile).toHaveBeenCalled();
+    expect(deleteIdentity).toHaveBeenCalled();
   });
 
   it('fails and keeps the profile when the comments cannot be deleted', async () => {
@@ -140,6 +145,6 @@ describe('ban action', () => {
     const response = await ban(['comments', 'profile']);
 
     expect(response.status).toBe(500);
-    expect(deleteProfile).not.toHaveBeenCalled();
+    expect(deleteIdentity).not.toHaveBeenCalled();
   });
 });

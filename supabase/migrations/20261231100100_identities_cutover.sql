@@ -414,7 +414,7 @@ BEGIN
     WHERE s.content_id = p_content_id AND s.content_type = p_content_type
     ORDER BY p.id;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION "public"."get_projects"("search_query" "text" DEFAULT NULL::"text", "category_id" bigint DEFAULT NULL::bigint, "sort_by" "text" DEFAULT 'Newest'::"text", "limit_val" integer DEFAULT 12, "offset_val" integer DEFAULT 0, "current_username" "text" DEFAULT NULL::"text", "days_back" integer DEFAULT 7) RETURNS TABLE("id" bigint, "created_at" timestamp with time zone, "created_by" bigint, "modified_at" timestamp with time zone, "description" "text", "slug" "text", "cover_image" "json", "category" "json", "tags" "text"[], "title" "text", "moderation" "text", "total_views" bigint, "author" "json", "comment_count" integer, "useful_votes_last_week" integer)
     LANGUAGE "plpgsql"
@@ -612,7 +612,7 @@ BEGIN
   AND (q.deleted IS NULL OR q.deleted = FALSE)
   GROUP BY q.id, q.title, q.slug;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION "public"."get_user_accepted_answers"("username_param" "text") RETURNS TABLE("id" bigint, "accepted_answer_id" bigint, "comment_count" bigint, "images" "json"[], "title" "text", "slug" "text", "total_useful" bigint, "total_views" bigint)
     LANGUAGE "plpgsql"
@@ -729,7 +729,7 @@ BEGIN
     q.published_at DESC
   LIMIT limit_val OFFSET offset_val;
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_questions_count(search_query text DEFAULT NULL::text, category_id integer DEFAULT NULL::integer)
  RETURNS integer
@@ -770,7 +770,7 @@ BEGIN
       (q.deleted IS NULL OR q.deleted = FALSE)
   );
 END;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION "public"."get_research"("search_query" "text" DEFAULT NULL::"text", "category_id" bigint DEFAULT NULL::bigint, "research_status" "public"."research_status" DEFAULT NULL::"public"."research_status", "sort_by" "text" DEFAULT 'Newest'::"text", "limit_val" integer DEFAULT 10, "offset_val" integer DEFAULT 0, "days_back" integer DEFAULT 7) RETURNS TABLE("id" bigint, "created_at" timestamp with time zone, "created_by" bigint, "modified_at" timestamp with time zone, "description" "text", "slug" "text", "image" "json", "status" "public"."research_status", "category" "json", "tags" "text"[], "title" "text", "total_views" integer, "author" "json", "update_count" bigint, "comment_count" bigint, "useful_votes_last_week" integer)
     LANGUAGE "plpgsql"

@@ -106,7 +106,7 @@ export class AdminComment {
     });
   }
 
-  private static toLiveUrl(obj: DBAdminComment) {
+  static toLiveUrl(obj: Pick<DBAdminComment, 'id' | 'source_type' | 'source_id' | 'source_slug'>) {
     if (!obj.source_slug) {
       return null;
     }

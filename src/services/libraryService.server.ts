@@ -111,10 +111,12 @@ export class LibraryServiceServer {
     {
       moderation,
       states = CONTENT_STATES,
+      categoryId = null,
       searchQuery = null,
     }: {
       moderation?: Moderation;
       states?: readonly ContentState[];
+      categoryId?: number | null;
       searchQuery?: string | null;
     } = {},
   ) {
@@ -147,6 +149,10 @@ export class LibraryServiceServer {
     const stateQuery = contentStateQuery(states);
     if (stateQuery) {
       query = query.or(stateQuery);
+    }
+
+    if (categoryId !== null) {
+      query = query.eq('category', categoryId);
     }
 
     if (searchQuery) {
@@ -243,9 +249,9 @@ export class LibraryServiceServer {
       .eq('id', id)
       .single();
 
-    const project = projectResult.data as unknown as DBProject;
+    const project = projectResult.data as unknown as DBProject | null;
 
-    return this.isAllowedToEditProject(project, profile);
+    return !!project && this.isAllowedToEditProject(project, profile);
   }
 
   async getById(id: number) {

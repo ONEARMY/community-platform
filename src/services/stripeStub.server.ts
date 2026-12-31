@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 const CUSTOMER_PREFIX = 'cus_test_';
 const ENDED_CUSTOMER_PREFIX = `${CUSTOMER_PREFIX}canceled_`;
 const SUBSCRIPTION_PREFIX = 'sub_test_';
+const PAYMENT_PREFIX = 'pi_test_';
 const SCHEDULE_PREFIX = 'sched_test_';
 const PERIOD_SECONDS = 30 * 24 * 60 * 60;
 
@@ -40,6 +41,14 @@ const getSubscription = (customerId: string) => ({
 export const stripeStub = {
   webhooks: Stripe.webhooks,
   customers: { retrieve: getCustomer, update: getCustomer },
+  paymentIntents: {
+    retrieve: async (paymentId: string) => ({
+      id: paymentId,
+      client_secret: `${paymentId}_secret_test`,
+      status: 'succeeded',
+      customer: paymentId.slice(PAYMENT_PREFIX.length),
+    }),
+  },
   subscriptions: {
     list: async ({ customer, status }: { customer: string; status?: string }) => ({
       data:

@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "resend": "npm:resend@6.6.0"
+  },
+  "nodeModulesDir": "auto"
+}

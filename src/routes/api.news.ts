@@ -32,7 +32,7 @@ export const middleware: MiddlewareFunction<Response>[] = [
       : next(),
 ];
 
-export const loader = async ({ request }) => {
+export const loader = async ({ request }: LoaderFunctionArgs) => {
   const url = new URL(request.url);
   const params = new URLSearchParams(url.search);
   const q = params.get('q');

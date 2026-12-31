@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { AdminFilterMenu, AdminSearchEmpty } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
+import { type CategoryOption, categoryFilter } from 'src/pages/Admin/categoryFilter';
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
 import { MemberName } from 'src/pages/Admin/MemberName';
 import type { ContentState } from 'src/utils/contentState';
@@ -24,6 +25,8 @@ import { DeleteQuestionDialog } from './DeleteQuestionDialog';
 interface IProps {
   questions: AdminQuestion[];
   states: ContentState[];
+  categories: CategoryOption[];
+  categoryId: number | null;
   page: number;
   totalPages: number;
   totalCount: number;
@@ -34,6 +37,8 @@ interface IProps {
 export function QuestionsPage({
   questions,
   states,
+  categories,
+  categoryId,
   page,
   totalPages,
   totalCount,
@@ -51,7 +56,7 @@ export function QuestionsPage({
       />
       <AdminFilterMenu
         id="question-filters"
-        filters={[contentStateFilter(states)]}
+        filters={[contentStateFilter(states), categoryFilter(categories, categoryId)]}
         shownCount={totalCount}
         totalCount={unfilteredCount}
         searchable

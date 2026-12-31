@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { createMemoryRouter, createRoutesFromElements, Route, RouterProvider } from 'react-router';
 import { faker } from '@faker-js/faker';
-import { act, render, waitFor, within } from '@testing-library/react';
+import { act, render, type RenderResult, waitFor, within } from '@testing-library/react';
 import { ThemeProvider } from '@theme-ui/core';
 import { ProfileStoreProvider } from 'src/stores/Profile/profile.store';
 import { FactoryResearchItem, FactoryResearchItemUpdate } from 'src/test/factories/ResearchItem';
@@ -51,7 +51,7 @@ vi.mock('src/stores/Research/research.store');
 describe('Research Article', () => {
   it('does not display contributors when undefined', async () => {
     // Act
-    let wrapper;
+    let wrapper!: RenderResult;
     await act(async () => {
       wrapper = getWrapper(
         FactoryResearchItem({
@@ -68,7 +68,7 @@ describe('Research Article', () => {
 
   it('displays collaborators', async () => {
     // Act
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper(
         FactoryResearchItem({
@@ -91,7 +91,7 @@ describe('Research Article', () => {
   describe('Research Update', () => {
     it('displays contributors', async () => {
       // wait for Promise to resolve and state to update
-      let wrapper;
+      let wrapper!: RenderResult;
       act(() => {
         wrapper = getWrapper(
           FactoryResearchItem({
@@ -164,7 +164,7 @@ describe('Research Article', () => {
   describe('Breadcrumbs', () => {
     it('displays breadcrumbs with category', async () => {
       // Act
-      let wrapper;
+      let wrapper!: RenderResult;
       act(() => {
         wrapper = getWrapper(
           FactoryResearchItem({
@@ -204,7 +204,7 @@ describe('Research Article', () => {
 
     it('displays breadcrumbs without category', async () => {
       // Act
-      let wrapper;
+      let wrapper!: RenderResult;
       act(() => {
         wrapper = getWrapper(
           FactoryResearchItem({

@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { AdminFilterMenu, AdminSearchEmpty } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
+import { type CategoryOption, categoryFilter } from 'src/pages/Admin/categoryFilter';
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
 import { MemberName } from 'src/pages/Admin/MemberName';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
@@ -29,6 +30,8 @@ interface IProps {
   projects: AdminProject[];
   status: ModerationStatusFilter;
   states: ContentState[];
+  categories: CategoryOption[];
+  categoryId: number | null;
   page: number;
   totalPages: number;
   totalCount: number;
@@ -40,6 +43,8 @@ export function ProjectsPage({
   projects,
   status,
   states,
+  categories,
+  categoryId,
   page,
   totalPages,
   totalCount,
@@ -58,7 +63,11 @@ export function ProjectsPage({
       />
       <AdminFilterMenu
         id="project-filters"
-        filters={[contentStateFilter(states), moderationFilter(status)]}
+        filters={[
+          contentStateFilter(states),
+          categoryFilter(categories, categoryId),
+          moderationFilter(status),
+        ]}
         shownCount={totalCount}
         totalCount={unfilteredCount}
         searchable

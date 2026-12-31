@@ -10,7 +10,8 @@ import { createSupabaseServerClient } from './repository/supabase.server';
 import { TenantSettingsService } from './services/tenantSettingsService.server';
 import { ClientStyleContext, ServerStyleContext } from './styles/context';
 import './styles/ui-globals.css';
-import { FALLBACK_SITE_NAME, generateTags } from './utils/seo.utils';
+import { siteMeta } from './utils/seo.utils';
+import { getSiteMeta } from './utils/siteMeta.server';
 import { skipAcademyRevalidation } from './utils/skipAcademyRevalidation';
 
 interface DocumentProps {
@@ -27,9 +28,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     colorAccent: settings.colorAccent,
     colorAccentHover: settings.colorAccentHover,
     colorSecondary: settings.colorSecondary,
-    siteName: settings.siteName,
-    siteDescription: settings.siteDescription,
-    siteImage: settings.siteImage,
+    ...getSiteMeta(settings, request),
   };
 }
 
@@ -117,13 +116,8 @@ export const links: LinksFunction = () => {
   ];
 };
 
-export const meta: MetaFunction<typeof loader> = ({ loaderData }) => {
-  const tags = generateTags(
-    loaderData?.siteName || FALLBACK_SITE_NAME,
-    loaderData?.siteDescription || undefined,
-    loaderData?.siteImage,
-    { siteName: loaderData?.siteName },
-  );
+export const meta: MetaFunction<typeof loader> = ({ loaderData, location }) => {
+  const tags = siteMeta(loaderData, location.pathname);
 
   tags.push({
     name: 'theme-color',

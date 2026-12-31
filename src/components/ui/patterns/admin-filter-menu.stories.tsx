@@ -43,6 +43,19 @@ export const moderationFilter: Filter = {
   multiple: false,
 };
 
+export const categoryFilter: Filter = {
+  param: 'category',
+  label: 'Category',
+  options: [
+    { value: 'all', label: 'All' },
+    { value: '1', label: 'Guides' },
+    { value: '2', label: 'Machines' },
+    { value: '3', label: 'Moulds' },
+  ],
+  defaultSelected: ['all'],
+  multiple: false,
+};
+
 const isSame = (a: string[], b: string[]) =>
   a.length === b.length && a.every((value) => b.includes(value));
 
@@ -293,7 +306,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The filter box between the header and the table on the admin content pages: News, Projects, Remakes, Research, Questions and Comments. Every filter shows its current value, and a changed filter is filled with colour. State is a popover with checkboxes, and Moderation is a select. News, Projects, Research and Questions also have a search by title or author. The count is on the right, with Reset once something has changed. Reset clears the search and the filters. Only published items show by default. Mirrors \`AdminFilterMenu\` in \`src/pages/Admin\`, which keeps the filters and search in the URL. Built from Input, Popover, Checkbox, Label, Select and Button.',
+          'The filter box between the header and the table on the admin content pages: News, Projects, Remakes, Research, Questions and Comments. Every filter shows its current value, and a changed filter is filled with colour. State is a popover with checkboxes. Moderation is a select on Projects, and Category is a select on News, Projects, Research and Questions. News, Projects, Research and Questions also have a search by title or author. The count is on the right, with Reset once something has changed. Reset clears the search and the filters. Only published items show by default. Mirrors \`AdminFilterMenu\` in \`src/pages/Admin\`, which keeps the filters and search in the URL. Built from Input, Popover, Checkbox, Label, Select and Button.',
       },
     },
   },
@@ -304,12 +317,16 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const WithCategory: Story = {
+  args: { filters: [stateFilter, categoryFilter] },
+};
+
 export const WithSearch: Story = {
   args: { filters: [stateFilter, moderationFilter], searchable: true },
 };
 
 export const WithModeration: Story = {
-  args: { filters: [stateFilter, moderationFilter] },
+  args: { filters: [stateFilter, categoryFilter, moderationFilter] },
 };
 
 export const SeveralStates: Story = {

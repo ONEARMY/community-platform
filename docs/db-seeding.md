@@ -12,7 +12,22 @@ To reset the database and apply the migrations before seeding, run `bun run db:r
 
 ## Log in as a seeded person
 
-Log in with `jereerickson92@seed.com` and the password `seed-local-password`. The other seeded profiles use the same password and the email address `<username>@seed.com`.
+Log in with `jere@seed.com` (admin) and the password `seed-local-password`. Every seeded account uses the same password.
+
+| Email | Username | Profile type / roles | What it shows |
+| --- | --- | --- | --- |
+| `jere@seed.com` | `jere` | Member, `admin` | Community coordinator with full admin access |
+| `alda@seed.com` | `alda` | Workspace, `research_creator`, PRO | Complete profile (website, donations, impact for two years, appointment policy) and active tier 3 membership |
+| `sampath@seed.com` | `sampath` | Member | Tier 1 membership with a pause planned |
+| `melisa@seed.com` | `melisa` | Member | Paused tier 2 membership |
+| `galena@seed.com` | `galena` | Community point | Open visitor policy, tier 1 membership set to end, unsubscribed from emails |
+| `veniamin@seed.com` | `veniamin` | Machine builder, `beta-tester` | Appointment visitor policy |
+| `cortney@seed.com` | `cortney` | Member, `editor` | Content editor |
+| `liana@seed.com` | `liana` | Member, `moderator` | Role granted after insert so `audit_log` records the change |
+| `akrom@seed.com` | `akrom` | Collection point | Closed visitor policy, cannot be contacted |
+| `mirzo@seed.com` | `mirzo` | Member | Has not visited for over a year (`casual` segment) |
+| `viktor@seed.com` | `viktor` | Member | Blocked from messaging |
+| `nadia@seed.com` | _(none)_ | Member | Just signed up, no username yet |
 
 ## Edit the sample data
 

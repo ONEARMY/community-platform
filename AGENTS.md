@@ -12,7 +12,7 @@ Follow these exactly. PRs that ignore them are closed without review.
 
 ## Setup
 
-Requires [Bun 1.4.4](https://bun.sh/docs/installation) and a [local Supabase instance](./docs/supabase.md).
+Requires [Bun 1.5.0](https://bun.sh/docs/installation) and a [local Supabase instance](./docs/supabase.md).
 
 ```
 bun install

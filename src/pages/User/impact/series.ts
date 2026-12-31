@@ -1,4 +1,4 @@
-import type { ImpactMetric, IUserImpact } from 'oa-shared';
+import type { IImpactDataField, ImpactMetric, IUserImpact } from 'oa-shared';
 import { numberWithCommas } from 'src/utils/helpers';
 
 export interface ImpactPoint {
@@ -34,7 +34,9 @@ export const getImpactSeries = (
       points: Object.entries(impact ?? {})
         .map(([year, fields]) => ({
           year: Number(year),
-          field: fields?.find((field) => field.id === metric.id && field.isVisible),
+          field: fields?.find(
+            (field: IImpactDataField) => field.id === metric.id && field.isVisible,
+          ),
         }))
         .map(({ year, field }) => ({ year, value: toImpactNumber(field?.value) }))
         .filter(({ value }) => Number.isFinite(value))

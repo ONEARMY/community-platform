@@ -22,6 +22,8 @@ export const adminLabels = {
     state: 'State',
     projectState: 'Project state',
     moderation: 'Moderation',
+    category: 'Category',
+    all: 'All',
     reset: 'Reset',
     search: 'Search by title or author',
     searchButton: 'Search',

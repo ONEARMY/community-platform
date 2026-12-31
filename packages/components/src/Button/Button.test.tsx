@@ -54,6 +54,6 @@ describe('Button', () => {
     const { getByRole } = render(<Button small>Follow</Button>);
 
     expect(getByRole('button')).not.toHaveAttribute('small');
-    expect(getByRole('button')).toHaveStyle('height: 2rem');
+    expect(getByRole('button')).toHaveStyle('height: 32px');
   });
 });

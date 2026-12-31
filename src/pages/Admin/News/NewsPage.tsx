@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { AdminFilterMenu, AdminSearchEmpty } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
+import { type CategoryOption, categoryFilter } from 'src/pages/Admin/categoryFilter';
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
 import { MemberName } from 'src/pages/Admin/MemberName';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
@@ -26,6 +27,8 @@ const PUBLISHED_AT_FORMAT = new Intl.DateTimeFormat('en-GB', {
 interface IProps {
   news: AdminNews[];
   states: ContentState[];
+  categories: CategoryOption[];
+  categoryId: number | null;
   page: number;
   totalPages: number;
   totalCount: number;
@@ -36,6 +39,8 @@ interface IProps {
 export function NewsPage({
   news,
   states,
+  categories,
+  categoryId,
   page,
   totalPages,
   totalCount,
@@ -53,7 +58,7 @@ export function NewsPage({
       />
       <AdminFilterMenu
         id="news-filters"
-        filters={[contentStateFilter(states)]}
+        filters={[contentStateFilter(states), categoryFilter(categories, categoryId)]}
         shownCount={totalCount}
         totalCount={unfilteredCount}
         searchable

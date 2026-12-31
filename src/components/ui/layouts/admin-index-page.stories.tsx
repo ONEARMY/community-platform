@@ -74,6 +74,8 @@ export const Activity: Story = {
           messages: 12,
           notifications: 1430,
           notificationsRead: 612,
+          emails: 940,
+          emailsOpened: 388,
           shares: 24,
           visits: 57,
           auditChanges: 9,

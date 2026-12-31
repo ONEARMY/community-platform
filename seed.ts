@@ -2,7 +2,18 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { Client } from 'pg';
 import academyJson from './seed/academy.json';
 import libraryJson from './seed/library.json';
-import { profilesSeed } from './seed/profilesSeed';
+import {
+  buildBadgeRelations,
+  buildNotificationsPreferences,
+  buildPeopleSeed,
+  buildStripeCustomers,
+  buildStripeSubscriptions,
+  type SeedPerson,
+  seedBadges,
+  seedMemberBadge,
+  seedProfileTypes,
+  seedStripeTierConfig,
+} from './seed/people';
 import questionsJson from './seed/questions.json';
 import type { Database, Tables, TablesInsert } from './shared/database.types';
 
@@ -44,227 +55,7 @@ const _PROJECT_STEP_BASE = {
   video_url: null,
 };
 
-const _BADGES_BASE = {
-  tenant_id,
-  grants_badge_id: null,
-  available_to: null,
-  action_label: null,
-} satisfies Partial<TablesInsert<'profile_badges'>>;
-
-const _TYPES_BASE = {
-  tenant_id,
-} satisfies Partial<TablesInsert<'profile_types'>>;
-
-const _BADGES_RELATIONS_BASE = {
-  tenant_id,
-} satisfies Partial<TablesInsert<'profile_badges_relations'>>;
-
 const seedTags = (): TablesInsert<'tags'>[] => [{ tenant_id, name: 'tag 1' }];
-
-const seedProfileTypes = (): TablesInsert<'profile_types'>[] => [
-  {
-    ..._TYPES_BASE,
-    name: 'member',
-    display_name: 'Member',
-    is_space: false,
-    description: '',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-member.svg',
-    map_pin_name: 'Want to get started',
-    order: 1,
-    small_image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/map-member.svg',
-  },
-  {
-    ..._TYPES_BASE,
-    name: 'workspace',
-    display_name: 'Workspace',
-    is_space: true,
-    description: '',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-workspace.svg',
-    map_pin_name: 'Workspace',
-    order: 2,
-    small_image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-workspace-small.svg',
-  },
-  {
-    ..._TYPES_BASE,
-    name: 'machine-builder',
-    display_name: 'Machine Builder',
-    is_space: true,
-    description: '',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-machine.svg',
-    map_pin_name: 'Machine Builder',
-    order: 3,
-    small_image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-machine-small.svg',
-  },
-  {
-    ..._TYPES_BASE,
-    name: 'community-point',
-    display_name: 'Community Point',
-    is_space: true,
-    description: '',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-community.svg',
-    map_pin_name: 'Community Point',
-    order: 4,
-    small_image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-community-small.svg',
-  },
-  {
-    ..._TYPES_BASE,
-    name: 'collection-point',
-    display_name: 'Collection Point',
-    is_space: true,
-    description: '',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-collection.svg',
-    map_pin_name: 'Collection Point',
-    order: 5,
-    small_image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-collection-small.svg',
-  },
-];
-
-const seedMemberBadge = (): TablesInsert<'profile_badges'> => ({
-  ..._BADGES_BASE,
-  name: 'member',
-  display_name: 'Member',
-  image_url:
-    'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/icons/supporter.svg',
-  action_url: '/support',
-  premium_tier: null,
-  is_audience: true,
-  available_to: 'non_space',
-  action_label: 'Become a member',
-});
-
-const seedBadges = (memberBadgeId: number): TablesInsert<'profile_badges'>[] => [
-  {
-    ..._BADGES_BASE,
-    name: 'stripe-tier-1',
-    display_name: 'Start',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/icons/1%20star.svg',
-    premium_tier: 1,
-    is_audience: false,
-    grants_badge_id: memberBadgeId,
-  },
-  {
-    ..._BADGES_BASE,
-    name: 'stripe-tier-2',
-    display_name: 'Power',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/icons/2%20stars.svg',
-    premium_tier: 2,
-    is_audience: false,
-    grants_badge_id: memberBadgeId,
-  },
-  {
-    ..._BADGES_BASE,
-    name: 'stripe-tier-3',
-    display_name: 'Boost',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/icons/3%20stars.svg',
-    premium_tier: 3,
-    is_audience: false,
-    grants_badge_id: memberBadgeId,
-  },
-  {
-    ..._BADGES_BASE,
-    name: 'pro',
-    display_name: 'PRO',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/icons/pro.svg',
-    action_url: 'https://www.preciousplastic.com/pro-membership',
-    premium_tier: 1,
-    is_audience: true,
-    grants_badge_id: memberBadgeId,
-    available_to: 'space',
-    action_label: 'Go PRO',
-  },
-];
-
-const TIER_COLORS: Record<number, string> = {
-  1: '#BFDEBA',
-  2: '#77BDE3',
-  3: '#FEE77B',
-};
-
-const seedStripeTierConfig = (
-  badges: Tables<'profile_badges'>[],
-): TablesInsert<'stripe_tier_config'>[] => {
-  const tierBadges = badges.filter((b) => b.name?.startsWith('stripe-tier-'));
-  return tierBadges.map((badge) => ({
-    tenant_id,
-    badge_id: badge.id,
-    description: 'You help us develop new features, get videos in 4K without ads!',
-    color: TIER_COLORS[badge.premium_tier ?? 0] ?? '#BFDEBA',
-    thank_you_image_url: null,
-  }));
-};
-
-const seedBadgesRelations = (
-  profiles: Tables<'profiles'>[],
-  badges: Tables<'profile_badges'>[],
-): TablesInsert<'profile_badges_relations'>[] => {
-  const relations: TablesInsert<'profile_badges_relations'>[] = [];
-
-  const profilesPerGroup = Math.ceil(profiles.length / 3);
-  const oneBadgeGroup = profiles.slice(profilesPerGroup, profilesPerGroup * 2);
-  const twoBadgesGroup = profiles.slice(profilesPerGroup * 2);
-
-  for (const profile of oneBadgeGroup) {
-    relations.push({
-      ..._BADGES_RELATIONS_BASE,
-      profile_id: profile.id,
-      profile_badge_id: badges[0].id,
-    });
-  }
-
-  for (const profile of twoBadgesGroup) {
-    for (const badge of badges) {
-      relations.push({
-        ..._BADGES_RELATIONS_BASE,
-        profile_id: profile.id,
-        profile_badge_id: badge.id,
-      });
-    }
-  }
-
-  return relations;
-};
-
-const EMAIL_CHOICES: Record<
-  string,
-  Pick<TablesInsert<'notifications_preferences'>, 'content_reach' | 'is_unsubscribed'>
-> = {
-  jereerickson92: { content_reach: 'all' },
-  aldaplaskett48: { content_reach: 'important' },
-  sampathpini67: { content_reach: 'none' },
-  galenagiugovaz15: { content_reach: 'all', is_unsubscribed: true },
-  cortneybrown81: { content_reach: 'all' },
-  lianabegam24: { content_reach: 'all' },
-  akromstarkova72: { content_reach: 'all' },
-};
-
-const seedNotificationsPreferences = (
-  profiles: Tables<'profiles'>[],
-): TablesInsert<'notifications_preferences'>[] =>
-  profiles
-    .filter(({ username }) => username! in EMAIL_CHOICES)
-    .map(({ id, username }) => ({
-      tenant_id,
-      user_id: id,
-      comments: true,
-      replies: true,
-      research_updates: true,
-      is_unsubscribed: false,
-      ...EMAIL_CHOICES[username!],
-    }));
 
 const seedCategories = (): TablesInsert<'categories'>[] => [
   { tenant_id, name: 'Questions', type: 'questions' },
@@ -531,14 +322,16 @@ const mapPins = [
   },
 ];
 
-const seedMapPins = (profiles: Tables<'profiles'>[]): TablesInsert<'map_pins'>[] =>
-  mapPins.slice(0, profiles.length).map(({ lat, lng, ...pin }, index) => ({
+const seedMapPins = (profiles: Tables<'profiles'>[]): TablesInsert<'map_pins'>[] => {
+  const pinnedProfiles = profiles.filter((profile) => profile.username !== null);
+  return mapPins.slice(0, pinnedProfiles.length).map(({ lat, lng, ...pin }, index) => ({
     ...pin,
     tenant_id,
-    profile_id: profiles[index].id,
+    profile_id: pinnedProfiles[index].id,
     lat: String(lat),
     lng: String(lng),
   }));
+};
 
 const seedResearch: TablesInsert<'research'>[] = [
   {
@@ -603,7 +396,10 @@ const resetSeedData = async (client: Client, emails: string[]) => {
       where schemaname = 'public';
       execute 'truncate table ' || app_tables || ' restart identity';
     end $$`);
-  await client.query('delete from auth.users where lower(email) = any($1::text[])', [emails]);
+  await client.query(
+    "delete from auth.users where lower(email) = any($1::text[]) or lower(email) like '%@seed.com'",
+    [emails],
+  );
   await client.query(
     `insert into storage.buckets (id, name, public, allowed_mime_types)
      values ($1, $1, true, '{}'), ($2, $2, false, '{}')
@@ -618,8 +414,8 @@ const resetSeedData = async (client: Client, emails: string[]) => {
 
 const seedCommunity = async (
   supabase: SupabaseClient<Database>,
-  profilesData: ReturnType<typeof profilesSeed>,
-  emails: string[],
+  people: SeedPerson[],
+  now: Date,
 ) => {
   const insert = insertRows(supabase);
   const academyPages = await insert('academy_pages', seedAcademyPages());
@@ -721,43 +517,65 @@ const seedCommunity = async (
     },
   ]);
 
-  const profileTypes = await insert('profile_types', seedProfileTypes());
-  const typeNames = [
-    'member',
-    'workspace',
-    'machine-builder',
-    'community-point',
-    'collection-point',
-  ];
+  const profileTypes = await insert('profile_types', seedProfileTypes(tenant_id));
+  const profileTypeIdByName = new Map(profileTypes.map(({ id, name }) => [name, id]));
   const profiles: Tables<'profiles'>[] = [];
-  for (const [index, profile] of profilesData.entries()) {
-    const email = emails[index];
+  for (const person of people) {
     const { data, error } = await supabase.auth.admin.createUser({
-      email,
+      email: person.email,
       password: seedPassword,
       email_confirm: true,
     });
     if (error) {
-      throw new Error(`Could not create ${email}: ${error.message}`);
+      throw new Error(`Could not create ${person.email}: ${error.message}`);
+    }
+
+    const profileTypeId = profileTypeIdByName.get(person.profileTypeName);
+    if (!profileTypeId) {
+      throw new Error(`Missing seeded profile type: ${person.profileTypeName}`);
     }
 
     const [createdProfile] = await insert('profiles', [
       {
-        ...profile,
+        ...person.profile,
         auth_id: data.user.id,
-        profile_type: profileTypes.find(({ name }) => name === (typeNames[index] ?? 'member'))?.id,
-        moderation: null,
-        moderation_feedback: null,
+        profile_type: profileTypeId,
+        type: person.profileTypeName,
       },
     ]);
-    profiles.push(createdProfile);
+
+    if (person.grantRoleAfterInsert) {
+      const { data: updatedProfile, error: roleError } = await supabase
+        .from('profiles')
+        .update({ roles: person.grantRoleAfterInsert })
+        .eq('id', createdProfile.id)
+        .select()
+        .single();
+      if (roleError) {
+        throw new Error(`Could not update roles for ${person.email}: ${roleError.message}`);
+      }
+      profiles.push(updatedProfile);
+    } else {
+      profiles.push(createdProfile);
+    }
   }
 
-  const [memberBadge] = await insert('profile_badges', [seedMemberBadge()]);
-  const badges = await insert('profile_badges', seedBadges(memberBadge.id));
-  await insert('profile_badges_relations', seedBadgesRelations(profiles, badges));
-  await insert('notifications_preferences', seedNotificationsPreferences(profiles));
-  await insert('stripe_tier_config', seedStripeTierConfig(badges));
+  const [memberBadge] = await insert('profile_badges', [seedMemberBadge(tenant_id)]);
+  const badges = await insert('profile_badges', seedBadges(tenant_id, memberBadge.id));
+  await insert(
+    'profile_badges_relations',
+    buildBadgeRelations(tenant_id, people, profiles, badges),
+  );
+  await insert('stripe_customers', buildStripeCustomers(tenant_id, people, profiles));
+  await insert(
+    'stripe_subscriptions',
+    buildStripeSubscriptions(tenant_id, people, profiles, badges, now),
+  );
+  await insert(
+    'notifications_preferences',
+    buildNotificationsPreferences(tenant_id, people, profiles),
+  );
+  await insert('stripe_tier_config', seedStripeTierConfig(tenant_id, badges));
 
   await insert('map_pins', seedMapPins(profiles));
   const [tag] = await insert('tags', seedTags());
@@ -839,8 +657,9 @@ const main = async () => {
     );
   }
 
-  const profiles = profilesSeed(tenant_id);
-  const emails = profiles.map(({ username }) => `${username}@seed.com`);
+  const now = new Date();
+  const people = buildPeopleSeed(tenant_id, now);
+  const emails = people.map(({ email }) => email);
   const client = new Client({
     connectionString: 'postgresql://postgres:postgres@127.0.0.1:54322/postgres',
   });
@@ -856,7 +675,7 @@ const main = async () => {
     }
 
     await resetSeedData(client, emails);
-    await seedCommunity(supabase, profiles, emails);
+    await seedCommunity(supabase, people, now);
     console.log(`Seeded the local ${tenant_id} community.`);
   } finally {
     await client.end();

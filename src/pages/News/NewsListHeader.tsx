@@ -49,6 +49,8 @@ export const NewsListHeader = (props: IProps) => {
             <Text sx={{ fontSize: [3, 5], color: 'grey' }}>{headings.tagline}</Text>
           </>
         )}
+      </Flex>
+      <Flex sx={{ alignSelf: 'flex-start' }}>
         {profile ? (
           <ToggleGroup
             onValueChange={(e) => {

@@ -62,6 +62,7 @@ Resend tells us what happened to each email, and we keep one row per email in th
 
 - **Every email is tagged** with its tenant, its `EmailCategory` and, where known, the recipient's profile and the content it's about. `tracking` is a required argument of `sendEmail` and `sendBatchEmails`. Resend sends the tags back with every event. Events without a tenant tag are ignored.
 - **QA and production share one Resend account**, so both environments' webhooks receive every event. Each email is tagged with the Supabase project it was sent from (`supabase_project`, the first part of the Supabase URL), and `resend-webhook` ignores events from any other project.
+- **Auth emails are tagged with the auth user instead of a profile**, because a sign-up email goes out before the profile exists. `record_email_event()` finds the profile when an event arrives, and fills it in on a later event if it isn't there yet.
 - **`status` only moves forward**, in the order the `email_status` enum is declared, so repeated and late events can't move it back. A new status must go in the right place in that order.
 - **`open_count` only counts an open later than `last_opened_at`**, so repeats aren't counted. Opens are a trend, not an exact count: some mail apps load the tracking pixel for everyone, others block it.
 - **We don't keep the recipient's address**, only their profile. To find an address, look the email up in Resend by its `resend_id`.

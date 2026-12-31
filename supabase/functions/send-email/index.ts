@@ -114,6 +114,7 @@ Deno.serve(async (req) => {
           { name: 'supabase_project', value: getSupabaseProject(supabaseUrl) },
           ...(tenantId ? [{ name: 'tenant', value: tenantId }] : []),
           { name: 'category', value: `auth_${email_data.email_action_type}` },
+          { name: 'auth_user', value: user.id },
         ],
       },
       {

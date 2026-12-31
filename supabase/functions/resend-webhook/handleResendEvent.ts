@@ -69,6 +69,7 @@ export async function handleResendEvent(
     p_open_count: isOpen ? 1 : 0,
     p_last_opened_at: isOpen ? event.created_at : null,
     p_bounce_type: event.data.bounce?.type ?? null,
+    p_auth_id: tags.auth_user ?? null,
   });
 
   if (error) {

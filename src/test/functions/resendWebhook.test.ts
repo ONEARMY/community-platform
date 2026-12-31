@@ -67,7 +67,22 @@ describe('handleResendEvent', () => {
       p_open_count: 0,
       p_last_opened_at: null,
       p_bounce_type: null,
+      p_auth_id: null,
     });
+  });
+
+  it('passes on who an auth email was for', async () => {
+    const authId = '63afa348-c9cd-429e-91e1-a8c1ba38c051';
+    const tags = {
+      supabase_project: PROJECT,
+      tenant: 'precious-plastic',
+      category: 'auth_signup',
+      auth_user: authId,
+    };
+
+    await handleResendEvent(event('email.sent', { tags }), db, PROJECT);
+
+    expect(recorded()).toMatchObject({ p_profile_id: null, p_auth_id: authId });
   });
 
   it.each([

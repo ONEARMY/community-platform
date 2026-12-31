@@ -83,6 +83,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     searchQuery,
     newsResult,
     states,
+    categoryId,
   );
 
   return {

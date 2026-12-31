@@ -79,6 +79,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     searchQuery,
     { count, error: questionsError },
     states,
+    categoryId,
   );
 
   return {

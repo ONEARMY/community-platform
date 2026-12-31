@@ -74,6 +74,11 @@ export default defineConfig({
           return await response.json();
         },
 
+        async 'endStripeCustomer'(email: string) {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          return await supabaseService.endStripeCustomer(email);
+        },
+
         async 'sendStripeEvent'(event: StripeEvent) {
           await sendStripeEvent(event, config.baseUrl, config.env.STRIPE_WEBHOOK_SECRET);
           return null;

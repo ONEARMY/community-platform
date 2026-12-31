@@ -16,9 +16,12 @@ const {
   mockCustomersCreate,
   mockCustomersRetrieve,
   mockInvoicePaymentsList,
+  mockPaymentIntentsRetrieve,
+  mockInvoicesList,
   mockGetSecret,
   mockLoggerError,
   mockLoggerWarn,
+  mockIsTestEnvironment,
 } = vi.hoisted(() => ({
   mockPricesList: vi.fn(),
   mockPricesRetrieve: vi.fn(),
@@ -34,9 +37,17 @@ const {
   mockCustomersCreate: vi.fn(),
   mockCustomersRetrieve: vi.fn(),
   mockInvoicePaymentsList: vi.fn(),
+  mockPaymentIntentsRetrieve: vi.fn(),
+  mockInvoicesList: vi.fn(),
   mockGetSecret: vi.fn(),
   mockLoggerError: vi.fn(),
   mockLoggerWarn: vi.fn(),
+  mockIsTestEnvironment: vi.fn(() => false),
+}));
+
+vi.mock('src/config/config', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('src/config/config')>()),
+  isTestEnvironment: mockIsTestEnvironment,
 }));
 
 vi.mock('stripe', () => ({
@@ -61,6 +72,8 @@ vi.mock('stripe', () => ({
       retrieve: mockCustomersRetrieve,
     };
     invoicePayments = { list: mockInvoicePaymentsList };
+    paymentIntents = { retrieve: mockPaymentIntentsRetrieve };
+    invoices = { list: mockInvoicesList };
   },
 }));
 
@@ -355,6 +368,76 @@ describe('cancelIncompleteSubscriptions', () => {
     expect(mockList).not.toHaveBeenCalled();
     expect(mockCancel).not.toHaveBeenCalled();
     expect(cancelled).toBe(0);
+  });
+});
+
+describe('createGuestCustomer', () => {
+  it('never hands a guest a customer that already exists for that email', async () => {
+    mockCustomersList.mockResolvedValue({ data: [{ id: 'cus_existing' }] });
+    mockCustomersCreate.mockResolvedValue({ id: 'cus_new' });
+
+    const customerId = await StripeServiceServer.createGuestCustomer('guest@example.com', 'Guest');
+
+    expect(customerId).toBe('cus_new');
+    expect(mockCustomersCreate).toHaveBeenCalledWith({ email: 'guest@example.com', name: 'Guest' });
+  });
+});
+
+describe('matching a Stripe customer to an account by email', () => {
+  const findAccount = (linkedCustomer: { id: number } | null) => {
+    mockCustomersRetrieve.mockResolvedValue({ id: 'cus_other', email: 'member@example.com' });
+    const query = {
+      select: () => query,
+      eq: () => query,
+      maybeSingle: async () => ({ data: linkedCustomer, error: null }),
+    };
+    const client = {
+      from: () => query,
+      rpc: async () => ({ data: [{ id: 'auth_1' }] }),
+    } as unknown as SupabaseClient;
+
+    return new StripeServiceServer(client).getUnlinkedAuthIdByStripeCustomerEmail(
+      'cus_other',
+      'tenant_1',
+    );
+  };
+
+  it('finds an account that has no Stripe customer yet', async () => {
+    expect(await findAccount(null)).toBe('auth_1');
+  });
+
+  it('leaves an account alone when it already has a Stripe customer', async () => {
+    expect(await findAccount({ id: 1 })).toBeNull();
+  });
+});
+
+describe('getPaidCustomerId', () => {
+  const paid = { client_secret: 'pi_1_secret_1', status: 'succeeded', customer: 'cus_1' };
+
+  it.each(['succeeded', 'processing'])(
+    'returns the customer who made the payment when it is %s',
+    async (status) => {
+      mockPaymentIntentsRetrieve.mockResolvedValue({ ...paid, status });
+
+      expect(await StripeServiceServer.getPaidCustomerId('pi_1_secret_1')).toBe('cus_1');
+      expect(mockPaymentIntentsRetrieve).toHaveBeenCalledWith('pi_1');
+    },
+  );
+
+  it.each([
+    ['the secret is wrong', { ...paid, client_secret: 'pi_1_secret_other' }],
+    ['the payment is not complete', { ...paid, status: 'requires_payment_method' }],
+    ['the payment has no customer', { ...paid, customer: null }],
+  ])('returns nothing when %s', async (_, paymentIntent) => {
+    mockPaymentIntentsRetrieve.mockResolvedValue(paymentIntent);
+
+    expect(await StripeServiceServer.getPaidCustomerId('pi_1_secret_1')).toBeNull();
+  });
+
+  it('returns nothing when the payment does not exist', async () => {
+    mockPaymentIntentsRetrieve.mockRejectedValue(new Error('No such payment_intent'));
+
+    expect(await StripeServiceServer.getPaidCustomerId('pi_1_secret_1')).toBeNull();
   });
 });
 
@@ -695,5 +778,331 @@ describe('StripeAdminService.assignBadgeForActiveSubscription', () => {
     expect(mockLoggerWarn).toHaveBeenCalledWith(
       expect.stringContaining('No badge is linked to Stripe product prod_1'),
     );
+  });
+});
+
+describe('lookups when the database fails', () => {
+  const error = new Error('Database down');
+  const query = { eq: () => query, maybeSingle: () => Promise.resolve({ data: null, error }) };
+  const client = { from: () => ({ select: () => query }) } as unknown as SupabaseClient;
+
+  it('does not treat a failed account lookup as no account', async () => {
+    await expect(
+      new StripeServiceServer(client).getAuthIdByStripeCustomerId('cus_1', 'tenant-1'),
+    ).rejects.toThrow(error);
+  });
+
+  it('does not treat a failed badge lookup as no badge', async () => {
+    vi.resetModules();
+    const { createSupabaseAdminServerClient } = await import('src/repository/supabaseAdmin.server');
+    vi.mocked(createSupabaseAdminServerClient).mockReturnValue(client);
+    const { StripeAdminService } = await import('./stripeService.server');
+
+    await expect(new StripeAdminService().getBadgeIdForProduct('prod_1')).rejects.toThrow(error);
+  });
+});
+
+describe('test build without Stripe', () => {
+  beforeEach(() => {
+    mockGetSecret.mockRejectedValue(new Error('no key'));
+    mockIsTestEnvironment.mockReturnValue(true);
+  });
+
+  it('returns a stub customer whose email is in the test customer id', async () => {
+    const Service = await loadService();
+
+    expect(await Service.getStripeCustomer('cus_test_new@example.com')).toEqual({
+      id: 'cus_test_new@example.com',
+      email: 'new@example.com',
+      name: null,
+    });
+  });
+
+  it('returns an active stub subscription for a test customer', async () => {
+    const Service = await loadService();
+
+    expect((await Service.getSubscription('cus_test_new@example.com'))?.status).toBe('active');
+  });
+
+  it('reads an ended membership from the test customer id', async () => {
+    const Service = await loadService();
+    const customerId = 'cus_test_canceled_old@example.com';
+
+    expect((await Service.getStripeCustomer(customerId))?.email).toBe('old@example.com');
+    expect(await Service.getSubscription(customerId)).toBeNull();
+    expect(await Service.getAllSubscriptions(customerId)).toMatchObject([{ status: 'canceled' }]);
+  });
+
+  it('includes the stub subscription when listing all of them', async () => {
+    const Service = await loadService();
+
+    expect(await Service.getAllSubscriptions('cus_test_new@example.com')).toMatchObject([
+      { status: 'active' },
+    ]);
+  });
+
+  it('returns nothing for other customer ids', async () => {
+    const Service = await loadService();
+
+    expect(await Service.getStripeCustomer('cus_real')).toBeNull();
+    expect(await Service.getSubscription('cus_real')).toBeNull();
+  });
+
+  it('plans and cancels a pause for a test customer', async () => {
+    const Service = await loadService();
+    const subscription = (await Service.getSubscription('cus_test_pause@example.com'))!;
+
+    await Service.pauseAtPeriodEnd(subscription);
+    const planned = (await Service.getSubscription('cus_test_pause@example.com'))!;
+    const scheduleId = planned.schedule as string;
+
+    expect(await Service.getScheduledPauseAt(scheduleId)).toBe(
+      subscription.items.data[0].current_period_end,
+    );
+
+    await Service.cancelScheduledPause(scheduleId);
+
+    expect(await Service.getScheduledPauseAt(scheduleId)).toBeNull();
+    expect((await Service.getSubscription('cus_test_pause@example.com'))!.schedule).toBeNull();
+  });
+
+  it('links a test customer to an account', async () => {
+    vi.resetModules();
+    const upsert = vi.fn().mockResolvedValue({ error: null });
+    const { createSupabaseAdminServerClient } = await import('src/repository/supabaseAdmin.server');
+    vi.mocked(createSupabaseAdminServerClient).mockReturnValue({
+      from: () => ({ upsert }),
+    } as unknown as SupabaseClient);
+    const { StripeAdminService } = await import('./stripeService.server');
+    const admin = new StripeAdminService();
+
+    await admin.linkCustomerToAuthUser('cus_test_new@example.com', 'user-1', 'tenant-1');
+
+    expect(upsert).toHaveBeenCalledOnce();
+    await expect(admin.linkCustomerToAuthUser('cus_real', 'user-1', 'tenant-1')).rejects.toThrow();
+  });
+
+  it('sends a test customer back from the billing portal', async () => {
+    const Service = await loadService();
+
+    expect(
+      await Service.createBillingPortalSession('cus_test_new@example.com', 'https://test/back'),
+    ).toBe('https://test/back');
+  });
+
+  it('offers the stub prices', async () => {
+    const Service = await loadService();
+
+    expect(await new Service(makeClient([])).getPrices()).not.toHaveLength(0);
+  });
+
+  it('never stubs outside the test build', async () => {
+    mockIsTestEnvironment.mockReturnValue(false);
+    const Service = await loadService();
+
+    expect(await Service.getStripeCustomer('cus_test_new@example.com')).toBeNull();
+    expect(await Service.getSubscription('cus_test_new@example.com')).toBeNull();
+  });
+});
+
+describe('StripeAdminService.syncSubscription', () => {
+  const FIRST_PAID = 1797394229;
+  const PERIOD_END = 1800072629;
+  const iso = (seconds: number) => new Date(seconds * 1000).toISOString();
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    mockGetSecret.mockResolvedValue('sk_test_123');
+    mockInvoicesList.mockReturnValue({
+      autoPagingToArray: () =>
+        Promise.resolve([
+          { status_transitions: { paid_at: PERIOD_END } },
+          { status_transitions: { paid_at: FIRST_PAID } },
+        ]),
+    });
+  });
+
+  const subscription = (overrides: Record<string, unknown> = {}) => ({
+    id: 'sub_1',
+    customer: 'cus_1',
+    status: 'active',
+    schedule: null,
+    cancel_at: null,
+    items: { data: [{ price: { product: 'prod_1' } }] },
+    ...overrides,
+  });
+
+  const sync = async (
+    subscriptions: ReturnType<typeof subscription>[],
+    {
+      savedIds = [],
+      savedFirstPaidAt = null,
+      badgeId = 42,
+      error = null,
+    }: {
+      savedIds?: string[];
+      savedFirstPaidAt?: string | null;
+      badgeId?: number | null;
+      error?: Error | null;
+    } = {},
+  ) => {
+    mockList.mockResolvedValue({ data: subscriptions });
+
+    const upsert = vi.fn().mockResolvedValue({ error });
+    const maybeSingle = vi.fn().mockResolvedValue({
+      data: savedFirstPaidAt && { first_paid_at: savedFirstPaidAt },
+    });
+    const savedRows = Promise.resolve({
+      data: savedIds.map((id) => ({ stripe_subscription_id: id })),
+      error: null,
+    });
+    const updateIfOlder = vi.fn().mockResolvedValue({ error: null });
+    const update = vi.fn(() => ({ eq: () => ({ eq: () => ({ lt: updateIfOlder }) }) }));
+    const client = {
+      from: () => ({
+        select: () => ({ eq: () => ({ eq: () => Object.assign(savedRows, { maybeSingle }) }) }),
+        upsert,
+        update,
+      }),
+    };
+
+    vi.resetModules();
+    const { createSupabaseAdminServerClient } = await import('src/repository/supabaseAdmin.server');
+    vi.mocked(createSupabaseAdminServerClient).mockReturnValue(client as unknown as SupabaseClient);
+    const { StripeAdminService } = await import('./stripeService.server');
+    const admin = new StripeAdminService();
+    const assign = vi.spyOn(admin, 'assignBadgeForSubscription').mockResolvedValue();
+    const remove = vi.spyOn(admin, 'removeTierBadges').mockResolvedValue();
+    vi.spyOn(admin, 'getBadgeIdForProduct').mockResolvedValue(badgeId);
+
+    await admin.syncSubscription('cus_1', 'user-1', 'tenant-1');
+
+    return {
+      assign,
+      remove,
+      upsert,
+      update,
+      updateIfOlder,
+      rows: upsert.mock.calls.map(([row]) => row),
+    };
+  };
+
+  it('saves the status, tier and first payment of an active membership', async () => {
+    const { upsert } = await sync([subscription()]);
+
+    expect(mockList).toHaveBeenCalledWith({ customer: 'cus_1', status: 'all', limit: 100 });
+    expect(upsert).toHaveBeenCalledExactlyOnceWith(
+      {
+        auth_id: 'user-1',
+        stripe_customer_id: 'cus_1',
+        stripe_subscription_id: 'sub_1',
+        status: 'active',
+        pause_scheduled_at: null,
+        cancel_at: null,
+        tier_badge_id: 42,
+        first_paid_at: iso(FIRST_PAID),
+        updated_at: expect.any(String),
+        tenant_id: 'tenant-1',
+      },
+      { onConflict: 'stripe_subscription_id,tenant_id', ignoreDuplicates: true },
+    );
+  });
+
+  it('only replaces a row that was read from Stripe earlier', async () => {
+    const { update, updateIfOlder, rows } = await sync([subscription()]);
+
+    expect(update).toHaveBeenCalledExactlyOnceWith(rows[0]);
+    expect(updateIfOlder).toHaveBeenCalledExactlyOnceWith('updated_at', rows[0].updated_at);
+  });
+
+  it('keeps the first payment it already saved', async () => {
+    const { rows } = await sync([subscription()], { savedFirstPaidAt: iso(FIRST_PAID) });
+
+    expect(rows[0].first_paid_at).toBe(iso(FIRST_PAID));
+    expect(mockInvoicesList).not.toHaveBeenCalled();
+  });
+
+  it('has no first payment while nothing is paid', async () => {
+    mockInvoicesList.mockReturnValue({ autoPagingToArray: () => Promise.resolve([]) });
+
+    const { rows } = await sync([subscription()]);
+
+    expect(rows[0].first_paid_at).toBeNull();
+  });
+
+  it.each(['incomplete', 'incomplete_expired', 'canceled'])(
+    'skips a subscription that is %s and was never saved',
+    async (status) => {
+      const { rows } = await sync([subscription({ id: 'sub_abandoned', status }), subscription()]);
+
+      expect(rows.map((row) => row.stripe_subscription_id)).toEqual(['sub_1']);
+      expect(mockInvoicesList).toHaveBeenCalledOnce();
+    },
+  );
+
+  it('saves when a planned pause starts', async () => {
+    mockScheduleRetrieve.mockResolvedValue({
+      pause_schedules: [{ pause: { pause_at: PERIOD_END } }],
+    });
+
+    const { rows } = await sync([subscription({ schedule: 'sub_sched_1' })]);
+
+    expect(mockScheduleRetrieve).toHaveBeenCalledWith('sub_sched_1');
+    expect(rows[0]).toMatchObject({ status: 'active', pause_scheduled_at: iso(PERIOD_END) });
+  });
+
+  it('keeps the end date of a membership that has ended', async () => {
+    const { rows } = await sync(
+      [subscription({ status: 'canceled', cancel_at: PERIOD_END })],
+      { savedIds: ['sub_1'] },
+    );
+
+    expect(rows[0]).toMatchObject({ status: 'canceled', cancel_at: iso(PERIOD_END) });
+  });
+
+  it('saves a membership whose product is not linked to a badge', async () => {
+    const { rows } = await sync([subscription()], { badgeId: null });
+
+    expect(rows[0]).toMatchObject({ status: 'active', tier_badge_id: null });
+  });
+
+  it('fails when the row cannot be saved', async () => {
+    const error = new Error('Database down');
+
+    await expect(sync([subscription()], { error })).rejects.toThrow(error);
+  });
+
+  it('gives the tier badge for an active membership', async () => {
+    const { assign, remove } = await sync([subscription()]);
+
+    expect(assign).toHaveBeenCalledWith('user-1', 'tenant-1', 42);
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it.each(['paused', 'past_due', 'canceled'])(
+    'removes the tier badge when the membership is %s',
+    async (status) => {
+      const { assign, remove, rows } = await sync([subscription({ status })], {
+        savedIds: ['sub_1'],
+      });
+
+      expect(remove).toHaveBeenCalledWith('user-1', 'tenant-1');
+      expect(assign).not.toHaveBeenCalled();
+      expect(rows[0].status).toBe(status);
+    },
+  );
+
+  it('keeps the tier badge while another subscription is active, and saves both', async () => {
+    const { assign, remove, rows } = await sync([
+      subscription({ id: 'sub_2', status: 'paused' }),
+      subscription(),
+    ]);
+
+    expect(assign).toHaveBeenCalledOnce();
+    expect(remove).not.toHaveBeenCalled();
+    expect(rows.map((row) => [row.stripe_subscription_id, row.status])).toEqual([
+      ['sub_2', 'paused'],
+      ['sub_1', 'active'],
+    ]);
   });
 });

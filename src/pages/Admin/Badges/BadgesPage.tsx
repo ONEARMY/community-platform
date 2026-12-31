@@ -1,5 +1,6 @@
 import { PencilIcon, PlusIcon, RecycleIcon, TrashIcon } from 'lucide-react';
 import { useState } from 'react';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { Thumbnail } from 'src/pages/Admin/Thumbnail';
 import type { AdminProfileBadge } from 'src/utils/profileBadges';
 import { BADGE_AVAILABILITY_OPTIONS, getProfileBadgeDeleteError } from 'src/utils/profileBadges';
@@ -34,13 +35,15 @@ export function BadgesPage({ profileBadges }: IProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Badges</h1>
+      <AdminPageHeader
+        title="Badges"
+        description="Badges control who gets members-only news and emails. Check with the team before changing them."
+      >
         <Button size="sm" onClick={() => setEditingBadge(null)}>
           <PlusIcon />
           New Badge
         </Button>
-      </div>
+      </AdminPageHeader>
 
       <Table>
         <TableHeader>

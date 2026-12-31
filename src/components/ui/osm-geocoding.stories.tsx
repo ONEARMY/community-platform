@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { userEvent, within } from 'storybook/test';
 import { OsmGeocoding } from './osm-geocoding';
 
 const meta: Meta<typeof OsmGeocoding> = {
@@ -23,6 +24,20 @@ export const Default: Story = {};
 
 export const Loading: Story = {
   args: { loading: true },
+};
+
+export const NoResults: Story = {
+  args: { debounceMs: 0 },
+  beforeEach: () => {
+    const originalFetch = window.fetch;
+    window.fetch = async () => Response.json([]);
+    return () => {
+      window.fetch = originalFetch;
+    };
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.type(within(canvasElement).getByRole('searchbox'), 'Flat 2, 1 Nowhere Lane');
+  },
 };
 
 export const Bounded: Story = {

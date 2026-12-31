@@ -72,7 +72,7 @@ function OsmGeocoding({
 
     setShowLoader(true);
 
-    let url = `https://nominatim.openstreetmap.org/search?format=json&q=${address}&accept-language=${acceptLanguage}`;
+    let url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&accept-language=${acceptLanguage}`;
 
     if (viewbox.length) {
       url = `${url}&viewbox=${viewbox}&bounded=1`;
@@ -93,6 +93,7 @@ function OsmGeocoding({
   };
 
   const showResultsListing = !!results.length && showResults && !showLoader;
+  const showNoResults = !results.length && showResults && !showLoader && !!searchValue;
 
   const debouncedGeocoding = useDebouncedCallback(
     (search: string) => getGeocoding(search),
@@ -134,7 +135,7 @@ function OsmGeocoding({
           }}
           className={cn(
             'flex h-8.75 w-full appearance-none rounded-card-flat [&::-webkit-search-cancel-button]:appearance-none border-2 border-outline bg-card pr-11 pl-2 font-heading text-sm outline-none focus:border-blue',
-            (showResultsListing || showLoader) && 'rounded-b-none',
+            (showResultsListing || showLoader || showNoResults) && 'rounded-b-none',
           )}
         />
         <div className="absolute right-2 flex items-center gap-1">
@@ -164,6 +165,15 @@ function OsmGeocoding({
       {showLoader && (
         <div className={cn(dropdownClassName, 'px-2 py-1 leading-normal')}>
           <span className="text-xs">Fetching results from Open Street Map</span>
+        </div>
+      )}
+      {showNoResults && (
+        <div
+          role="status"
+          data-cy="osm-geocoding-no-results"
+          className={cn(dropdownClassName, 'px-2 py-1 leading-normal')}
+        >
+          <span className="text-xs">No results. Try a shorter address.</span>
         </div>
       )}
       {showResultsListing && (

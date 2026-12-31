@@ -3,15 +3,16 @@ import type * as React from 'react';
 import { cn } from '@/lib/utils';
 
 const alertVariants = cva(
-  "group/alert relative grid w-full justify-items-start gap-0.5 rounded-unit p-3 text-center text-base text-card-foreground has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-alert has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
+  "group/alert relative grid w-full justify-items-start gap-0.5 p-3 text-center text-base text-card-foreground has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-alert has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: 'border bg-card',
-        destructive: 'bg-destructive/10 dark:bg-destructive/20',
-        success: 'bg-success/10 dark:bg-success/20',
-        warning: 'bg-warning/10 dark:bg-warning/20',
-        info: 'bg-info/10 dark:bg-info/20',
+        default: 'rounded-unit border bg-card',
+        muted: 'gap-y-0 rounded-banner bg-muted px-3 py-2.5 text-left *:[svg]:translate-y-0',
+        destructive: 'rounded-unit bg-destructive/10 dark:bg-destructive/20',
+        success: 'rounded-unit bg-success/10 dark:bg-success/20',
+        warning: 'rounded-unit bg-warning/10 dark:bg-warning/20',
+        info: 'rounded-unit bg-info/10 dark:bg-info/20',
       },
     },
     defaultVariants: {

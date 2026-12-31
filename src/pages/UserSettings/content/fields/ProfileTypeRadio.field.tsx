@@ -1,10 +1,10 @@
 import styled from '@emotion/styled';
-import { MemberBadge } from 'oa-components';
 import type { ProfileType } from 'oa-shared';
 import React from 'react';
 import type { FieldRenderProps } from 'react-final-form';
 import { Field } from 'react-final-form';
 import { Flex, Input, Label, Text } from 'theme-ui';
+import { MemberBadge } from '@/components/ui/member-badge';
 
 interface IProps {
   value: ProfileType;
@@ -23,7 +23,7 @@ type FieldProps = FieldRenderProps<any, any> & {
   children?: React.ReactNode;
   disabled?: boolean;
   'data-cy'?: string;
-  customOnBlur?: (event) => void;
+  customOnBlur?: (event: React.FocusEvent) => void;
 };
 
 const HiddenInputField = ({ input, meta, ...rest }: FieldProps) => (
@@ -104,7 +104,7 @@ export const ProfileTypeRadioField = (props: IProps) => {
         checked={isSelected}
         validate={required ? isRequired : undefined}
         validateFields={[]}
-        onChange={(v) => props.onChange(v.target.value)}
+        onChange={(v: React.ChangeEvent<HTMLInputElement>) => props.onChange(v.target.value)}
       />
       <Flex
         sx={{
@@ -114,7 +114,7 @@ export const ProfileTypeRadioField = (props: IProps) => {
           padding: 2,
         }}
       >
-        <MemberBadge size={130} profileType={value} />
+        <MemberBadge size="xl" profileType={value} />
       </Flex>
       <Flex sx={{ flexDirection: 'column' }}>
         {textLabel && (

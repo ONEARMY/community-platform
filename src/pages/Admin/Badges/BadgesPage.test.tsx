@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { ProfileBadge } from 'oa-shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BadgesPage } from './BadgesPage';
@@ -80,11 +81,18 @@ const profileBadges = [
 
 const row = (name: string) => screen.getByRole('row', { name: new RegExp(`^${name}`) });
 
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <BadgesPage profileBadges={profileBadges} />
+    </MemoryRouter>,
+  );
+
 describe('BadgesPage', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('shows how each badge is configured and used', () => {
-    render(<BadgesPage profileBadges={profileBadges} />);
+    renderPage();
 
     const member = within(row('Member'));
     expect(member.getByText('Non-spaces')).toBeInTheDocument();
@@ -97,7 +105,7 @@ describe('BadgesPage', () => {
   });
 
   it('explains why a badge in use cannot be deleted', async () => {
-    render(<BadgesPage profileBadges={profileBadges} />);
+    renderPage();
 
     await userEvent.click(screen.getByRole('button', { name: "Can't delete Start" }));
 
@@ -106,7 +114,7 @@ describe('BadgesPage', () => {
   });
 
   it('opens the disable dialog for an unused badge', async () => {
-    render(<BadgesPage profileBadges={profileBadges} />);
+    renderPage();
 
     await userEvent.click(screen.getByRole('button', { name: 'Disable Unused' }));
 
@@ -116,7 +124,7 @@ describe('BadgesPage', () => {
   });
 
   it('opens the enable dialog for an unused, disabled, badge', async () => {
-    render(<BadgesPage profileBadges={profileBadges} />);
+    renderPage();
 
     await userEvent.click(screen.getByRole('button', { name: 'Enable Disabled' }));
 
@@ -126,7 +134,7 @@ describe('BadgesPage', () => {
   });
 
   it('opens the delete dialog for an unused, disabled, badge', async () => {
-    render(<BadgesPage profileBadges={profileBadges} />);
+    renderPage();
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete Disabled' }));
 

@@ -3,13 +3,11 @@ import { FactoryUser } from 'src/test/factories/User';
 import { describe, expect, it } from 'vitest';
 
 import {
-  arrayToJson,
   capitalizeFirstLetter,
   escapeFilterValue,
   formatLowerNoSpecial,
   hasAdminRights,
   isContactable,
-  isUserBlockedFromMessaging,
   isUserContactable,
   numberWithCommas,
   shortFormatNumber,
@@ -27,12 +25,6 @@ describe('src/utils/helpers', () => {
 
   it('formatLowerNoSpecial should return lowercase without special characters', () => {
     expect(formatLowerNoSpecial('He%llo w@o$rl^d!')).toBe('hello-world');
-  });
-
-  it('arrayToJson should convert array to JSON object', () => {
-    expect(arrayToJson([{ id: 'abc', val: 'hello' }], 'id')).toEqual({
-      abc: { id: 'abc', val: 'hello' },
-    });
   });
 
   it('capitalizeFirstLetter should return string with first letter capitalized', () => {
@@ -57,22 +49,6 @@ describe('src/utils/helpers', () => {
     it('should return true when user has admin role', () => {
       const user = FactoryUser({ roles: [UserRole.ADMIN] });
       expect(hasAdminRights(user)).toBe(true);
-    });
-  });
-
-  describe('isUserBlockedFromMessaging', () => {
-    it('should return true when a user is blocked', () => {
-      const user = FactoryUser({ isBlockedFromMessaging: true });
-      expect(isUserBlockedFromMessaging(user)).toBe(true);
-    });
-
-    it("should return null when a user isn't present", () => {
-      expect(isUserBlockedFromMessaging(null)).toBe(null);
-    });
-
-    it("should return true when a user isn't blocked", () => {
-      const user = FactoryUser({ isBlockedFromMessaging: false });
-      expect(isUserBlockedFromMessaging(user)).toBe(false);
     });
   });
 

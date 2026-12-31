@@ -24,10 +24,10 @@ CREATE TABLE IF NOT EXISTS "public"."poll_votes" (
 );
 
 ALTER TABLE ONLY "public"."poll_votes"
-    ADD CONSTRAINT "vote_for_fkey" FOREIGN KEY ("poll_option_id") REFERENCES "public"."poll_options"("id") ON UPDATE CASCADE ON DELETE SET NULL;
+    ADD CONSTRAINT "vote_for_fkey" FOREIGN KEY ("poll_option_id") REFERENCES "public"."poll_options"("id") ON UPDATE CASCADE ON DELETE CASCADE;
 
 ALTER TABLE ONLY "public"."poll_votes"
-    ADD CONSTRAINT "voted_by_fkey" FOREIGN KEY ("profile_id") REFERENCES "public"."profiles"("id") ON UPDATE CASCADE ON DELETE SET NULL;
+    ADD CONSTRAINT "voted_by_fkey" FOREIGN KEY ("profile_id") REFERENCES "public"."profiles"("id") ON UPDATE CASCADE ON DELETE CASCADE;
 
 ALTER TABLE ONLY "public"."news"
     ADD CONSTRAINT "news_poll_fkey" FOREIGN KEY ("poll") REFERENCES "public"."polls"("id") ON UPDATE CASCADE ON DELETE SET NULL;
@@ -42,8 +42,12 @@ CREATE POLICY "tenant_isolation" ON "public"."polls" USING (("tenant_id" = ((SEL
 CREATE POLICY "tenant_isolation" ON "public"."poll_options" USING (("tenant_id" = ((SELECT current_setting('request.headers'::"text", true))::"json" ->> 'x-tenant-id'::"text")));
 CREATE POLICY "tenant_isolation" ON "public"."poll_votes" USING (("tenant_id" = ((SELECT current_setting('request.headers'::"text", true))::"json" ->> 'x-tenant-id'::"text")));
 
-CREATE OR REPLACE FUNCTION update_vote_count()
-    RETURNS TRIGGER AS $$
+CREATE OR REPLACE FUNCTION "public"."update_vote_count"()
+    RETURNS trigger
+    LANGUAGE plpgsql
+    SECURITY DEFINER
+    SET search_path = public, pg_temp
+    AS $$
     BEGIN
         IF TG_OP = 'INSERT' THEN
             UPDATE poll_options SET vote_count = vote_count + 1 WHERE id = NEW.poll_option_id;
@@ -53,7 +57,7 @@ CREATE OR REPLACE FUNCTION update_vote_count()
 
         RETURN COALESCE(NEW, OLD);
     END;
-$$ LANGUAGE plpgsql;
+$$;
 
 CREATE OR REPLACE TRIGGER "update_vote_count" AFTER INSERT OR DELETE ON "public"."poll_votes" FOR EACH ROW EXECUTE FUNCTION "public"."update_vote_count"();
 

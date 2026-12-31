@@ -1,19 +1,18 @@
 import type { LoaderFunctionArgs } from 'react-router';
 import { useLoaderData } from 'react-router';
-import type { OrganisationStatusFilter } from 'src/pages/Admin/Organisations/OrganisationsPage';
-import { OrganisationsPage, STATUS_FILTERS } from 'src/pages/Admin/Organisations/OrganisationsPage';
+import { type ModerationStatusFilter, STATUS_FILTERS } from 'src/pages/Admin/ModerationFilter';
+import { OrganisationsPage } from 'src/pages/Admin/Organisations/OrganisationsPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
-
-export const handle = { breadcrumb: 'Organisations', breadcrumbParent: 'Users' };
+import { getAdminPagination } from 'src/utils/adminPagination';
 
 const PAGE_SIZE = 20;
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
-  const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+  const { page, getTotalPages } = getAdminPagination(url.searchParams, PAGE_SIZE);
   const search = url.searchParams.get('q')?.trim() || null;
-  const statusParam = url.searchParams.get('status') as OrganisationStatusFilter;
+  const statusParam = url.searchParams.get('status') as ModerationStatusFilter;
   const defaultStatus = search ? 'all' : 'awaiting-moderation';
   const status = STATUS_FILTERS.includes(statusParam) ? statusParam : defaultStatus;
   const { client } = createSupabaseServerClient(request);
@@ -26,7 +25,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     page,
     pageSize: PAGE_SIZE,
   });
-  const totalPages = Math.ceil(totalCount / PAGE_SIZE) || 1;
+  const totalPages = getTotalPages(totalCount);
 
   return { organisations, status, search, page, totalPages };
 }

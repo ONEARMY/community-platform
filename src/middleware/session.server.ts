@@ -45,7 +45,7 @@ export const sessionMiddleware: MiddlewareFunction<Response> = async (
       profileId = profile?.id ?? null;
       username = profile?.username ?? null;
       roles = profile?.roles ?? [];
-      shouldReissueCookie = true;
+      shouldReissueCookie = profileId !== null;
     }
   }
 

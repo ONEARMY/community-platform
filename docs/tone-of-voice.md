@@ -65,6 +65,7 @@ Use one word for one thing, everywhere.
 | Profile            | Account (for public info)      | Your profile is what others see.            |
 | Account            | Profile (for settings)         | Your account is your email, password and settings. |
 | Project            | Guide, how-to                  | Anything shared in the Library.             |
+| Guide              | Doc, help page                 | Only for the pages in Guides for Admins.    |
 | Map pin            | Location, workspace pin, pin   |                                             |
 | Organisation       | Organization, org              |                                             |
 | Useful             | Like, upvote                   | The vote people give to good content.       |

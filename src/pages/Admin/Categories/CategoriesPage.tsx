@@ -1,6 +1,7 @@
 import { PencilIcon, PlusIcon, TrashIcon } from 'lucide-react';
 import type { Category, ContentType } from 'oa-shared';
 import { useState } from 'react';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { Thumbnail } from 'src/pages/Admin/Thumbnail';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,13 +32,15 @@ export function CategoriesPage({ categories }: IProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Categories</h1>
+      <AdminPageHeader
+        title="Categories"
+        description="What members can sort projects, research, questions and news by."
+      >
         <Button size="sm" onClick={() => setEditingCategory(null)}>
           <PlusIcon />
           New category
         </Button>
-      </div>
+      </AdminPageHeader>
 
       <Table>
         <TableHeader>

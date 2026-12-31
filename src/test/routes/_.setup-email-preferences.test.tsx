@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ThemeProvider } from '@theme-ui/core';
+import { contentReachSettings } from 'oa-shared';
 import { theme } from 'oa-themes';
 import {
   createMemoryRouter,
@@ -11,14 +12,16 @@ import {
   RouterProvider,
 } from 'react-router';
 import { emailPreferences as labels } from 'src/pages/SignUp/labels';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import Index from 'src/routes/_.setup-email-preferences';
 
 const mockSetPreferences = vi.fn();
+const mockGetPreferences = vi.fn();
 
 vi.mock('src/services/notificationsPreferencesService', () => ({
   notificationsPreferencesService: {
+    getPreferences: (...args: unknown[]) => mockGetPreferences(...args),
     setPreferences: (...args: unknown[]) => mockSetPreferences(...args),
   },
 }));
@@ -66,7 +69,26 @@ const renderRoute = () => {
   return { ...result, router };
 };
 
+const saved = (overrides: Record<string, unknown> = {}) => ({
+  comments: true,
+  replies: true,
+  researchUpdates: true,
+  isUnsubscribed: false,
+  contentReach: null,
+  ...overrides,
+});
+
+const submit = async () => {
+  const button = screen.getByRole('button', { name: labels.submit });
+  await waitFor(() => expect(button).toBeEnabled());
+  await userEvent.click(button);
+};
+
 describe('setup-email-preferences route', () => {
+  beforeEach(() => {
+    mockGetPreferences.mockResolvedValue(saved());
+  });
+
   afterEach(() => {
     vi.clearAllMocks();
   });
@@ -81,23 +103,38 @@ describe('setup-email-preferences route', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders all three reach options', () => {
+  it('renders all three reach options with their descriptions', () => {
     renderRoute();
 
-    expect(screen.getByText(labels.options.all.title)).toBeInTheDocument();
-    expect(
-      screen.getByText(labels.options.important.title),
-    ).toBeInTheDocument();
-    expect(screen.getByText(labels.options.none.title)).toBeInTheDocument();
+    for (const setting of contentReachSettings) {
+      expect(screen.getByText(setting.preferencesLabel)).toBeInTheDocument();
+      expect(screen.getByText(setting.description)).toBeInTheDocument();
+    }
+    expect(screen.getByText('All updates')).toBeInTheDocument();
+    expect(screen.getByText('Big updates')).toBeInTheDocument();
+    expect(screen.getByText('No emails')).toBeInTheDocument();
   });
 
-  it('defaults the selected reach to "important"', () => {
+  it('preselects Big updates for someone who never chose', async () => {
     const { container } = renderRoute();
 
-    const importantInput = container.querySelector(
-      '[data-cy="email-preference-important"] input',
-    );
-    expect(importantInput).toBeChecked();
+    await waitFor(() => {
+      expect(
+        container.querySelector('[data-cy="email-preference-important"] input'),
+      ).toBeChecked();
+    });
+  });
+
+  it("preselects a member's current setting", async () => {
+    mockGetPreferences.mockResolvedValue(saved({ contentReach: 'all' }));
+
+    const { container } = renderRoute();
+
+    await waitFor(() => {
+      expect(
+        container.querySelector('[data-cy="email-preference-all"] input'),
+      ).toBeChecked();
+    });
   });
 
   it('saves preferences and navigates to the profile page on success', async () => {
@@ -105,7 +142,7 @@ describe('setup-email-preferences route', () => {
 
     const { router } = renderRoute();
 
-    await userEvent.click(screen.getByRole('button', { name: labels.submit }));
+    await submit();
 
     await waitFor(() => {
       expect(mockSetPreferences).toHaveBeenCalledWith({
@@ -122,12 +159,44 @@ describe('setup-email-preferences route', () => {
     });
   });
 
+  it("keeps a member's other email settings", async () => {
+    mockGetPreferences.mockResolvedValue(saved({ comments: false, replies: false }));
+    mockSetPreferences.mockResolvedValue({ ok: true });
+
+    renderRoute();
+
+    await submit();
+
+    await waitFor(() => {
+      expect(mockSetPreferences).toHaveBeenCalledWith(
+        expect.objectContaining({ comments: false, replies: false, researchUpdates: true }),
+      );
+    });
+  });
+
+  it('saves No emails as no reach', async () => {
+    mockSetPreferences.mockResolvedValue({ ok: true });
+
+    const { container } = renderRoute();
+
+    await userEvent.click(
+      container.querySelector('[data-cy="email-preference-none"]') as HTMLElement,
+    );
+    await submit();
+
+    await waitFor(() => {
+      expect(mockSetPreferences).toHaveBeenCalledWith(
+        expect.objectContaining({ contentReach: null }),
+      );
+    });
+  });
+
   it('still navigates to the profile page when saving fails', async () => {
     mockSetPreferences.mockRejectedValue(new Error('boom'));
 
     const { router } = renderRoute();
 
-    await userEvent.click(screen.getByRole('button', { name: labels.submit }));
+    await submit();
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/settings/profile');

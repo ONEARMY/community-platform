@@ -1,15 +1,15 @@
 // cypress.config.ts
-import fs from 'node:fs';
-
 import { defineConfig } from 'cypress';
+import jwt from 'jsonwebtoken';
 
+import { sendStripeEvent, type StripeEvent } from './src/utils/stripeEvents';
 import { SupabaseTestsService } from './src/utils/supabaseTestsService';
 
 export default defineConfig({
   defaultCommandTimeout: 15000,
   watchForFileChanges: true,
   chromeWebSecurity: false,
-  video: true,
+  video: false,
   reporter: 'junit',
   reporterOptions: {
     mochaFile: 'coverage/out-[hash].xml',
@@ -17,7 +17,6 @@ export default defineConfig({
   downloadsFolder: 'src/downloads',
   fixturesFolder: 'src/fixtures',
   screenshotsFolder: 'src/screenshots',
-  videosFolder: 'src/videos',
   projectId: '4s5zgo',
   viewportWidth: 1000,
   viewportHeight: 1000,
@@ -30,15 +29,6 @@ export default defineConfig({
       const supabaseUrl = config.env.SUPABASE_API_URL;
       const supabaseKey = config.env.SUPABASE_SERVICE_ROLE_KEY;
       const tenantId = config.env.TENANT_ID;
-
-      on('after:spec', (_spec, results) => {
-        const failed = results?.tests?.some((test) =>
-          test.attempts.some((attempt) => attempt.state === 'failed'),
-        );
-        if (results?.video && !failed) {
-          fs.rmSync(results.video, { force: true });
-        }
-      });
 
       on('task', {
         log(message) {
@@ -58,9 +48,46 @@ export default defineConfig({
           return profile ?? null;
         },
 
+        async 'emailPreferencesCode'(username: string) {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          const profile = await supabaseService.getUserProfileByUsername(username);
+          return jwt.sign(
+            { profileId: profile.id, profileCreatedAt: profile.created_at },
+            config.env.TOKEN_SECRET,
+          );
+        },
+
+        async 'passwordResetToken'(email: string) {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          return await supabaseService.getPasswordResetToken(email);
+        },
+
+        async 'recordNewsEmails'(newsEmails) {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          await supabaseService.recordNewsEmails(newsEmails);
+          return null;
+        },
+
         async 'countListedItems'(table: 'projects' | 'questions' | 'research') {
           const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
           return await supabaseService.countListedItems(table);
+        },
+
+        async 'sentEmails'(address: string) {
+          const response = await fetch(
+            `${config.env.RESEND_BASE_URL}/sent?to=${encodeURIComponent(address)}`,
+          );
+          return await response.json();
+        },
+
+        async 'endStripeCustomer'(email: string) {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          return await supabaseService.endStripeCustomer(email);
+        },
+
+        async 'sendStripeEvent'(event: StripeEvent) {
+          await sendStripeEvent(event, config.baseUrl, config.env.STRIPE_WEBHOOK_SECRET);
+          return null;
         },
 
         async 'seed database'() {
@@ -94,10 +121,11 @@ export default defineConfig({
             supabaseService.seedOrganisationFromAnotherSite(profile_types.data),
             supabaseService.seedMap(profiles),
             supabaseService.seedQuestions(profiles),
-            supabaseService.seedNews(profiles, tags),
+            supabaseService.seedNews(profiles, tags, profile_badges.data),
             supabaseService.seedResearch(profiles, tags),
             supabaseService.seedLibrary(profiles, tags),
             supabaseService.seedTenantSettings(),
+            supabaseService.seedTierConfig(profile_badges.data),
           ]);
 
           return null;
@@ -113,6 +141,7 @@ export default defineConfig({
 
           await supabaseService.clearDatabase(
             [
+              'messages',
               'comments',
               'questions',
               'news',
@@ -120,6 +149,10 @@ export default defineConfig({
               'projects',
               'categories',
               'tags',
+              'stripe_customers',
+              'stripe_subscriptions',
+              'stripe_badge_products',
+              'stripe_tier_config',
               'profile_badges',
               'profile_tags',
               'profile_types',
@@ -128,6 +161,11 @@ export default defineConfig({
               'poll_options',
               'polls',
               'organisation_applications',
+              'new_member_checklist',
+              'share_events',
+              'emails',
+              'banners',
+              'academy_pages',
               'profiles',
             ],
             tenantId,

@@ -13,6 +13,8 @@ const toggleGroupItemVariants = cva(
       variant: {
         default: 'border-outline bg-background hover:bg-muted hover:text-foreground',
         outline: 'border-border bg-background hover:bg-muted hover:text-foreground',
+        primary:
+          'border-outline bg-background hover:bg-muted hover:text-foreground data-pressed:bg-primary data-pressed:text-primary-foreground',
         ghost: 'border-transparent hover:bg-muted hover:text-foreground',
         tile: 'mx-1 rounded-lg border-transparent text-muted-foreground hover:-translate-y-hairline active:translate-y-px data-pressed:-translate-y-hairline data-pressed:border-green data-pressed:border-b-4 data-pressed:bg-transparent data-pressed:text-muted-foreground',
       },
@@ -21,6 +23,8 @@ const toggleGroupItemVariants = cva(
         sm: "h-7 px-2.5 text-control-sm [&_svg:not([class*='size-'])]:size-3.5",
         default: 'h-8 px-2.5 text-sm',
         lg: 'h-9 px-2.5 text-sm',
+        choice:
+          'h-auto min-w-0 flex-1 flex-col justify-start px-2 py-2 text-center text-sm whitespace-normal',
         tile: 'h-auto w-16 flex-col gap-1.5 px-1 py-2 text-center font-sans text-xs whitespace-normal sm:w-20 md:w-26',
       },
     },

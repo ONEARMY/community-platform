@@ -70,7 +70,7 @@ Society and the environment are kind of screwed 💩 in many ways. We think free
 
 ## 🚀 &nbsp; Quickstart
 
-You'll need [Bun 1.4.4+](https://bun.sh/docs/installation) and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for local Supabase).
+You'll need [Bun 1.5.0+](https://bun.sh/docs/installation) and [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for local Supabase).
 
 ```bash
 # 1. Install dependencies
@@ -311,6 +311,21 @@ If needed you can [drop us a line here](mailto:platform@onearmy.earth?subject=co
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Danielkombou"><img src="https://avatars.githubusercontent.com/u/154423983?v=4&size=60" width="60px" height="60px" alt="Daniel Kombou"/><br /><sub><b>Daniel Kombou</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=Danielkombou" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="http://nikhil-shrivastava.is-a.dev"><img src="https://avatars.githubusercontent.com/u/136172973?v=4&size=60" width="60px" height="60px" alt="Nikhil Shrivastava"/><br /><sub><b>Nikhil Shrivastava</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=nikhil-304" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://sahilkolge-fe-dev.vercel.app/"><img src="https://avatars.githubusercontent.com/u/264102740?v=4&size=60" width="60px" height="60px" alt="Sahil Kolge"/><br /><sub><b>Sahil Kolge</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=sahil-dev28" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/swapitshiv"><img src="https://avatars.githubusercontent.com/u/122893746?v=4&size=60" width="60px" height="60px" alt="swapitshiv"/><br /><sub><b>swapitshiv</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=swapitshiv" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="http://adsb.cc"><img src="https://avatars.githubusercontent.com/u/98435705?v=4&size=60" width="60px" height="60px" alt="WPTK"/><br /><sub><b>WPTK</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=WPTK" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://soubhagya-dev.vercel.app"><img src="https://avatars.githubusercontent.com/u/228096594?v=4&size=60" width="60px" height="60px" alt="Soubhagya Kumar Behera"/><br /><sub><b>Soubhagya Kumar Behera</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=soubhagya-behera" title="Code">💻</a></td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/leonardodslourenco"><img src="https://avatars.githubusercontent.com/u/361614559?v=4&size=60" width="60px" height="60px" alt="Leonardo Lourenço"/><br /><sub><b>Leonardo Lourenço</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=leonardodslourenco" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Aeriss99"><img src="https://avatars.githubusercontent.com/u/115941001?v=4&size=60" width="60px" height="60px" alt="Lingga Ardyansyah"/><br /><sub><b>Lingga Ardyansyah</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=Aeriss99" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Delfrost"><img src="https://avatars.githubusercontent.com/u/127139657?v=4&size=60" width="60px" height="60px" alt="Anant Vijay"/><br /><sub><b>Anant Vijay</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=Delfrost" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/alfonnzzo"><img src="https://avatars.githubusercontent.com/u/209125253?v=4&size=60" width="60px" height="60px" alt="Alfonzo Zagaña"/><br /><sub><b>Alfonzo Zagaña</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=alfonnzzo" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://joshua-anojulu.github.io/Personal-Website/"><img src="https://avatars.githubusercontent.com/u/175858225?v=4&size=60" width="60px" height="60px" alt="Joshua Anojulu"/><br /><sub><b>Joshua Anojulu</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=Joshua-Anojulu" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://mariam-salem.vercel.app"><img src="https://avatars.githubusercontent.com/u/147298707?v=4&size=60" width="60px" height="60px" alt="Mariam Salem"/><br /><sub><b>Mariam Salem</b></sub></a><br /><a href="#design-m2a8re" title="Design">🎨</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/gauribarve3"><img src="https://avatars.githubusercontent.com/u/229344980?v=4&size=60" width="60px" height="60px" alt="Gauri Barve"/><br /><sub><b>Gauri Barve</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=gauribarve3" title="Code">💻</a></td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/shinecode-art"><img src="https://avatars.githubusercontent.com/u/373971157?v=4&size=60" width="60px" height="60px" alt="shinecode-art"/><br /><sub><b>shinecode-art</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=shinecode-art" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>

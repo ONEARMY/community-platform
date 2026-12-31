@@ -109,6 +109,38 @@ describe('admin settings', () => {
     expect(update).not.toHaveBeenCalled();
   });
 
+  it('saves the share photos and message', async () => {
+    const { update } = setup();
+
+    const res = await put({
+      growPhotos: [' https://example.com/one.jpg ', 'https://example.com/two.jpg'],
+      shareMessage: ' Come and see ',
+    });
+
+    expect(res.status).toBe(200);
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        growPhotos: ['https://example.com/one.jpg', 'https://example.com/two.jpg'],
+        shareMessage: 'Come and see',
+      }),
+    );
+  });
+
+  it.each([
+    ['more than six', Array(7).fill('https://example.com/photo.jpg')],
+    ['a photo that is not a url', ['photo.jpg']],
+    ['a photo that is not text', [42]],
+    ['an empty photo', [' ']],
+    ['a value that is not a list', 'https://example.com/photo.jpg'],
+  ])('rejects share photos with %s', async (_, growPhotos) => {
+    const { update } = setup();
+
+    const res = await put({ growPhotos });
+
+    expect(res.status).toBe(400);
+    expect(update).not.toHaveBeenCalled();
+  });
+
   it('saves the welcome email', async () => {
     const { update } = setup();
     const content = { type: 'doc', content: [{ type: 'text', text: 'Hi {name}' }] };
@@ -168,6 +200,63 @@ describe('admin settings', () => {
     const { update } = setup();
 
     const res = await put({ newsCtaHelpLink: 'javascript:alert(1)' });
+
+    expect(res.status).toBe(400);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('saves the impact switch and metrics', async () => {
+    const { update } = setup();
+
+    const res = await put({
+      showImpact: true,
+      impactMetrics: [
+        {
+          id: 'plastic',
+          label: ' Plastic recycled ',
+          question: 'How many kg of plastic did you recycle?',
+          unit: 'kg',
+          total: 'sum',
+          iconUrl: 'https://example.com/plastic.svg',
+          highlight: true,
+        },
+        { id: 'volunteers', label: 'Volunteers', question: 'How many?', unit: ' ', total: 'latest', highlight: true, archived: true },
+      ],
+    });
+
+    expect(res.status).toBe(200);
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        showImpact: true,
+        impactMetrics: [
+          {
+            id: 'plastic',
+            label: 'Plastic recycled',
+            question: 'How many kg of plastic did you recycle?',
+            unit: 'kg',
+            total: 'sum',
+            iconUrl: 'https://example.com/plastic.svg',
+            highlight: true,
+          },
+          { id: 'volunteers', label: 'Volunteers', question: 'How many?', total: 'latest', archived: true },
+        ],
+      }),
+    );
+  });
+
+  it.each([
+    ['duplicate ids', [
+      { id: 'plastic', label: 'A', question: 'A?', unit: 'kg', total: 'sum' },
+      { id: 'plastic', label: 'B', question: 'B?', unit: 'kg', total: 'sum' },
+    ]],
+    ['an invalid id', [{ id: 'Plastic Recycled', label: 'A', question: 'A?', unit: 'kg', total: 'sum' }]],
+    ['a missing question', [{ id: 'plastic', label: 'A', question: ' ', unit: 'kg', total: 'sum' }]],
+    ['an unknown total', [{ id: 'plastic', label: 'A', question: 'A?', unit: 'kg', total: 'average' }]],
+    ['an icon that is not a url', [{ id: 'plastic', label: 'A', question: 'A?', unit: 'kg', total: 'sum', iconUrl: 'icon.svg' }]],
+  ])('rejects impact metrics with %s', async (_, impactMetrics) => {
+    const { update } = setup();
+
+    const res = await put({ impactMetrics });
 
     expect(res.status).toBe(400);
     expect(update).not.toHaveBeenCalled();

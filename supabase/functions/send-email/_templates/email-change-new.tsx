@@ -33,7 +33,7 @@ export const EmailChangeNewEmail = (props: SignUpEmailProps) => {
   const href = `${supabaseUrl}/auth/v1/verify?token=${token_hash}&type=${email_action_type}&redirect_to=${redirect_to}`;
 
   return (
-    <Layout emailType="service" preview={copy.preview} settings={settings}>
+    <Layout preview={copy.preview} settings={settings}>
       <Heading>{copy.h1(username)}</Heading>
       <Hero>{copy.intro}</Hero>
       <PlainText>{copy.change(newEmail)}</PlainText>

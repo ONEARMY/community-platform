@@ -7,6 +7,7 @@ import { imagePickerService } from 'src/services/imagePickerService';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { AdminPageHeader } from '../AdminPageHeader';
 import { useSaveSettings } from './useSaveSettings';
 
 interface IProps {
@@ -16,11 +17,7 @@ interface IProps {
   defaultFromName: string;
 }
 
-const uploadImage = (file: File) => {
-  const uniqueFile = new File([file], `${crypto.randomUUID()}-${file.name}`, { type: file.type });
-
-  return imagePickerService.upload('settings/memberships', uniqueFile).catch(() => null);
-};
+const uploadImage = (file: File) => imagePickerService.upload('settings/memberships', file);
 
 export function WelcomeEmailSettingsPage(props: IProps) {
   const [form, setForm] = useState({
@@ -57,12 +54,10 @@ export function WelcomeEmailSettingsPage(props: IProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-lg font-semibold">Welcome email</h1>
-
-      <p className="text-sm text-muted-foreground">
-        Sent to new members once their first membership payment goes through. Leave the body empty
-        to stop sending it. Use {'{name}'} in the subject or body for the member's name.
-      </p>
+      <AdminPageHeader
+        title="Welcome email"
+        description='Sent to new members once their first membership payment goes through. Leave the body empty to stop sending it. Use {name} for their name. "Send test email to me" sends it only to you.'
+      />
 
       <form onSubmit={handleSubmit} className="flex max-w-3xl flex-col gap-4">
         <div className="flex flex-col gap-2">
@@ -90,8 +85,9 @@ export function WelcomeEmailSettingsPage(props: IProps) {
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label>Body</Label>
+          <Label id="settings-welcome-email-body-label">Body</Label>
           <FieldRichText
+            aria-labelledby="settings-welcome-email-body-label"
             input={{
               name: 'welcomeEmailContent',
               value: form.welcomeEmailContent,

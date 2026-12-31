@@ -1,6 +1,14 @@
+ALTER TABLE "public"."poll_votes" DROP CONSTRAINT IF EXISTS "vote_for_fkey";
+ALTER TABLE "public"."poll_votes" ADD CONSTRAINT "vote_for_fkey" FOREIGN KEY ("poll_option_id") REFERENCES "public"."poll_options"("id") ON UPDATE CASCADE ON DELETE CASCADE;
+
+ALTER TABLE "public"."poll_votes" DROP CONSTRAINT IF EXISTS "voted_by_fkey";
+ALTER TABLE "public"."poll_votes" ADD CONSTRAINT "voted_by_fkey" FOREIGN KEY ("profile_id") REFERENCES "public"."profiles"("id") ON UPDATE CASCADE ON DELETE CASCADE;
+
 CREATE OR REPLACE FUNCTION "public"."update_vote_count"()
  RETURNS trigger
  LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path = public, pg_temp
 AS $function$
     BEGIN
         IF TG_OP = 'INSERT' THEN

@@ -2,10 +2,10 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { MapPinsPage } from './MapPinsPage';
+import { type AdminMapPinItem, MapPinsPage } from './MapPinsPage';
 
 describe('MapPinsPage', () => {
-  const mockMapPins = [
+  const mockMapPins: AdminMapPinItem[] = [
     {
       id: 1,
       name: 'Precious Plastic Workshop',
@@ -66,19 +66,21 @@ describe('MapPinsPage', () => {
     expect(screen.getByText('Netherlands')).toBeInTheDocument();
     expect(screen.getByText('North Holland')).toBeInTheDocument();
     expect(screen.getByText('1012 JS')).toBeInTheDocument();
-    expect(screen.getByText('accepted')).toBeInTheDocument();
-    expect(screen.getByText('awaiting-moderation')).toBeInTheDocument();
+    expect(screen.getByText('Accepted')).toBeInTheDocument();
+    expect(screen.getByText('Awaiting moderation')).toBeInTheDocument();
   });
 
-  it('links to owning profile live page', () => {
+  it('opens the user panel from the owning profile', () => {
     render(
       <MemoryRouter>
         <MapPinsPage mapPins={mockMapPins} page={1} totalPages={1} totalCount={2} />
       </MemoryRouter>,
     );
 
-    const link = screen.getByText('Precious Workspace NL').closest('a');
-    expect(link).toHaveAttribute('href', '/u/precious-workspace');
+    expect(screen.getByRole('button', { name: 'Precious Workspace NL' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
   });
 
   it('renders fallback for un-named pin and missing profile', () => {
@@ -105,8 +107,7 @@ describe('MapPinsPage', () => {
     );
 
     expect(screen.getByText('Profile #103')).toBeInTheDocument();
-    const link = screen.getByText('Profile #103').closest('a');
-    expect(link).toHaveAttribute('href', '/u/103');
+    expect(screen.queryByRole('button', { name: 'Profile #103' })).not.toBeInTheDocument();
   });
 
   it('renders empty state when no pins exist', () => {
@@ -126,8 +127,8 @@ describe('MapPinsPage', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('Page 2 of 5')).toBeInTheDocument();
-    expect(screen.getByText('Previous')).toBeInTheDocument();
-    expect(screen.getByText('Next')).toBeInTheDocument();
+    expect(screen.getByLabelText('Go to page 2')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByLabelText('Go to previous page')).toBeInTheDocument();
+    expect(screen.getByLabelText('Go to next page')).toBeInTheDocument();
   });
 });

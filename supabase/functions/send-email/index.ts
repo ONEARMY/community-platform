@@ -9,11 +9,11 @@ import { MagicLinkEmail } from './_templates/magic-link.tsx';
 import { ResetPasswordEmail } from './_templates/reset-password.tsx';
 import { SignUpEmail } from './_templates/sign-up.tsx';
 import { signWebhookHeader } from './signWebhookHeader.ts';
-import { getTenantSettings } from './getTenantSettings.ts';
+import { getSupabaseProject } from '../_shared/getSupabaseProject.ts';
+import { getTenantSettings, hackyWayToGetTenantId } from './getTenantSettings.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2.46.1';
 
-import type { NotificationDisplay, UserEmailData } from 'oa-shared';
-import { ModerationEmail } from './_templates/moderation-email.tsx';
+import type { UserEmailData } from 'oa-shared';
 
 const hookSecret = (Deno.env.get('SEND_EMAIL_HOOK_SECRET') as string).replace(
   'v1,whsec_',
@@ -25,7 +25,6 @@ const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
 
 type EmailData = {
   email_action_type: string;
-  notification?: NotificationDisplay;
   redirect_to?: string;
   token_hash?: string;
 };
@@ -49,6 +48,7 @@ Deno.serve(async (req) => {
     };
 
     const settings = await getTenantSettings(req, email_data.redirect_to);
+    const tenantId = hackyWayToGetTenantId(req.headers, email_data.redirect_to);
 
     let html;
     let subject: string = '';
@@ -64,13 +64,6 @@ Deno.serve(async (req) => {
     const username = await getUsername(user.id);
 
     switch (email_data.email_action_type) {
-      case 'moderation_notification': {
-        if (email_data.notification) {
-          subject = `Moderation update for: ${email_data.notification.email.subject}`;
-          html = await render(React.createElement(ModerationEmail, details));
-        }
-        break;
-      }
       case 'signup': {
         subject = 'Welcome! Please confirm your email';
         details.username = username;
@@ -117,6 +110,11 @@ Deno.serve(async (req) => {
         to,
         subject,
         html,
+        tags: [
+          { name: 'supabase_project', value: getSupabaseProject(supabaseUrl) },
+          ...(tenantId ? [{ name: 'tenant', value: tenantId }] : []),
+          { name: 'category', value: `auth_${email_data.email_action_type}` },
+        ],
       },
       {
         idempotencyKey: `${email_data.email_action_type}/${crypto.randomUUID()}`,

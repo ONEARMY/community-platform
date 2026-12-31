@@ -32,26 +32,24 @@ function EngagementFooter({ isLoggedIn, withContributors, acceptsDonations }: En
   const [hasVoted, setHasVoted] = useState(false);
 
   return (
-    <ArticleCallToAction
-      author={author}
-      contributors={withContributors ? contributors : undefined}
-      className="w-full"
-    >
-      <Button type="button" size="lg">
-        Leave a comment
-      </Button>
-      <UsefulButton
-        isLoggedIn={isLoggedIn}
-        hasUserVotedUseful={hasVoted}
-        onUsefulClick={async () => setHasVoted((value) => !value)}
-      />
-      {acceptsDonations && (
-        <Button type="button" variant="outline" size="lg">
-          <Donate className="text-primary" />
-          Support the author
+    <div className="speech-bubble flex flex-col pt-6 pb-8 max-desktop-nav:pt-5 max-desktop-nav:pb-1 max-sm:pt-4">
+      <ArticleCallToAction author={author} contributors={withContributors ? contributors : undefined}>
+        <Button type="button" size="lg">
+          Leave a comment
         </Button>
-      )}
-    </ArticleCallToAction>
+        <UsefulButton
+          isLoggedIn={isLoggedIn}
+          hasUserVotedUseful={hasVoted}
+          onUsefulClick={async () => setHasVoted((value) => !value)}
+        />
+        {acceptsDonations && (
+          <Button type="button" variant="outline" size="lg">
+            <Donate className="text-primary" />
+            Support the author
+          </Button>
+        )}
+      </ArticleCallToAction>
+    </div>
   );
 }
 
@@ -63,7 +61,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The end of an article, where people can comment, mark it as useful or support the author. Mirrors the footer of a project page (`ProjectPage`, `/library/:slug`) and a research page (`ResearchEngagementSection`). Left out because they still come from `oa-components`: `UserEngagementWrapper`, which puts the footer on a white speech-bubble background, and `FollowButton`. The donation dialog is left out too.',
+          'The end of an article, where people can comment, mark it as useful or support the author. Mirrors the footer of a project page (`ProjectPage`, `/library/:slug`) and a research page (`ResearchEngagementSection`). The pages put it on a white speech bubble with the `speech-bubble` utility. Left out: `FollowButton` from the research page, and the donation dialog.',
       },
     },
   },

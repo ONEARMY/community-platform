@@ -9,6 +9,17 @@ export const SUPPORTED_IMAGE_TYPES = [
 
 export const isGif = (path: string) => /\.gif$/i.test(path);
 
+export const sanitizeFileName = (name: string) => {
+  const base = name.split(/[/\\]/).pop() ?? '';
+
+  return (
+    base
+      .replace(/[^a-zA-Z0-9._-]/g, '_')
+      .replace(/_{2,}/g, '_')
+      .replace(/^\.+/, '') || 'file'
+  );
+};
+
 export const isPathInFolders = (path: string, folders: string[]) =>
   !path.includes('..') && folders.some((folder) => path.startsWith(`${folder}/`));
 
@@ -20,20 +31,4 @@ export function validateImage(image: File | null) {
   const valid: boolean = !error;
 
   return { valid, error };
-}
-
-export function validateImages(images: File[]) {
-  const errors: Error[] = [];
-
-  for (const image of images) {
-    const { error } = validateImage(image);
-
-    if (error) {
-      errors.push(error);
-    }
-
-    continue;
-  }
-
-  return { valid: errors.length === 0, errors };
 }

@@ -1,6 +1,6 @@
 import { users } from '../../data';
 import { MOCK_DATA } from '../../data';
-import { generateAlphaNumeric, generateNewUserDetails, getTenantUser } from '../../utils/TestUtils';
+import { generateAlphaNumeric, getTenantUser } from '../../utils/TestUtils';
 
 let randomId;
 
@@ -9,16 +9,31 @@ describe('[Questions.Discussions]', () => {
     randomId = generateAlphaNumeric(8).toLowerCase();
   });
 
-  it('shows existing comments', () => {
+  it('shows existing comments and sorts them', () => {
     const question = MOCK_DATA.questions[0];
     cy.visit(`/questions/${question.slug}`);
     cy.get(`[data-cy=comment-text]`).contains('First comment');
     cy.get('[data-cy=show-replies]').first().click();
     cy.get(`[data-cy="ReplyItem"]`).contains('First Reply');
+
+    cy.step('A member adds a newer comment');
+    const commenter = getTenantUser(MOCK_DATA.users.member_two);
+    const newerComment = 'The category filter works well too.';
+    cy.signIn(commenter.email, commenter.password);
+    cy.visit(`/questions/${question.slug}`);
+    cy.addComment(newerComment);
+
+    cy.step('Comments can be sorted by newest or oldest');
+    cy.reload();
+    cy.expectCommentOrder(['First comment', newerComment]);
+    cy.sortComments('Newest');
+    cy.expectCommentOrder([newerComment, 'First comment']);
+    cy.sortComments('Oldest');
+    cy.expectCommentOrder(['First comment', newerComment]);
   });
 
   it('allows authenticated users to contribute to discussions', () => {
-    const commenter = generateNewUserDetails();
+    const commenter = getTenantUser(MOCK_DATA.users.member_one);
     const question = MOCK_DATA.questions[2];
     const questionPath = `/questions/${question.slug}`;
 
@@ -28,7 +43,7 @@ describe('[Questions.Discussions]', () => {
     const updatedNewReply = `Anyone else? Your truly ${commenter.username}`;
     const secondReply = `Quick reply. ${randomId}? ${commenter.username}`;
 
-    cy.signUpCompletedUser(commenter);
+    cy.signIn(commenter.email, commenter.password);
 
     cy.step('Can add comment');
     cy.visit(questionPath);
@@ -42,9 +57,9 @@ describe('[Questions.Discussions]', () => {
     cy.editDiscussionItem('CommentItem', newComment, updatedNewComment);
 
     cy.step('Another user can add reply');
-    const replier = generateNewUserDetails();
+    const replier = getTenantUser(MOCK_DATA.users.member_two);
     cy.logout();
-    cy.signUpCompletedUser(replier);
+    cy.signIn(replier.email, replier.password);
     cy.visit(questionPath);
     cy.get('[data-cy=CommentItem]').contains(updatedNewComment).should('be.visible');
     cy.addReply(newReply);

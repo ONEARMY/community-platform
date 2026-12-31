@@ -1,6 +1,7 @@
 import { Toggle } from '@base-ui/react/toggle';
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
+import { useReturnPath } from '@/hooks/use-return-path';
 import { cn } from '@/lib/utils';
 import OneArmyLogo from './icons/one-army-logo.svg?react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
@@ -13,12 +14,12 @@ export interface UsefulButtonProps {
 
 export function UsefulButton({ hasUserVotedUseful, isLoggedIn, onUsefulClick }: UsefulButtonProps) {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const signInPath = useReturnPath('/sign-in');
   const [isPending, setIsPending] = useState(false);
 
   const handlePressedChange = async () => {
     if (!isLoggedIn) {
-      navigate(`/sign-in?returnUrl=${encodeURIComponent(pathname)}`);
+      navigate(signInPath);
       return;
     }
 

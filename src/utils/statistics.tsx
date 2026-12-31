@@ -1,7 +1,8 @@
-import type { IStatistic } from 'oa-components';
-import type { ContentType, ProfileListItem } from 'oa-shared';
+import type { ContentType } from 'oa-shared';
 import { logger } from 'src/logger';
 import { usefulService } from 'src/services/usefulService';
+import type { IStatistic } from '@/components/ui/content-statistics';
+import Star from '@/components/ui/icons/star.svg?react';
 import { ProfileList } from '@/components/ui/profile-list';
 import { buildStatisticsLabel } from './helpers';
 
@@ -12,7 +13,7 @@ export function createUsefulStatistic(
   includeVotersList: boolean = false,
 ): IStatistic {
   return {
-    icon: 'star',
+    icon: Star,
     stat: usefulCount,
     label: buildStatisticsLabel({
       stat: usefulCount,
@@ -28,8 +29,8 @@ export function createUsefulStatistic(
           return [];
         }
       },
-      modalComponent: (profiles: ProfileListItem[]) => (
-        <ProfileList header="Others that found it useful" profiles={profiles} />
+      modalComponent: (profiles, onClose) => (
+        <ProfileList header="Others that found it useful" profiles={profiles} onClose={onClose} />
       ),
     }),
   };

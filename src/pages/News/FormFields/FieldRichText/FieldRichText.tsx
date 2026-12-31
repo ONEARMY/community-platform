@@ -2,6 +2,7 @@ import Placeholder from '@tiptap/extension-placeholder';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { useEffect } from 'react';
 import type { FieldRenderProps } from 'react-final-form';
+import { tableStyles } from 'src/pages/common/RichTextContent/tableStyles';
 import { TIPTAP_EXTENSIONS } from 'src/utils/tiptapExtensions';
 import { Box, Flex, Text } from 'theme-ui';
 import { handleImagePaste } from './handleImagePaste';
@@ -18,10 +19,19 @@ export interface IProps extends FieldProps {
   disabled?: boolean;
   children?: React.ReactNode;
   'data-cy'?: string;
+  'aria-labelledby'?: string;
 }
 
 export const FieldRichText = (props: IProps) => {
-  const { imageUploadHandler, input, meta, placeholder, disabled, ...rest } = props;
+  const {
+    imageUploadHandler,
+    input,
+    meta,
+    placeholder,
+    disabled,
+    'aria-labelledby': labelledBy,
+    ...rest
+  } = props;
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -29,6 +39,7 @@ export const FieldRichText = (props: IProps) => {
     content: input.value || null,
     editable: !disabled,
     editorProps: {
+      attributes: labelledBy ? { 'aria-labelledby': labelledBy } : undefined,
       handlePaste: (view, event) => handleImagePaste(view, event, imageUploadHandler),
     },
     onUpdate: ({ editor }) => {
@@ -123,6 +134,7 @@ export const FieldRichText = (props: IProps) => {
             backgroundColor: '#f4f8fd',
             borderLeft: '3px solid #c8d8ec',
           },
+          ...tableStyles,
         }}
         {...rest}
       >

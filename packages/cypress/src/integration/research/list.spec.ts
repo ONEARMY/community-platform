@@ -19,6 +19,19 @@ describe('[Research - List Articles]', () => {
 
     cy.step('Verify filtered results are displayed');
     cy.get('[data-cy=ResearchListItem]').should('have.length.at.least', 1);
+
+    cy.step('On a phone, sorting is in a dialog');
+    cy.viewport(375, 812);
+    cy.visit(researchPageUrl);
+    cy.get('[data-cy=ResearchListItem]').first().should('contain', 'A test research');
+    cy.sortListOnPhone('Most Comments');
+    cy.location('search').should('include', 'sort=MostComments');
+    cy.get('[data-cy=ResearchListItem]').first().should('contain', 'Qwerty');
+
+    cy.step('On a phone, search opens from an icon');
+    cy.searchListOnPhone('melting');
+    cy.contains('1 item for "melting"');
+    cy.get('[data-cy=ResearchListItem]').should('have.length', 1).and('contain', 'Melting points of mixed plastic');
   });
 
   it('[Search Functionality - Partial word search]', () => {

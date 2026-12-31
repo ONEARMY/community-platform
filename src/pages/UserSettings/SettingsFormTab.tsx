@@ -1,5 +1,5 @@
-import { Card } from '@theme-ui/components';
 import { TabsContent } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 
 import type { ISettingsTab } from './types';
 
@@ -8,28 +8,21 @@ interface IProps {
   value: string;
 }
 
+const CARD = 'mb-4 rounded-card border-2 border-outline p-2 sm:p-4';
+
 export const SettingsFormTab = (props: IProps) => {
   const { tab, value } = props;
 
-  const sx = {
-    borderRadius: 3,
-    marginBottom: 4,
-    padding: [2, 4],
-    overflow: 'visible',
-  };
-
   return (
     <TabsContent value={value} className="flex flex-col">
-      {tab.header && (
-        <Card sx={{ ...sx, backgroundColor: 'softblue', padding: [3, 5] }}>{tab.header}</Card>
-      )}
+      {tab.header && <div className={cn(CARD, 'bg-softblue p-3 sm:p-5')}>{tab.header}</div>}
       {tab.preBody && <tab.preBody />}
       {tab.bare ? (
         <tab.body />
       ) : (
-        <Card sx={sx}>
+        <div className={cn(CARD, 'bg-card')}>
           <tab.body />
-        </Card>
+        </div>
       )}
     </TabsContent>
   );

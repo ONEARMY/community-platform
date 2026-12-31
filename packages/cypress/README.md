@@ -62,12 +62,18 @@ it('[Admin can manage questions]', () => {
 #### Tests
 
 - **Each test is a user journey.** Steps that naturally follow on from each other belong in one test, split up with `cy.step`. A test should never be a single set of expectations.
+- **Admin specs follow the admin menu.** Each section has a folder in `src/integration/admin`, with one spec for each page. Specs about the whole admin area, such as `access` and `home`, sit next to the folders.
 - **End-to-end only.** Test what a person does in the browser. Don't call the API directly from a test.
 - **Each page's spec tests that page.** Reach and check the page inside the spec that tests it, rather than in a separate navigation spec.
 - **Keep the specifics in the spec.** Paths, headings and names a reader needs to follow the journey stay in the test. A helper that hides what page you're on or what you're checking is too DRY.
 - **No loops.** Instead of `forEach` over cases, write a small named function and call it once per case.
 - **Take seeded values from `MOCK_DATA`** rather than typing them into the spec.
 - **A member who posts or comments needs a complete profile** (about text and a photo), or the page asks them to complete it instead. `howto_creator` is complete; `subscriber` (`demo_user`) is not.
+- **Log in as a seeded account rather than signing up.** `new_member` is a fresh sign-up with no profile yet. `member_one` and `member_two` have complete profiles and no badges. Only specs about signing up use the form.
+- **Check emails with `cy.expectEmail`.** A small server stands in for Resend and keeps what the app sends. Notification and news emails skip `@example.com`, `@test.com` and `@resend.dev`, so pick a seeded account with a `@community.test` address, such as `howto_creator` or `research_creator`.
+- **Put a random ID in the text you look for in an email.** The fake server keeps every email, so a retry could find one from the last try.
+- **To check that no email was sent,** first wait for another email from the same event, then use `cy.expectNoEmail`.
+- **Stripe events come from `cy.startMembershipInStripe` and `cy.endMembershipInStripe`.** The Stripe stub reads the email from the test customer ID: `cus_test_<email>` has an active membership, `cus_test_canceled_<email>` has one that ended. `cy.endMembershipInStripe` moves a linked member from the first to the second.
 
 #### Commands
 
@@ -98,33 +104,41 @@ Running Cypress E2E Tests
 
    Rebuild after changing app code. Changes to specs and commands don't need a rebuild.
 
-3. **Write `packages/cypress/cypress.env.json`** (gitignored). `TENANT_ID` is any 8 lowercase letters or digits. The other values come from `packages/cypress/.env.local`.
+3. **Write `packages/cypress/cypress.env.json`** (gitignored). `TENANT_ID` is any 8 lowercase letters or digits. `TOKEN_SECRET` is any string; specs use it to sign the links in notification emails. `STRIPE_WEBHOOK_SECRET` is any string; specs use it to sign Stripe events. The other values come from `packages/cypress/.env.local`.
 
    ```json
    {
      "TENANT_ID": "abcd1234",
-     "RESEND_API_KEY": "…",
+     "RESEND_BASE_URL": "http://localhost:3459",
+     "STRIPE_WEBHOOK_SECRET": "whsec_abcd1234",
      "SUPABASE_API_URL": "…",
      "SUPABASE_KEY": "…",
-     "SUPABASE_SERVICE_ROLE_KEY": "…"
+     "SUPABASE_SERVICE_ROLE_KEY": "…",
+     "TOKEN_SECRET": "abcd1234"
    }
    ```
 
-4. **Start the app on port 3456** with the same `TENANT_ID`, and leave it running:
+4. **Start the fake Resend server** from `packages/cypress`, and leave it running. It keeps the emails the app sends, so nothing reaches a real inbox:
 
    ```
-   VITE_SITE_VARIANT=test-ci PORT=3456 TENANT_ID=abcd1234 NODE_ENV=production bun ./server.js
+   bun run fake-resend
    ```
 
-5. **Run the spec** from `packages/cypress`:
+5. **Start the app on port 3456** with the same `TENANT_ID`, `TOKEN_SECRET`, `RESEND_BASE_URL` and `STRIPE_WEBHOOK_SECRET`, and leave it running:
 
    ```
-   VITE_SITE_VARIANT=test-ci node_modules/.bin/cypress run --headless --browser chrome --reporter spec --config retries=0,video=false --spec src/integration/admin/comments.spec.ts
+   VITE_SITE_VARIANT=test-ci PORT=3456 TENANT_ID=abcd1234 TOKEN_SECRET=abcd1234 RESEND_API_KEY=re_test RESEND_BASE_URL=http://localhost:3459 STRIPE_WEBHOOK_SECRET=whsec_abcd1234 NODE_ENV=production bun ./server.js
+   ```
+
+6. **Run the spec** from `packages/cypress`:
+
+   ```
+   VITE_SITE_VARIANT=test-ci node_modules/.bin/cypress run --headless --browser chrome --reporter spec --config retries=0 --spec src/integration/admin/activity/comments.spec.ts
    ```
 
    - `--reporter spec` prints the failure message. The default reporter writes JUnit XML and the terminal shows only pass/fail counts.
-   - `retries=0` stops a flaky spec passing on its second try. To check a new spec is stable, run it three times in a row.
+   - `retries=0` stops a flaky spec passing on its second try. To check a new spec is stable, run it twice in a row.
    - A failing test leaves a screenshot in `src/screenshots/`.
-   - To run several specs in one go, pass `--browser electron` and a comma-separated or brace list, for example `--spec "src/integration/admin/{news,research}.spec.ts"`. Chrome crashes with `* is not a valid URL` when it moves to the second spec.
+   - To run several specs in one go, pass `--browser electron` and a comma-separated or brace list, for example `--spec "src/integration/admin/content/{news,research}.spec.ts"`. Chrome crashes with `* is not a valid URL` when it moves to the second spec.
 
-If a spec fails in a way that doesn't make sense, run a spec you didn't touch (for example `src/integration/admin/questions.spec.ts`). If that fails too, the problem is the environment, not your spec.
+If a spec fails in a way that doesn't make sense, run a spec you didn't touch (for example `src/integration/admin/content/questions.spec.ts`). If that fails too, the problem is the environment, not your spec.

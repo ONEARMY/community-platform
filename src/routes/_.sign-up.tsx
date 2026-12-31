@@ -1,8 +1,8 @@
-import { HeroBanner } from 'oa-components';
 import { FRIENDLY_MESSAGES, SignupSource } from 'oa-shared';
 import { Field, Form } from 'react-final-form';
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import { data, Link, redirect, useActionData, useLoaderData, useNavigation } from 'react-router';
+import celebration from 'src/assets/images/celebration.svg';
 import { TextInputField } from 'src/common/Form/TextInput.field';
 import { logger } from 'src/logger';
 import Main from 'src/pages/common/Layout/Main';
@@ -13,9 +13,9 @@ import { ProfileTypesServiceServer } from 'src/services/profileTypesService.serv
 import { getSecret } from 'src/services/secretsService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { getSiteUrl } from 'src/utils/redirect.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import { required } from 'src/utils/validators';
-import { bool, object, ref, string } from 'yup';
+import { bool, object, ref, string, type ValidationError } from 'yup';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -39,11 +39,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   return data({ ...tenantSettings, showOrganisationSignup, turnstileSiteKey }, { headers });
 };
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
-  const title = `Sign Up - ${loaderData?.siteName}`;
-
-  return generateTags(title);
-});
+export const meta = pageMeta(() => ({ title: 'Sign Up' }));
 
 export const action = async ({ request }: ActionFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
@@ -122,9 +118,9 @@ export default function Index() {
             await validationSchema.validate(values, { abortEarly: false });
           } catch (err) {
             return err.inner.reduce(
-              (acc: any, error) => ({
+              (acc: any, error: ValidationError) => ({
                 ...acc,
-                [error.path]: error.message,
+                [error.path!]: error.message,
               }),
               {},
             );
@@ -135,7 +131,7 @@ export default function Index() {
           return (
             <form method="post">
               <div className="mx-auto mt-10 mb-4 w-full max-w-124 px-2 md:mt-20">
-                <HeroBanner type="celebration" />
+                <img src={celebration} loading="lazy" alt="" />
                 <Card variant="outline">
                   <CardHeader>
                     <h1 className="text-2xl font-semibold">Create an account</h1>

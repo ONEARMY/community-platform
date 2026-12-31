@@ -31,8 +31,8 @@ export const Fallback: Story = {
 export const Sizes: Story = {
   render: () => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      {['size-6', 'size-8', 'size-12', 'size-16'].map((size) => (
-        <Avatar key={size} className={size}>
+      {(['sm', 'default', 'md', 'lg', 'xl'] as const).map((size) => (
+        <Avatar key={size} size={size}>
           <AvatarImage src={avatar} alt="Ada Lovelace" />
           <AvatarFallback>AL</AvatarFallback>
         </Avatar>

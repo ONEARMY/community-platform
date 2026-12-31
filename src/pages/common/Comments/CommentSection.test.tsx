@@ -67,13 +67,25 @@ describe('CommentSection', () => {
     mockGetComments.mockReset();
   });
 
-  it('hides the sort select with fewer than five comments', async () => {
-    mockGetComments.mockResolvedValue(buildComments(4));
+  it('hides the sort select with a single comment', async () => {
+    mockGetComments.mockResolvedValue(buildComments(1));
 
     const container = renderSection();
 
-    await waitFor(() => expect(renderedComments()).toHaveLength(4));
+    await waitFor(() => expect(renderedComments()).toHaveLength(1));
     expect(container.querySelector('[data-cy=comment-sort-select]')).not.toBeInTheDocument();
+  });
+
+  it('shows the sort select with two comments', async () => {
+    mockGetComments.mockResolvedValue(buildComments(3).slice(1));
+
+    const container = renderSection(CommentSortOption.MostUseful);
+
+    await waitFor(() =>
+      expect(container.querySelector('[data-cy=comment-sort-select]')).toBeInTheDocument(),
+    );
+    expect(screen.getByText('Most Useful')).toBeInTheDocument();
+    expect(renderedComments()).toEqual(['comment 3', 'comment 2']);
   });
 
   it('shows the sort select with five comments', async () => {

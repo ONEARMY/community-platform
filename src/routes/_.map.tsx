@@ -5,7 +5,7 @@ import MapsPage from 'src/pages/Maps/Maps.client';
 import { MapPinServiceContext, mapPinService } from 'src/pages/Maps/map.service';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import '../styles/leaflet.css';
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -16,9 +16,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   return data(tenantSettings, { headers });
 }
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
-  return generateTags(`Map - ${loaderData?.siteName}`);
-});
+export const meta = pageMeta(() => ({ title: 'Map' }));
 
 export default function Index() {
   return (

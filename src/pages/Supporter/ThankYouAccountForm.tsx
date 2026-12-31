@@ -4,15 +4,18 @@ import { type FormEvent, useState } from 'react';
 import { stripeService } from 'src/services/stripeService';
 import { Box, Card, Flex, Heading, Input, Text } from 'theme-ui';
 import { useSupporterContext } from './SupporterContext';
+import { ThankYouEmailPreferences } from './ThankYouEmailPreferences';
 import { ThankYouLayout } from './ThankYouLayout';
 
 export const ThankYouAccountForm = () => {
-  const { email, name, stripeCustomerId, accountCreated, previewMode } = useSupporterContext();
+  const { name, clientSecret, accountCreated, accountAutoCreated, previewMode } =
+    useSupporterContext();
 
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [emailsChosen, setEmailsChosen] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -29,18 +32,19 @@ export const ThankYouAccountForm = () => {
       return;
     }
 
-    const result = accountCreated
-      ? await stripeService.setPassword({
-          email,
-          stripeCustomerId: stripeCustomerId!,
-          password,
-        })
-      : await stripeService.createSupporterAccount({
-          email,
-          password,
-          name,
-          stripeCustomerId: stripeCustomerId!,
-        });
+    if (!accountCreated) {
+      const created = await stripeService.createSupporterAccount({
+        name,
+        clientSecret: clientSecret!,
+      });
+      if (!created.ok) {
+        setError(created.error);
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    const result = await stripeService.setPassword({ password });
 
     if (!result.ok) {
       setError(result.error);
@@ -48,8 +52,12 @@ export const ThankYouAccountForm = () => {
       return;
     }
 
-    window.location.assign('/setup-email-preferences');
+    window.location.assign(emailsChosen ? '/settings/profile' : '/setup-email-preferences');
   };
+
+  if (accountAutoCreated && !emailsChosen) {
+    return <ThankYouEmailPreferences onDone={() => setEmailsChosen(true)} />;
+  }
 
   return (
     <ThankYouLayout>

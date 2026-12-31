@@ -6,12 +6,14 @@ import {
   type DBProject,
   type DBProjectStep,
   Image,
+  type Moderation,
   Project,
   ProjectStepDTO,
   UserRole,
 } from 'oa-shared';
 import { IMAGE_SIZES } from 'src/config/imageTransforms';
 import { logger } from 'src/logger';
+import { CONTENT_STATES, type ContentState, contentStateQuery } from 'src/utils/contentState';
 import { escapeFilterValue } from 'src/utils/helpers';
 import { ImageServiceServer } from './imageService.server';
 import { StorageServiceServer } from './storageService.server';
@@ -103,12 +105,22 @@ export class LibraryServiceServer {
     });
   }
 
-  async getAdminPage(page: number, pageSize: number) {
+  async getAdminPage(
+    page: number,
+    pageSize: number,
+    {
+      moderation,
+      states = CONTENT_STATES,
+      categoryId = null,
+    }: {
+      moderation?: Moderation;
+      states?: readonly ContentState[];
+      categoryId?: number | null;
+    } = {},
+  ) {
     const from = (page - 1) * pageSize;
-    const { data, count, error } = await this.client
-      .from('projects')
-      .select(
-        `
+    let query = this.client.from('projects').select(
+      `
         id,
         created_at,
         title,
@@ -120,19 +132,41 @@ export class LibraryServiceServer {
         comment_count,
         total_views,
         deleted,
-        profile:profiles(...identities!inner(username,display_name)),
+        profile:profiles(id,...identities!inner(username,display_name)),
         category:categories(name),
         steps:project_steps(count),
         remakes(count)
       `,
-        { count: 'exact' },
-      )
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .range(from, from + pageSize - 1);
+      { count: 'exact' },
+    );
+
+    if (moderation) {
+      query = query.eq('moderation', moderation);
+    }
+
+    const stateQuery = contentStateQuery(states);
+    if (stateQuery) {
+      query = query.or(stateQuery);
+    }
+
+    if (categoryId !== null) {
+      query = query.eq('category', categoryId);
+    }
+
+    const [{ data, count, error }, unfiltered] = await Promise.all([
+      query
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, from + pageSize - 1),
+      this.client.from('projects').select('id', { count: 'exact', head: true }),
+    ]);
+
+    if (unfiltered.error) {
+      throw unfiltered.error;
+    }
 
     if (error?.code === 'PGRST103') {
-      return { projects: [], totalCount: 0 };
+      return { projects: [], totalCount: 0, unfilteredCount: unfiltered.count ?? 0 };
     }
 
     if (error) {
@@ -142,6 +176,7 @@ export class LibraryServiceServer {
     return {
       projects: (data as unknown as DBAdminProject[]).map(AdminProject.fromDB),
       totalCount: count ?? 0,
+      unfilteredCount: unfiltered.count ?? 0,
     };
   }
 
@@ -191,9 +226,9 @@ export class LibraryServiceServer {
       .eq('id', id)
       .single();
 
-    const project = projectResult.data as unknown as DBProject;
+    const project = projectResult.data as unknown as DBProject | null;
 
-    return this.isAllowedToEditProject(project, profile);
+    return !!project && this.isAllowedToEditProject(project, profile);
   }
 
   async getById(id: number) {

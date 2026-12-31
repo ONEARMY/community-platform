@@ -267,7 +267,7 @@ export type DBAdminProject = Pick<
   | 'total_views'
   | 'deleted'
 > & {
-  profile: Pick<DBAuthor, 'username' | 'display_name'> | null;
+  profile: Pick<DBAuthor, 'id' | 'username' | 'display_name'> | null;
   category: Pick<DBCategory, 'name'> | null;
   steps: { count: number }[];
   remakes: { count: number }[];
@@ -277,7 +277,7 @@ export class AdminProject {
   id: number;
   title: string;
   slug: string;
-  author: { username: string | null; displayName: string } | null;
+  author: { id?: number; username: string | null; displayName: string } | null;
   category: string | null;
   difficultyLevel: DifficultyLevel | null;
   moderation: Moderation | null;
@@ -299,7 +299,11 @@ export class AdminProject {
       title: obj.title,
       slug: obj.slug,
       author: obj.profile
-        ? { username: obj.profile.username, displayName: obj.profile.display_name }
+        ? {
+            id: obj.profile.id,
+            username: obj.profile.username,
+            displayName: obj.profile.display_name,
+          }
         : null,
       category: obj.category?.name ?? null,
       difficultyLevel: obj.difficulty_level,

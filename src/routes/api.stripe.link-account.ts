@@ -1,6 +1,5 @@
 import type { ActionFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
-import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import { StripeAdminService, StripeServiceServer } from 'src/services/stripeService.server';
@@ -46,12 +45,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     await stripeAdmin.linkCustomerToAuthUser(stripeCustomerId, signInData.user.id, tenantId);
 
-    const subscription = await StripeServiceServer.getSubscription(stripeCustomerId);
-    await stripeAdmin.assignBadgeForActiveSubscription(subscription, signInData.user.id, tenantId);
+    await stripeAdmin.syncSubscription(stripeCustomerId, signInData.user.id, tenantId);
 
     const headers = await signInSupporter(request, email);
-    const { client } = createSupabaseServerClient(request);
-    new ProfileServiceServer(client).updateUserActivity(signInData.user.id);
+    new ProfileServiceServer(adminClient).updateUserActivity(signInData.user.id);
 
     return Response.json({ success: true }, { status: 200, headers });
   } catch (error: any) {

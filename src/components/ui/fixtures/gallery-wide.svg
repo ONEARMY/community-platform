@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="600" viewBox="0 0 1600 600">
+  <rect width="1600" height="600" fill="#d9d0f0"/>
+  <circle cx="1340" cy="170" r="85" fill="#f3b670"/>
+  <path d="M0 500 360 230l300 210 240-150 340 210 360-160v260H0z" fill="#7066a8"/>
+  <text x="800" y="100" text-anchor="middle" font-family="Arial, sans-serif" font-size="48" font-weight="700" fill="#352c68">Wide 8:3</text>
+</svg>

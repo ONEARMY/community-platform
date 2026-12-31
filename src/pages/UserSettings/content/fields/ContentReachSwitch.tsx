@@ -1,6 +1,6 @@
 import { ContentReach, contentReachSettings } from 'oa-shared';
 import { useField } from 'react-final-form';
-import { Switch } from 'theme-ui';
+import { Switch } from '@/components/ui/switch';
 
 export const ContentReachSwitch = () => {
   const { input } = useField('contentReach');
@@ -12,20 +12,17 @@ export const ContentReachSwitch = () => {
     } else {
       input.onChange({
         value: 'important' satisfies ContentReach,
-        label: contentReachSettings.find((x) => x.value === 'important')!.contentLabel,
+        label: contentReachSettings.find((x) => x.value === 'important')!.preferencesLabel,
       });
     }
   };
 
   return (
     <Switch
+      variant="highlight"
+      className="mr-2"
       checked={isEnabled}
-      onChange={handleSwitchToggle}
-      sx={{
-        'input:checked ~ &': {
-          backgroundColor: '#20b7eb',
-        },
-      }}
+      onCheckedChange={handleSwitchToggle}
     />
   );
 };

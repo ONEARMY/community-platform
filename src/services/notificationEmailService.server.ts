@@ -1,16 +1,43 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database, DBNotification, NotificationDisplay, SubscribedUser } from 'oa-shared';
+import type {
+  ContentReach,
+  Database,
+  DBNotification,
+  EmailCategory,
+  NotificationActionType,
+  NotificationDisplay,
+  SubscribedUser,
+} from 'oa-shared';
 import { createElement } from 'react';
 import { sendBatchEmails } from 'src/.server/resend';
 import { InstantNotificationEmail } from 'src/.server/templates/instant-notification-email';
 import { NewsEmail } from 'src/.server/templates/news-email';
+import { notificationEmailDetails } from 'src/.server/templates/notification-email-context';
 import { logger } from 'src/logger';
+import { canReceiveEmail } from 'src/utils/canReceiveEmail';
 import { tokens } from 'src/utils/tokens.server';
+import { NotificationEmailContextServiceServer } from './notificationEmailContextService.server';
 import { NotificationMapperServiceServer } from './notificationMapperService.server';
 import { TenantSettingsService } from './tenantSettingsService.server';
 
-const unsubscribeHeaders = (siteUrl: string, userCode: string) => ({
-  'List-Unsubscribe': `<${siteUrl}/api/notifications-preferences-via-email/${userCode}>`,
+const CATEGORY_BY_ACTION: Record<NotificationActionType, EmailCategory> = {
+  newComment: 'notification_new_comment',
+  newReply: 'notification_new_reply',
+  newContent: 'notification_research_update',
+  newNews: 'news',
+};
+
+const notificationTracking = (dbNotification: DBNotification, profileId: number) => ({
+  category: CATEGORY_BY_ACTION[dbNotification.action_type],
+  profileId,
+  sourceType: dbNotification.content_type,
+  sourceId: dbNotification.content_id,
+});
+
+const unsubscribeHeaders = (siteUrl: string, userCode: string, newsId?: number) => ({
+  'List-Unsubscribe': `<${siteUrl}/api/notifications-preferences-via-email/${userCode}${
+    newsId ? `?source_type=news&source_id=${newsId}` : ''
+  }>`,
   'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
 });
 
@@ -18,6 +45,7 @@ type Previewer = {
   email: string;
   profileId: number;
   createdAt: string;
+  contentReach: ContentReach;
 };
 
 interface SendInstantNotificationEmailsProps {
@@ -43,10 +71,6 @@ export class NotificationEmailServiceServer {
         return false;
       }
 
-      if (result.is_unsubscribed) {
-        return false;
-      }
-
       if (result.replies === false && dbNotification.action_type === 'newReply') {
         return false;
       }
@@ -63,16 +87,7 @@ export class NotificationEmailServiceServer {
         return false;
       }
 
-      if (
-        !result.email ||
-        result.email.endsWith('@example.com') ||
-        result.email.endsWith('@test.com') ||
-        result.email.endsWith('@resend.dev')
-      ) {
-        return false;
-      }
-
-      return true;
+      return canReceiveEmail(result);
     });
   }
 
@@ -95,16 +110,22 @@ export class NotificationEmailServiceServer {
           notification,
           userCode: codes.code,
           settings: tenantSettings,
+          contentReach: previewer.contentReach,
           isPreview: true,
         }),
         headers: unsubscribeHeaders(tenantSettings.siteUrl, codes.code),
+        tracking: { category: 'news_preview' as const, profileId: previewer.profileId },
       };
 
-      sendBatchEmails({
+      const { error } = await sendBatchEmails({
         from: `${tenantSettings.messageSignOff} <${tenantSettings.emailFrom}>`,
         subject: notification.email.subject,
         emails: [email],
       });
+
+      if (error) {
+        throw new Error(error);
+      }
     } catch (error) {
       logger.error(error);
       throw error;
@@ -113,7 +134,6 @@ export class NotificationEmailServiceServer {
 
   async sendInstantNotificationEmails(props: SendInstantNotificationEmailsProps) {
     const { emailSubscribers, dbNotification, isNews = false, excludeTriggerer = true } = props;
-    const emailTemplate = isNews ? NewsEmail : InstantNotificationEmail;
 
     try {
       const emailsToSend = this.subscribersToEmail(
@@ -126,37 +146,62 @@ export class NotificationEmailServiceServer {
         return;
       }
 
-      const fullNotification = await new NotificationMapperServiceServer(
-        this.client,
-      ).transformNotification(dbNotification);
-
-      const codes = emailsToSend.map((p) => ({
-        email: p.email,
-        code: tokens.generate(p.profile_id, p.profile_created_at),
-      }));
-
       const tenantSettings = await new TenantSettingsService(
         this.client,
         props.requestOrigin,
       ).get();
 
-      const emails = codes.map(({ code, email }) => {
+      const from = `${tenantSettings.messageSignOff} <${tenantSettings.emailFrom}>`;
+      if (isNews) {
+        const newsId = dbNotification.content_id;
+        const notification = await new NotificationMapperServiceServer(
+          this.client,
+        ).transformNotification(dbNotification);
+        const emails = emailsToSend.map((subscriber) => {
+          const code = tokens.generate(subscriber.profile_id, subscriber.profile_created_at);
+          return {
+            to: subscriber.email,
+            template: createElement(NewsEmail, {
+              notification,
+              userCode: code,
+              settings: tenantSettings,
+              newsId,
+              contentReach: subscriber.content_reach ?? null,
+            }),
+            headers: unsubscribeHeaders(tenantSettings.siteUrl, code, newsId),
+            tracking: notificationTracking(dbNotification, subscriber.profile_id),
+          };
+        });
+        sendBatchEmails({ from, subject: notification.email.subject, emails });
+        return;
+      }
+
+      const context = await new NotificationEmailContextServiceServer(this.client).getContext(
+        dbNotification,
+      );
+      const emails = emailsToSend.map((subscriber) => {
+        const code = tokens.generate(subscriber.profile_id, subscriber.profile_created_at);
+        const details = notificationEmailDetails(context, subscriber.profile_id);
+        const subscriptionCode = tokens.generateSubscription(
+          subscriber.profile_id,
+          subscriber.profile_created_at,
+          context.subscription,
+        );
         return {
-          to: email,
-          template: createElement(emailTemplate, {
-            notification: fullNotification,
+          to: subscriber.email,
+          subject: details.subject,
+          template: createElement(InstantNotificationEmail, {
+            details,
             userCode: code,
+            subscriptionCode,
             settings: tenantSettings,
           }),
           headers: unsubscribeHeaders(tenantSettings.siteUrl, code),
+          tracking: notificationTracking(dbNotification, subscriber.profile_id),
         };
       });
 
-      sendBatchEmails({
-        from: `${tenantSettings.messageSignOff} <${tenantSettings.emailFrom}>`,
-        subject: fullNotification.email.subject,
-        emails,
-      });
+      sendBatchEmails({ from, subject: emails[0].subject, emails });
     } catch (error) {
       logger.error('Error creating email notification:', error);
     }

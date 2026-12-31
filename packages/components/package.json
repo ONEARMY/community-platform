@@ -23,10 +23,7 @@
     }
   },
   "scripts": {
-    "storybook": "bun run start",
-    "start": "storybook dev -p 6006 --loglevel verbose",
     "format": "biome check --write",
-    "build:sb": "bun run build --build && storybook build",
     "build": "tsc --build --verbose",
     "dev": "tsc --watch",
     "lint": "biome lint --write --unsafe",
@@ -36,37 +33,26 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@faker-js/faker": "^10.1.0",
     "@theme-ui/core": "^0.17.4",
-    "country-to-iso": "^1.6.1",
-    "date-fns": "^4.4.0",
     "oa-themes": "workspace:^",
-    "photoswipe": "^5.4.4",
-    "react-country-flag": "^3.1.0",
     "react-icons": "^5.3.0",
     "react-router": "^7.13.1",
     "react-select": "^5.8.1",
     "react-tooltip": "^5.30.0",
-    "storybook": "10.6.0",
     "styled-system": "^5.1.5",
-    "theme-ui": "^0.17.2",
-    "use-debounce": "^10.1.1"
+    "theme-ui": "^0.17.2"
   },
   "peerDependencies": {
     "react": "19.2.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.0",
-    "@storybook/addon-docs": "10.6.0",
-    "@storybook/addon-links": "^10.6.0",
-    "@storybook/react-vite": "10.6.0",
-    "@storybook/react": "10.6.0",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
-    "jsdom": "^21.1.1",
+    "jsdom": "31.3.0",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "typescript": "5.7.2",

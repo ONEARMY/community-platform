@@ -1,34 +1,25 @@
-import type {
-  categoriesChildInputs,
-  categoriesScalars,
-  map_pinsChildInputs,
-  newsScalars,
-  profile_badges_relationsScalars,
-  profile_badgesScalars,
-  profile_typesScalars,
-  profilesScalars,
-  project_stepsChildInputs,
-  projectsScalars,
-  questionsChildInputs,
-  questionsScalars,
-  researchScalars,
-  stripe_tier_configScalars,
-  subscribersChildInputs,
-  subscribersScalars,
-  tagsChildInputs,
-  tagsScalars,
-  useful_votesChildInputs,
-  useful_votesScalars,
-} from '@snaplet/seed';
-import { createSeedClient } from '@snaplet/seed';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { Client } from 'pg';
-import libraryJson from './.snaplet/library.json';
-import questionsJson from './.snaplet/questions.json';
-import { profilesSeed } from './seed/profilesSeed';
-import { usersSeed } from './seed/usersSeed';
+import academyJson from './seed/academy.json';
+import libraryJson from './seed/library.json';
+import {
+  buildBadgeRelations,
+  buildNotificationsPreferences,
+  buildPeopleSeed,
+  buildStripeCustomers,
+  buildStripeSubscriptions,
+  type SeedPerson,
+  seedBadges,
+  seedMemberBadge,
+  seedProfileTypes,
+  seedStripeTierConfig,
+} from './seed/people';
+import questionsJson from './seed/questions.json';
+import type { Database, Tables, TablesInsert } from './shared/database.types';
 
-// Copied from the helper to decouple the seed script from any app builing processes
-export const convertToSlug = (text: string) => {
+type SeededProfile = Tables<'profiles'> & Pick<Tables<'identities'>, 'username' | 'display_name'>;
+
+const convertToSlug = (text: string) => {
   const specialCharactersPattern = /[^a-zA-Z0-9_-]/gi;
   const stripSpecialCharacters = (text: string) => {
     return text ? text.split(' ').join('-').replace(specialCharactersPattern, '') : '';
@@ -39,20 +30,18 @@ export const convertToSlug = (text: string) => {
 
 const tenant_id = `precious-plastic`;
 
-const _QUESTIONS_BASE: Partial<questionsScalars> = {
+const _QUESTIONS_BASE = {
   tenant_id,
   moderation: 'accepted',
-  legacy_id: null,
   previous_slugs: [],
   images: [],
   deleted: false,
   tags: [],
-};
+} satisfies Partial<TablesInsert<'questions'>>;
 
-const _PROJECT_BASE: Partial<projectsScalars> = {
+const _PROJECT_BASE = {
   tenant_id,
   moderation: 'accepted',
-  legacy_id: null,
   previous_slugs: [],
   deleted: false,
   tags: [],
@@ -60,7 +49,7 @@ const _PROJECT_BASE: Partial<projectsScalars> = {
   file_download_count: 0,
   total_views: 0,
   comment_count: 0,
-};
+} satisfies Partial<TablesInsert<'projects'>>;
 
 const _PROJECT_STEP_BASE = {
   tenant_id,
@@ -68,252 +57,31 @@ const _PROJECT_STEP_BASE = {
   video_url: null,
 };
 
-const _CATEGORIES_BASE: Partial<categoriesScalars> = {
-  tenant_id,
-  legacy_id: null,
-};
+const seedTags = (): TablesInsert<'tags'>[] => [{ tenant_id, name: 'tag 1' }];
 
-const _TAGS_BASE: Partial<tagsScalars> = {
-  tenant_id,
-  legacy_id: null,
-};
-
-const _SUBSCRIBERS_BASE: Partial<subscribersScalars> = {
-  tenant_id,
-  content_type: 'questions',
-};
-
-const _USEFUL_VOTES_BASE: Partial<useful_votesScalars> = {
-  tenant_id,
-  content_type: 'questions',
-};
-
-const _BADGES_BASE: Partial<profile_badgesScalars> = {
-  tenant_id,
-  grants_badge_id: null,
-  available_to: null,
-  action_label: null,
-};
-
-const _TYPES_BASE: Partial<profile_typesScalars> = {
-  tenant_id,
-};
-
-const _BADGES_RELATIONS_BASE: Partial<profile_badges_relationsScalars> = {
-  tenant_id,
-};
-
-const seedTags = (): tagsChildInputs => [{ ..._TAGS_BASE, name: 'tag 1' }];
-
-const seedProfileTypes = (): Partial<profile_typesScalars>[] => [
-  {
-    ..._TYPES_BASE,
-    name: 'member',
-    display_name: 'Member',
-    is_space: false,
-    description: '',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-member.svg',
-    map_pin_name: 'Want to get started',
-    order: 1,
-    small_image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/map-member.svg',
-  },
-  {
-    ..._TYPES_BASE,
-    name: 'workspace',
-    display_name: 'Workspace',
-    is_space: true,
-    description: '',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-workspace.svg',
-    map_pin_name: 'Workspace',
-    order: 2,
-    small_image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-workspace-small.svg',
-  },
-  {
-    ..._TYPES_BASE,
-    name: 'machine-builder',
-    display_name: 'Machine Builder',
-    is_space: true,
-    description: '',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-machine.svg',
-    map_pin_name: 'Machine Builder',
-    order: 3,
-    small_image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-machine-small.svg',
-  },
-  {
-    ..._TYPES_BASE,
-    name: 'community-point',
-    display_name: 'Community Point',
-    is_space: true,
-    description: '',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-community.svg',
-    map_pin_name: 'Community Point',
-    order: 4,
-    small_image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-community-small.svg',
-  },
-  {
-    ..._TYPES_BASE,
-    name: 'collection-point',
-    display_name: 'Collection Point',
-    is_space: true,
-    description: '',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-collection.svg',
-    map_pin_name: 'Collection Point',
-    order: 5,
-    small_image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/profile-types/pp-collection-small.svg',
-  },
+const seedCategories = (): TablesInsert<'categories'>[] => [
+  { tenant_id, name: 'Questions', type: 'questions' },
+  { tenant_id, name: 'Research', type: 'research' },
+  { tenant_id, name: 'Guides', type: 'projects' },
+  { tenant_id, name: 'Machines', type: 'projects' },
+  { tenant_id, name: 'Moulds', type: 'projects' },
+  { tenant_id, name: 'Products', type: 'projects' },
+  { tenant_id, name: 'Important Updates', type: 'news' },
 ];
 
-const seedMemberBadge = (): Partial<profile_badgesScalars> => ({
-  ..._BADGES_BASE,
-  name: 'member',
-  display_name: 'Member',
-  image_url:
-    'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/icons/supporter.svg',
-  action_url: '/support',
-  premium_tier: null,
-  is_audience: true,
-  available_to: 'non_space',
-  action_label: 'Become a member',
-});
+const questionsByUsername: Record<
+  string,
+  { title: string; description: string; comments?: unknown[] }[]
+> = questionsJson;
 
-const seedBadges = (memberBadgeId: number): Partial<profile_badgesScalars>[] => [
-  {
-    ..._BADGES_BASE,
-    name: 'stripe-tier-1',
-    display_name: 'Start',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/icons/1%20star.svg',
-    premium_tier: 1,
-    is_audience: false,
-    grants_badge_id: memberBadgeId,
-  },
-  {
-    ..._BADGES_BASE,
-    name: 'stripe-tier-2',
-    display_name: 'Power',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/icons/2%20stars.svg',
-    premium_tier: 2,
-    is_audience: false,
-    grants_badge_id: memberBadgeId,
-  },
-  {
-    ..._BADGES_BASE,
-    name: 'stripe-tier-3',
-    display_name: 'Boost',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/icons/3%20stars.svg',
-    premium_tier: 3,
-    is_audience: false,
-    grants_badge_id: memberBadgeId,
-  },
-  {
-    ..._BADGES_BASE,
-    name: 'pro',
-    display_name: 'PRO',
-    image_url:
-      'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/one-army/icons/pro.svg',
-    action_url: 'https://www.preciousplastic.com/pro-membership',
-    premium_tier: 1,
-    is_audience: true,
-    grants_badge_id: memberBadgeId,
-    available_to: 'space',
-    action_label: 'Go PRO',
-  },
-];
-
-const TIER_COLORS: Record<number, string> = {
-  1: '#BFDEBA',
-  2: '#77BDE3',
-  3: '#FEE77B',
-};
-
-const seedStripeTierConfig = (
-  badges: profile_badgesScalars[],
-): Partial<stripe_tier_configScalars>[] => {
-  const tierBadges = badges.filter((b) => b.name?.startsWith('stripe-tier-'));
-  return tierBadges.map((badge) => ({
-    tenant_id,
-    badge_id: badge.id,
-    description: 'You help us develop new features, get videos in 4K without ads!',
-    color: TIER_COLORS[badge.premium_tier ?? 0] ?? '#BFDEBA',
-    thank_you_image_url: null,
-  }));
-};
-
-/// populates badges: 2/3 of profiles to have: 1 and 2 badges, others remain with no badge
-const seedBadgesRelations = (
-  profiles: profilesScalars[],
-  badges: profile_badgesScalars[],
-): Partial<profile_badges_relationsScalars>[] => {
-  const relations: Partial<profile_badges_relationsScalars>[] = [];
-
-  const profilesPerGroup = Math.ceil(profiles.length / 3);
-  const oneBadgeGroup = profiles.slice(profilesPerGroup, profilesPerGroup * 2);
-  const twoBadgesGroup = profiles.slice(profilesPerGroup * 2);
-
-  // 1 badge each
-  for (const profile of oneBadgeGroup) {
-    relations.push({
-      ..._BADGES_RELATIONS_BASE,
-      profile_id: profile.id,
-      profile_badge_id: badges[0].id,
-    });
-  }
-
-  // all (2) badges each
-  for (const profile of twoBadgesGroup) {
-    for (let i = 0; i < badges.length; i++) {
-      relations.push({
-        ..._BADGES_RELATIONS_BASE,
-        profile_id: profile.id,
-        profile_badge_id: badges[i].id,
-      });
-    }
-  }
-
-  return relations;
-};
-
-const seedCategories = (): categoriesChildInputs => [
-  { ..._CATEGORIES_BASE, name: 'Questions', type: 'questions' },
-  { ..._CATEGORIES_BASE, name: 'Research', type: 'research' },
-  { ..._CATEGORIES_BASE, name: 'Guides', type: 'projects' },
-  { ..._CATEGORIES_BASE, name: 'Machines', type: 'projects' },
-  { ..._CATEGORIES_BASE, name: 'Moulds', type: 'projects' },
-  { ..._CATEGORIES_BASE, name: 'Products', type: 'projects' },
-  { ..._CATEGORIES_BASE, name: 'Important Updates', type: 'news' },
-];
-
-const seedQuestions = (username: string | null): questionsChildInputs =>
-  questionsJson[username ?? '']?.map((q) => ({
+const seedQuestions = (profile: SeededProfile): TablesInsert<'questions'>[] =>
+  (questionsByUsername[profile.username ?? ''] ?? []).map((question) => ({
     ..._QUESTIONS_BASE,
-    slug: convertToSlug(q.title),
-    title: q.title,
-    description: q.description,
-    comment_count: q.comments?.length || 0,
-  })) || [];
-
-const seedSubscribers = (questions: questionsScalars[]): subscribersChildInputs =>
-  questions.map((question) => ({
-    ..._SUBSCRIBERS_BASE,
-    content_id: question.id,
-  }));
-
-const seedUsefulVotes = (questions: questionsScalars[]): useful_votesChildInputs =>
-  questions.map((question) => ({
-    ..._USEFUL_VOTES_BASE,
-    content_id: question.id,
+    created_by: profile.id,
+    slug: convertToSlug(question.title),
+    title: question.title,
+    description: question.description,
+    comment_count: question.comments?.length ?? 0,
   }));
 
 const bigBlockOfMarkdown = `# h1 Heading 8-)
@@ -399,16 +167,16 @@ Start numbering with offset:
 Autoconverted link [https://github.com/nodeca/pica](https://github.com/nodeca/pica) (enable linkify to see)
 `;
 
-const base_news: Partial<newsScalars> = {
+const base_news = {
   comment_count: 0,
   hero_image: null,
   moderation: null,
   previous_slugs: [],
   tenant_id,
   total_views: 0,
-};
+} satisfies Partial<TablesInsert<'news'>>;
 
-const seedNews: Partial<newsScalars>[] = [
+const seedNews: TablesInsert<'news'>[] = [
   {
     ...base_news,
     title: 'First news article!',
@@ -418,48 +186,50 @@ const seedNews: Partial<newsScalars>[] = [
   },
 ];
 
-const seedLibrary = (): Partial<projectsScalars>[] => [
-  ...libraryJson.map((p: any) => ({
+const seedLibrary = (): TablesInsert<'projects'>[] =>
+  libraryJson.map((project) => ({
     ..._PROJECT_BASE,
-    slug: convertToSlug(p.title),
-    title: p.title,
-    description: p.description,
-    difficulty_level: p.difficulty_level,
-    time: p.time,
-    moderation: p.moderation,
-    file_link: p.file_link,
-    comment_count: p.comments?.length || 0,
-  })),
-];
+    slug: convertToSlug(project.title),
+    title: project.title,
+    description: project.description,
+    difficulty_level: project.difficulty_level,
+    time: project.time,
+    moderation: project.moderation,
+    file_link: project.file_link,
+    comment_count: project.comments?.length ?? 0,
+  }));
 
-const seedProjectSteps = (projects: projectsScalars[]): project_stepsChildInputs => {
-  const steps: any[] = [];
+const seedProjectSteps = (projects: Tables<'projects'>[]): TablesInsert<'project_steps'>[] =>
+  projects.flatMap((project) =>
+    (libraryJson.find((item) => convertToSlug(item.title) === project.slug)?.steps ?? []).map(
+      (step, index) => ({
+        ..._PROJECT_STEP_BASE,
+        project_id: project.id,
+        title: step.title,
+        description: step.description,
+        images: step.images,
+        video_url: step.video_url,
+        order: index,
+      }),
+    ),
+  );
 
-  libraryJson.forEach((p: any, index: number) => {
-    if (p.steps && Array.isArray(p.steps)) {
-      p.steps.forEach((step: any) => {
-        steps.push({
-          ..._PROJECT_STEP_BASE,
-          project_id: projects[index]?.id,
-          title: step.title,
-          description: step.description,
-          images: step.images || null,
-          video_url: step.video_url || null,
-        });
-      });
-    }
+const seedAcademyPages = (): TablesInsert<'academy_pages'>[] =>
+  academyJson.map(({ level, ...page }) => ({ ...page, tenant_id }));
+
+const getAcademyMenu = (pages: Tables<'academy_pages'>[]) =>
+  academyJson.flatMap(({ slug, level }) => {
+    const page = pages.find((candidate) => candidate.slug === slug);
+    return page && level ? [{ page_id: page.id, level }] : [];
   });
 
-  return steps;
-};
-
-const baseResearch: Partial<researchScalars> = {
+const baseResearch = {
   status: 'in-progress',
   previous_slugs: [],
   tenant_id,
   total_views: 0,
   collaborators: [],
-};
+} satisfies Partial<TablesInsert<'research'>>;
 
 const mapPins = [
   {
@@ -554,22 +324,18 @@ const mapPins = [
   },
 ];
 
-const seedMapPins = (profiles: profilesScalars[]): map_pinsChildInputs =>
-  mapPins.slice(0, profiles.length).map((pin, index) => ({
+const seedMapPins = (profiles: SeededProfile[]): TablesInsert<'map_pins'>[] => {
+  const pinnedProfiles = profiles.filter((profile) => profile.username !== null);
+  return mapPins.slice(0, pinnedProfiles.length).map(({ lat, lng, ...pin }, index) => ({
+    ...pin,
     tenant_id,
-    profile_id: profiles[index].id,
-    lat: String(pin.lat),
-    lng: String(pin.lng),
-    country: pin.country!,
-    country_code: pin.country_code!,
-    moderation: pin.moderation!,
-    administrative: pin.administrative,
-    post_code: pin.post_code,
-    moderation_feedback: (pin as any).moderation_feedback,
-    name: pin.name,
+    profile_id: pinnedProfiles[index].id,
+    lat: String(lat),
+    lng: String(lng),
   }));
+};
 
-const seedResearch: Partial<researchScalars>[] = [
+const seedResearch: TablesInsert<'research'>[] = [
   {
     ...baseResearch,
     title: 'The First Big Old Research Topic',
@@ -578,11 +344,64 @@ const seedResearch: Partial<researchScalars>[] = [
   },
 ];
 
-const seedBuckets = async () => {
-  const client = new Client({
-    connectionString: 'postgresql://postgres:postgres@localhost:54322/postgres',
-  });
-  await client.connect();
+const seedPassword = 'seed-local-password';
+
+type TableName = keyof Database['public']['Tables'];
+type TableInsert<Table extends TableName> = Database['public']['Tables'][Table]['Insert'];
+type TableRow<Table extends TableName> = Database['public']['Tables'][Table]['Row'];
+
+const localSupabaseUrl = () => {
+  const url = URL.parse(process.env.SUPABASE_API_URL ?? '');
+  if (
+    !url ||
+    !['http:', 'https:'].includes(url.protocol) ||
+    !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) ||
+    url.username ||
+    url.password
+  ) {
+    throw new Error('Seeding resets data. Set SUPABASE_API_URL to your local Supabase API.');
+  }
+
+  return url;
+};
+
+const insertRows =
+  (supabase: SupabaseClient<Database>) =>
+  async <Table extends TableName, Row extends TableInsert<NoInfer<Table>>>(
+    table: Table,
+    rows: (Row & Record<Exclude<keyof Row, keyof TableInsert<NoInfer<Table>>>, never>)[],
+  ): Promise<TableRow<Table>[]> => {
+    if (!rows.length) {
+      return [];
+    }
+
+    const query = supabase.from(table);
+    const { data, error } = await query
+      .insert(rows as unknown as Parameters<typeof query.insert>[0], { defaultToNull: false })
+      .select()
+      .overrideTypes<TableRow<Table>[], { merge: false }>();
+    if (error) {
+      throw new Error(`Could not seed ${table}: ${error.message}`);
+    }
+
+    return data;
+  };
+
+const resetSeedData = async (client: Client, emails: string[]) => {
+  await client.query('begin');
+  await client.query(`do $$
+    declare app_tables text;
+    begin
+      select string_agg(format('%I.%I', schemaname, tablename), ', ' order by tablename)
+      into app_tables
+      from pg_tables
+      where schemaname = 'public';
+      execute 'truncate table ' || app_tables || ' restart identity';
+    end $$`);
+  await client.query(
+    "delete from auth.users where lower(email) = any($1::text[]) or lower(email) like '%@seed.com'",
+    [emails],
+  );
   await client.query(
     `insert into storage.buckets (id, name, public, allowed_mime_types)
      values ($1, $1, true, '{}'), ($2, $2, false, '{}')
@@ -592,17 +411,17 @@ const seedBuckets = async () => {
            allowed_mime_types = excluded.allowed_mime_types`,
     [tenant_id, `${tenant_id}-documents`],
   );
-  await client.end();
+  await client.query('commit');
 };
 
-const main = async () => {
-  const seed = await createSeedClient();
-
-  await seed.$resetDatabase();
-
-  await seedBuckets();
-
-  await seed.tenant_settings([
+const seedCommunity = async (
+  supabase: SupabaseClient<Database>,
+  people: SeedPerson[],
+  now: Date,
+) => {
+  const insert = insertRows(supabase);
+  const academyPages = await insert('academy_pages', seedAcademyPages());
+  await insert('tenant_settings', [
     {
       site_name: 'Local Development Community',
       site_name_short: 'Local Dev',
@@ -616,6 +435,7 @@ const main = async () => {
       site_favicon:
         'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/precious-plastic/pp-logo.png',
       academy_resource: 'https://onearmy.github.io/academy/',
+      academy_menu: getAcademyMenu(academyPages),
       no_messaging: false,
       library_heading: 'The largest open source library of plastic recycling tools',
       profile_guidelines: 'https://community.preciousplastic.com/academy/guides/platform',
@@ -644,7 +464,49 @@ const main = async () => {
       news_cta_body: 'Become a member to read every article and support the project.',
       news_cta_image:
         'https://wbskztclbriekwpehznv.supabase.co/storage/v1/object/public/precious-plastic/pp-logo.png',
+      share_message:
+        "I've joined a community of people who share projects, research and ideas. I think you'd love it. Come and have a look!",
       show_impact: true,
+      impact_metrics: [
+        {
+          id: 'plastic',
+          label: 'Plastic recycled',
+          question: 'How many kg of plastic did you recycle?',
+          unit: 'kg',
+          total: 'sum',
+          highlight: true,
+        },
+        {
+          id: 'machines',
+          label: 'Machines built',
+          question: 'How many machines did you build?',
+          unit: 'machines',
+          total: 'sum',
+          highlight: true,
+        },
+        {
+          id: 'employees',
+          label: 'Employees',
+          question: 'How many people did you employ, including you?',
+          unit: 'people',
+          total: 'latest',
+          highlight: true,
+        },
+        {
+          id: 'volunteers',
+          label: 'Volunteers',
+          question: 'How many volunteers did you work with?',
+          unit: 'people',
+          total: 'latest',
+        },
+        {
+          id: 'revenue',
+          label: 'Revenue',
+          question: 'What was your annual revenue in USD?',
+          unit: 'USD',
+          total: 'latest',
+        },
+      ],
       create_research_roles: ['admin', 'research_creator'],
       ga_tracking_id: 'test_ga_id',
       pwa_icons: {
@@ -657,119 +519,187 @@ const main = async () => {
     },
   ]);
 
-  const { users } = await seed.users(usersSeed());
-  // await seed.profile_tags(seedProfileTags())
-  const { profile_types } = await seed.profile_types(seedProfileTypes());
+  const profileTypes = await insert('profile_types', seedProfileTypes(tenant_id));
+  const profiles: SeededProfile[] = [];
+  for (const person of people) {
+    const { data, error } = await supabase.auth.admin.createUser({
+      email: person.email,
+      password: seedPassword,
+      email_confirm: true,
+    });
+    if (error) {
+      throw new Error(`Could not create ${person.email}: ${error.message}`);
+    }
 
-  const seedProfiles = profilesSeed(tenant_id).map((seedProfile, index) => {
-    const { username, display_name, about, photo, country, website, ...profile } = seedProfile;
-    const profileType =
-      profile_types.find(
-        (t) =>
-          t.name ===
-          (['member', 'workspace', 'machine-builder', 'community-point', 'collection-point'][
-            index
-          ] ?? 'member'),
-      ) ?? profile_types[0];
+    const profileType = profileTypes.find(({ name }) => name === person.profileTypeName);
+    if (!profileType) {
+      throw new Error(`Missing seeded profile type: ${person.profileTypeName}`);
+    }
 
-    return {
-      identity: {
-        auth_id: users[index].id,
+    const { username, display_name, about, photo, country, website, ...profile } = person.profile;
+    const [identity] = await insert('identities', [
+      {
+        auth_id: data.user.id,
         is_space: profileType.is_space,
-        username: username ?? null,
+        username,
         display_name: display_name ?? '',
-        about: about ?? null,
-        photo: photo ?? null,
-        country: country ?? null,
-        website: website ?? null,
+        about,
+        photo,
+        country,
+        website,
       },
-      profile: {
+    ]);
+
+    const [createdProfile] = await insert('profiles', [
+      {
         ...profile,
-        moderation: null,
-        moderation_feedback: null,
-        auth_id: users[index].id,
+        identity_id: identity.id,
+        auth_id: data.user.id,
         profile_type: profileType.id,
+        type: person.profileTypeName,
       },
-    };
-  });
+    ]);
+    const identityFields = { username: identity.username, display_name: identity.display_name };
 
-  const { public_identities } = await seed.public_identities(
-    seedProfiles.map(({ identity }) => identity),
-  );
-
-  const { profiles } = await seed.profiles(
-    seedProfiles.map(({ profile }, index) => ({
-      ...profile,
-      identity_id: public_identities[index].id,
-    })),
-  );
-
-  const {
-    profile_badges: [memberBadge],
-  } = await seed.profile_badges([seedMemberBadge()]);
-  const { profile_badges } = await seed.profile_badges(seedBadges(memberBadge.id));
-  await seed.profile_badges_relations(seedBadgesRelations(profiles, profile_badges));
-  await seed.stripe_tier_config(seedStripeTierConfig(profile_badges));
-
-  await seed.map_pins(seedMapPins(profiles));
-  const { tags } = await seed.tags(seedTags());
-  const { categories } = await seed.categories(seedCategories());
-
-  const questionsAcc: questionsScalars[] = [];
-
-  for (const [index, profile] of profiles.entries()) {
-    const { questions } = await seed.questions(seedQuestions(public_identities[index].username), {
-      connect: { profiles: [profile] },
-    });
-    questionsAcc.push(...questions);
+    if (person.grantRoleAfterInsert) {
+      const { data: updatedProfile, error: roleError } = await supabase
+        .from('profiles')
+        .update({ roles: person.grantRoleAfterInsert })
+        .eq('id', createdProfile.id)
+        .select()
+        .single();
+      if (roleError) {
+        throw new Error(`Could not update roles for ${person.email}: ${roleError.message}`);
+      }
+      profiles.push({ ...updatedProfile, ...identityFields });
+    } else {
+      profiles.push({ ...createdProfile, ...identityFields });
+    }
   }
 
-  for (const profile of profiles) {
-    const questionsExceptMine = questionsAcc.filter((q) => q.created_by !== profile.id);
+  const [memberBadge] = await insert('profile_badges', [seedMemberBadge(tenant_id)]);
+  const badges = await insert('profile_badges', seedBadges(tenant_id, memberBadge.id));
+  await insert(
+    'profile_badges_relations',
+    buildBadgeRelations(tenant_id, people, profiles, badges),
+  );
+  await insert('stripe_customers', buildStripeCustomers(tenant_id, people, profiles));
+  await insert(
+    'stripe_subscriptions',
+    buildStripeSubscriptions(tenant_id, people, profiles, badges, now),
+  );
+  await insert(
+    'notifications_preferences',
+    buildNotificationsPreferences(tenant_id, people, profiles),
+  );
+  await insert('stripe_tier_config', seedStripeTierConfig(tenant_id, badges));
 
-    // await seed.comments(seedComments(profile, questionsExceptMine), {
-    //   connect: { profiles: [profile] },
-    // })
+  await insert('map_pins', seedMapPins(profiles));
+  const [tag] = await insert('tags', seedTags());
+  const categories = await insert('categories', seedCategories());
+  const questions = await insert('questions', profiles.flatMap(seedQuestions));
 
-    await seed.subscribers(seedSubscribers(questionsExceptMine), {
-      connect: { profiles: [profile] },
-    });
+  const questionInteractions = profiles.flatMap((profile) =>
+    questions
+      .filter(({ created_by }) => created_by !== profile.id)
+      .map(({ id }) => ({
+        tenant_id,
+        content_id: id,
+        user_id: profile.id,
+        content_type: 'questions' as const,
+      })),
+  );
+  await insert('subscribers', questionInteractions);
+  await insert('useful_votes', questionInteractions);
 
-    await seed.useful_votes(seedUsefulVotes(questionsExceptMine), {
-      connect: { profiles: [profile] },
-    });
-  }
-
-  await seed.news(
+  const authorId = profiles[0].id;
+  await insert(
+    'news',
     seedNews.map((item) => ({
       ...item,
-      category: categories.find((cat) => cat.type === 'news')?.id,
-      created_by: profiles[0].id,
-      tags: [tags[0].id],
+      category: categories.find((category) => category.type === 'news')?.id,
+      created_by: authorId,
+      tags: [tag.id],
     })),
   );
 
-  const { projects } = await seed.projects(
+  const projects = await insert(
+    'projects',
     seedLibrary().map((item) => ({
       ...item,
-      category: categories.find((cat) => cat.type === 'projects')?.id,
-      created_by: profiles[0].id,
-      tags: [tags[0].name],
+      category: categories.find((category) => category.type === 'projects')?.id,
+      created_by: authorId,
+      tags: [tag.name],
     })),
   );
 
-  await seed.project_steps(seedProjectSteps(projects));
-
-  await seed.research(
+  await insert('project_steps', seedProjectSteps(projects));
+  await insert(
+    'research',
     seedResearch.map((item) => ({
       ...item,
-      category: categories.find((cat) => cat.type === 'research')?.id,
-      created_by: profiles[0].id,
-      tags: [tags[0].id.toString()],
+      category: categories.find((category) => category.type === 'research')?.id,
+      created_by: authorId,
+      tags: [String(tag.id)],
     })),
   );
-
-  process.exit();
 };
 
-main();
+const main = async () => {
+  const url = localSupabaseUrl();
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) {
+    throw new Error('Set SUPABASE_SERVICE_ROLE_KEY to your local Supabase secret key.');
+  }
+
+  const supabase = createClient<Database>(url.href, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: {
+      fetch: Object.assign(
+        (input: RequestInfo | URL, init?: RequestInit) =>
+          fetch(input, { ...init, redirect: 'error' }),
+        fetch,
+      ),
+    },
+  });
+  const { error } = await supabase.auth.admin.listUsers({ perPage: 1 });
+  if (error) {
+    throw new Error(`Could not access local Supabase Auth: ${error.message}`);
+  }
+
+  const { error: schemaError } = await supabase.from('academy_pages').select('id').limit(1);
+  if (schemaError) {
+    throw new Error(
+      `Could not read academy_pages: ${schemaError.message}. Run supabase migration up --local before seeding.`,
+    );
+  }
+
+  const now = new Date();
+  const people = buildPeopleSeed(tenant_id, now);
+  const emails = people.map(({ email }) => email);
+  const client = new Client({
+    connectionString: 'postgresql://postgres:postgres@127.0.0.1:54322/postgres',
+  });
+  try {
+    await client.connect();
+    const {
+      rows: [lock],
+    } = await client.query<{ acquired: boolean }>(
+      "select pg_try_advisory_lock(hashtext('onearmy-db-seed')) as acquired",
+    );
+    if (!lock.acquired) {
+      throw new Error('The local database is already being seeded.');
+    }
+
+    await resetSeedData(client, emails);
+    await seedCommunity(supabase, people, now);
+    console.log(`Seeded the local ${tenant_id} community.`);
+  } finally {
+    await client.end();
+  }
+};
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+});

@@ -6,6 +6,7 @@ import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.se
 import { getSecret } from 'src/services/secretsService.server';
 import Stripe from 'stripe';
 import { type BillingInterval, isBillingInterval } from './membership.server';
+import { stripeStub } from './stripeStub.server';
 
 export type SupporterPrice = {
   id: string;
@@ -105,6 +106,11 @@ const hasPaymentMethod = async (stripe: Stripe, subscription: Stripe.Subscriptio
   );
 };
 
+const MEMBER_STATUSES: Stripe.Subscription.Status[] = ['active', 'paused', 'past_due'];
+
+const toIsoDate = (seconds: number | null | undefined) =>
+  seconds ? new Date(seconds * 1000).toISOString() : null;
+
 let stripeInstance: Stripe | null = null;
 let stripeUnavailable = false;
 
@@ -121,6 +127,10 @@ async function getStripe(): Promise<Stripe | null> {
     stripeInstance = new Stripe(key);
     return stripeInstance;
   } catch {
+    if (isTestEnvironment()) {
+      stripeInstance = stripeStub;
+      return stripeInstance;
+    }
     stripeUnavailable = true;
     return null;
   }
@@ -183,6 +193,34 @@ export class StripeServiceServer {
       subscriptions.data.find((subscription) => subscription.status === 'paused') ??
       null
     );
+  }
+
+  static async getAllSubscriptions(customerId: string): Promise<Stripe.Subscription[]> {
+    const stripe = await getStripe();
+    if (!stripe) {
+      return [];
+    }
+
+    const subscriptions = await stripe.subscriptions.list({
+      customer: customerId,
+      status: 'all',
+      limit: 100,
+    });
+
+    return subscriptions.data;
+  }
+
+  static async getFirstPaidAt(subscriptionId: string): Promise<number | null> {
+    const stripe = await getStripe();
+    if (!stripe) {
+      return null;
+    }
+
+    const newestFirst = await stripe.invoices
+      .list({ subscription: subscriptionId, status: 'paid', limit: 100 })
+      .autoPagingToArray({ limit: 1000 });
+
+    return newestFirst.at(-1)?.status_transitions.paid_at ?? null;
   }
 
   static async pauseAtPeriodEnd(subscription: Stripe.Subscription): Promise<void> {
@@ -310,16 +348,34 @@ export class StripeServiceServer {
       throw new Error('Stripe is not configured');
     }
 
-    const existing = await stripe.customers.list({ email, limit: 1 });
-    if (existing.data.length > 0) {
-      return existing.data[0].id;
-    }
-
     const customer = await stripe.customers.create({
       email,
       ...(name && { name }),
     });
     return customer.id;
+  }
+
+  static async getPaidCustomerId(clientSecret: string): Promise<string | null> {
+    const stripe = await getStripe();
+    if (!stripe) {
+      return null;
+    }
+
+    try {
+      const paymentIntent = await stripe.paymentIntents.retrieve(clientSecret.split('_secret_')[0]);
+
+      if (
+        paymentIntent.client_secret !== clientSecret ||
+        !['succeeded', 'processing'].includes(paymentIntent.status) ||
+        typeof paymentIntent.customer !== 'string'
+      ) {
+        return null;
+      }
+
+      return paymentIntent.customer;
+    } catch {
+      return null;
+    }
   }
 
   static async createSubscriptionWithPaymentIntent(
@@ -417,7 +473,11 @@ export class StripeServiceServer {
       query = query.eq('tenant_id', tenantId);
     }
 
-    const { data } = await query.single();
+    const { data, error } = await query.maybeSingle();
+    if (error) {
+      throw error;
+    }
+
     return data?.auth_id || null;
   }
 
@@ -521,8 +581,11 @@ export class StripeServiceServer {
 
   async getPrices(): Promise<SupporterPrice[]> {
     const stripe = await getStripe();
+    if (stripe === stripeStub) {
+      return STUB_PRICES;
+    }
     if (!stripe) {
-      return process.env.NODE_ENV === 'development' || isTestEnvironment() ? STUB_PRICES : [];
+      return process.env.NODE_ENV === 'development' ? STUB_PRICES : [];
     }
     const tierMap = await this.getProductTierMap();
     const productIds = [...tierMap.keys()];
@@ -659,13 +722,27 @@ export class StripeServiceServer {
     return data?.id ?? null;
   }
 
-  async getAuthIdByStripeCustomerEmail(stripeCustomerId: string): Promise<string | null> {
+  async getUnlinkedAuthIdByStripeCustomerEmail(
+    stripeCustomerId: string,
+    tenantId: string,
+  ): Promise<string | null> {
     const customer = await StripeServiceServer.getStripeCustomer(stripeCustomerId);
-    if (!customer?.email) {
+    const authId = customer?.email ? await this.getAuthIdByEmail(customer.email) : null;
+    if (!authId) {
       return null;
     }
 
-    return this.getAuthIdByEmail(customer.email);
+    const { data: linkedCustomer, error } = await this.client
+      .from('stripe_customers')
+      .select('id')
+      .eq('auth_id', authId)
+      .eq('tenant_id', tenantId)
+      .maybeSingle();
+    if (error) {
+      throw error;
+    }
+
+    return linkedCustomer ? null : authId;
   }
 
   async getAuthIdByEmail(email: string): Promise<string | null> {
@@ -712,12 +789,101 @@ export class StripeAdminService {
     }
   }
 
+  async syncSubscription(customerId: string, authId: string, tenantId: string): Promise<void> {
+    const readAt = new Date().toISOString();
+    const subscriptions = await StripeServiceServer.getAllSubscriptions(customerId);
+    const active = subscriptions.find((subscription) => subscription.status === 'active');
+
+    if (active) {
+      await this.assignBadgeForActiveSubscription(active, authId, tenantId);
+    } else {
+      await this.removeTierBadges(authId, tenantId);
+    }
+
+    const { data: savedRows, error } = await this.client
+      .from('stripe_subscriptions')
+      .select('stripe_subscription_id')
+      .eq('stripe_customer_id', customerId)
+      .eq('tenant_id', tenantId);
+    if (error) {
+      throw error;
+    }
+
+    const savedIds = savedRows.map((row) => row.stripe_subscription_id);
+    const memberships = subscriptions.filter(
+      ({ id, status }) => MEMBER_STATUSES.includes(status) || savedIds.includes(id),
+    );
+
+    for (const membership of memberships) {
+      await this.saveSubscription(membership, authId, tenantId, readAt);
+    }
+  }
+
+  async saveSubscription(
+    subscription: Stripe.Subscription,
+    authId: string,
+    tenantId: string,
+    readAt: string,
+  ): Promise<void> {
+    const { data: saved, error: savedError } = await this.client
+      .from('stripe_subscriptions')
+      .select('first_paid_at')
+      .eq('stripe_subscription_id', subscription.id)
+      .eq('tenant_id', tenantId)
+      .maybeSingle();
+    if (savedError) {
+      throw savedError;
+    }
+
+    const pauseScheduledAt = subscription.schedule
+      ? await StripeServiceServer.getScheduledPauseAt(subscription.schedule as string)
+      : null;
+
+    const row = {
+      auth_id: authId,
+      stripe_customer_id: subscription.customer as string,
+      stripe_subscription_id: subscription.id,
+      status: subscription.status,
+      pause_scheduled_at: toIsoDate(pauseScheduledAt),
+      cancel_at: toIsoDate(subscription.cancel_at),
+      tier_badge_id: await this.getBadgeIdForProduct(
+        subscription.items.data[0]?.price?.product as string,
+      ),
+      first_paid_at:
+        saved?.first_paid_at ??
+        toIsoDate(await StripeServiceServer.getFirstPaidAt(subscription.id)),
+      updated_at: readAt,
+      tenant_id: tenantId,
+    };
+
+    const { error: insertError } = await this.client.from('stripe_subscriptions').upsert(row, {
+      onConflict: 'stripe_subscription_id,tenant_id',
+      ignoreDuplicates: true,
+    });
+    if (insertError) {
+      throw insertError;
+    }
+
+    const { error: updateError } = await this.client
+      .from('stripe_subscriptions')
+      .update(row)
+      .eq('stripe_subscription_id', subscription.id)
+      .eq('tenant_id', tenantId)
+      .lt('updated_at', readAt);
+    if (updateError) {
+      throw updateError;
+    }
+  }
+
   async getBadgeIdForProduct(productId: string): Promise<number | null> {
-    const { data } = await this.client
+    const { data, error } = await this.client
       .from('stripe_badge_products')
       .select('badge_id')
       .eq('stripe_product_id', productId)
-      .single();
+      .maybeSingle();
+    if (error) {
+      throw error;
+    }
 
     return data?.badge_id ?? null;
   }

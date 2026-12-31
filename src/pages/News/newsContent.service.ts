@@ -2,12 +2,6 @@ import type { Category, News } from 'oa-shared';
 import { logger } from 'src/logger';
 import type { NewsSortOption } from './NewsSortOptions';
 
-export enum NewsSearchParams {
-  category = 'category',
-  q = 'q',
-  sort = 'sort',
-}
-
 const search = async (q: string, sort: NewsSortOption, skip: number = 0) => {
   try {
     const url = new URL('/api/news', window.location.origin);

@@ -21,6 +21,7 @@ export class TenantSettings {
   colorAccentHover: string;
   colorSecondary?: string;
   showImpact: boolean;
+  impactMetrics: ImpactMetric[];
   hasMembershipTiers: boolean;
   createResearchRoles: UserRole[];
   gaTrackingId: string;
@@ -32,10 +33,25 @@ export class TenantSettings {
   newsCtaBody?: string;
   newsCtaImageUrl?: string;
   newsCtaHelpLink?: string;
+  growPhotos: string[];
+  shareMessage?: string;
 
   constructor(obj: Partial<TenantSettings>) {
     Object.assign(this, obj);
   }
+}
+
+export type ImpactMetricTotal = 'sum' | 'latest';
+
+export interface ImpactMetric {
+  id: string;
+  label: string;
+  question: string;
+  unit?: string;
+  total: ImpactMetricTotal;
+  iconUrl?: string;
+  highlight?: boolean;
+  archived?: boolean;
 }
 
 export interface PWAIcons {

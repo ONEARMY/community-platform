@@ -1,10 +1,11 @@
 import type { DBMapPin } from 'oa-shared';
+import type { LoaderFunctionArgs } from 'react-router';
 import { MapPinFactory } from 'src/factories/mapPinFactory.server';
 import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 
-export const loader = async ({ request }) => {
+export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
   try {
     const claims = await client.auth.getClaims();

@@ -8,7 +8,7 @@ const meta: Meta<typeof Badge> = {
     docs: {
       description: {
         component:
-          'Use Badge for a short status label on an item, such as its moderation state (accepted, awaiting moderation, rejected). Pick the variant by meaning. It is not interactive. For a topic or category label written as #label, use Tag.',
+          'Use Badge for a short status label on an item, such as its moderation state (accepted, awaiting moderation, rejected). Pick the variant by meaning. It is not interactive. Use the category variant for category names, and Tag for topics written as #label.',
       },
     },
   },
@@ -22,6 +22,24 @@ type Story = StoryObj<typeof Badge>;
 
 export const Default: Story = {};
 
+export const Category: Story = {
+  args: { variant: 'category', children: 'Mould making' },
+};
+
+export const LargeCategory: Story = {
+  args: { variant: 'category', size: 'lg', children: 'Mould making' },
+};
+
+export const Mobile: Story = {
+  args: { variant: 'category', children: 'Mould making' },
+  globals: { viewport: { value: 'mobile' } },
+};
+
+export const LongCategory: Story = {
+  args: { variant: 'category', children: 'Plastic sorting, collection and preparation for recycling' },
+  globals: { viewport: { value: 'mobile' } },
+};
+
 export const Softblue: Story = {
   args: { variant: 'softblue', children: 'PRO' },
 };
@@ -31,7 +49,7 @@ export const Success: Story = {
 };
 
 export const Warning: Story = {
-  args: { variant: 'warning', children: 'awaiting-moderation' },
+  args: { variant: 'warning', children: 'Awaiting moderation' },
 };
 
 export const Info: Story = {
@@ -54,6 +72,8 @@ export const AllVariants: Story = {
   render: () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       <Badge>default</Badge>
+      <Badge variant="category">Mould making</Badge>
+      <Badge variant="category" size="lg">Mould making</Badge>
       <Badge variant="softblue">PRO</Badge>
       <Badge variant="success">accepted</Badge>
       <Badge variant="warning">awaiting-moderation</Badge>

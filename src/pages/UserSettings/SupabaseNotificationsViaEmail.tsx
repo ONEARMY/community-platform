@@ -7,9 +7,11 @@ import { SupabaseNotificationsForm } from './SupabaseNotificationsForm';
 
 interface IProps {
   userCode: string;
+  source?: string;
+  onInvalidCode: () => void;
 }
 
-export const SupabaseNotificationsViaEmail = ({ userCode }: IProps) => {
+export const SupabaseNotificationsViaEmail = ({ userCode, source, onInvalidCode }: IProps) => {
   const [isLoading, setIsLoading] = useState(true);
   const [initialValues, setInitialValues] =
     useState<NotificationsPreferencesViaEmailFormData | null>(null);
@@ -19,6 +21,7 @@ export const SupabaseNotificationsViaEmail = ({ userCode }: IProps) => {
     const preferences = await notificationsPreferencesViaEmailService.getPreferences(userCode);
 
     if (!preferences) {
+      onInvalidCode();
       return null;
     }
 
@@ -55,7 +58,7 @@ export const SupabaseNotificationsViaEmail = ({ userCode }: IProps) => {
   };
 
   const onUnsubscribe = async () => {
-    const promise = notificationsPreferencesViaEmailService.unsubscribe(userCode);
+    const promise = notificationsPreferencesViaEmailService.unsubscribe(userCode, source);
     toast.promise(promise, {
       loading: settingsToasts.unsubscribing,
       success: () => {

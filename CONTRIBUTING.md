@@ -29,7 +29,7 @@ Also check our [Team Principles](./docs/team-principles.md), which guide our wor
 
 ### Prerequisites
 
-- [Bun 1.4.4](https://bun.sh/docs/installation)
+- [Bun 1.5.0](https://bun.sh/docs/installation)
 
 ### One time setup
 
@@ -149,12 +149,7 @@ One issue per PR. Don't mix in refactors, reformatting, renames or dependency bu
 
 ### Screenshots are required for UI changes
 
-If your PR touches anything under `src/pages`, `src/components`, `packages/components`, `packages/themes`, or any `.css` file, run the app and look at your change before you submit it. Then attach to the PR description:
-
-- a **before** and **after** screenshot
-- the same view at **mobile width** (375px)
-
-A UI change with no screenshot gets closed.
+If your PR changes what people see, attach one screenshot of the result. [AGENTS.md](./AGENTS.md#ui-changes-show-what-changed) says when to add a before, mobile or Storybook one.
 
 ### Write a short description
 
@@ -201,7 +196,4 @@ We always welcome UX/UI design contributions in various shapes and forms. Whethe
 
 The best way to start would be to look at [open design issues](https://github.com/ONEARMY/community-platform/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22Task%3A%20Design%22) here in our GitHub Repository to see if anything sparks your interest. Another way is to get in touch with us [through Discord](https://discord.gg/p4hWHYeG), the introduce-yourself channel is a good place for that. :) Then we can chat about what would be interesting for you to help out with, as well as what we are currently working on.
 
-In the meantime you can check out our UI component libraries in Storybook. There are currently two, side by side during the migration described in [src/components/ui/README.md](./src/components/ui/README.md):
-
-- New shadcn/Base UI library: [storybook.onearmy.earth](https://storybook.onearmy.earth), or run `bun run storybook:ui` locally (port 6008).
-- Legacy `oa-components` (theme-ui): run `bun run storybook` locally (port 6006).
+In the meantime you can check out our UI component library in Storybook at [storybook.onearmy.earth](https://storybook.onearmy.earth), or run `bun run storybook:ui` locally (port 6008). The legacy `oa-components` library has no Storybook. We're replacing it, as described in [src/components/ui/README.md](./src/components/ui/README.md).

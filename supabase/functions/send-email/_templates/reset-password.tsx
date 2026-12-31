@@ -30,7 +30,7 @@ export const ResetPasswordEmail = (props: ResetPasswordProps) => {
   const href = `${redirect_to}?token=${token_hash}`;
 
   return (
-    <Layout emailType="service" preview={copy.preview} settings={settings}>
+    <Layout preview={copy.preview} settings={settings}>
       <Heading>{copy.h1(username)}</Heading>
       <Hero>{copy.intro}</Hero>
 

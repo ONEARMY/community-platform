@@ -9,7 +9,7 @@ import {
 import Main from 'src/pages/common/Layout/Main';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import { Box } from 'theme-ui';
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -20,9 +20,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   return data(tenantSettings, { headers });
 }
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
-  return generateTags(`Academy - ${loaderData?.siteName}`);
-});
+export const meta = pageMeta(() => ({ title: 'Academy' }));
 
 export default function Index() {
   return (

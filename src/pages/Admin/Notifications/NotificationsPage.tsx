@@ -1,11 +1,12 @@
 import type { NotificationStats } from 'oa-shared';
-import { Link } from 'react-router';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from 'recharts';
-import { AdminPagination } from 'src/pages/Admin/AdminPagination';
+import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ChartConfig } from '@/components/ui/chart';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
   TableBody,
@@ -14,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { usePageHref } from '@/hooks/use-page-href';
 import {
   actionLabel,
   contentLabel,
@@ -47,7 +49,7 @@ export interface AdminNotification {
   contentType: string;
   isRead: boolean;
   createdAt: string;
-  recipient: { username: string | null; displayName: string } | null;
+  recipient: { id?: number; username: string | null; displayName: string } | null;
 }
 
 export interface NotificationsPageProps {
@@ -223,6 +225,7 @@ const PREFERENCE_SERIES: { key: string; label: string; colour: string }[] = [
   { key: 'disabled', label: 'Disabled', colour: 'var(--color-chart-1)' },
   { key: 'all', label: 'All', colour: 'var(--color-chart-3)' },
   { key: 'important', label: 'Important only', colour: 'var(--color-chart-4)' },
+  { key: 'none', label: 'No emails', colour: 'var(--color-chart-1)' },
   { key: 'unset', label: 'Not set', colour: 'var(--color-chart-5)' },
 ];
 
@@ -308,15 +311,7 @@ function Recipient({ recipient }: { recipient: AdminNotification['recipient'] })
     return <span className="text-muted-foreground">-</span>;
   }
 
-  if (!recipient.username) {
-    return <>{recipient.displayName}</>;
-  }
-
-  return (
-    <Link to={`/u/${recipient.username}`} className="hover:underline">
-      {recipient.displayName}
-    </Link>
-  );
+  return <MemberName id={recipient.id} name={recipient.displayName} />;
 }
 
 export function NotificationsPage({
@@ -325,15 +320,18 @@ export function NotificationsPage({
   page,
   totalPages,
 }: NotificationsPageProps) {
+  const getPageHref = usePageHref();
   const read = stats.read.find((row) => row.is_read)?.total ?? 0;
   const unread = stats.read.find((row) => !row.is_read)?.total ?? 0;
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Notifications</h1>
+      <AdminPageHeader
+        title="Notifications"
+        description="What we told members about, and how much of it they read."
+      >
         <span className="text-sm text-muted-foreground">Total: {stats.total}</span>
-      </div>
+      </AdminPageHeader>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div className="min-w-0 md:col-span-2">
@@ -355,7 +353,7 @@ export function NotificationsPage({
         <div className="min-w-0">
           <PieCard
             title="Read and unread"
-            description="Every notification counted once."
+            description="Read means the member opened the notification or chose Mark all read. Opening an email doesn't count."
             total={stats.total}
             slices={[
               { key: 'read', label: 'Read', value: read },
@@ -426,7 +424,7 @@ export function NotificationsPage({
             )}
           </TableBody>
         </Table>
-        <AdminPagination page={page} totalPages={totalPages} />
+        <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
       </div>
     </div>
   );

@@ -154,6 +154,9 @@ describe('BanUserButton', () => {
     await waitFor(() => {
       expect(screen.getByTestId('Confirm.modal: Modal')).toBeInTheDocument();
       expect(screen.getByText('Ban this user?')).toBeInTheDocument();
+      expect(
+        screen.getByText("They'll be locked out of every community, not just this one."),
+      ).toBeInTheDocument();
     });
   });
 
@@ -273,6 +276,27 @@ describe('BanUserButton', () => {
         }),
       );
     });
+  });
+
+  it.each([
+    { name: 'goes home after deleting the profile', onBanned: undefined, navigations: 1 },
+    { name: 'stays on the page when onBanned is set', onBanned: vi.fn(), navigations: 0 },
+  ])('$name', async ({ onBanned, navigations }) => {
+    const user = userEvent.setup();
+    mockUseProfileStore.mockReturnValue({
+      profile: FactoryUser({ roles: [UserRole.ADMIN] }),
+      isUserAuthorized: vi.fn().mockReturnValue(true),
+    });
+    (global.fetch as any).mockResolvedValueOnce({ ok: true, json: async () => ({}) });
+
+    render(<BanUserButton profile={FactoryUser({ roles: [] }) as any} onBanned={onBanned} />);
+    await user.click(screen.getByTestId('BanUserButton'));
+    await user.click(screen.getByTestId('Confirm.modal: Checkbox'));
+    await user.click(screen.getByTestId('Confirm.modal: Confirm'));
+    mockToast.promise.mock.calls[0][1].success();
+
+    expect(mockNavigate).toHaveBeenCalledTimes(navigations);
+    expect(onBanned?.mock.calls ?? []).toHaveLength(onBanned ? 1 : 0);
   });
 
   it('should close modal when cancel is clicked', async () => {

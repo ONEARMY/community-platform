@@ -4,6 +4,7 @@ import type { AdminNews } from 'oa-shared';
 import { MemoryRouter } from 'react-router';
 import { FactoryAdminNews } from 'src/test/factories/News';
 import { describe, expect, it } from 'vitest';
+import type { ContentState } from 'src/utils/contentState';
 import { NewsPage } from './NewsPage';
 
 const mockNews = FactoryAdminNews({
@@ -20,13 +21,31 @@ const mockNews = FactoryAdminNews({
   hasPoll: true,
   deleted: false,
   authorDisplayName: 'Jane Doe',
-  authorUserName: 'janedoe',
+  authorId: 11,
+    authorUserName: 'janedoe',
 });
 
-const renderPage = (news: AdminNews[]) =>
+const renderPage = (
+  news: AdminNews[],
+  { states = ['published'], unfilteredCount = news.length, page = 1, totalPages = 1 }: {
+    states?: ContentState[];
+    unfilteredCount?: number;
+    page?: number;
+    totalPages?: number;
+  } = {},
+) =>
   render(
     <MemoryRouter>
-      <NewsPage news={news} />
+      <NewsPage
+        news={news}
+        states={states}
+        categories={[]}
+        categoryId={null}
+        page={page}
+        totalPages={totalPages}
+        totalCount={news.length}
+        unfilteredCount={unfilteredCount}
+      />
     </MemoryRouter>,
   );
 
@@ -38,15 +57,18 @@ describe('NewsPage', () => {
       'href',
       '/news/community-update-1',
     );
-    expect(screen.getByRole('link', { name: 'Jane Doe' })).toHaveAttribute('href', '/u/janedoe');
+    expect(screen.getByRole('button', { name: 'Jane Doe' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
     expect(screen.getByText('Updates')).toBeInTheDocument();
     expect(screen.getByText('announcement, community')).toBeInTheDocument();
-    expect(screen.getByText('accepted')).toBeInTheDocument();
+    expect(screen.getByText('Accepted')).toBeInTheDocument();
     expect(screen.getByText('20 Aug 2026')).toBeInTheDocument();
     expect(screen.getByText('5')).toBeInTheDocument();
     expect(screen.getByText('120')).toBeInTheDocument();
     const cells = screen.getAllByRole('cell');
-    expect(cells[5]).toHaveTextContent('No');
+    expect(cells[5]).toHaveTextContent('Published');
     expect(cells[9]).toHaveTextContent('Yes');
   });
 
@@ -90,9 +112,9 @@ describe('NewsPage', () => {
       FactoryAdminNews({ ...mockNews, id: 3, moderation: 'rejected' }),
       FactoryAdminNews({ ...mockNews, id: 4, moderation: null }),
     ]);
-    expect(screen.getByText('awaiting-moderation')).toBeInTheDocument();
-    expect(screen.getByText('improvements-needed')).toBeInTheDocument();
-    expect(screen.getByText('rejected')).toBeInTheDocument();
+    expect(screen.getByText('Awaiting moderation')).toBeInTheDocument();
+    expect(screen.getByText('Improvements needed')).toBeInTheDocument();
+    expect(screen.getByText('Rejected')).toBeInTheDocument();
   });
 
   it('renders draft state and date fallback', () => {
@@ -102,9 +124,9 @@ describe('NewsPage', () => {
         isDraft: true,
         publishedAt: null,
       }),
-    ]);
+    ], { states: ['draft'] });
     const cells = screen.getAllByRole('cell');
-    expect(cells[5]).toHaveTextContent('Yes');
+    expect(cells[5]).toHaveTextContent('Draft');
     expect(cells[6]).toHaveTextContent('—');
   });
 
@@ -115,9 +137,10 @@ describe('NewsPage', () => {
   });
 
   it('renders deleted post with muted styling', () => {
-    renderPage([FactoryAdminNews({ ...mockNews, deleted: true })]);
+    renderPage([FactoryAdminNews({ ...mockNews, deleted: true })], { states: ['deleted'] });
     const row = screen.getByRole('row', { name: /Community Update #1/ });
     expect(row).toHaveClass('text-muted-foreground');
+    expect(screen.getAllByRole('cell')[5]).toHaveTextContent('Deleted');
   });
 
   it('renders empty state when there are no news posts', () => {
@@ -125,8 +148,24 @@ describe('NewsPage', () => {
     expect(screen.getByText('No news yet.')).toBeInTheDocument();
   });
 
+  it('says so when no news matches the filter', () => {
+    renderPage([], { states: ['draft'], unfilteredCount: 4 });
+    expect(screen.getByText('No news matches this filter.')).toBeInTheDocument();
+    expect(screen.getByText('State: Draft')).toBeInTheDocument();
+    expect(screen.getByText('0 of 4')).toBeInTheDocument();
+  });
+
+  it('pages through the news', () => {
+    renderPage([mockNews], { page: 2, totalPages: 3 });
+    expect(screen.getByLabelText('Go to page 2')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByLabelText('Go to next page')).toHaveAttribute('href', '/?page=3');
+  });
+
   it('has no create, edit or delete controls', () => {
     renderPage([mockNews]);
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Filter',
+      '', 'Jane Doe',
+    ]);
   });
 });

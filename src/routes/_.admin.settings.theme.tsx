@@ -4,8 +4,6 @@ import { ThemeSettingsPage } from 'src/pages/Admin/Settings/ThemeSettingsPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 
-export const handle = { breadcrumb: 'Colour theme', breadcrumbParent: 'Settings' };
-
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client } = createSupabaseServerClient(request);
 

@@ -1,4 +1,7 @@
+import { createHash } from 'node:crypto';
+
 import { createClient } from '@supabase/supabase-js';
+import { readFileSync } from 'node:fs';
 
 import { MOCK_DATA } from '../data';
 import { tenantUsername } from './tenantUsername';
@@ -13,11 +16,33 @@ import type {
   TenantSettings,
 } from 'oa-shared';
 
+const AUTH_BATCH_SIZE = 6;
+
+const runInBatches = async <Item, Result>(
+  items: Item[],
+  run: (item: Item) => Promise<Result>,
+): Promise<Result[]> => {
+  const results: Result[] = [];
+
+  for (let start = 0; start < items.length; start += AUTH_BATCH_SIZE) {
+    const batch = items.slice(start, start + AUTH_BATCH_SIZE);
+    results.push(...(await Promise.all(batch.map(run))));
+  }
+
+  return results;
+};
+
 type SeedData = {
   [tableName: string]: Array<Record<string, any>>;
 };
 
+type NewsEmails = {
+  slug: string;
+  emails: { status: string; minute: number }[][];
+};
+
 export class SupabaseTestsService {
+  private static seededAuthIds = new Set<string>();
   private client: SupabaseClient<any, 'public', 'public', any, any>;
   private adminClient: SupabaseClient<any, 'public', 'public', any, any>;
   private tenantId: string;
@@ -64,11 +89,15 @@ export class SupabaseTestsService {
     }
 
     const toDelete = new Set<string>(
-      [...profiles.data, ...applications.data].map((row) => row.auth_id).filter(Boolean),
+      [
+        ...SupabaseTestsService.seededAuthIds,
+        ...[...profiles.data, ...applications.data].map((row) => row.auth_id),
+      ].filter(Boolean),
     );
 
     console.log(`Deleting ${toDelete.size} auth users for tenant ${this.tenantId}`);
-    await Promise.all([...toDelete].map((id) => this.adminClient.auth.admin.deleteUser(id)));
+    await runInBatches([...toDelete], (id) => this.adminClient.auth.admin.deleteUser(id));
+    SupabaseTestsService.seededAuthIds.clear();
   }
 
   async countListedItems(table: 'projects' | 'questions' | 'research') {
@@ -173,6 +202,7 @@ export class SupabaseTestsService {
       .from('profiles')
       .select('*,...identities!inner(username,display_name,photo,country,about,website)')
       .eq('identities.username', username)
+      .eq('tenant_id', this.tenantId)
       .maybeSingle();
 
     if (error || !data) {
@@ -180,6 +210,31 @@ export class SupabaseTestsService {
     }
 
     return data;
+  }
+
+  async getPasswordResetToken(email: string) {
+    const { data, error } = await this.adminClient.auth.admin.generateLink({
+      type: 'recovery',
+      email,
+    });
+    if (error) throw new Error(`Creating a password reset link failed: ${error.message}`);
+
+    return data.properties.hashed_token;
+  }
+
+  async endStripeCustomer(email: string) {
+    const endedCustomerId = `cus_test_canceled_${email}`;
+
+    const { error } = await this.adminClient
+      .from('stripe_customers')
+      .update({ stripe_customer_id: endedCustomerId })
+      .eq('stripe_customer_id', `cus_test_${email}`)
+      .eq('tenant_id', this.tenantId)
+      .select('auth_id')
+      .single();
+    if (error) throw new Error(`Ending the membership of ${email} failed: ${error.message}`);
+
+    return endedCustomerId;
   }
 
   async seedResearch(profiles: DBProfile[], tagsData) {
@@ -210,6 +265,7 @@ export class SupabaseTestsService {
         published_at: item.is_draft ? null : item.created_at,
         tags: [tagsData.data[0].id, tagsData.data[1].id],
         category: categories.data[i % 2].id,
+        image: await this.seedCoverImage('research', item.cover_image),
         tenant_id: this.tenantId,
       });
     }
@@ -310,7 +366,49 @@ export class SupabaseTestsService {
           color_primary_hover: '#ffde45',
           color_accent: '#fee77b',
           color_accent_hover: '#ffde45',
+          share_message:
+            "I've joined a community of people who share projects, research and ideas. I think you'd love it. Come and have a look!",
           show_impact: true,
+          impact_metrics: [
+            {
+              id: 'plastic',
+              label: 'Plastic recycled',
+              question: 'How many kg of plastic did you recycle?',
+              unit: 'kg',
+              total: 'sum',
+              highlight: true,
+            },
+            {
+              id: 'machines',
+              label: 'Machines built',
+              question: 'How many machines did you build?',
+              unit: 'machines',
+              total: 'sum',
+              highlight: true,
+            },
+            {
+              id: 'employees',
+              label: 'Employees',
+              question: 'How many people did you employ, including you?',
+              unit: 'people',
+              total: 'latest',
+              highlight: true,
+            },
+            {
+              id: 'volunteers',
+              label: 'Volunteers',
+              question: 'How many volunteers did you work with?',
+              unit: 'people',
+              total: 'latest',
+            },
+            {
+              id: 'revenue',
+              label: 'Revenue',
+              question: 'What was your annual revenue in USD?',
+              unit: 'USD',
+              total: 'latest',
+            },
+          ],
           create_research_roles: undefined,
           ga_tracking_id: 'G-TEST123456',
           organisation_signup_description:
@@ -387,28 +485,74 @@ export class SupabaseTestsService {
     });
   }
 
-  async seedNews(profiles, tagsData) {
+  async seedNews(profiles, tagsData, profileBadges) {
     const { categories } = await this.seedCategories('news');
 
     const { news } = await this.seedDatabase({
-      news: MOCK_DATA.news.map((news) => ({
+      news: MOCK_DATA.news.map(({ profile_badges, ...news }, i) => ({
         ...news,
         created_by: profiles[0].id,
         tags: [tagsData.data[0].id, tagsData.data[1].id],
-        category: categories.data[0].id,
+        category: categories.data[i % 2].id,
         tenant_id: this.tenantId,
         published_at: news.created_at,
       })),
+    });
+
+    await this.seedDatabase({
+      news_badges_relations: MOCK_DATA.news.flatMap((item, i) =>
+        (item.profile_badges || []).map(({ profile_badges }) => ({
+          news_id: news.data[i].id,
+          profile_badge_id: profileBadges.find((badge) => badge.name === profile_badges.name).id,
+          tenant_id: this.tenantId,
+        })),
+      ),
     });
 
     const { comments } = await this.seedComment(profiles, news, 'news');
     await this.seedReply(profiles, comments, news);
   }
 
+  async recordNewsEmails({ slug, emails }: NewsEmails) {
+    const { data: news } = await this.client
+      .from('news')
+      .select('id')
+      .eq('slug', slug)
+      .eq('tenant_id', this.tenantId)
+      .single()
+      .throwOnError();
+
+    for (const [index, events] of emails.entries()) {
+      const resendId = createHash('md5').update(`${this.tenantId}-${slug}-${index}`).digest('hex');
+
+      for (const { status, minute } of events) {
+        const eventAt = new Date(Date.UTC(2026, 0, 1, 9, minute)).toISOString();
+        const isOpen = status === 'opened';
+
+        await this.adminClient
+          .rpc('record_email_event', {
+            p_tenant_id: this.tenantId,
+            p_resend_id: resendId,
+            p_category: 'news',
+            p_profile_id: null,
+            p_source_type: 'news',
+            p_source_id: news.id,
+            p_sent_at: new Date(Date.UTC(2026, 0, 1, 9)).toISOString(),
+            p_status: status,
+            p_status_at: eventAt,
+            p_open_count: isOpen ? 1 : 0,
+            p_last_opened_at: isOpen ? eventAt : null,
+            p_bounce_type: status === 'bounced' ? 'Permanent' : null,
+          })
+          .throwOnError();
+      }
+    }
+  }
+
   async seedMap(profiles) {
     const response = await this.seedDatabase({
-      map_pins: MOCK_DATA.mapPins.map((pin, index) => ({
-        profile_id: profiles[index].id,
+      map_pins: MOCK_DATA.mapPins.map(({ username, ...pin }) => ({
+        profile_id: profiles.find((profile) => profile.username === tenantUsername(username, this.tenantId)).id,
         tenant_id: this.tenantId,
         ...pin,
       })),
@@ -433,9 +577,10 @@ export class SupabaseTestsService {
         slug: item.slug,
         time: item.time,
         difficulty_level: item.difficultyLevel,
-        created_by: profiles.find((x) => x.username === item.createdBy)?.id || null,
+        created_by: profiles.find((x) => x.username === tenantUsername(item.createdBy, this.tenantId))?.id || null,
         tags: [tagsData.data[0].id, tagsData.data[1].id],
         category: categories.data[i % 2].id,
+        cover_image: await this.seedCoverImage('projects', item.coverImage),
         deleted: item.deleted,
         moderation: item.moderation,
         tenant_id: this.tenantId,
@@ -473,7 +618,7 @@ export class SupabaseTestsService {
     return await this.seedDatabase({
       remakes: MOCK_DATA.remakes.map((remake) => ({
         project_id: projects.data.find((x) => x.slug === remake.projectSlug).id,
-        created_by: profiles.find((x) => x.username === remake.createdBy).id,
+        created_by: profiles.find((x) => x.username === tenantUsername(remake.createdBy, this.tenantId)).id,
         description: remake.description,
         images: [],
         tenant_id: this.tenantId,
@@ -492,6 +637,29 @@ export class SupabaseTestsService {
     return response;
   }
 
+  async seedTierConfig(profileBadges) {
+    const proBadge = profileBadges.find((badge) => badge.name === 'pro');
+
+    return await this.seedDatabase({
+      stripe_tier_config: [
+        {
+          badge_id: proBadge.id,
+          description: 'You help us develop new features.',
+          color: '#BFDEBA',
+          tenant_id: this.tenantId,
+        },
+      ],
+      stripe_badge_products: [
+        {
+          stripe_product_id: `prod_test_${this.tenantId}`,
+          name: 'Test tier',
+          badge_id: proBadge.id,
+          tenant_id: this.tenantId,
+        },
+      ],
+    });
+  }
+
   async seedProfileImages(): Promise<{ id: string; path: string; fullPath: string }[]> {
     const { data: image1Data } = await this.client.storage
       .from(this.tenantId)
@@ -504,6 +672,23 @@ export class SupabaseTestsService {
     return [image1Data, image2Data];
   }
 
+  async seedCoverImage(folder: 'projects' | 'research', fileName?: string) {
+    if (!fileName) {
+      return null;
+    }
+
+    const { data, error } = await this.client.storage
+      .from(this.tenantId)
+      .upload(`${folder}/${fileName}`, readFileSync(`src/fixtures/images/${fileName}`), {
+        contentType: 'image/jpeg',
+        upsert: true,
+      });
+
+    if (error) throw new Error(`Seeding cover image ${fileName} failed: ${error.message}`);
+
+    return data;
+  }
+
   async seedAccounts(profileBadges, profileTags, profileTypes, profileImages) {
     const accounts = [...Object.values(MOCK_DATA.users), ...Object.values(MOCK_DATA.organisations)].map((user) => ({
       ...user,
@@ -511,20 +696,18 @@ export class SupabaseTestsService {
       password: user['password'],
     }));
 
-    const profiles: DBProfile[] = await Promise.all(
-      accounts.map((account) => {
-        const profileType = profileTypes.find((t) => t.name === account.profileType) || profileTypes[0];
-        return this.createAuthAndProfile(
-          account,
-          profileBadges[0].id,
-          [profileTags[0].id, profileTags[1].id],
-          profileType,
-          profileImages,
-        );
-      }),
-    );
+    const profiles: (DBProfile | null)[] = await runInBatches(accounts, (account) => {
+      const profileType = profileTypes.find((t) => t.name === account.profileType) || profileTypes[0];
+      return this.createAuthAndProfile(
+        account,
+        profileBadges[0].id,
+        [profileTags[0].id, profileTags[1].id],
+        profileType,
+        profileImages,
+      );
+    });
 
-    return { profiles };
+    return { profiles: profiles.filter(Boolean) };
   }
 
   async seedOrganisationFromAnotherSite(profileTypes: { id: number; is_space: boolean }[]) {
@@ -576,6 +759,7 @@ export class SupabaseTestsService {
       email: user.email,
       password: user.password,
       email_confirm: true,
+      app_metadata: user.appMetadata,
     });
 
     let authId: string;
@@ -608,7 +792,13 @@ export class SupabaseTestsService {
       authId = authUser.data.user.id;
     }
 
-    return await this.createProfile(
+    SupabaseTestsService.seededAuthIds.add(authId);
+
+    if (user.withoutProfile) {
+      return null;
+    }
+
+    const profile = await this.createProfile(
       user,
       authId,
       profileBadgeId,
@@ -616,6 +806,33 @@ export class SupabaseTestsService {
       profileType,
       profileImages,
     );
+
+    if (user.stripeCustomer) {
+      await this.seedDatabase({
+        stripe_customers: [
+          { auth_id: authId, stripe_customer_id: `cus_test_${user.email}`, tenant_id: this.tenantId },
+        ],
+        profile_badges_relations: [
+          { profile_id: profile.id, profile_badge_id: profileBadgeId, tenant_id: this.tenantId },
+        ],
+      });
+    }
+
+    if (user.subscriptionStatus) {
+      await this.seedDatabase({
+        stripe_subscriptions: [
+          {
+            auth_id: authId,
+            stripe_customer_id: `cus_test_${user.email}`,
+            stripe_subscription_id: `sub_test_${user.email}`,
+            status: user.subscriptionStatus,
+            tenant_id: this.tenantId,
+          },
+        ],
+      });
+    }
+
+    return profile;
   }
 
   async createProfile(
@@ -675,7 +892,7 @@ export class SupabaseTestsService {
       cover_images: user.coverImages || ([] as any),
       impact: JSON.stringify(user.impact) || null,
       is_blocked_from_messaging: user.isBlockedFromMessaging || false,
-      is_contactable: user.isContactable || true,
+      is_contactable: user.isContactable ?? true,
       last_active: user.lastActive || null,
       moderation: user.moderation || null,
       moderation_feedback: user.moderationFeedback || null,

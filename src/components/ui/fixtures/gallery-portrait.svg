@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1200" viewBox="0 0 800 1200">
+  <rect width="800" height="1200" fill="#f5dfd0"/>
+  <circle cx="400" cy="330" r="130" fill="#f6c453"/>
+  <path d="M200 1200V720c0-150 90-260 200-300 110 40 200 150 200 300v480z" fill="#b5654d"/>
+  <path d="M400 420v780" stroke="#f5dfd0" stroke-width="16"/>
+  <text x="400" y="120" text-anchor="middle" font-family="Arial, sans-serif" font-size="46" font-weight="700" fill="#6b3a2a">Portrait 2:3</text>
+</svg>

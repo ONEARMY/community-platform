@@ -49,7 +49,7 @@ export const Multiple: Story = {
 export const AllVariants: Story = {
   render: () => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-      {(['default', 'outline', 'ghost', 'tile'] as const).map((variant) => (
+      {(['default', 'outline', 'primary', 'ghost', 'tile'] as const).map((variant) => (
         <ToggleGroup key={variant} variant={variant} defaultValue={['one']}>
           <ToggleGroupItem value="one">One</ToggleGroupItem>
           <ToggleGroupItem value="two">Two</ToggleGroupItem>
@@ -66,6 +66,39 @@ export const Tiles: Story = {
       <ToggleGroupItem value="moulds">Moulds</ToggleGroupItem>
       <ToggleGroupItem value="recycling">Recycling</ToggleGroupItem>
       <ToggleGroupItem value="connect">Connect &amp; Meet</ToggleGroupItem>
+    </ToggleGroup>
+  ),
+};
+
+export const Choices: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Use the `choice` size when each option needs a line of explanation, such as the size of a news update. The options share the full width.',
+      },
+    },
+  },
+  render: () => (
+    <ToggleGroup
+      variant="primary"
+      size="choice"
+      defaultValue={['small']}
+      aria-label="How big is this update?"
+      className="w-full items-stretch"
+    >
+      <ToggleGroupItem value="none">
+        No email
+        <span className="text-xs font-normal">Just post it, no email sent</span>
+      </ToggleGroupItem>
+      <ToggleGroupItem value="small">
+        Small update
+        <span className="text-xs font-normal">For readers on All updates</span>
+      </ToggleGroupItem>
+      <ToggleGroupItem value="big">
+        Big update
+        <span className="text-xs font-normal">For everyone, the high-level news</span>
+      </ToggleGroupItem>
     </ToggleGroup>
   ),
 };

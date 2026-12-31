@@ -1,5 +1,6 @@
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { type FormEvent, useState } from 'react';
+import Lock from 'src/components/ui/icons/lock.svg?react';
 import { supporterFormLabels } from 'src/pages/Supporter/labels';
 import { Box, Flex, Link, Text } from 'theme-ui';
 import { SupporterCard } from './SupporterCard';
@@ -194,6 +195,30 @@ export const CheckoutView = () => {
           <CheckoutForm />
         </Elements>
       </SupporterCard>
+
+      <Flex
+        data-cy="payment-security"
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '8px',
+          mt: 3,
+          color: 'black',
+        }}
+      >
+        <Lock width={22} height={22} aria-hidden="true" style={{ flexShrink: 0 }} />
+        <Text sx={{ fontSize: '14px', lineHeight: 1.4 }}>
+          {supporterFormLabels.paymentSecurity}{' '}
+          <Link
+            href="https://stripe.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            sx={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '3px' }}
+          >
+            {supporterFormLabels.paymentProvider}
+          </Link>
+        </Text>
+      </Flex>
     </Flex>
   );
 };

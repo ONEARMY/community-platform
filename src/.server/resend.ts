@@ -1,13 +1,38 @@
+import type { EmailCategory } from 'oa-shared';
 import type { ReactNode } from 'react';
 import { Resend } from 'resend';
 
 import { logger } from 'src/logger';
+
+type EmailTracking = {
+  category: EmailCategory;
+  profileId?: number | null;
+  sourceType?: string;
+  sourceId?: number;
+};
+
+const getSupabaseProject = () => new URL(process.env.SUPABASE_API_URL!).hostname.split('.')[0];
+
+export const toResendTags = ({ category, profileId, sourceType, sourceId }: EmailTracking) =>
+  Object.entries({
+    supabase_project: getSupabaseProject(),
+    tenant: process.env.TENANT_ID,
+    category,
+    profile: profileId,
+    source_type: sourceType,
+    source_id: sourceId,
+  })
+    .filter(([, value]) => value)
+    .map(([name, value]) => ({ name, value: String(value) }));
+
+export const resendEmailUrl = (id: string) => `https://resend.com/emails/${id}`;
 
 type SendEmailArgs = {
   to: string;
   from: string;
   subject: string;
   emailTemplate: ReactNode;
+  tracking: EmailTracking;
   idempotencyKey?: string;
 };
 
@@ -16,6 +41,7 @@ export async function sendEmail({
   to,
   subject,
   emailTemplate,
+  tracking,
   idempotencyKey,
 }: SendEmailArgs) {
   const resend = new Resend(process.env.RESEND_API_KEY);
@@ -26,6 +52,7 @@ export async function sendEmail({
       to,
       subject,
       react: emailTemplate,
+      tags: toResendTags(tracking),
     },
     {
       idempotencyKey: idempotencyKey ?? crypto.randomUUID(),
@@ -38,11 +65,19 @@ export async function sendEmail({
 type SendEmailsArgs = {
   from: string;
   subject: string;
-  emails: { template: ReactNode; to: string; headers?: Record<string, string> }[];
+  emails: {
+    template: ReactNode;
+    to: string;
+    tracking: EmailTracking;
+    subject?: string;
+    headers?: Record<string, string>;
+  }[];
 };
 
 export async function sendBatchEmails({ from, subject, emails }: SendEmailsArgs) {
   const resend = new Resend(process.env.RESEND_API_KEY);
+
+  let error: string | undefined;
 
   // Batches of 100 emails
   // https://api.resend.com/emails/batch
@@ -51,9 +86,10 @@ export async function sendBatchEmails({ from, subject, emails }: SendEmailsArgs)
     const emailsToSend = batch.map((email) => ({
       from,
       to: email.to,
-      subject,
+      subject: email.subject ?? subject,
       react: email.template,
       headers: email.headers,
+      tags: toResendTags(email.tracking),
     }));
 
     if (i > 0) {
@@ -68,9 +104,13 @@ export async function sendBatchEmails({ from, subject, emails }: SendEmailsArgs)
 
       if (batchResult.error) {
         logger.error('Error sending batch emails:', batchResult.error);
+        error = batchResult.error.message;
       }
-    } catch (error) {
-      logger.error('Error sending batch emails:', error);
+    } catch (cause) {
+      logger.error('Error sending batch emails:', cause);
+      error = cause instanceof Error ? cause.message : String(cause);
     }
   }
+
+  return { error };
 }

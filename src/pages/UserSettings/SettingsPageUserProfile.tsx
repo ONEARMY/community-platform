@@ -96,9 +96,18 @@ export const SettingsPageUserProfile = observer(() => {
       initialValues={initialValues}
       mutators={{ ...arrayMutators }}
       validateOnBlur
-      render={({ dirty, submitting, submitSucceeded, values, handleSubmit, invalid, errors }) => (
+      render={({
+        dirty,
+        dirtySinceLastSubmit,
+        submitting,
+        submitSucceeded,
+        values,
+        handleSubmit,
+        invalid,
+        errors,
+      }) => (
         <div className="flex flex-col gap-4 sm:gap-6">
-          <UnsavedChangesDialog hasChanges={dirty && !submitSucceeded} />
+          <UnsavedChangesDialog hasChanges={dirty && (!submitSucceeded || dirtySinceLastSubmit)} />
           {submitting && <Spinner />}
           <FocusSection />
           <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-6">

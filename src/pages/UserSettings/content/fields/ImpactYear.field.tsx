@@ -1,22 +1,23 @@
-import { Button } from 'oa-components';
+import type { ImpactMetric } from 'oa-shared';
 import { buttons } from 'src/pages/UserSettings/labels';
+import { Button } from '@/components/ui/button';
 
-import { impactQuestions } from '../impactQuestions';
 import { ImpactQuestionField } from './ImpactQuestion.field';
 
 interface Props {
   formId: string;
   handleSubmit: () => void;
+  metrics: ImpactMetric[];
   submitting: boolean;
 }
 
 export const ImpactYearField = (props: Props) => {
-  const { formId, handleSubmit, submitting } = props;
+  const { formId, handleSubmit, metrics, submitting } = props;
 
   return (
     <>
-      {impactQuestions.map((field, index) => (
-        <ImpactQuestionField field={field} formId={formId} key={index} />
+      {metrics.map((metric) => (
+        <ImpactQuestionField metric={metric} formId={formId} key={metric.id} />
       ))}
 
       <Button
@@ -25,7 +26,7 @@ export const ImpactYearField = (props: Props) => {
         type="submit"
         onClick={handleSubmit}
         form={formId}
-        sx={{ alignSelf: 'start' }}
+        className="self-start"
       >
         {buttons.impact.save}
       </Button>

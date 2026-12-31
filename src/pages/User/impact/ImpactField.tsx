@@ -1,38 +1,20 @@
-import type { IImpactDataField } from 'oa-shared';
-import { impactQuestions } from 'src/pages/UserSettings/content/impactQuestions';
-import { numberWithCommas } from 'src/utils/helpers';
-import { Flex, Text } from 'theme-ui';
-import { ImpactIcon } from './ImpactIcon';
+import type { IImpactDataField, ImpactMetric } from 'oa-shared';
+import { formatImpactValue, toImpactNumber } from './series';
 
 interface Props {
   field: IImpactDataField;
+  metric: ImpactMetric;
 }
 
-export const ImpactField = ({ field }: Props) => {
-  const { id, isVisible, value } = field;
-
-  const impactQuestion = impactQuestions.find((question) => question.id === id);
-  if (!impactQuestion || !isVisible) {
+export const ImpactField = ({ field, metric }: Props) => {
+  if (!field.isVisible) {
     return null;
   }
 
-  const sx = {
-    alignItems: 'center',
-    backgroundColor: 'background',
-    borderRadius: 1,
-    gap: 1,
-    padding: 1,
-  };
-
-  const prefix = impactQuestion?.prefix || '';
-  const suffix = impactQuestion?.suffix || '';
-  const label = impactQuestion.label;
-  const text = `${prefix} ${numberWithCommas(value)} ${suffix} ${label}`;
-
   return (
-    <Flex sx={sx}>
-      <ImpactIcon id={id} />
-      <Text variant="label">{text}</Text>
-    </Flex>
+    <div className="flex items-center gap-1 rounded-sm bg-muted p-1">
+      {metric.iconUrl && <img src={metric.iconUrl} alt="" className="size-4" />}
+      <span>{`${metric.label}: ${formatImpactValue(toImpactNumber(field.value), metric.unit)}`}</span>
+    </div>
   );
 };

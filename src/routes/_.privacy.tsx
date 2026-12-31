@@ -1,20 +1,22 @@
+import { Link } from 'react-router';
 import Main from 'src/pages/common/Layout/Main';
-import { generateTags } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 
-export const meta = generateTags('Privacy Policy');
+export const meta = pageMeta(() => ({ title: 'Privacy Policy' }));
 
 export default function Index() {
   return (
     <Main style={{ flex: 1 }}>
       <div className="prose max-w-none pt-8 dark:prose-invert">
         <h1>Privacy Policy</h1>
+        <p>Last updated: 26 December 2026</p>
         <p>
-          Stichting One Army built the OneArmy Community Platform as an Open Source web app. This
-          SERVICE is provided by Stichting One Army at no cost and is intended for use as is.
+          Stichting One Army built the One Army Community Platform as an Open Source web app. This
+          service is provided by Stichting One Army at no cost and is intended for use as is.
         </p>
         <p>
-          This page is used to inform visitors regarding our policies with the collection, use, and
-          disclosure of Personal Information if anyone decided to use our Service.
+          This page is used to inform visitors regarding our policies on the collection, use, and
+          disclosure of Personal Information if anyone decides to use our Service.
         </p>
         <p>
           If you choose to use our Service, then you agree to the collection and use of information
@@ -23,9 +25,8 @@ export default function Index() {
           described in this Privacy Policy.
         </p>
         <p>
-          The terms used in this Privacy Policy have the same meanings as in our Terms and
-          Conditions, which is accessible at OneArmy Community Platform unless otherwise defined in
-          this Privacy Policy.
+          The terms used in this Privacy Policy have the same meanings as in our{' '}
+          <Link to="/terms">Terms of Service</Link> unless otherwise defined in this Privacy Policy.
         </p>
         <p>
           <strong>Information Collection and Use</strong>
@@ -57,10 +58,10 @@ export default function Index() {
           <strong>Log Data</strong>
         </p>
         <p>
-          We want to inform you that whenever you use our Service, in a case of an error in the app
-          we collect data and information (through third party products) on your phone called Log
-          Data. This Log Data may include information such as your device Internet Protocol (“IP”)
-          address, device name, operating system version, the configuration of the app when
+          We want to inform you that whenever you use our Service, in the case of an error in the
+          app we collect data and information (through third party products) on your phone called
+          Log Data. This Log Data may include information such as your device Internet Protocol
+          (“IP”) address, device name, operating system version, the configuration of the app when
           utilizing our Service, the time and date of your use of the Service, and other statistics.
         </p>
         <p>
@@ -86,7 +87,7 @@ export default function Index() {
           <li>To facilitate our Service;</li>
           <li>To provide the Service on our behalf;</li>
           <li>To perform Service-related services; or</li>
-          <li>To assist us in analyzing how our Service is used.</li>
+          <li>To assist us in analysing how our Service is used.</li>
         </ul>
         <p>
           We want to inform users of this Service that these third parties have access to your
@@ -116,12 +117,12 @@ export default function Index() {
           <strong>Children’s Privacy</strong>
         </p>
         <p>
-          These Services do not address anyone under the age of 13. We do not knowingly collect
+          This service does not address anyone under the age of 13. We do not knowingly collect
           personally identifiable information from children under 13. In the case we discover that a
           child under 13 has provided us with personal information, we immediately delete this from
           our servers. If you are a parent or guardian and you are aware that your child has
-          provided us with personal information, please contact us so that we will be able to do
-          necessary actions.
+          provided us with personal information, please contact us so that we will be able to take
+          the necessary action.
         </p>
         <p>
           <strong>Changes to This Privacy Policy</strong>
@@ -137,7 +138,7 @@ export default function Index() {
         </p>
         <p>
           If you have any questions or suggestions about our Privacy Policy, do not hesitate to
-          contact us at platform@onearmy.world.
+          contact us at <a href="mailto:platform@onearmy.earth">platform@onearmy.earth</a>.
         </p>
       </div>
     </Main>

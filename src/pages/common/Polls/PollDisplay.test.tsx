@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { act, render, waitFor } from '@testing-library/react';
+import { act, render, type RenderResult, waitFor } from '@testing-library/react';
 import { ThemeProvider } from '@theme-ui/core';
 import { Provider } from 'mobx-react';
 import { Profile, UserRole } from 'oa-shared';
@@ -37,7 +37,7 @@ describe('Poll', () => {
       ]
 
       // Act
-      let wrapper;
+      let wrapper!: RenderResult;
       act(() => {
         wrapper = getWrapper(mockPoll, activeUser);
       });
@@ -69,7 +69,7 @@ describe('Poll', () => {
       mockPoll.options[0].wasVotedByUser = true;
 
       // Act
-      let wrapper;
+      let wrapper!: RenderResult;
       act(() => {
         wrapper = getWrapper(mockPoll, activeUser);
       });
@@ -96,7 +96,7 @@ describe('Poll', () => {
       const user = userEvent.setup();
 
       // Act
-      let wrapper;
+      let wrapper!: RenderResult;
       act(() => {
         wrapper = getWrapper(mockPoll, activeUser);
       });
@@ -129,7 +129,7 @@ describe('Poll', () => {
       const user = userEvent.setup();
 
       // Act
-      let wrapper;
+      let wrapper!: RenderResult;
       act(() => {
         wrapper = getWrapper(mockPoll, activeUser);
       });

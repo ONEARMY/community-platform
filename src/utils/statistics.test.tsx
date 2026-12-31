@@ -1,9 +1,8 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen } from '@testing-library/react';
-import { ThemeProvider } from '@theme-ui/core';
-import { theme } from 'oa-themes';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ContentStatistics } from '@/components/ui/content-statistics';
 import { createUsefulStatistic } from './statistics';
 
 import type { ProfileListItem } from 'oa-shared';
@@ -43,16 +42,14 @@ describe('createUsefulStatistic', () => {
     mockUsefulVoters.mockResolvedValue(voters);
     const stat = createUsefulStatistic('questions', 7, 1, true);
 
-    const profiles = await stat.onOpen!();
-    expect(mockUsefulVoters).toHaveBeenCalledWith('questions', 7);
-    expect(profiles).toEqual(voters);
-
     render(
-      <ThemeProvider theme={theme}>
-        <MemoryRouter>{stat.modalComponent!(profiles)}</MemoryRouter>
-      </ThemeProvider>,
+      <MemoryRouter>
+        <ContentStatistics statistics={[stat]} alwaysShow />
+      </MemoryRouter>,
     );
-    expect(screen.getByText('Others that found it useful')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '1 useful' }));
+    expect(await screen.findByText('Others that found it useful')).toBeInTheDocument();
+    expect(mockUsefulVoters).toHaveBeenCalledWith('questions', 7);
     expect(screen.getByText('demo_user')).toBeInTheDocument();
   });
 

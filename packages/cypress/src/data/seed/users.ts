@@ -7,6 +7,10 @@ type Users = {
     password: string;
     username: string;
     profileType: string;
+    appMetadata?: Record<string, unknown>;
+    stripeCustomer?: boolean;
+    subscriptionStatus?: string;
+    withoutProfile?: boolean;
   };
 };
 export const users: Users = {
@@ -25,7 +29,7 @@ export const users: Users = {
     ],
     website: 'http://demo_user.example.com',
     about: "Hi! I'm a robot 🤖 Beep boop",
-    email: 'demo_user@example.com',
+    email: 'demo_user@community.test',
     password: 'demo_user',
     profileType: 'member',
   },
@@ -79,7 +83,7 @@ export const users: Users = {
     profileType: 'member',
   },
   howto_creator: {
-    email: 'howto_creator@test.com',
+    email: 'howto_creator@community.test',
     username: 'howto_creator',
     password: 'test1234',
     createdAt: new Date('2020-01-07T15:46:00.297Z'),
@@ -95,7 +99,7 @@ export const users: Users = {
     profileType: 'member',
   },
   research_creator: {
-    email: 'research_creator@test.com',
+    email: 'research_creator@community.test',
     password: 'research_creator',
     username: 'research_creator',
     createdAt: new Date('2020-01-07T15:46:00.297Z'),
@@ -296,6 +300,75 @@ export const users: Users = {
     },
     profileType: 'member',
   },
+  pending_supporter: {
+    username: 'pending_supporter',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    displayName: 'pending_supporter',
+    email: 'pending_supporter@test.com',
+    password: 'pending_supporter',
+    roles: [],
+    about: '',
+    profileType: 'member',
+    appMetadata: { supporter_password_pending: true },
+  },
+  linked_supporter: {
+    username: 'linked_supporter',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    displayName: 'linked_supporter',
+    email: 'linked_supporter@community.test',
+    password: 'linked_supporter',
+    roles: [],
+    about: '',
+    profileType: 'member',
+    stripeCustomer: true,
+  },
+  paused_member: {
+    username: 'paused_member',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    displayName: 'paused_member',
+    email: 'paused_member@test.com',
+    password: 'paused_member',
+    roles: [],
+    profileType: 'member',
+    subscriptionStatus: 'paused',
+  },
+  new_member: {
+    username: 'new_member',
+    email: 'delivered+new_member@resend.dev',
+    password: 'test1234',
+    profileType: 'member',
+    withoutProfile: true,
+  },
+  member_one: {
+    username: 'member_one',
+    createdAt: new Date(),
+    displayName: 'member_one',
+    email: 'delivered+member_one@resend.dev',
+    password: 'test1234',
+    roles: [],
+    about: 'member_one profile description.',
+    photo: {
+      id: 'string',
+      path: 'string',
+      fullPath: 'string',
+      publicUrl: 'string',
+    },
+    profileType: 'member',
+  },
+  member_two: {
+    username: 'member_two',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    displayName: 'member_two',
+    email: 'delivered+member_two@resend.dev',
+    password: 'test1234',
+    roles: [],
+    about: 'member_two profile description.',
+    photo: {
+      id: 'string',
+      path: 'string',
+      fullPath: 'string',
+      publicUrl: 'string',
+    },
   username_clashed: {
     createdAt: new Date('2022-01-30T18:51:57.719Z'),
     displayName: 'username_clashed',

@@ -8,7 +8,14 @@ const require = createRequire(import.meta.url);
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const config: StorybookConfig = {
-  stories: ['../src/components/ui/**/*.mdx', '../src/components/ui/**/*.stories.tsx'],
+  stories: [
+    '../src/components/ui/**/*.mdx',
+    '../src/components/ui/**/*.stories.tsx',
+    '../src/.server/templates/**/*.stories.tsx',
+    '../supabase/functions/send-email/_templates/**/*.stories.tsx',
+  ],
+
+  staticDirs: [{ from: '../public/assets/img', to: '/assets/img' }],
 
   addons: [
     getAbsolutePath('@storybook/addon-links'),

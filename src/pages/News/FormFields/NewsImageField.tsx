@@ -1,5 +1,4 @@
 import styled from '@emotion/styled';
-import { ImageInputV2 } from 'oa-components';
 import type { MediaWithPublicUrl } from 'oa-shared';
 import { commonStyles } from 'oa-themes';
 import { useState } from 'react';
@@ -9,6 +8,7 @@ import { uploadLabels } from 'src/pages/common/FormFields/labels';
 import { fields } from 'src/pages/News/labels';
 import { storageService } from 'src/services/storageService';
 import { Spinner, Text } from 'theme-ui';
+import { ImageInput } from '@/components/ui/image-input';
 
 const ImageInputFieldWrapper = styled.div`
   width: 620px;
@@ -66,7 +66,7 @@ export const NewsImageField = (props: IProps) => {
 
       {!image && !isUploading && (
         <ImageInputFieldWrapper data-cy="heroImage-upload">
-          <ImageInputV2 onFilesChange={handleImageSelect} onError={handleImageError} />
+          <ImageInput onFilesChange={handleImageSelect} onError={handleImageError} />
         </ImageInputFieldWrapper>
       )}
 
@@ -88,7 +88,7 @@ export const NewsImageField = (props: IProps) => {
 
       {image && !isUploading && (
         <ImageInputFieldWrapper key="existingHeroImage" data-cy="existingHeroImage">
-          <ImageInputV2
+          <ImageInput
             image={image}
             onFilesChange={(file) => {
               if (!file) {

@@ -5,16 +5,20 @@ import { useLoaderData } from 'react-router';
 import { BannersPage } from 'src/pages/Admin/Banners/BannersPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 
-export const handle = { breadcrumb: 'Banner' };
+export { AdminLoadError as ErrorBoundary } from 'src/pages/Admin/AdminLoadError';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client } = createSupabaseServerClient(request);
 
-  const { data } = await client
+  const { data, error } = await client
     .from('banners')
     .select('id,text,url,created_at,modified_at')
     .order('id')
     .limit(1);
+
+  if (error) {
+    throw error;
+  }
 
   const banner = data?.length ? Banner.fromDB(data[0] as DBBanner) : null;
 

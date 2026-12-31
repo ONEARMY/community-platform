@@ -448,3 +448,102 @@ END;
 $$;
 
 CREATE OR REPLACE TRIGGER "protect_profile_roles" BEFORE INSERT OR UPDATE ON "public"."profiles" FOR EACH ROW EXECUTE FUNCTION "public"."protect_profile_roles"();
+
+CREATE OR REPLACE FUNCTION "public"."set_profile_roles"("p_profile_id" bigint, "p_roles" "text"[])
+    RETURNS void
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET search_path = public, pg_temp
+    AS $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM profiles target
+    INNER JOIN profiles caller ON caller.tenant_id = target.tenant_id
+    WHERE target.id = p_profile_id
+      AND caller.auth_id = auth.uid()
+      AND 'admin' = ANY(caller.roles)
+  ) THEN
+    RAISE EXCEPTION 'Only admins can change roles' USING ERRCODE = '42501';
+  END IF;
+
+  UPDATE profiles SET roles = p_roles WHERE id = p_profile_id;
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION "public"."set_profile_roles"(bigint, "text"[]) FROM PUBLIC, "anon";
+GRANT EXECUTE ON FUNCTION "public"."set_profile_roles"(bigint, "text"[]) TO "authenticated";
+
+CREATE OR REPLACE TRIGGER "audit_profiles" AFTER UPDATE OF "moderation", "moderation_feedback", "profile_type", "roles" ON "public"."profiles" FOR EACH ROW EXECUTE FUNCTION "public"."log_audit_changes"('moderation', 'moderation_feedback', 'profile_type', 'roles');
+
+-- One page of profiles for the admin Profiles page, joined with auth.users for the auth fields
+-- (email, email confirmed, last sign in) that the API roles cannot read. Filters and the total
+-- are computed in SQL so the page never loads every profile.
+CREATE OR REPLACE FUNCTION "public"."get_admin_profiles"(
+  "p_tenant_id" "text",
+  "p_search" "text" DEFAULT NULL,
+  "p_profile_type" bigint DEFAULT NULL,
+  "p_role" "text" DEFAULT NULL,
+  "p_limit" integer DEFAULT 20,
+  "p_offset" integer DEFAULT 0
+)
+    RETURNS TABLE(
+      "id" bigint,
+      "created_at" timestamp with time zone,
+      "display_name" "text",
+      "username" "text",
+      "country" "text",
+      "about" "text",
+      "roles" "text"[],
+      "email" "text",
+      "email_confirmed" boolean,
+      "last_sign_in_at" timestamp with time zone,
+      "profile_type_id" bigint,
+      "profile_type_name" "text",
+      "badges" "text"[],
+      "total_count" bigint
+    )
+    LANGUAGE "sql"
+    STABLE
+    SECURITY DEFINER
+    SET search_path = public, pg_temp
+    AS $$
+  SELECT
+    p.id,
+    p.created_at,
+    i.display_name,
+    i.username,
+    i.country,
+    i.about,
+    COALESCE(p.roles, ARRAY[]::text[]) AS roles,
+    au.email::text,
+    (au.email_confirmed_at IS NOT NULL) AS email_confirmed,
+    au.last_sign_in_at,
+    p.profile_type AS profile_type_id,
+    pt.display_name AS profile_type_name,
+    COALESCE((
+      SELECT array_agg(pb.display_name ORDER BY pb.display_name)
+      FROM profile_badges_relations pbr
+      INNER JOIN profile_badges pb ON pb.id = pbr.profile_badge_id
+      WHERE pbr.profile_id = p.id
+    ), ARRAY[]::text[]) AS badges,
+    COUNT(*) OVER () AS total_count
+  FROM profiles p
+  JOIN identities i ON i.id = p.identity_id
+  LEFT JOIN auth.users au ON au.id = p.auth_id
+  LEFT JOIN profile_types pt ON pt.id = p.profile_type
+  WHERE p.tenant_id = p_tenant_id
+    AND (p_profile_type IS NULL OR p.profile_type = p_profile_type)
+    AND (p_role IS NULL OR p_role = ANY(p.roles))
+    AND (
+      p_search IS NULL
+      OR i.display_name ILIKE '%' || p_search || '%'
+      OR i.username ILIKE '%' || p_search || '%'
+      OR au.email ILIKE '%' || p_search || '%'
+    )
+  ORDER BY p.created_at DESC, p.id DESC
+  LIMIT GREATEST(p_limit, 1)
+  OFFSET GREATEST(p_offset, 0);
+$$;
+
+REVOKE EXECUTE ON FUNCTION "public"."get_admin_profiles"("text", "text", bigint, "text", integer, integer) FROM PUBLIC, "anon", "authenticated";
+GRANT EXECUTE ON FUNCTION "public"."get_admin_profiles"("text", "text", bigint, "text", integer, integer) TO "service_role";

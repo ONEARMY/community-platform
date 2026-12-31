@@ -15,32 +15,28 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   }
 
   try {
-    const { email, password, name, stripeCustomerId } = await request.json();
+    const { name, clientSecret } = await request.json();
 
-    if (!email || !password || !name || !stripeCustomerId) {
-      return Response.json(
-        { error: 'Email, password, name, and stripeCustomerId are required.' },
-        { status: 400 },
-      );
-    }
-
-    if (password.length < 6) {
-      return Response.json({ error: 'Password must be at least 6 characters.' }, { status: 400 });
+    if (!name || typeof clientSecret !== 'string') {
+      return Response.json({ error: 'Name and clientSecret are required.' }, { status: 400 });
     }
 
     const adminClient = createSupabaseAdminServerClient();
     const stripeAdmin = new StripeAdminService();
 
-    const customer = await StripeServiceServer.getStripeCustomer(stripeCustomerId);
-    if (!customer || customer.email?.toLowerCase() !== email.toLowerCase()) {
-      return Response.json({ error: 'Invalid customer or email mismatch.' }, { status: 400 });
-    }
+    const stripeCustomerId = await StripeServiceServer.getPaidCustomerId(clientSecret);
+    const customer = stripeCustomerId
+      ? await StripeServiceServer.getStripeCustomer(stripeCustomerId)
+      : null;
+    const subscription = stripeCustomerId
+      ? await StripeServiceServer.getSubscription(stripeCustomerId)
+      : null;
 
-    const subscription = await StripeServiceServer.getSubscription(stripeCustomerId);
-    if (!subscription) {
+    if (!stripeCustomerId || !customer?.email || !subscription) {
       return Response.json({ error: 'Payment not confirmed yet.' }, { status: 403 });
     }
 
+    const { email } = customer;
     const tenantId = process.env.TENANT_ID;
     if (!tenantId) {
       return Response.json({ error: 'Server configuration error' }, { status: 500 });
@@ -48,7 +44,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     const { data: newUser, error: createError } = await adminClient.auth.admin.createUser({
       email,
-      password,
+      password: crypto.randomUUID(),
       email_confirm: true,
       app_metadata: { supporter_password_pending: true },
     });
@@ -71,10 +67,17 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     await stripeAdmin.linkCustomerToAuthUser(stripeCustomerId, newUser.user.id, tenantId);
 
-    await stripeAdmin.assignBadgeForActiveSubscription(subscription, newUser.user.id, tenantId);
+    try {
+      await stripeAdmin.syncSubscription(stripeCustomerId, newUser.user.id, tenantId);
+    } catch (error) {
+      logger.error(
+        `Account ${newUser.user.id} was created, but the membership of Stripe customer ${stripeCustomerId} was not saved. Resend their latest subscription event from Stripe.`,
+        error,
+      );
+    }
 
     const headers = await signInSupporter(request, email);
-    new ProfileServiceServer(client).updateUserActivity(newUser.user.id);
+    new ProfileServiceServer(adminClient).updateUserActivity(newUser.user.id);
 
     return Response.json({ success: true }, { status: 200, headers });
   } catch (error: any) {

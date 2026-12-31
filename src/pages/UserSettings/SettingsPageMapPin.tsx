@@ -58,8 +58,7 @@ export const SettingsPageMapPin = observer(() => {
   }, []);
 
   const onSubmit = async (obj: { location: ILatLng }) => {
-    const pinData = await getLocationData(obj.location);
-    const promise = profileService.upsertPin(pinData);
+    const promise = getLocationData(obj.location).then(profileService.upsertPin);
 
     toast.promise(promise, {
       loading: 'Saving your map pin…',
@@ -146,7 +145,11 @@ export const SettingsPageMapPin = observer(() => {
                         position={{ lat: value.lat, lng: value.lng }}
                         updatePosition={async (newPosition: ILatLng) => {
                           onChange(newPosition);
-                          const data = await getLocationData(newPosition);
+                          const data = await getLocationData(newPosition).catch(() => undefined);
+                          if (!data) {
+                            setPreviewMapPin(undefined);
+                            return;
+                          }
                           const previewPin = {
                             ...data,
                             lat: newPosition.lat,

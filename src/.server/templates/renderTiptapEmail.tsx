@@ -27,6 +27,22 @@ const blockQuoteStyle: React.CSSProperties = {
   backgroundColor: '#f4f8fd',
   borderLeft: '3px solid #c8d8ec',
 };
+const tableStyle: React.CSSProperties = {
+  width: '100%',
+  marginBottom: 20,
+  borderCollapse: 'collapse',
+};
+const tableCellStyle: React.CSSProperties = {
+  padding: 10,
+  border: '1px solid #c8d8ec',
+  textAlign: 'left',
+  verticalAlign: 'top',
+};
+const tableHeaderStyle: React.CSSProperties = {
+  ...tableCellStyle,
+  fontWeight: 600,
+  backgroundColor: '#f4f8fd',
+};
 // The web view doesn't set an explicit link color (it falls back to the browser default),
 // so there's no live value to mirror here — this keeps react-email's own <Markdown> default.
 const linkStyle: React.CSSProperties = {
@@ -176,7 +192,7 @@ const renderImage = (node: JSONContent, key: number | string): React.ReactNode =
 const renderBlock = (
   node: JSONContent,
   key: number | string,
-  insideBlockquote = false,
+  hasNoMargin = false,
 ): React.ReactNode => {
   const textAlign = node.attrs?.textAlign as React.CSSProperties['textAlign'] | undefined;
 
@@ -187,7 +203,7 @@ const renderBlock = (
           key={key}
           style={{
             ...paragraphStyle,
-            marginBottom: insideBlockquote ? 0 : paragraphStyle.marginBottom,
+            marginBottom: hasNoMargin ? 0 : paragraphStyle.marginBottom,
             textAlign,
           }}
         >
@@ -230,6 +246,8 @@ const renderBlock = (
       return renderYoutube(node, key);
     case 'horizontalRule':
       return <hr key={key} />;
+    case 'table':
+      return renderTable(node, key);
     default:
       return null;
   }
@@ -239,6 +257,42 @@ const renderListItem = (node: JSONContent, key: number | string): React.ReactNod
   <li key={key} style={listItemStyle}>
     {node.content?.map((child, i) => renderBlock(child, i))}
   </li>
+);
+
+const renderTableCell = (
+  node: JSONContent,
+  key: number | string,
+  rowIndex: number,
+): React.ReactNode => {
+  const isHeader = node.type === 'tableHeader';
+  const Cell = isHeader ? 'th' : 'td';
+  const headerScope = rowIndex === 0 ? 'col' : 'row';
+  const blocks = node.content ?? [];
+
+  return (
+    <Cell
+      key={key}
+      scope={isHeader ? headerScope : undefined}
+      colSpan={node.attrs?.colspan ?? undefined}
+      rowSpan={node.attrs?.rowspan ?? undefined}
+      style={{
+        ...(isHeader ? tableHeaderStyle : tableCellStyle),
+        ...(node.attrs?.align && { textAlign: node.attrs.align }),
+      }}
+    >
+      {blocks.map((child, i) => renderBlock(child, i, i === blocks.length - 1))}
+    </Cell>
+  );
+};
+
+const renderTable = (node: JSONContent, key: number | string): React.ReactNode => (
+  <table key={key} style={tableStyle}>
+    <tbody>
+      {node.content?.map((row, rowIndex) => (
+        <tr key={rowIndex}>{row.content?.map((cell, i) => renderTableCell(cell, i, rowIndex))}</tr>
+      ))}
+    </tbody>
+  </table>
 );
 
 export const renderTiptapEmail = (doc: JSONContent): React.ReactNode =>

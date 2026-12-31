@@ -30,7 +30,7 @@ export const SignUpEmail = (props: SignUpEmailProps) => {
   const href = `${redirect_to}${redirect_to.includes('?') ? '&' : '?'}token=${token_hash}`;
 
   return (
-    <Layout emailType="service" preview={copy.preview} settings={settings}>
+    <Layout preview={copy.preview} settings={settings}>
       <Heading>{copy.h1(username)}</Heading>
       <Hero>{copy.emailConfirmationBody}</Hero>
 

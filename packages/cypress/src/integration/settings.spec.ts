@@ -18,6 +18,10 @@ const mapDetails = {
 };
 
 const settings_member_new = getTenantUser(MOCK_DATA.users.settings_member_new);
+const linkedSupporter = getTenantUser(MOCK_DATA.users.linked_supporter);
+const newMember = getTenantUser(MOCK_DATA.users.new_member);
+const member = getTenantUser(MOCK_DATA.users.member_one);
+const betaTester = getTenantUser(MOCK_DATA.users['beta-tester']);
 
 describe('[Settings]', () => {
   beforeEach(() => {
@@ -28,8 +32,8 @@ describe('[Settings]', () => {
   it('[Cancel edit profile and get confirmation]', () => {
     cy.signIn(settings_member_new.email, settings_member_new.password);
 
-    cy.step('Go to User Settings');
-    cy.clickMenuItem(UserMenuItem.Settings);
+    cy.step('Go to Edit profile');
+    cy.clickMenuItem(UserMenuItem.EditProfile);
     cy.url().should('include', '/settings');
     cy.get('[data-cy=displayName').clear().type('Wrong user');
 
@@ -53,8 +57,7 @@ describe('[Settings]', () => {
     cy.step('Incomplete profile banner visible when logged out');
     cy.get('[data-cy=notificationBanner]').should('not.exist');
 
-    const user = generateNewUserDetails();
-    cy.signUpNewUser(user);
+    cy.signIn(newMember.email, newMember.password);
 
     cy.step('Without username, Profile menu directs to settings');
     cy.clickMenuItem(UserMenuItem.Profile);
@@ -79,7 +82,7 @@ describe('[Settings]', () => {
     cy.get('[data-cy=CompleteProfileHeader]').should('be.visible');
 
     cy.step('Can set the required fields');
-    cy.get('[data-cy=username]').clear().type(user.username);
+    cy.get('[data-cy=username]').clear().type(newMember.username);
     cy.setSettingBasicUserInfo({
       displayName,
       country,
@@ -107,10 +110,17 @@ describe('[Settings]', () => {
     cy.step('User image shown in header');
     cy.get('[data-cy="header-avatar"]').should('have.attr', 'src').and('include', userImage);
 
+    cy.step('Warns about changes made after saving');
+    cy.get('[data-cy=displayName]').type(' again');
+    cy.get('[data-cy=page-link]:visible').contains('Projects').click();
+    cy.get('[data-cy=page-link]:visible').contains('Library').click();
+    cy.contains('You have unsaved changes. Leave this page anyway?');
+    cy.cancelConfirmModal();
+
     cy.step('Updated settings display on profile');
-    cy.visit(`u/${user.username}`);
+    cy.visit(`u/${newMember.username}`);
     cy.get('[data-cy=emptyProfileMessage]').should('not.exist');
-    cy.contains(user.username);
+    cy.contains(newMember.username);
     cy.contains(displayName);
     cy.contains(description);
     cy.contains(tag[0]);
@@ -144,6 +154,7 @@ describe('[Settings]', () => {
 
   it('Can create space', () => {
     const coverImage = 'profile-cover-1-edited';
+    const secondCoverImage = 'profile-cover-2-edited';
     const userImage = 'avatar';
     const displayName = 'new_ff_space';
     const description = 'We have some space to run a workplace';
@@ -173,6 +184,7 @@ describe('[Settings]', () => {
 
     cy.step('Can update the profile from settings');
     cy.setSettingImage(userImage, 'userImage');
+    cy.setSettingImage(secondCoverImage, 'coverImages-1');
     cy.selectTag(tag, '[data-cy=profile-tag-select]');
     cy.saveSettingsForm();
 
@@ -188,6 +200,18 @@ describe('[Settings]', () => {
 
     cy.get('[data-cy="profile-website"]').should('have.attr', 'href', website);
 
+    cy.step('Clicking the cover image opens it in the lightbox');
+    cy.get('[data-cy=profile-cover-image]').click();
+    cy.expectLightboxImage(coverImage);
+    cy.closeLightbox();
+
+    cy.step('The lightbox opens on the image being shown');
+    cy.get('button[aria-label="Next image"]').click();
+    cy.get('.pswp').should('not.exist');
+    cy.get('[data-cy=profile-cover-image]').click();
+    cy.expectLightboxImage(secondCoverImage);
+    cy.closeLightbox();
+
     cy.step('Own contact button explains that others can contact you');
     cy.get('[data-cy=SendMessageButton]').click();
     cy.contains('People can contact you');
@@ -196,7 +220,7 @@ describe('[Settings]', () => {
 });
 
 it('Notifications', () => {
-  cy.signUpNewUser();
+  cy.signIn(member.email, member.password);
 
   cy.step('Notification setting not shown when messaging off');
   // TODO: mock no_messaging true
@@ -263,7 +287,7 @@ describe('[Precious Plastic]', () => {
     cy.contains(displayName);
     cy.contains(description);
     cy.contains(tag);
-    cy.get('[data-cy="ImpactPanel"]').should('not.exist');
+    cy.get('[data-cy="ImpactPanel"]').contains('a', 'Add impact data');
     cy.get(`[data-cy="MemberBadge-${profileType}"]`);
     cy.get('[data-cy="userImage"]').should('have.attr', 'src').and('include', userImage);
     cy.get('[data-cy="profile-cover-image"]').should('have.attr', 'src').and('include', coverImage);
@@ -278,11 +302,14 @@ describe('[Precious Plastic]', () => {
     cy.setSettingImpactData(2022, impactFields);
     cy.visit(`u/${user.username}`);
 
-    // From visibleImpactFields above
-    cy.contains('5 Kg of plastic recycled');
-    cy.contains('USD 10,003 revenue');
-    cy.contains('7 full time employees');
-    cy.contains('28 volunteers');
+    cy.get('[data-cy=ImpactPanel]').within(() => {
+      cy.get('[data-cy=ImpactTile-plastic]').contains('5 kg');
+      cy.get('[data-cy=ImpactTile-employees]').contains('7 people');
+      cy.get('[data-cy=ImpactTile-machines]').should('not.exist');
+      cy.contains('button', 'Per year').click();
+      cy.contains('td', '10,003 USD');
+      cy.contains('td', '28 people');
+    });
 
     cy.step('Can remove visitor policy');
     cy.visit('/settings');
@@ -290,6 +317,34 @@ describe('[Precious Plastic]', () => {
     cy.saveSettingsForm();
     cy.visit(`u/${user.username}`);
     cy.get('[data-cy=tag-openToVisitors]').should('not.exist');
+  });
+});
+
+describe('[Ambassador]', () => {
+  it('[Beta testers have their own link to share]', () => {
+    cy.step('A beta tester sees their link');
+    cy.signIn(betaTester.email, betaTester.password);
+    cy.visit('/settings/ambassador');
+    cy.get('[data-cy=AmbassadorLink]')
+      .invoke('text')
+      .should('match', /\/support\?ref=[A-Z]+-[A-Z2-9]{4}$/)
+      .as('link', { type: 'static' });
+    cy.logout();
+
+    cy.step('A member without the role is sent to their profile settings');
+    cy.signIn(member.email, member.password);
+    cy.visit('/settings/ambassador');
+    cy.location('pathname').should('eq', '/settings/profile');
+    cy.get('[data-cy=tab-Profile]').should('be.visible');
+    cy.get('[data-cy=tab-Ambassador]').should('not.exist');
+    cy.logout();
+
+    cy.step('The beta tester has the same link next time');
+    cy.signIn(betaTester.email, betaTester.password);
+    cy.visit('/settings/ambassador');
+    cy.get<string>('@link').then((link) => {
+      cy.get('[data-cy=AmbassadorLink]').should('have.text', link);
+    });
   });
 });
 
@@ -329,5 +384,34 @@ describe('[Account subscription]', () => {
     cy.get('[data-cy=manage-subscription]')
       .should('contain', 'Manage subscription')
       .and('not.be.disabled');
+  });
+});
+
+describe('[Supporter membership]', () => {
+  it('[Supporter can plan a pause, keep their membership and manage it]', () => {
+    cy.signIn(linkedSupporter.email, linkedSupporter.password);
+    cy.visit('/settings/account');
+
+    cy.step('Their membership shows as active');
+    cy.contains('h2', 'Your supporter membership');
+    cy.contains('Active');
+
+    cy.step('Pausing asks first and then plans the pause for their renewal date');
+    cy.get('[data-cy=pause-membership]').click();
+    cy.contains('[data-slot=confirm-modal]', 'Pause your membership?')
+      .contains('button', 'Pause membership')
+      .click();
+    cy.contains('Pause planned. Thanks for your support so far.');
+    cy.contains('Pauses on');
+
+    cy.step('Keeping their membership cancels the planned pause');
+    cy.get('[data-cy=keep-membership]').click();
+    cy.contains('Pause cancelled. Your membership stays active.');
+    cy.contains('Active');
+    cy.get('[data-cy=pause-membership]').should('exist');
+
+    cy.step('Manage subscription opens the billing portal');
+    cy.get('[data-cy=manage-subscription]').click();
+    cy.location('pathname').should('eq', '/setup-email-preferences');
   });
 });

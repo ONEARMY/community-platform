@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { theme } from 'oa-themes';
 import { useState } from 'react';
@@ -45,12 +45,6 @@ const getWrapper = (
 describe('RemakeViewModal', () => {
   beforeEach(() => {
     mockUseProfileStore.mockReturnValue({ profile: null });
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function () {
-      this.open = false;
-    };
   });
 
   it('moves through the images with the arrow keys', async () => {
@@ -146,7 +140,7 @@ describe('RemakeViewModal', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Show actions' }));
 
     const action = await screen.findByRole('menuitem', { name: 'Edit' });
-    expect(document.querySelector('dialog')?.contains(action)).toBe(true);
+    expect(document.querySelector('[role="dialog"]')?.contains(action)).toBe(true);
   });
 
   it.each(['Edit', 'Delete'])('invokes the %s action with the current remake', async (action) => {
@@ -181,7 +175,9 @@ describe('RemakeViewModal', () => {
 
     expect(screen.getByAltText('Remake image 1 of 2')).toBeInTheDocument();
 
-    await userEvent.keyboard('{Escape}{ArrowRight}');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    await userEvent.keyboard('{ArrowRight}');
 
     expect(screen.getByAltText('Remake image 2 of 2')).toBeInTheDocument();
   });

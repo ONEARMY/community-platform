@@ -14,23 +14,42 @@ const storyGroups = [
   'Platform',
   'Patterns',
   'Layouts',
+  'Emails',
 ];
 
-const notComponents: string[] = [];
+const notComponents: string[] = [
+  '../../.server/templates/renderTiptapEmail.tsx',
+];
 
 const withoutDotSlash = (path: string) => path.replace(/^\.\//, '');
 
 const storySources = Object.fromEntries(
   Object.entries(
-    import.meta.glob<string>('./**/*.stories.tsx', {
-      query: '?raw',
-      import: 'default',
-      eager: true,
-    }),
+    import.meta.glob<string>(
+      [
+        './**/*.stories.tsx',
+        '../../.server/templates/**/*.stories.tsx',
+        '../../../supabase/functions/send-email/_templates/**/*.stories.tsx',
+      ],
+      {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      },
+    ),
   ).map(([path, source]) => [withoutDotSlash(path), source]),
 );
 
-const files = Object.keys(import.meta.glob('./**/*.tsx')).map(withoutDotSlash);
+const files = Object.keys(
+  import.meta.glob([
+    './**/*.tsx',
+    '../../.server/templates/**/*.tsx',
+    '../../../supabase/functions/send-email/_templates/**/*.tsx',
+  ]),
+).map(withoutDotSlash);
+
+const emailStoryFiles = (folder: string) =>
+  Object.keys(storySources).filter((file) => file.startsWith(folder));
 
 const storyFiles = Object.keys(storySources);
 
@@ -87,6 +106,19 @@ describe('Platform UI Storybook coverage', () => {
 
   it.each(layoutStoryFiles)('%s is in the Layouts group', (file) => {
     expect(storyTitle(file)).toMatch(/^Layouts\//);
+  });
+
+  it.each([
+    '../../.server/templates/',
+    '../../../supabase/functions/send-email/_templates/',
+  ])('finds the email stories in %s', (folder) => {
+    expect(emailStoryFiles(folder).length).toBeGreaterThan(0);
+  });
+
+  it.each(
+    storyFiles.filter((file) => file.startsWith('../')),
+  )('%s is in the Emails group', (file) => {
+    expect(storyTitle(file)).toMatch(/^Emails\//);
   });
 
   it.each(colourTokens)('%s is documented on the Colour page', (token) => {

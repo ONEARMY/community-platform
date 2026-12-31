@@ -1,8 +1,3 @@
-// A reminder that dates should be saved in the ISOString format
-// i.e. new Date().toISOString() => 2011-10-05T14:48:00.000Z
-// This is more consistent than others and allows better querying
-export type ISODateString = string;
-
 export type FetchState = 'idle' | 'fetching' | 'completed';
 
 export interface ILatLng {
@@ -35,8 +30,6 @@ export type UsefulContentType = (typeof UsefulContentTypes)[number];
 export function isUsefulContentType(value: string | undefined): value is UsefulContentType {
   return UsefulContentTypes.includes(value as UsefulContentType);
 }
-
-export type ContentFormType = 'questions' | 'projects' | 'research' | 'researchUpdate' | 'news';
 
 export const DiscussionContentTypes = [
   'questions',

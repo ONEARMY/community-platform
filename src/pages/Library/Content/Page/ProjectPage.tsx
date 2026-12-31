@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react';
-import { Button, UserEngagementWrapper } from 'oa-components';
+import { Button } from 'oa-components';
 import type { Project, ProjectStep } from 'oa-shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
@@ -102,7 +102,7 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
       </Flex>
       <ClientOnly fallback={<></>}>
         {() => (
-          <UserEngagementWrapper>
+          <div className="speech-bubble flex flex-col mt-4 pt-6 pb-8 max-desktop-nav:mt-2 max-desktop-nav:pt-5 max-desktop-nav:pb-1 max-sm:mt-1 max-sm:pt-4">
             <ArticleCallToAction author={item.author!}>
               <Button
                 type="button"
@@ -166,7 +166,7 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
             <Card id="remakes" ref={remakesCardRef} sx={engagementCardSx}>
               <RemakesSection key={item.id} project={item} onRemakeCountChange={setRemakeCount} />
             </Card>
-          </UserEngagementWrapper>
+          </div>
         )}
       </ClientOnly>
     </>

@@ -1,7 +1,7 @@
 import arrayMutators from 'final-form-arrays';
 import { FormApi } from 'node_modules/final-form/dist';
 import { Button } from 'oa-components';
-import type { NewsFormData } from 'oa-shared';
+import type { MediaWithPublicUrl, NewsFormData } from 'oa-shared';
 import { useCallback, useMemo, useState } from 'react';
 import { Form } from 'react-final-form';
 import { useNavigate } from 'react-router';
@@ -11,9 +11,7 @@ import { UnsavedChangesDialog } from 'src/common/Form/UnsavedChangesDialog';
 import { useToast } from 'src/common/Toast';
 import { logger } from 'src/logger';
 import { PollForm } from 'src/pages/common/FormFields';
-import { BadgeVisibilityField } from 'src/pages/common/FormFields/BadgeVisibilityField';
 import { CategoryField } from 'src/pages/common/FormFields/Category.field';
-import { ContentReachField } from 'src/pages/common/FormFields/ContentReachField';
 import { TagsField } from 'src/pages/common/FormFields/Tags.field';
 import { TitleField } from 'src/pages/common/FormFields/Title.field';
 import { draftToasts } from 'src/pages/common/labels';
@@ -29,6 +27,7 @@ import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { NEWS_MIN_TITLE_LENGTH } from './constants';
 import { NewsBodyField, NewsImageField } from './FormFields';
 import { NewsPreviewEmailButton } from './FormFields/NewsPreviewEmailButton';
+import { NewsReachSection } from './FormFields/NewsReach/NewsReachSection';
 
 interface IProps {
   'data-testid'?: string;
@@ -37,11 +36,14 @@ interface IProps {
   formAction: MainFormAction;
 }
 
+type NewsFormValues = NewsFormData & { existingHeroImage?: MediaWithPublicUrl | null };
+
 export const NewsForm = (props: IProps) => {
   const toast = useToast();
   const navigate = useNavigate();
   const [isSubmittingDraft, setIsSubmittingDraft] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const id = props?.id || null;
   const isEdit = props.formAction === 'edit';
@@ -51,10 +53,12 @@ export const NewsForm = (props: IProps) => {
       return;
     }
     setShowDeleteModal(false);
+    setIsDeleting(true);
     try {
       await newsService.deleteNews(id);
       window.location.assign('/news');
     } catch (e) {
+      setIsDeleting(false);
       logger.error(e.message || 'Error deleting news');
     }
   };
@@ -140,13 +144,17 @@ export const NewsForm = (props: IProps) => {
     [props.id],
   );
 
-  const validateForm = useCallback((values) => {
-    const errors = {};
+  const validateForm = useCallback((values: NewsFormValues) => {
+    const errors: Record<string, string> = {};
     if (!extractPlainTextFromTiptapJson(values.body).trim()) {
       errors['body'] = 'Write something in the body.';
     }
     if (values.heroImage == null && values.existingHeroImage === null) {
       errors['heroImage'] = 'Add a cover image.';
+    }
+
+    if (!values.contentReach) {
+      errors['contentReach'] = 'Choose how big this update is.';
     }
 
     if (values.poll) {
@@ -202,7 +210,7 @@ export const NewsForm = (props: IProps) => {
           };
 
           const unsavedChangesDialog = (
-            <UnsavedChangesDialog hasChanges={dirty && !submitSucceeded} />
+            <UnsavedChangesDialog hasChanges={dirty && !submitSucceeded && !isDeleting} />
           );
           const validate = composeValidators(required, minValue(NEWS_MIN_TITLE_LENGTH));
 
@@ -260,19 +268,7 @@ export const NewsForm = (props: IProps) => {
               <CategoryField type="news" title={fields.category.title} />
               <TagsField title={fields.tags.title} />
 
-              <BadgeVisibilityField
-                description={fields.profileBadge.description as string}
-                placeholder={fields.profileBadge.placeholder as string}
-                title={fields.profileBadge.title}
-                showPublicBadge={true}
-              />
-              <ContentReachField
-                placeholder={fields.contentReach.placeholder as string}
-                title={fields.contentReach.title}
-                shouldDisableContentReach={
-                  !!(props.id && props.formData?.contentReach && props.formData?.isDraft === false)
-                }
-              />
+              <NewsReachSection isPublished={isPublished} />
 
               <NewsBodyField imageUpload={imageUpload} />
               <PollForm

@@ -3,6 +3,7 @@ import type { Database, DBComment, DBProfile } from 'oa-shared';
 import { data, type LoaderFunctionArgs, type Params } from 'react-router';
 import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { CommentServiceServer } from 'src/services/commentService.server';
 import { IDENTITY_FIELDS } from 'src/services/identityService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import { isUserAdmin } from 'src/utils/isAdmin';
@@ -103,21 +104,11 @@ async function deleteComment({ client, headers }: Supabase, id: number, user: DB
     return data({}, { headers, status: 403, statusText: 'forbidden' });
   }
 
-  const result = await client.from('comments').update({ deleted: true }).eq('id', id);
-
-  if (result.error) {
-    logger.error(result.error);
+  try {
+    await new CommentServiceServer(client).deleteById(id);
+  } catch (error) {
+    logger.error(error);
     return data({}, { headers, status: 500, statusText: 'Error deleting comment' });
-  }
-
-  const notifications = await client
-    .from('notifications')
-    .delete()
-    .eq('content_type', 'comments')
-    .eq('content_id', id);
-
-  if (notifications.error) {
-    logger.error(notifications.error);
   }
 
   new ProfileServiceServer(client).updateUserActivity(user.auth_id!);

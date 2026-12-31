@@ -20,6 +20,7 @@ describe('Alert', () => {
       destructive: 'bg-destructive/10',
       info: 'bg-info/10',
       warning: 'bg-warning/10',
+      muted: 'bg-muted',
     } as const;
 
     for (const [variant, className] of Object.entries(variants)) {

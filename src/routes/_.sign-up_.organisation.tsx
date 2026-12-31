@@ -1,4 +1,3 @@
-import { MemberBadge } from 'oa-components';
 import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { Field, Form } from 'react-final-form';
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
@@ -13,14 +12,15 @@ import { ProfileTypesServiceServer } from 'src/services/profileTypesService.serv
 import { getSecret } from 'src/services/secretsService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { getSiteUrl } from 'src/utils/redirect.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import { required } from 'src/utils/validators';
-import { bool, object, ref, string } from 'yup';
+import { bool, object, ref, string, type ValidationError } from 'yup';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { MemberBadge } from '@/components/ui/member-badge';
 import { Stepper } from '@/components/ui/stepper';
 import { TURNSTILE_TEST_SITE_KEY, Turnstile } from '@/components/ui/turnstile';
 
@@ -57,11 +57,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   );
 };
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
-  const title = `Create an organisation account - ${loaderData?.siteName}`;
-
-  return generateTags(title);
-});
+export const meta = pageMeta(() => ({ title: 'Create an organisation account' }));
 
 export const action = async ({ request }: ActionFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
@@ -141,9 +137,9 @@ export default function Index() {
             await validationSchema.validate(values, { abortEarly: false });
           } catch (err) {
             return err.inner.reduce(
-              (acc: any, error) => ({
+              (acc: any, error: ValidationError) => ({
                 ...acc,
-                [error.path]: error.message,
+                [error.path!]: error.message,
               }),
               {},
             );
@@ -156,13 +152,16 @@ export default function Index() {
               <div className="mx-auto mt-10 mb-4 w-full max-w-124 px-2 md:mt-20">
                 <div className="mx-auto flex w-full max-w-110 flex-col gap-6">
                   <div className="flex max-w-102 flex-col items-center gap-2 self-center text-center">
-                    <div data-cy="organisation-signup-badges" className="flex justify-center">
-                      {spaceProfileTypes.map((profileType, index) => (
+                    <div
+                      data-cy="organisation-signup-badges"
+                      className="flex justify-center -space-x-2.5"
+                    >
+                      {spaceProfileTypes.map((profileType) => (
                         <MemberBadge
                           key={profileType.name}
-                          size={60}
+                          size="md"
                           profileType={profileType}
-                          sx={{ marginLeft: index === 0 ? 0 : '-12px' }}
+                          ring
                         />
                       ))}
                     </div>

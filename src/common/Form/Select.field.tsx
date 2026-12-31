@@ -14,7 +14,7 @@ interface ISelectFieldProps extends FieldProps {
   options?: ISelectOption[];
   placeholder?: string;
   style?: React.CSSProperties;
-  onCustomChange?: (value) => void;
+  onCustomChange?: (value: string | string[] | null | undefined) => void;
   showError?: boolean;
 }
 

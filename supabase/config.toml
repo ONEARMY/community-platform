@@ -50,6 +50,7 @@ sql_paths = ['./seed.sql']
 [db.migrations]
 schema_paths = [
   "./schemas/common.sql",
+  "./schemas/audit.sql",
   "./schemas/profiles.sql",
   "./schemas/*.sql",
 ]
@@ -256,6 +257,9 @@ inspector_port = 8083
 verify_jwt = false
 
 [functions.send-email]
+verify_jwt = false
+
+[functions.resend-webhook]
 verify_jwt = false
 
 [analytics]

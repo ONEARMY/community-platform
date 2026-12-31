@@ -1,8 +1,9 @@
+import { UserRole } from 'oa-shared';
 import { describe, expect, it } from 'vitest';
 
 import { MODULE } from 'src/modules';
 
-import { getAvailablePageList, getNavigation } from './PageList';
+import { getAvailablePageList, getNavigation, isNavEntryActive } from './PageList';
 
 describe('getAvailablePageList', () => {
   it('includes supported and not hidden modules', () => {
@@ -93,5 +94,59 @@ describe('getNavigation', () => {
 
     expect(titles(nav)).toEqual(['Updates', 'Academy', 'Library', 'Questions']);
     expect(nav.some((entry) => entry.kind === 'group')).toBe(false);
+  });
+
+  it('shows Academy (Beta) only for beta-tester and admin roles', () => {
+    const withoutBeta = getNavigation(ALL_MODULES, undefined, [UserRole.SUBSCRIBER]);
+    const withBeta = getNavigation(ALL_MODULES, undefined, [UserRole.BETA_TESTER]);
+    const withAdmin = getNavigation(ALL_MODULES, undefined, [UserRole.ADMIN]);
+
+    expect(titles(withoutBeta)).not.toContain('Academy (Beta)');
+    expect(titles(withBeta)).toContain('Academy (Beta)');
+    expect(titles(withAdmin)).toContain('Academy (Beta)');
+  });
+});
+
+describe('isNavEntryActive', () => {
+  const [updates, , projects] = getNavigation(ALL_MODULES);
+
+  it('matches a page and everything under it', () => {
+    expect(isNavEntryActive(updates, '/news')).toBe(true);
+    expect(isNavEntryActive(updates, '/news/a-post')).toBe(true);
+    expect(isNavEntryActive(updates, '/newsletter')).toBe(false);
+  });
+
+  it('matches any page in a group', () => {
+    expect(isNavEntryActive(projects, '/research')).toBe(true);
+    expect(isNavEntryActive(projects, '/map')).toBe(false);
+  });
+
+  it('matches every active path of a section', () => {
+    const section = {
+      kind: 'leaf' as const,
+      leaf: {
+        title: 'Settings',
+        icon: () => null,
+        path: '/admin/settings/theme',
+        activePaths: ['/admin/settings/theme', '/admin/banners'],
+      },
+    };
+
+    expect(isNavEntryActive(section, '/admin/banners')).toBe(true);
+    expect(isNavEntryActive(section, '/admin/settings/impact')).toBe(false);
+  });
+
+  it('matches an exact link on its own page only', () => {
+    const home = {
+      kind: 'leaf' as const,
+      leaf: { title: 'Home', icon: () => null, path: '/admin', isExact: true },
+    };
+
+    expect(isNavEntryActive(home, '/admin')).toBe(true);
+    expect(isNavEntryActive(home, '/admin/tags')).toBe(false);
+  });
+
+  it('never matches a divider', () => {
+    expect(isNavEntryActive({ kind: 'divider', id: 'line' }, '/admin')).toBe(false);
   });
 });

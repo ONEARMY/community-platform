@@ -1,8 +1,8 @@
 import type { Theme } from '@emotion/react';
 import styled from '@emotion/styled';
 import { Icon } from 'oa-components';
-import { NavLink, useLocation } from 'react-router';
-import type { NavGlyph } from 'src/pages/PageList';
+import { Link, useLocation } from 'react-router';
+import type { NavIcon } from 'src/pages/PageList';
 
 export type NavVariant = 'desktop' | 'tab';
 
@@ -22,6 +22,9 @@ const itemStyles = ({ theme }: { theme: Theme }) => `
   cursor: pointer;
   white-space: nowrap;
   transition: opacity 0.15s ease;
+  & svg {
+    flex: none;
+  }
   &:hover {
     background: ${theme.colors.background};
   }
@@ -33,6 +36,11 @@ const itemStyles = ({ theme }: { theme: Theme }) => `
     letter-spacing: 0.02em;
     text-align: center;
   }
+  &.compact {
+    @media (max-width: ${theme.breakpoints[2]}) {
+      padding: 8px 6px;
+    }
+  }
   &.dimmed {
     opacity: 0.54;
   }
@@ -43,7 +51,7 @@ const itemStyles = ({ theme }: { theme: Theme }) => `
   }
 `;
 
-const NavLinkItem = styled(NavLink)`
+const NavLinkItem = styled(Link)`
   font-family: ${({ theme }) => theme.fonts.nav};
   ${itemStyles}
 `;
@@ -55,37 +63,41 @@ const NavButtonItem = styled.button`
 
 interface IProps {
   title: string;
-  icon: NavGlyph;
+  icon: NavIcon;
   variant?: NavVariant;
   to?: string;
   onClick?: () => void;
   active?: boolean;
   dimmed?: boolean;
+  compact?: boolean;
   showChevron?: boolean;
   expanded?: boolean;
 }
 
 export const NavItem = ({
   title,
-  icon,
+  icon: ItemIcon,
   variant = 'desktop',
   to,
   onClick,
   active,
   dimmed,
+  compact,
   showChevron,
   expanded,
 }: IProps) => {
   const location = useLocation();
   const isTab = variant === 'tab';
+  const iconSize = isTab ? 32 : 22;
 
-  const className = (withActive?: boolean) =>
-    [isTab && 'tab', dimmed && 'dimmed', withActive && 'active'].filter(Boolean).join(' ') ||
-    undefined;
+  const className =
+    [isTab && 'tab', compact && 'compact', dimmed && 'dimmed', active && 'active']
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   const content = (
     <>
-      <Icon glyph={icon} size={isTab ? 32 : 22} />
+      <ItemIcon width={iconSize} height={iconSize} aria-hidden="true" />
       <span>{title}</span>
       {showChevron && <Icon glyph="chevron-down" size={10} />}
     </>
@@ -95,7 +107,8 @@ export const NavItem = ({
     return (
       <NavLinkItem
         to={to}
-        className={className()}
+        className={className}
+        aria-current={active ? 'page' : undefined}
         data-cy="page-link"
         onClick={(e) => {
           if (location.pathname === to) {
@@ -112,7 +125,7 @@ export const NavItem = ({
   return (
     <NavButtonItem
       type="button"
-      className={className(active)}
+      className={className}
       data-cy="page-link"
       aria-expanded={expanded}
       onClick={onClick}

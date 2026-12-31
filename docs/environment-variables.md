@@ -8,7 +8,7 @@ Configuration for the platform lives in five places. This page lists each variab
 | Fly secrets and `fly-*.toml` | Runtime values for each tenant's app | The app server in production |
 | Build secrets | Values baked into the client bundle at build time | Vite (`VITE_*`) |
 | Supabase vault | Per-tenant secrets, stored as `NAME:tenant-id` | `getSecret()` in `secretsService.server.ts` |
-| Supabase function secrets | Values for the edge functions | `send-email`, `cleanup-pending-uploads` |
+| Supabase function secrets | Values for the edge functions | `send-email`, `resend-webhook`, `cleanup-pending-uploads` |
 
 > **Client vs server.** Anything prefixed `VITE_` ends up in the browser bundle. Never put a secret in a `VITE_` variable.
 
@@ -61,11 +61,12 @@ Set these as function secrets in Supabase (or in `supabase/.env` locally). See [
 
 | Variable | Used by | What it does |
 | --- | --- | --- |
-| `RESEND_API_KEY` | `send-email` | Sends auth emails. |
+| `RESEND_API_KEY` | `send-email`, `resend-webhook` | Sends auth emails. `resend-webhook` only needs it to create the Resend client. |
+| `RESEND_WEBHOOK_SECRET` | `resend-webhook` | Verifies that requests come from Resend. Use the signing secret Resend shows for the webhook (`whsec_...`). |
 | `SEND_EMAIL_HOOK_SECRET` | `send-email` | Verifies that requests come from the Supabase Auth hook. Use the value Supabase gives you (`v1,whsec_...`). |
 | `SIGN_WEBHOOK_LOCALLY` | `send-email` | `true` locally, so the function signs requests itself. Never set it in production. |
 | `PUBLISHABLE_KEY` | `send-email` | Used to read `tenant_settings` for the email branding. |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | both | Provided by Supabase automatically. |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | all | Provided by Supabase automatically. |
 
 ## CI only
 
@@ -73,6 +74,7 @@ Set these as function secrets in Supabase (or in `supabase/.env` locally). See [
 | --- | --- | --- |
 | `FLY_API_TOKEN` | CircleCI `fly-deploy` context, GitHub secrets | Lets CI deploy to Fly. |
 | `MAXMIND_ACCOUNT_ID`, `MAXMIND_LICENSE_KEY` | CircleCI `fly-deploy` context | Downloads the GeoLite2 database used for geo-blocking (once a day, shared by all deploys). |
+| `CIRCLECI_CANCEL_TOKEN` | CircleCI `cancel-main-runs` context | A CircleCI personal API token. Lets a new run on `main` cancel older ones. |
 | `PREVIEW_DB_PASSWORD`, `PREVIEW_PROJECT_ID` | GitHub secrets | The Supabase project used by PR preview apps. |
 
 ## CircleCI contexts
@@ -88,6 +90,7 @@ Each production deploy job pulls from three contexts. The tenant context holds t
 | `fixing-fashion-prod` | Fixing Fashion (`community-platform-ff`) |
 | `e2e-tests` | Cypress runs |
 | `release-context` | Creating the GitHub release |
+| `cancel-main-runs` | Cancelling older runs on `main` |
 
 ## PR preview apps
 

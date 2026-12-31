@@ -8,21 +8,6 @@ import { sendMembershipWelcomeEmail } from 'src/services/welcomeEmailService.ser
 import { methodNotAllowedError, validationError } from 'src/utils/httpException';
 import type Stripe from 'stripe';
 
-const syncTierBadge = async (
-  customerId: string,
-  authId: string,
-  tenantId: string,
-  stripeAdmin: StripeAdminService,
-) => {
-  const subscription = await StripeServiceServer.getSubscription(customerId);
-
-  if (subscription?.status === 'active') {
-    await stripeAdmin.assignBadgeForActiveSubscription(subscription, authId, tenantId);
-  } else {
-    await stripeAdmin.removeTierBadges(authId, tenantId);
-  }
-};
-
 export const action = async ({ request }: ActionFunctionArgs) => {
   if (request.method !== 'POST') {
     throw methodNotAllowedError();
@@ -59,24 +44,24 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         const isActive = subscription.status === 'active';
 
         let authId = await stripeService.getAuthIdByStripeCustomerId(customerId, tenantId);
-        if (!authId && isActive) {
+        if (!authId && isActive && tenantId) {
           // Guest checkout: try matching by email and auto-link
-          authId = await stripeService.getAuthIdByStripeCustomerEmail(customerId);
-          if (authId && tenantId) {
+          authId = await stripeService.getUnlinkedAuthIdByStripeCustomerEmail(customerId, tenantId);
+          if (authId) {
             await stripeAdmin.linkCustomerToAuthUser(customerId, authId, tenantId);
           }
         }
         if (!authId) {
           if (isActive) {
             logger.info(
-              `Stripe customer ${customerId} paid for subscription ${subscription.id} but no account matches their email yet. They get their badge when they create or link an account. No action needed.`,
+              `Stripe customer ${customerId} paid for subscription ${subscription.id} but no account without a Stripe customer matches their email yet. Their badge and membership row are saved when they create or link an account. No action needed.`,
             );
           }
           break;
         }
 
         if (tenantId) {
-          await syncTierBadge(customerId, authId, tenantId, stripeAdmin);
+          await stripeAdmin.syncSubscription(customerId, authId, tenantId);
         }
         break;
       }
@@ -86,8 +71,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         const customerId = subscription.customer as string;
 
         let authId = await stripeService.getAuthIdByStripeCustomerId(customerId, tenantId);
-        if (!authId) {
-          authId = await stripeService.getAuthIdByStripeCustomerEmail(customerId);
+        if (!authId && tenantId) {
+          authId = await stripeService.getUnlinkedAuthIdByStripeCustomerEmail(customerId, tenantId);
         }
         if (!authId) {
           logger.info(
@@ -97,7 +82,17 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         }
 
         if (tenantId) {
-          await syncTierBadge(customerId, authId, tenantId, stripeAdmin);
+          await stripeAdmin.syncSubscription(customerId, authId, tenantId);
+        }
+        break;
+      }
+
+      case 'invoice.payment_succeeded': {
+        const customerId = event.data.object.customer as string;
+        const authId = await stripeService.getAuthIdByStripeCustomerId(customerId, tenantId);
+
+        if (authId && tenantId) {
+          await stripeAdmin.syncSubscription(customerId, authId, tenantId);
         }
         break;
       }

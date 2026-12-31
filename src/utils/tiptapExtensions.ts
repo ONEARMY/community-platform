@@ -1,6 +1,7 @@
 import { mergeAttributes, Node } from '@tiptap/core';
 import TiptapImage from '@tiptap/extension-image';
 import Link from '@tiptap/extension-link';
+import { TableKit } from '@tiptap/extension-table';
 import TextAlign from '@tiptap/extension-text-align';
 import Underline from '@tiptap/extension-underline';
 import { ReactNodeViewRenderer } from '@tiptap/react';
@@ -119,4 +120,5 @@ export const TIPTAP_EXTENSIONS = [
   }),
   Image,
   Youtube,
+  TableKit.configure({ table: { renderWrapper: true } }),
 ];

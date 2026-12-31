@@ -1,12 +1,8 @@
-import type { ThemeUIStyleObject } from 'theme-ui';
 import { Box, Input } from 'theme-ui';
 import { Icon } from '../Icon/Icon';
 
 export type Props = {
-  autoComplete?: string;
   autoFocus?: boolean;
-  name?: string;
-  id?: string;
   placeHolder?: string;
   dataCy: string;
   value: string;
@@ -14,17 +10,13 @@ export type Props = {
   onClear: () => void;
   onClickSearch: () => void;
   onBack?: () => void;
-  additionalStyle?: ThemeUIStyleObject;
   isExpanded?: boolean;
 };
 
 export const SearchField = (props: Props) => {
   const {
-    autoComplete = 'on',
     autoFocus,
     isExpanded,
-    name = 'rand-name',
-    id = 'rand-id',
     dataCy,
     placeHolder,
     value,
@@ -32,7 +24,6 @@ export const SearchField = (props: Props) => {
     onClear,
     onClickSearch,
     onBack,
-    additionalStyle = {},
   } = props;
 
   return (
@@ -45,10 +36,10 @@ export const SearchField = (props: Props) => {
       }}
     >
       <Input
-        autoComplete={autoComplete}
+        autoComplete="on"
         autoFocus={autoFocus}
-        name={name}
-        id={id}
+        name="rand-name"
+        id="rand-id"
         variant="inputOutline"
         type="search"
         data-cy={dataCy}
@@ -65,7 +56,6 @@ export const SearchField = (props: Props) => {
           '::-ms-clear': {
             display: 'none',
           },
-          ...additionalStyle,
         }}
       />
       <Box sx={{ left: 2, position: 'absolute', display: 'flex', alignItems: 'center' }}>

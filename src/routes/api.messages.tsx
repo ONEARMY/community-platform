@@ -134,6 +134,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       to: receiver.email,
       subject: `${messenger.username} sent you a message via ${settings.siteName}!`,
       emailTemplate,
+      tracking: { category: 'message', profileId: to },
     });
 
     if (sendResult.error) {

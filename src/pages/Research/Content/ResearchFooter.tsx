@@ -1,5 +1,4 @@
 import { observer } from 'mobx-react';
-import { ContentStatistics } from 'oa-components';
 import { PremiumTier, type ResearchItem } from 'oa-shared';
 import { ClientOnly } from 'remix-utils/client-only';
 import { userHasPremiumTier } from 'src/common/PremiumTierWrapper';
@@ -10,7 +9,12 @@ import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
 import { buildStatisticsLabel } from 'src/utils/helpers';
 import { createUsefulStatistic } from 'src/utils/statistics';
 import { Flex } from 'theme-ui';
+import { ContentStatistics } from '@/components/ui/content-statistics';
 import { FollowButton } from '@/components/ui/follow-button';
+import CommentIcon from '@/components/ui/icons/comment.svg?react';
+import EyeIcon from '@/components/ui/icons/eye.svg?react';
+import ThunderboltIcon from '@/components/ui/icons/thunderbolt.svg?react';
+import UpdateIcon from '@/components/ui/icons/update.svg?react';
 import { UsefulButton } from '@/components/ui/useful-button';
 
 type ResearchFooterProps = {
@@ -60,7 +64,7 @@ const ResearchFooter = observer(({ research }: ResearchFooterProps) => {
       <ContentStatistics
         statistics={[
           {
-            icon: 'show',
+            icon: EyeIcon,
             label: buildStatisticsLabel({
               stat: research.totalViews || 0,
               statUnit: 'view',
@@ -69,7 +73,7 @@ const ResearchFooter = observer(({ research }: ResearchFooterProps) => {
             stat: research.totalViews || 0,
           },
           {
-            icon: 'thunderbolt-grey',
+            icon: ThunderboltIcon,
             label: buildStatisticsLabel({
               stat: research.subscriberCount || 0,
               statUnit: 'following',
@@ -84,7 +88,7 @@ const ResearchFooter = observer(({ research }: ResearchFooterProps) => {
             userHasPremiumTier(profile, PremiumTier.ONE),
           ),
           {
-            icon: 'comment-outline',
+            icon: CommentIcon,
             label: buildStatisticsLabel({
               stat: research.commentCount || 0,
               statUnit: 'comment',
@@ -93,7 +97,7 @@ const ResearchFooter = observer(({ research }: ResearchFooterProps) => {
             stat: research.commentCount || 0,
           },
           {
-            icon: 'update',
+            icon: UpdateIcon,
             label: buildStatisticsLabel({
               stat: research.updateCount || 0,
               statUnit: 'update',

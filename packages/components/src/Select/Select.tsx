@@ -3,7 +3,6 @@ import type { OptionsOrGroups, Props as ReactSelectProps, StylesConfig } from 'r
 import ReactSelect from 'react-select';
 import { useThemeUI } from 'theme-ui';
 import { DropdownIndicator } from './DropdownIndicator';
-import { Option } from './Option';
 
 type IOption = {
   label: string;
@@ -20,9 +19,8 @@ export interface Props extends ReactSelectProps {
   getOptionLabel?: any;
   getOptionValue?: any;
   defaultValue?: IOption;
-  variant?: 'form' | 'formError' | 'icons';
+  variant?: 'form' | 'formError';
   useAlternateBackground?: boolean; // this could be a specific color passed in but keeping it simple for now
-  isDisabled?: boolean;
 }
 
 export const Select = (props: Props) => {
@@ -205,14 +203,13 @@ export const Select = (props: Props) => {
     default: FilterStyles,
     form: SelectStyles,
     formError: SelectStylesError,
-    icons: FilterStyles,
   };
 
   return (
     <ReactSelect
       classNamePrefix="data-cy"
       instanceId={uuid}
-      components={{ DropdownIndicator, Option }}
+      components={{ DropdownIndicator }}
       defaultValue={props.defaultValue}
       getOptionLabel={props.getOptionLabel && props.getOptionLabel}
       getOptionValue={props.getOptionValue && props.getOptionValue}
@@ -226,9 +223,7 @@ export const Select = (props: Props) => {
       onInputChange={props.onInputChange}
       isOptionDisabled={props.isOptionDisabled}
       noOptionsMessage={props.noOptionsMessage}
-      isDisabled={props.isDisabled}
       inputId={props.inputId}
-      formatOptionLabel={props.formatOptionLabel}
     />
   );
 };

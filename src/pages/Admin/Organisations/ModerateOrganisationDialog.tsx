@@ -3,6 +3,7 @@ import { FEEDBACK_REQUIRED, MODERATIONS, ModerationRecord } from 'oa-shared';
 import { type FormEvent, useEffect, useState } from 'react';
 import { useRevalidator } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
+import { adminLabels } from 'src/pages/Admin/labels';
 import { profileService } from 'src/services/profileService';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,6 +32,15 @@ const MODERATION_OPTIONS = MODERATIONS.map((value) => ({
   value,
   label: ModerationRecord[value],
 }));
+
+const FEEDBACK_IS_EMAILED = "They'll see this feedback and get an email.";
+
+const EMAIL_HINTS: Record<Moderation, string> = {
+  'awaiting-moderation': "They won't get an email for this status.",
+  'improvements-needed': FEEDBACK_IS_EMAILED,
+  rejected: FEEDBACK_IS_EMAILED,
+  accepted: "They'll get an email. It won't include this feedback.",
+};
 
 export function ModerateOrganisationDialog({ organisation, onOpenChange }: IProps) {
   const [moderation, setModeration] = useState<Moderation>('awaiting-moderation');
@@ -98,6 +108,9 @@ export function ModerateOrganisationDialog({ organisation, onOpenChange }: IProp
                 ))}
               </SelectContent>
             </Select>
+            <p className="text-sm text-muted-foreground">
+              {adminLabels.moderationMeanings[moderation]}
+            </p>
           </div>
 
           <div className="flex flex-col gap-2">
@@ -111,12 +124,10 @@ export function ModerateOrganisationDialog({ organisation, onOpenChange }: IProp
               placeholder="Notes for the organisation"
               required={isFeedbackRequired}
             />
-            <p className="text-sm text-muted-foreground">
-              {moderation === 'awaiting-moderation'
-                ? 'No email is sent for this status.'
-                : 'The organisation is emailed if the status or feedback changes. Feedback is included for Improvements needed and Rejected.'}
-            </p>
+            <p className="text-sm text-muted-foreground">{EMAIL_HINTS[moderation]}</p>
           </div>
+
+          <p className="text-sm text-muted-foreground">This also updates their map pin.</p>
 
           <DialogFooter>
             <Button type="submit" disabled={submitting}>

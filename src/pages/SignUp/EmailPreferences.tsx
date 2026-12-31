@@ -1,63 +1,82 @@
 import { Button, Icon } from 'oa-components';
 import type { IGlyphs } from 'oa-components/Icon/types';
-import type { ContentReach } from 'oa-shared';
-import { useState } from 'react';
+import type { ContentReach, NotificationsPreferences } from 'oa-shared';
+import { contentReachSettings } from 'oa-shared';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useToast } from 'src/common/Toast';
 import { emailPreferences as labels } from 'src/pages/SignUp/labels';
 import { notificationsPreferencesService } from 'src/services/notificationsPreferencesService';
 import { Box, Flex, Heading, Radio, Text } from 'theme-ui';
 
-interface EmailPreferenceOption {
-  value: ContentReach;
-  glyph: keyof IGlyphs;
-  title: string;
-  description: string;
+type Choice = Exclude<ContentReach, null>;
+
+const glyphs: Record<Choice, keyof IGlyphs> = {
+  all: 'email-stack',
+  important: 'email',
+  none: 'email-off',
+};
+
+const options = contentReachSettings.map((setting) => ({
+  value: setting.value,
+  glyph: glyphs[setting.value],
+  title: setting.preferencesLabel,
+  description: setting.description,
+}));
+
+interface IProps {
+  onDone?: () => void;
+  preview?: boolean;
 }
 
-const options: EmailPreferenceOption[] = [
-  {
-    value: 'all',
-    glyph: 'email-stack',
-    ...labels.options.all,
-  },
-  {
-    value: 'important',
-    glyph: 'email',
-    ...labels.options.important,
-  },
-  {
-    value: null,
-    glyph: 'email-off',
-    ...labels.options.none,
-  },
-];
-
-export const EmailPreferences = () => {
+export const EmailPreferences = ({ onDone, preview = false }: IProps) => {
   const navigate = useNavigate();
   const toast = useToast();
-  const [selected, setSelected] = useState<ContentReach>('important');
+  const [selected, setSelected] = useState<Choice>('important');
+  const [saved, setSaved] = useState<NotificationsPreferences | null>(null);
+  const [loading, setLoading] = useState(!preview);
   const [submitting, setSubmitting] = useState(false);
 
+  const done = onDone ?? (() => navigate('/settings/profile'));
+
+  useEffect(() => {
+    if (preview) {
+      return;
+    }
+
+    notificationsPreferencesService.getPreferences().then((preferences) => {
+      if (preferences) {
+        setSaved(preferences);
+        setSelected(preferences.contentReach ?? 'important');
+      }
+      setLoading(false);
+    });
+  }, [preview]);
+
   const onSubmit = () => {
+    if (preview) {
+      done();
+      return;
+    }
+
     setSubmitting(true);
 
     const promise = notificationsPreferencesService.setPreferences({
-      comments: true,
-      replies: true,
-      researchUpdates: true,
+      comments: saved?.comments ?? true,
+      replies: saved?.replies ?? true,
+      researchUpdates: saved?.researchUpdates ?? true,
       isUnsubscribed: false,
-      contentReach: selected ? { value: selected, label: selected } : null,
+      contentReach: selected === 'none' ? null : { value: selected, label: selected },
     });
 
     toast.promise(promise, {
       loading: labels.toast.loading,
       success: () => {
-        navigate('/settings/profile');
+        done();
         return labels.toast.success;
       },
       error: (error) => {
-        navigate('/settings/profile');
+        done();
         return `Error: ${error.message}`;
       },
       finally: () => setSubmitting(false),
@@ -78,9 +97,9 @@ export const EmailPreferences = () => {
           const isSelected = selected === option.value;
           return (
             <Flex
-              key={String(option.value)}
+              key={option.value}
               as="label"
-              data-cy={`email-preference-${option.value ?? 'none'}`}
+              data-cy={`email-preference-${option.value}`}
               onClick={() => setSelected(option.value)}
               sx={{
                 alignItems: 'center',
@@ -128,7 +147,7 @@ export const EmailPreferences = () => {
         type="button"
         data-cy="email-preferences-submit"
         variant="primary"
-        disabled={submitting}
+        disabled={submitting || loading}
         onClick={onSubmit}
         sx={{ borderRadius: 2, width: '100%', justifyContent: 'center' }}
       >

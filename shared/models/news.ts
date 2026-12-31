@@ -6,7 +6,12 @@ import type { DBCategory } from './category';
 import { Category } from './category';
 import type { IContentDoc, IDBContentDoc } from './content';
 import { DBMedia, Image, MediaWithPublicUrl } from './media';
-import { ContentReach, contentReachSettings } from './notificationPreferences';
+import {
+  ContentReach,
+  EmailReach,
+  NewsContentReach,
+  toNewsContentReach,
+} from './notificationPreferences';
 import { PollDTO } from './poll';
 import type { DBProfileBadge } from './profileBadge';
 import { ProfileBadge } from './profileBadge';
@@ -45,18 +50,13 @@ export class DBNews implements IDBContentDoc {
   readonly content: JSONContent | null;
   readonly content_search_text: string | null;
   readonly hero_image: DBMedia | null;
-  readonly content_reach: ContentReach | null;
+  readonly content_reach: ContentReach;
   readonly poll: number | null;
   readonly is_locked?: boolean;
   readonly cta_badge_id?: number | null;
 
   static toFormData(news: DBNews, publicHeroImage: Image | null, poll: PollDTO | null) {
     const profileBadges = news.profile_badges?.map((pb) => pb.profile_badges.id.toString()) || null;
-
-    const setting = contentReachSettings.find((option) => option.value === news.content_reach);
-    const contentReachOption: SelectValue | null = setting
-      ? { value: setting.value, label: setting.contentLabel }
-      : null;
 
     return {
       // The new Tiptap-based editor edits `content` (JSON). Rows not yet backfilled
@@ -72,15 +72,11 @@ export class DBNews implements IDBContentDoc {
       profileBadges,
       tags: news.tags ?? undefined,
       title: news.title,
-      contentReach: (contentReachOption?.value || null) as ContentReach,
+      contentReach: toNewsContentReach(news.content_reach) ?? (news.is_draft ? null : 'none'),
       poll,
     } satisfies NewsFormData;
   }
 }
-
-export type EditNews = Omit<News, 'heroImage'> & {
-  heroImage: DBMedia | null;
-};
 
 export class News implements IContentDoc {
   id: number;
@@ -107,7 +103,7 @@ export class News implements IContentDoc {
   title: string;
   totalViews: number;
   usefulCount: number;
-  contentReach: ContentReach | null;
+  contentReach: NewsContentReach;
   poll: PollDTO | null;
   isLocked: boolean;
   ctaBadgeId: number | null;
@@ -157,7 +153,7 @@ export class News implements IContentDoc {
       title: news.title,
       totalViews: news.total_views || 0,
       usefulCount: news.useful_count || 0,
-      contentReach: news.content_reach || null,
+      contentReach: toNewsContentReach(news.content_reach),
       poll: poll,
       isLocked: news.is_locked || false,
       ctaBadgeId: news.cta_badge_id || null,
@@ -173,7 +169,7 @@ export type NewsFormData = {
   profileBadges: (string | null)[] | null;
   tags?: number[];
   title: string;
-  contentReach: ContentReach | null;
+  contentReach: EmailReach | null;
   poll: PollDTO | null;
 };
 
@@ -185,7 +181,7 @@ export type NewsDTO = {
   isDraft: boolean | null;
   profileBadges: number[] | null;
   tags: number[] | null;
-  contentReach: ContentReach | null;
+  contentReach: NewsContentReach;
   poll?: PollDTO | null;
 };
 
@@ -202,7 +198,7 @@ export class DBAdminNews {
   readonly total_views?: number;
   readonly poll: number | null;
   readonly deleted: boolean | null;
-  readonly profiles: { display_name: string; username: string | null } | null;
+  readonly profiles: { id?: number; display_name: string; username: string | null } | null;
 
   constructor(news: Partial<DBAdminNews>) {
     Object.assign(this, news);
@@ -222,6 +218,7 @@ export class AdminNews {
   totalViews: number;
   hasPoll: boolean;
   deleted: boolean;
+  authorId?: number | null;
   authorDisplayName: string | null;
   authorUserName: string | null;
 
@@ -246,6 +243,7 @@ export class AdminNews {
       totalViews: obj.total_views || 0,
       hasPoll: Boolean(obj.poll),
       deleted: obj.deleted || false,
+      authorId: obj.profiles?.id ?? null,
       authorDisplayName: obj.profiles?.display_name || null,
       authorUserName: obj.profiles?.username || null,
     });

@@ -1,8 +1,8 @@
-import { MemberBadge } from 'oa-components';
 import type { ProfileListItem } from 'oa-shared';
 import { useRef } from 'react';
 import { Avatar, AvatarImage } from './avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './dialog';
+import { MemberBadge } from './member-badge';
 import { Username } from './username';
 
 type ProfileListProps = {

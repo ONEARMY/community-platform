@@ -4,8 +4,6 @@ import { WelcomeEmailSettingsPage } from 'src/pages/Admin/Settings/WelcomeEmailS
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 
-export const handle = { breadcrumb: 'Welcome email', breadcrumbParent: 'Users' };
-
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client } = createSupabaseServerClient(request);
 

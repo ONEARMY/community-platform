@@ -1,8 +1,8 @@
 import { HTTPException } from 'hono/http-exception';
 import {
-  ContentReach,
   NotificationsPreferences,
   NotificationsPreferencesDefaults,
+  toContentReach,
 } from 'oa-shared';
 import { type ActionFunctionArgs, data, type LoaderFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
@@ -48,9 +48,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   try {
     const formData = await request.formData();
     const comments = formData.get('comments') === 'true';
-    const contentReachValue = formData.get('contentReach');
-    const content_reach: ContentReach =
-      contentReachValue === 'all' || contentReachValue === 'important' ? contentReachValue : null;
+    const content_reach = toContentReach(formData.get('contentReach'));
     const is_unsubscribed = formData.get('isUnsubscribed') === 'true';
     const replies = formData.get('replies') === 'true';
     const research_updates = formData.get('researchUpdates') === 'true';

@@ -1,4 +1,4 @@
-import { FieldValidator } from 'final-form';
+import type { FieldValidator, Mutator } from 'final-form';
 import { getSpecialCharacters, stripSpecialCharacters } from './helpers';
 import { isUrl } from './urlHelper';
 
@@ -55,12 +55,6 @@ const validateUrl = (value: string) => {
   }
 };
 
-const validateUrlAcceptEmpty = (value: string) => {
-  if (value) {
-    return isUrl(value) ? undefined : 'Invalid url';
-  }
-};
-
 const validateEmail = (value: string) => {
   if (value) {
     return isEmail(value) ? undefined : 'Invalid email';
@@ -87,7 +81,7 @@ const draftValidationWrapper = (
  *            FORM MUTATORS
  * **************************************************************************/
 
-const addProtocolMutator = ([name], state, { changeValue }) => {
+const addProtocolMutator: Mutator = ([name], state, { changeValue }) => {
   changeValue(state, name, (val: string) => ensureExternalUrl(val));
 };
 /**
@@ -109,5 +103,4 @@ export {
   required,
   validateEmail,
   validateUrl,
-  validateUrlAcceptEmpty,
 };

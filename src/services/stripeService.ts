@@ -29,10 +29,8 @@ type ElementsSubscriptionResponse =
   | { ok: false; error: string };
 
 type CreateSupporterAccountParams = {
-  email: string;
-  password: string;
   name: string;
-  stripeCustomerId: string;
+  clientSecret: string;
 };
 
 type CreateSupporterAccountResponse = { ok: true } | { ok: false; error: string };
@@ -46,12 +44,10 @@ type LinkExistingAccountParams = {
 type LinkExistingAccountResponse = { ok: true } | { ok: false; error: string };
 
 type SetPasswordParams = {
-  email: string;
-  stripeCustomerId: string;
   password: string;
 };
 
-type ChangeMembershipResponse =
+export type ChangeMembershipResponse =
   | { ok: true }
   | { ok: false; error: string; paymentUrl?: string | null };
 

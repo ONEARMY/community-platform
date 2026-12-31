@@ -4,6 +4,7 @@ import type { ResearchItem, ResearchUpdateFormData } from 'oa-shared';
 import { useMemo, useState } from 'react';
 import { Form } from 'react-final-form';
 import { FormWrapper } from 'src/common/Form/FormWrapper';
+import { UnsavedChangesDialog } from 'src/common/Form/UnsavedChangesDialog';
 import { useToast } from 'src/common/Toast/useToast';
 import { logger } from 'src/logger';
 import { draftToasts } from 'src/pages/common/labels';
@@ -27,6 +28,7 @@ interface IProps {
 export const ResearchUpdateForm = ({ id, formData, research }: IProps) => {
   const toast = useToast();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const initialValues = useMemo<ResearchUpdateFormData>(
     () =>
@@ -78,8 +80,14 @@ export const ResearchUpdateForm = ({ id, formData, research }: IProps) => {
       return;
     }
     setShowDeleteModal(false);
-    await researchService.deleteUpdate(research.id, id);
-    window.location.assign('/research/' + research.slug);
+    setIsDeleting(true);
+    try {
+      await researchService.deleteUpdate(research.id, id);
+      window.location.assign('/research/' + research.slug);
+    } catch (e) {
+      setIsDeleting(false);
+      logger.error(e.message || 'Error deleting research update');
+    }
   };
 
   const isEdit = !!id;
@@ -91,6 +99,7 @@ export const ResearchUpdateForm = ({ id, formData, research }: IProps) => {
         onSubmit={async (values, form) => await onSubmit(form, values, false)}
         initialValues={initialValues}
         render={({
+          dirty,
           form,
           handleSubmit,
           hasValidationErrors,
@@ -147,6 +156,7 @@ export const ResearchUpdateForm = ({ id, formData, research }: IProps) => {
               submitFailed={submitFailed}
               submitting={submitting}
               hideSubmittingMessage={true}
+              unsavedChangesDialog={<UnsavedChangesDialog hasChanges={dirty && !isDeleting} />}
             >
               <TitleField />
               <DescriptionField />

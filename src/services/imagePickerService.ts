@@ -12,9 +12,14 @@ const list = async (path: ImagePickerPath): Promise<Image[]> => {
   return data.images;
 };
 
-const upload = async (path: ImagePickerPath, file: File): Promise<Image> => {
+const upload = async (
+  path: ImagePickerPath,
+  file: File,
+  { overwrite = false }: { overwrite?: boolean } = {},
+): Promise<Image> => {
   const body = new FormData();
   body.append('imageFile', file);
+  body.append('overwrite', String(overwrite));
 
   const response = await fetch(`/api/admin/images/${path}`, {
     method: 'POST',

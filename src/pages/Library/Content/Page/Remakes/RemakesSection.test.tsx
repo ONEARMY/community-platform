@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
-import { act, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, type RenderResult, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { theme } from 'oa-themes';
 import { useState } from 'react';
@@ -9,7 +9,7 @@ import { FactoryLibraryItem } from 'src/test/factories/Library';
 import { FactoryRemake } from 'src/test/factories/Remake';
 import { FactoryUser } from 'src/test/factories/User';
 import { ThemeProvider } from '@theme-ui/core';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SessionContext } from 'src/pages/common/SessionContext';
 
@@ -70,11 +70,6 @@ const getWrapper = (
   );
 
 describe('RemakesSection', () => {
-  beforeAll(() => {
-    HTMLDialogElement.prototype.showModal = vi.fn();
-    HTMLDialogElement.prototype.close = vi.fn();
-  });
-
   afterEach(() => {
     vi.clearAllMocks();
   });
@@ -83,7 +78,7 @@ describe('RemakesSection', () => {
     mockUseProfileStore.mockReturnValue({ profile: FactoryUser() });
     mockGetRemakes.mockResolvedValue([]);
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });
@@ -102,7 +97,7 @@ describe('RemakesSection', () => {
     mockUseProfileStore.mockReturnValue({ profile: FactoryUser() });
     mockGetRemakes.mockRejectedValue(new Error('Network error'));
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });
@@ -121,7 +116,7 @@ describe('RemakesSection', () => {
     mockUseProfileStore.mockReturnValue({ profile: FactoryUser() });
     mockGetRemakes.mockRejectedValue(new Error('Failed to fetch remakes'));
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });
@@ -140,7 +135,7 @@ describe('RemakesSection', () => {
     mockGetRemakes.mockRejectedValueOnce(new Error('Network error'));
     mockGetRemakes.mockResolvedValueOnce([FactoryRemake()]);
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });
@@ -149,7 +144,7 @@ describe('RemakesSection', () => {
       expect(wrapper.container.querySelector('[data-cy=remakes-retry]')).toBeInTheDocument();
     });
 
-    await userEvent.click(wrapper.container.querySelector('[data-cy=remakes-retry]'));
+    await userEvent.click(wrapper.container.querySelector('[data-cy=remakes-retry]')!);
 
     await waitFor(() => {
       expect(wrapper.container.querySelector('[data-cy=remake-card]')).toBeInTheDocument();
@@ -167,7 +162,7 @@ describe('RemakesSection', () => {
     mockGetRemakes.mockResolvedValueOnce([FactoryRemake(), FactoryRemake()]);
     const onRemakeCountChange = vi.fn();
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper(onRemakeCountChange);
     });
@@ -176,8 +171,8 @@ describe('RemakesSection', () => {
       expect(wrapper.container.querySelector('[data-cy=remakes-fetch-error]')).toBeInTheDocument();
     });
 
-    await userEvent.click(wrapper.container.querySelector('[data-cy=upload-remake]'));
-    await userEvent.click(wrapper.container.querySelector('[data-cy=stub-remake-created]'));
+    await userEvent.click(wrapper.container.querySelector('[data-cy=upload-remake]')!);
+    await userEvent.click(wrapper.container.querySelector('[data-cy=stub-remake-created]')!);
 
     await waitFor(() => {
       expect(wrapper.container.querySelectorAll('[data-cy=remake-card]')).toHaveLength(2);
@@ -193,7 +188,7 @@ describe('RemakesSection', () => {
     mockUseProfileStore.mockReturnValue({ profile: FactoryUser() });
     mockGetRemakes.mockResolvedValue([]);
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });
@@ -202,8 +197,8 @@ describe('RemakesSection', () => {
       expect(wrapper.container.querySelector('[data-cy=remakes-empty-state]')).toBeInTheDocument();
     });
 
-    await userEvent.click(wrapper.container.querySelector('[data-cy=upload-remake]'));
-    await userEvent.click(wrapper.container.querySelector('[data-cy=stub-remake-created]'));
+    await userEvent.click(wrapper.container.querySelector('[data-cy=upload-remake]')!);
+    await userEvent.click(wrapper.container.querySelector('[data-cy=stub-remake-created]')!);
 
     await waitFor(() => {
       expect(wrapper.container.querySelector('[data-cy=remake-card]')).toBeInTheDocument();
@@ -221,7 +216,7 @@ describe('RemakesSection', () => {
       }),
     );
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });
@@ -243,7 +238,7 @@ describe('RemakesSection', () => {
     const remakes: Remake[] = [FactoryRemake(), FactoryRemake(), FactoryRemake()];
     mockGetRemakes.mockResolvedValue(remakes);
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });
@@ -258,7 +253,7 @@ describe('RemakesSection', () => {
     mockUseProfileStore.mockReturnValue({ profile: FactoryUser() });
     mockGetRemakes.mockResolvedValue([FactoryRemake()]);
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });
@@ -274,7 +269,7 @@ describe('RemakesSection', () => {
     mockUseProfileStore.mockReturnValue({ profile: FactoryUser() });
     mockGetRemakes.mockResolvedValue([FactoryRemake()]);
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });
@@ -283,7 +278,7 @@ describe('RemakesSection', () => {
       expect(wrapper.container.querySelector('[data-cy=remake-ghost-card]')).toBeInTheDocument();
     });
 
-    await userEvent.click(wrapper.container.querySelector('[data-cy=remake-ghost-card]'));
+    await userEvent.click(wrapper.container.querySelector('[data-cy=remake-ghost-card]')!);
 
     expect(wrapper.container.querySelector('[data-cy=stub-remake-created]')).toBeInTheDocument();
   });
@@ -293,7 +288,7 @@ describe('RemakesSection', () => {
     const remakes = Array.from({ length: 13 }, () => FactoryRemake());
     mockGetRemakes.mockResolvedValue(remakes);
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });
@@ -301,7 +296,13 @@ describe('RemakesSection', () => {
     await waitFor(() => {
       expect(wrapper.container.querySelectorAll('[data-cy=remake-card]')).toHaveLength(12);
       expect(wrapper.container.querySelector('[data-cy=pagination]')).toBeInTheDocument();
-      expect(wrapper.getByText('of 2')).toBeInTheDocument();
+      expect(wrapper.getByLabelText('Go to page 2')).toBeInTheDocument();
+    });
+
+    fireEvent.click(wrapper.getByLabelText('Go to next page'));
+
+    await waitFor(() => {
+      expect(wrapper.container.querySelectorAll('[data-cy=remake-card]')).toHaveLength(1);
     });
   });
 
@@ -309,7 +310,7 @@ describe('RemakesSection', () => {
     mockUseProfileStore.mockReturnValue({ profile: FactoryUser() });
     mockGetRemakes.mockResolvedValue(Array.from({ length: 12 }, () => FactoryRemake()));
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });
@@ -365,7 +366,7 @@ describe('RemakesSection', () => {
     mockGetRemakes.mockRejectedValue(new Error('Network error'));
     const onRemakeCountChange = vi.fn();
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper(onRemakeCountChange);
     });
@@ -399,7 +400,7 @@ describe('RemakesSection', () => {
       );
     };
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = render(<StatefulParent />);
     });
@@ -408,8 +409,8 @@ describe('RemakesSection', () => {
       expect(wrapper.container.querySelector('[data-cy=remake-ghost-card]')).toBeInTheDocument();
     });
 
-    await userEvent.click(wrapper.container.querySelector('[data-cy=remake-ghost-card]'));
-    await userEvent.click(wrapper.container.querySelector('[data-cy=stub-remake-created]'));
+    await userEvent.click(wrapper.container.querySelector('[data-cy=remake-ghost-card]')!);
+    await userEvent.click(wrapper.container.querySelector('[data-cy=stub-remake-created]')!);
 
     await waitFor(() => {
       expect(wrapper.getByTestId('parent-count').textContent).toBe('2');
@@ -427,7 +428,7 @@ describe('RemakesSection', () => {
     mockUseProfileStore.mockReturnValue({ profile: undefined });
     mockGetRemakes.mockResolvedValue([]);
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });
@@ -436,7 +437,7 @@ describe('RemakesSection', () => {
       expect(wrapper.container.querySelector('[data-cy=remakes-empty-state]')).toBeInTheDocument();
     });
 
-    await userEvent.click(wrapper.container.querySelector('[data-cy=upload-remake]'));
+    await userEvent.click(wrapper.container.querySelector('[data-cy=upload-remake]')!);
 
     expect(wrapper.container.querySelector('[data-cy=stub-remake-created]')).toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -446,7 +447,7 @@ describe('RemakesSection', () => {
     mockUseProfileStore.mockReturnValue({ profile: undefined });
     mockGetRemakes.mockResolvedValue([]);
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper(undefined, null);
     });
@@ -455,7 +456,7 @@ describe('RemakesSection', () => {
       expect(wrapper.container.querySelector('[data-cy=remakes-empty-state]')).toBeInTheDocument();
     });
 
-    await userEvent.click(wrapper.container.querySelector('[data-cy=upload-remake]'));
+    await userEvent.click(wrapper.container.querySelector('[data-cy=upload-remake]')!);
 
     expect(mockNavigate).toHaveBeenCalledWith(expect.stringContaining('/sign-in?returnUrl='));
     expect(wrapper.container.querySelector('[data-cy=stub-remake-created]')).not.toBeInTheDocument();
@@ -466,7 +467,7 @@ describe('RemakesSection', () => {
     const remake = FactoryRemake({ description: 'My remake description' });
     mockGetRemakes.mockResolvedValue([remake]);
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = getWrapper();
     });
@@ -475,10 +476,10 @@ describe('RemakesSection', () => {
       expect(wrapper.container.querySelector('[data-cy=remake-card]')).toBeInTheDocument();
     });
 
-    await userEvent.click(wrapper.container.querySelector('[data-cy=remake-card]'));
+    await userEvent.click(wrapper.container.querySelector('[data-cy=remake-card]')!);
 
     await waitFor(() => {
-      expect(wrapper.container.querySelector('[data-cy=remake-view-modal]')).toBeInTheDocument();
+      expect(wrapper.baseElement.querySelector('[data-cy=remake-view-modal]')).toBeInTheDocument();
       expect(wrapper.getByText('My remake description')).toBeInTheDocument();
     });
   });

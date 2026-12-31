@@ -1,8 +1,10 @@
 import { DifficultyLevelRecord } from 'oa-shared';
 import { users } from '../../data';
 import { MOCK_DATA } from '../../data';
+import { getTenantUser } from '../../utils/TestUtils';
 
 const library = MOCK_DATA.projects;
+const member = getTenantUser(users.howto_creator);
 
 describe('[Library]', () => {
   beforeEach(() => {
@@ -46,6 +48,19 @@ describe('[Library]', () => {
       cy.get('[data-cy=CategoryHorizonalList-Item-active]');
       cy.get('[data-cy=category]').contains('Machines');
       cy.get('[data-cy=category]').contains('Moulds').should('not.exist');
+
+      cy.step('On a phone, sorting is in a dialog');
+      cy.viewport(375, 812);
+      cy.visit('/library');
+      cy.location('search').should('include', 'sort=MostUsefulLastWeek');
+      cy.sortListOnPhone('Most Comments');
+      cy.location('search').should('include', 'sort=MostComments');
+      cy.get('[data-cy=card]').first().should('contain', project.title);
+
+      cy.step('On a phone, search opens from an icon');
+      cy.searchListOnPhone('brick');
+      cy.contains('1 item for "brick"');
+      cy.get('[data-cy=card]').should('have.length', 1).and('contain', project.title);
     });
 
     it('[Pagination resets after search]', () => {
@@ -176,6 +191,43 @@ describe('[Library]', () => {
         cy.get('[data-testid="library-contributions"]').within(() => {
           cy.contains(item.title);
         });
+      });
+    });
+  });
+
+  describe('[Useful votes]', () => {
+    const projectUrl = `/library/${library[0].slug}`;
+
+    it('[Logged-out visitor is asked to log in to mark a project as useful]', () => {
+      cy.visit(projectUrl);
+      cy.clickUsefulLoggedOut();
+      cy.expectLoginWithReturnTo(projectUrl);
+    });
+
+    it('[Member marks a project as useful]', () => {
+      cy.signIn(member.email, member.password);
+      cy.visitWithUsefulVote(projectUrl);
+
+      cy.usefulCount().then((count) => {
+        cy.step('Marking it as useful adds one to the count');
+        cy.clickUseful();
+        cy.contains('button', 'Marked as useful');
+        cy.expectUsefulCount(count + 1);
+
+        cy.step('The vote is still there on the next visit');
+        cy.visitWithUsefulVote(projectUrl);
+        cy.contains('button', 'Marked as useful');
+        cy.expectUsefulCount(count + 1);
+
+        cy.step('Clicking again takes it back');
+        cy.clickUseful();
+        cy.contains('button', 'Mark as useful');
+        cy.expectUsefulCount(count);
+
+        cy.step('The vote is still gone on the next visit');
+        cy.visitWithUsefulVote(projectUrl);
+        cy.contains('button', 'Mark as useful');
+        cy.expectUsefulCount(count);
       });
     });
   });

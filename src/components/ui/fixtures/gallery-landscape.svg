@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#cfe8f5"/>
+  <circle cx="930" cy="190" r="90" fill="#f6c453"/>
+  <path d="M0 620 310 300l260 250 190-170 440 320v100H0z" fill="#6f87a3"/>
+  <path d="M0 700c200-90 410-90 600-20s400 60 600-30v150H0z" fill="#4f7a5b"/>
+  <text x="600" y="90" text-anchor="middle" font-family="Arial, sans-serif" font-size="44" font-weight="700" fill="#1b3a4b">Landscape 3:2</text>
+</svg>

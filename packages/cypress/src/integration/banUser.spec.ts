@@ -1,7 +1,9 @@
 import { MOCK_DATA } from '../data';
-import { generateNewUserDetails, getTenantUser } from '../utils/TestUtils';
+import { generateAlphaNumeric, getTenantUser } from '../utils/TestUtils';
 
 const admin = getTenantUser(MOCK_DATA.users.admin);
+const regularUser = getTenantUser(MOCK_DATA.users.member_one);
+const question = MOCK_DATA.questions[2];
 
 describe('[Ban User]', () => {
   beforeEach(() => {
@@ -10,14 +12,30 @@ describe('[Ban User]', () => {
 
   describe('[By Admin]', () => {
     it('[Admin can ban a regular user]', () => {
-      cy.step('Create a regular user');
-      const regularUser = generateNewUserDetails();
-      cy.signUpNewUser(regularUser);
-      cy.setProfileUsername(regularUser.username);
-      cy.logout();
+      const questionPath = `/questions/${question.slug}`;
+      const reply = `Buy cheap shredders here ${generateAlphaNumeric(8).toLowerCase()}`;
 
-      cy.step('Admin logs in');
+      cy.step('Admin comments on a question');
       cy.signIn(admin.email, admin.password);
+      cy.visit(questionPath);
+      cy.addComment('Which screenings have worked for you?');
+
+      cy.step('A member replies');
+      cy.logout();
+      cy.signIn(regularUser.email, regularUser.password);
+      cy.visit(questionPath);
+      cy.addReply(reply);
+
+      cy.step('Admin is notified about the reply');
+      cy.logout();
+      cy.signIn(admin.email, admin.password);
+      cy.waitForUnreadNotification();
+      cy.reload();
+      cy.expectNewNotification({
+        content: reply,
+        path: questionPath,
+        username: regularUser.username,
+      });
 
       cy.step('Go to regular user profile');
       cy.visit(`/u/${regularUser.username}`);
@@ -29,6 +47,7 @@ describe('[Ban User]', () => {
       cy.get('[data-cy=BanUserButton]').click();
       cy.get('[data-cy="Confirm.modal: Modal"]').should('be.visible');
       cy.contains('Ban this user?');
+      cy.contains("They'll be locked out of every community, not just this one.");
 
       cy.step('Confirm button should be disabled until checkbox is checked');
       cy.get('[data-cy="Confirm.modal: Confirm"]').should('be.disabled');
@@ -49,6 +68,10 @@ describe('[Ban User]', () => {
       cy.visit(`/u/${regularUser.username}`, { failOnStatusCode: false });
       cy.url().should('include', `/u/${regularUser.username}`);
       cy.contains('User not found');
+
+      cy.step('Notification for the reply is removed');
+      cy.visit('/');
+      cy.expectNoNotificationContaining(reply);
     });
   });
 });

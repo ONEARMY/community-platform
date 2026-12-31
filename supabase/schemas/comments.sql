@@ -114,7 +114,7 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.get_admin_comments(p_limit integer, p_offset integer)
+CREATE OR REPLACE FUNCTION public.get_admin_comments(p_limit integer, p_offset integer, p_states text[])
 RETURNS TABLE(
   id bigint,
   comment text,
@@ -156,6 +156,7 @@ BEGIN
   FROM (
     SELECT cm.*, COUNT(*) OVER () AS total_count
     FROM comments cm
+    WHERE (CASE WHEN cm.deleted IS TRUE THEN 'deleted' ELSE 'published' END) = ANY(p_states)
     ORDER BY cm.created_at DESC, cm.id DESC
     LIMIT p_limit OFFSET p_offset
   ) c

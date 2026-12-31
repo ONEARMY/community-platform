@@ -32,22 +32,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     }
 
     // if username already set and user is not admin, reject (I think this logic will change eventually to let users change)
-    if (!username) {
-      throw validationError('Username is required', 'username');
-    }
-
-    if (/[^a-zA-Z0-9_-]/.test(username)) {
-      throw validationError('Username contains invalid characters', 'username');
-    }
-
-    const usernameCheck = await client.rpc('is_username_available', {
-      username,
-      exclude_profile_id: profileData.id,
-    });
-
-    if (!usernameCheck.data) {
-      throw validationError('Username is already taken', 'username');
-    }
+    await profileService.validateUsername(profileData.id, username);
 
     const profile = await profileService.updateUsername(profileData.id, username);
     profileService.updateUserActivity(claims.data.claims.sub);

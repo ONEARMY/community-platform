@@ -225,9 +225,9 @@ export class ResearchServiceServer {
       .eq('id', id)
       .single();
 
-    const research = researchResult.data as unknown as DBResearchItem;
+    const research = researchResult.data as unknown as DBResearchItem | null;
 
-    return this.isAllowedToEditResearch(research, profile);
+    return !!research && this.isAllowedToEditResearch(research, profile);
   }
 
   async getById(id: number) {

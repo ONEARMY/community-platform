@@ -4,6 +4,7 @@ import type { AdminRemake } from 'oa-shared';
 import { MemoryRouter } from 'react-router';
 import { FactoryAdminRemake } from 'src/test/factories/Remake';
 import { describe, expect, it } from 'vitest';
+import type { ContentState } from 'src/utils/contentState';
 import { RemakesPage } from './RemakesPage';
 
 const remake = FactoryAdminRemake({
@@ -11,13 +12,24 @@ const remake = FactoryAdminRemake({
   description: 'Made this at our local workshop.',
   imageUrl: 'https://example.com/remake-1.webp',
   project: { slug: 'plastic-bench', title: 'Plastic bench', deleted: false },
-  author: { username: 'maker', displayName: 'Maker One' },
+  author: { id: 13, username: 'maker', displayName: 'Maker One' },
 });
 
-const renderPage = (remakes: AdminRemake[]) =>
+const renderPage = (
+  remakes: AdminRemake[],
+  states: ContentState[] = ['published'],
+  unfilteredCount = remakes.length,
+) =>
   render(
     <MemoryRouter>
-      <RemakesPage remakes={remakes} />
+      <RemakesPage
+        remakes={remakes}
+        states={states}
+        page={1}
+        totalPages={1}
+        totalCount={remakes.length}
+        unfilteredCount={unfilteredCount}
+      />
     </MemoryRouter>,
   );
 
@@ -30,7 +42,10 @@ describe('RemakesPage', () => {
       'href',
       '/library/plastic-bench#remakes',
     );
-    expect(screen.getByRole('link', { name: 'Maker One' })).toHaveAttribute('href', '/u/maker');
+    expect(screen.getByRole('button', { name: 'Maker One' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
     expect(screen.getByText('Made this at our local workshop.')).toHaveAttribute(
       'title',
       'Made this at our local workshop.',
@@ -80,8 +95,11 @@ describe('RemakesPage', () => {
     renderPage([FactoryAdminRemake({ ...remake, project: null })]);
 
     expect(screen.getByText('Project unavailable')).toBeInTheDocument();
-    expect(screen.getAllByRole('link')).toHaveLength(1);
-    expect(screen.getByRole('link', { name: 'Maker One' })).toHaveAttribute('href', '/u/maker');
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Maker One' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
     expect(screen.getByText('Made this at our local workshop.')).toBeInTheDocument();
   });
 
@@ -110,9 +128,20 @@ describe('RemakesPage', () => {
     expect(screen.getByText('No remakes yet.')).toBeInTheDocument();
   });
 
+  it('filters by project state and says so when nothing matches', () => {
+    renderPage([], ['deleted'], 3);
+
+    expect(screen.getByText('Project state: Deleted')).toBeInTheDocument();
+    expect(screen.getByText('No remakes match this filter.')).toBeInTheDocument();
+    expect(screen.getByText('0 of 3')).toBeInTheDocument();
+  });
+
   it('has no create, edit or delete controls', () => {
     renderPage([remake]);
 
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Filter',
+      '', 'Maker One',
+    ]);
   });
 });

@@ -3,7 +3,10 @@ import { generateNewUserDetails, IUserSignUpDetails } from '../utils/TestUtils';
 // import { visitorDisplayData } from 'oa-components'
 
 export enum UserMenuItem {
+  GetStarted = 'GetStarted',
   Profile = 'Profile',
+  EditProfile = 'EditProfile',
+  Grow = 'Grow',
   Settings = 'Settings',
   LogOut = 'Logout',
 }
@@ -36,10 +39,15 @@ declare global {
       addReply(reply: string): Chainable<void>;
       addToRichTextField(text: string): Chainable<void>;
       clickMenuItem(menuItem: UserMenuItem): Chainable<void>;
+      expectClipboard(text: string): Chainable<void>;
+      readClipboard(): Chainable<string>;
+      removeShareSheet(): Chainable<void>;
+      stubShareSheet(): Chainable<void>;
       deleteDiscussionItem(element: string, item: string): Chainable<void>;
       editDiscussionItem(element: string, oldComment: string, updatedNewComment: string): Chainable<void>;
       signIn(email: string, password: string): Chainable<void>;
       fillSignInForm(email: string, password: string): Chainable<void>;
+      submitLogInForm(email: string, password: string): Chainable<void>;
       logout(): Chainable<void>;
       fillSignupForm(email: string, password: string): Chainable<void>;
       fillIntroTitle(intro: string): Chainable<void>;
@@ -61,7 +69,38 @@ declare global {
       visitToastLink(label: string): Chainable<void>;
       selectTag(tagName: string, selector?: string): Chainable<void>;
       selectCard(label: string, selector?: string): Chainable<void>;
-      selectByValue(value: string, selector: string): Chainable<void>;
+      sendMessage(message: string): Chainable<void>;
+      visitWithUsefulVote(path: string): Chainable<void>;
+      clickUseful(): Chainable<void>;
+      clickUsefulLoggedOut(): Chainable<void>;
+      usefulCount(): Chainable<number>;
+      expectUsefulCount(count: number): Chainable<void>;
+      expectLoginWithReturnTo(path: string): Chainable<void>;
+      clickDelete(contentType: 'Project' | 'Research'): Chainable<void>;
+      cancelConfirmModal(): Chainable<void>;
+      fillNewPasswordForm(password: string, repeatPassword: string): Chainable<void>;
+      openFocusChoices(): Chainable<void>;
+      expectFocusChoice(displayName: string): Chainable<void>;
+      expectThemeColour(variable: string, colour: string): Chainable<void>;
+      expectNewsMemberCta(text: string): Chainable<void>;
+      expectNoNewsMemberCta(): Chainable<void>;
+      clickNewsCtaLogIn(): Chainable<void>;
+      visitAndLoadBanner(path: string): Chainable<void>;
+      reloadAndLoadBanner(): Chainable<void>;
+      expectBanner(text: string): Chainable<void>;
+      expectNoBanner(): Chainable<void>;
+      clickBanner(): Chainable<void>;
+      closeBanner(): Chainable<void>;
+      expectLightboxImage(image: string): Chainable<void>;
+      closeLightbox(): Chainable<void>;
+      expectFirstImpactTile(label: string, value: string): Chainable<void>;
+      expectCommentsInView(): Chainable<void>;
+      sortComments(option: 'Oldest' | 'Newest' | 'Most Useful'): Chainable<void>;
+      expectCommentOrder(comments: string[]): Chainable<void>;
+      moveResearchUpdateUp(title: string): Chainable<void>;
+      moveResearchUpdateDown(title: string): Chainable<void>;
+      expectResearchUpdateOrder(titles: string[]): Chainable<void>;
+      expectPublishedResearchUpdateOrder(titles: string[]): Chainable<void>;
       setSettingVisitorPolicy(policyText: string, details?: string): Chainable<void>;
       clearSettingVisitorPolicy(): Chainable<void>;
       setSettingBasicUserInfo(info: IInfo): Chainable<void>;
@@ -72,7 +111,6 @@ declare global {
       signUpNewUser(user?: IUserSignUpDetails): Chainable<void>;
       signUpNewOrganisation(user: IUserSignUpDetails): Chainable<void>;
       fillOrganisationApplicationForm(application: IOrganisationApplication): Chainable<void>;
-      signUpCompletedUser(user?: IUserSignUpDetails): Chainable<void>;
       completeUserProfile(username: string): Chainable<void>;
       setProfileUsername(username: string): Chainable<void>;
       confirmUser(username: string): Chainable<void>;
@@ -175,10 +213,16 @@ Cypress.Commands.add('fillSignupForm', (email: string, password: string) => {
 Cypress.Commands.add('fillSignInForm', (email: string, password: string) => {
   cy.log('Fill in sign in form');
   cy.visit('/sign-in');
-  cy.get('input[name="cf-turnstile-token"]').should('not.have.value', '');
-  cy.get('[data-cy=email]').clear().type(email);
-  cy.get('[data-cy=password]').clear().type(password);
-  cy.get('[data-cy=submit]').should('be.enabled').click();
+  cy.submitLogInForm(email, password);
+});
+
+Cypress.Commands.add('submitLogInForm', (email: string, password: string) => {
+  Cypress.log({ displayName: 'submitLogInForm', message: `Log in as ${email}` });
+
+  cy.get('input[name="cf-turnstile-token"]', { log: false }).should('not.have.value', '');
+  cy.get('[data-cy=email]', { log: false }).clear({ log: false }).type(email, { log: false });
+  cy.get('[data-cy=password]', { log: false }).clear({ log: false }).type(password, { log: false });
+  cy.get('[data-cy=submit]', { log: false }).should('be.enabled').click({ log: false });
 });
 
 const signInLandingPaths = new Map<string, string>();
@@ -231,6 +275,35 @@ Cypress.Commands.add('clickMenuItem', (menuItem: UserMenuItem) => {
   cy.get(`[data-cy=menu-${menuItem}]`).should('be.visible').click();
 });
 
+Cypress.Commands.add('removeShareSheet', () => {
+  Cypress.log({ displayName: 'removeShareSheet', message: 'This browser has no share sheet' });
+  cy.window({ log: false }).then((win) => {
+    Object.defineProperty(win.navigator, 'share', { value: undefined, configurable: true });
+  });
+});
+
+Cypress.Commands.add('stubShareSheet', () => {
+  Cypress.log({ displayName: 'stubShareSheet', message: 'This browser has a share sheet' });
+  cy.window({ log: false }).then((win) => {
+    Object.defineProperty(win.navigator, 'share', {
+      value: cy.stub().as('shareSheet').resolves(),
+      configurable: true,
+    });
+  });
+});
+
+Cypress.Commands.add('expectClipboard', (text: string) => {
+  Cypress.log({ displayName: 'expectClipboard', message: `Clipboard holds: ${text}` });
+  cy.window({ log: false }).then((win) =>
+    win.navigator.clipboard.readText().then((copied) => expect(copied).to.equal(text)),
+  );
+});
+
+Cypress.Commands.add('readClipboard', () => {
+  Cypress.log({ displayName: 'readClipboard', message: 'Read the clipboard' });
+  return cy.window({ log: false }).then((win) => win.navigator.clipboard.readText());
+});
+
 Cypress.Commands.add('screenClick', () => {
   cy.get('[data-cy=header]').click({ force: true });
 });
@@ -259,18 +332,259 @@ Cypress.Commands.add('selectCard', (label: string, selector = '[data-cy=category
   cy.get(selector).contains('h3', label).click();
 });
 
-Cypress.Commands.add('selectByValue', (value: string, selector: string) => {
-  cy.log('Select by value', value);
-  cy.get(`${selector} input`).click({ force: true });
-  cy.get(`${selector} .data-cy__menu-list [data-value="${value}"]`).click();
-});
-
 Cypress.Commands.add('addComment', (newComment: string) => {
   cy.get('[data-cy=comments-form]').last().type(newComment);
   cy.get('[data-cy=comment-submit]').last().click();
 
   cy.contains(newComment);
   cy.get('[data-cy=OwnCommentItem]').contains('less than a minute ago');
+});
+
+Cypress.Commands.add('sendMessage', (message: string) => {
+  Cypress.log({ displayName: 'sendMessage', message: `Send a message: ${message}` });
+
+  cy.get('[data-cy=SendMessageButton]', { log: false }).click({ log: false });
+  cy.get('[data-cy=message]', { log: false }).type(message, { delay: 0, log: false });
+  cy.get('[data-cy=contact-submit]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('visitWithUsefulVote', (path: string) => {
+  Cypress.log({ displayName: 'visitWithUsefulVote', message: `Visit ${path} and wait for my vote to load` });
+
+  cy.intercept({ method: 'GET', pathname: /^\/api\/useful\/(projects|research|questions)\/\d+\/voted$/ }).as('usefulVote');
+  cy.visit(path, { log: false });
+  cy.wait('@usefulVote', { log: false });
+});
+
+Cypress.Commands.add('clickUseful', () => {
+  Cypress.log({ displayName: 'clickUseful', message: 'Click the Useful button' });
+
+  cy.get('[data-cy=vote-useful]', { log: false }).first({ log: false }).click({ log: false });
+  cy.get('[data-cy=vote-useful]', { log: false }).first({ log: false }).should('be.enabled');
+});
+
+Cypress.Commands.add('clickUsefulLoggedOut', () => {
+  Cypress.log({ displayName: 'clickUsefulLoggedOut', message: 'Click the Useful button while logged out' });
+
+  cy.get('[data-cy=vote-useful-redirect]', { log: false }).first({ log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('usefulCount', () => {
+  Cypress.log({ displayName: 'usefulCount', message: 'Read the useful count' });
+
+  return cy.get('[data-cy=ContentStatistics-useful]', { log: false }).invoke({ log: false }, 'text').then(Number);
+});
+
+Cypress.Commands.add('expectUsefulCount', (count: number) => {
+  Cypress.log({ displayName: 'expectUsefulCount', message: `Expect a useful count of ${count}` });
+
+  cy.get('[data-cy=ContentStatistics-useful]', { log: false }).should('have.text', String(count));
+});
+
+Cypress.Commands.add('expectLoginWithReturnTo', (path: string) => {
+  Cypress.log({ displayName: 'expectLoginWithReturnTo', message: `Expect the log in page, returning to ${path}` });
+
+  cy.location('pathname', { log: false }).should('eq', '/sign-in');
+  cy.location('search', { log: false }).should('eq', `?returnUrl=${encodeURIComponent(path)}`);
+});
+
+Cypress.Commands.add('clickDelete', (contentType) => {
+  Cypress.log({ displayName: 'clickDelete', message: `Click delete on the ${contentType.toLowerCase()}` });
+
+  cy.get(`[data-cy="${contentType}: delete button"]`, { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('cancelConfirmModal', () => {
+  Cypress.log({ displayName: 'cancelConfirmModal', message: 'Cancel the confirmation' });
+
+  cy.get('[data-cy="Confirm.modal: Cancel"]', { log: false }).click({ log: false });
+  cy.get('[data-cy="Confirm.modal: Modal"]', { log: false }).should('not.exist');
+});
+
+Cypress.Commands.add('fillNewPasswordForm', (password: string, repeatPassword: string) => {
+  Cypress.log({ displayName: 'fillNewPasswordForm', message: 'Fill in and submit the new password' });
+
+  cy.get('html[data-hydrated]', { log: false });
+  cy.get('[data-cy=password]', { log: false }).clear({ log: false }).type(password, { log: false });
+  cy.get('[data-cy=passwordRepeat]', { log: false }).clear({ log: false }).type(repeatPassword, { log: false });
+  cy.get('[data-cy=submit]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('openFocusChoices', () => {
+  Cypress.log({ displayName: 'openFocusChoices', message: 'Open the focus choices' });
+
+  cy.get('[data-cy=focus-change]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('expectFocusChoice', (displayName: string) => {
+  Cypress.log({ displayName: 'expectFocusChoice', message: `Expect focus choice: ${displayName}` });
+
+  cy.contains('[data-cy=FocusSection] label', displayName, { log: false }).should('be.visible');
+});
+
+Cypress.Commands.add('expectThemeColour', (variable: string, colour: string) => {
+  Cypress.log({ displayName: 'expectThemeColour', message: `Expect ${variable}: ${colour}` });
+
+  cy.document({ log: false }).should((doc) => {
+    const value = getComputedStyle(doc.documentElement).getPropertyValue(variable).trim();
+
+    expect(value, variable).to.equal(colour);
+  });
+});
+
+Cypress.Commands.add('expectNewsMemberCta', (text: string) => {
+  Cypress.log({ displayName: 'expectNewsMemberCta', message: `Expect the members-only call to action: ${text}` });
+
+  cy.get('[data-cy=news-member-cta]', { log: false }).should('contain', text);
+});
+
+Cypress.Commands.add('expectNoNewsMemberCta', () => {
+  Cypress.log({ displayName: 'expectNoNewsMemberCta', message: 'Expect no members-only call to action' });
+
+  cy.get('[data-cy=news-member-cta]', { log: false }).should('not.exist');
+});
+
+Cypress.Commands.add('clickNewsCtaLogIn', () => {
+  Cypress.log({ displayName: 'clickNewsCtaLogIn', message: 'Click log in on the call to action' });
+
+  cy.get('[data-cy=news-cta-log-in]', { log: false }).click({ log: false });
+});
+
+const waitForBannerAfter = (loadPage: () => void) => {
+  const alias = Cypress._.uniqueId('banner');
+
+  cy.intercept({ method: 'GET', pathname: '/api/banner' }).as(alias);
+  loadPage();
+  cy.wait(`@${alias}`, { log: false });
+};
+
+Cypress.Commands.add('visitAndLoadBanner', (path: string) => {
+  Cypress.log({ displayName: 'visitAndLoadBanner', message: `Visit ${path} and wait for the banner to load` });
+
+  waitForBannerAfter(() => cy.visit(path, { log: false }));
+});
+
+Cypress.Commands.add('reloadAndLoadBanner', () => {
+  Cypress.log({ displayName: 'reloadAndLoadBanner', message: 'Reload and wait for the banner to load' });
+
+  waitForBannerAfter(() => cy.reload({ log: false }));
+});
+
+Cypress.Commands.add('expectBanner', (text: string) => {
+  Cypress.log({ displayName: 'expectBanner', message: `Expect the banner: ${text}` });
+
+  cy.contains('[data-cy=site-banner]', text, { log: false }).should('be.visible');
+});
+
+Cypress.Commands.add('expectNoBanner', () => {
+  Cypress.log({ displayName: 'expectNoBanner', message: 'Expect no banner' });
+
+  cy.get('[data-cy=site-banner]', { log: false }).should('not.exist');
+});
+
+Cypress.Commands.add('clickBanner', () => {
+  Cypress.log({ displayName: 'clickBanner', message: 'Click the banner, staying in this tab' });
+
+  cy.get('[data-cy=site-banner]', { log: false })
+    .closest('a', { log: false })
+    .invoke({ log: false }, 'removeAttr', 'target')
+    .click({ log: false });
+});
+
+Cypress.Commands.add('closeBanner', () => {
+  Cypress.log({ displayName: 'closeBanner', message: 'Close the banner' });
+
+  cy.get('[data-cy=site-banner-close]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('expectLightboxImage', (image: string) => {
+  Cypress.log({ displayName: 'expectLightboxImage', message: `Expect the lightbox to show: ${image}` });
+
+  cy.get('.pswp', { log: false }).should('be.visible').and('have.class', 'pswp--open');
+  cy.get('.pswp', { log: false }).should(($pswp) => {
+    const animated = [$pswp[0], $pswp.find('.pswp__bg')[0]];
+    const finished = animated.some((el) => el && getComputedStyle(el).transitionProperty === 'none');
+    expect(finished, 'lightbox opening animation finished').to.be.true;
+  });
+  cy.get('.pswp__item[aria-hidden=false] img.pswp__img:not(.pswp__img--placeholder)', { log: false })
+    .should('have.attr', 'src')
+    .and('include', image);
+});
+
+Cypress.Commands.add('closeLightbox', () => {
+  Cypress.log({ displayName: 'closeLightbox', message: 'Close the lightbox' });
+
+  cy.get('button[title="Close"]', { log: false }).click({ log: false });
+  cy.get('.pswp', { log: false }).should('not.exist');
+});
+
+Cypress.Commands.add('expectFirstImpactTile', (label: string, value: string) => {
+  Cypress.log({ displayName: 'expectFirstImpactTile', message: `Expect the first impact tile: ${label}, ${value}` });
+
+  cy.get('[data-cy=ImpactPanel] [data-cy^=ImpactTile]', { log: false })
+    .first({ log: false })
+    .should('contain', label)
+    .and('contain', value);
+});
+
+Cypress.Commands.add('sortComments', (option) => {
+  Cypress.log({ displayName: 'sortComments', message: `Sort comments by: ${option}` });
+
+  cy.get('[data-cy=comment-sort-select] input', { log: false }).click({ force: true, log: false });
+  cy.contains('[data-cy=comment-sort-select] .data-cy__menu-list div', option, { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('expectCommentOrder', (comments: string[]) => {
+  Cypress.log({ displayName: 'expectCommentOrder', message: `Expect comments in order: ${comments.join(', ')}` });
+
+  cy.get('[data-cy=comment-text]', { log: false }).should(($comments) => {
+    expect($comments.toArray().map((comment) => comment.innerText.trim())).to.deep.equal(comments);
+  });
+});
+
+const RESEARCH_OVERVIEW_ITEM = 'li:has([data-cy=move-update-up])';
+
+const expectOrder = (selector: string, titles: string[]) => {
+  cy.get(selector, { log: false }).should(($items) => {
+    expect($items).to.have.length(titles.length);
+    titles.map((title, index) => expect($items.eq(index)).to.contain(title));
+  });
+};
+
+Cypress.Commands.add('moveResearchUpdateUp', (title: string) => {
+  Cypress.log({ displayName: 'moveResearchUpdateUp', message: `Move ${title} up` });
+
+  cy.contains(RESEARCH_OVERVIEW_ITEM, title, { log: false }).find('[data-cy=move-update-up]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('moveResearchUpdateDown', (title: string) => {
+  Cypress.log({ displayName: 'moveResearchUpdateDown', message: `Move ${title} down` });
+
+  cy.contains(RESEARCH_OVERVIEW_ITEM, title, { log: false }).find('[data-cy=move-update-down]', { log: false }).click({ log: false });
+});
+
+Cypress.Commands.add('expectResearchUpdateOrder', (titles: string[]) => {
+  Cypress.log({ displayName: 'expectResearchUpdateOrder', message: `Expect updates in order: ${titles.join(', ')}` });
+
+  expectOrder(RESEARCH_OVERVIEW_ITEM, titles);
+});
+
+Cypress.Commands.add('expectPublishedResearchUpdateOrder', (titles: string[]) => {
+  Cypress.log({ displayName: 'expectPublishedResearchUpdateOrder', message: `Expect updates on the page in order: ${titles.join(', ')}` });
+
+  expectOrder('[data-cy^="ResearchUpdate:"]', titles);
+});
+
+Cypress.Commands.add('expectCommentsInView', () => {
+  Cypress.log({ displayName: 'expectCommentsInView', message: 'Expect the page to be scrolled to the comments' });
+
+  cy.get('#discussion', { log: false }).should(($comments) => {
+    const { top, bottom } = $comments[0].getBoundingClientRect();
+    const { innerHeight } = $comments[0].ownerDocument.defaultView;
+
+    expect(top, 'top of the comments').to.be.lessThan(innerHeight);
+    expect(bottom, 'bottom of the comments').to.be.greaterThan(0);
+  });
 });
 
 Cypress.Commands.add('editDiscussionItem', (element, oldComment, updatedNewComment) => {
@@ -361,10 +675,4 @@ Cypress.Commands.add('setProfileUsername', (username: string) => {
   cy.get('[data-cy=save]').click({ force: true });
   cy.get('[data-cy=errors-container]').should('not.exist');
   cy.expectToast('Username updated.');
-});
-
-Cypress.Commands.add('signUpCompletedUser', (user?) => {
-  const { username } = user || generateNewUserDetails();
-  cy.signUpNewUser(user);
-  cy.completeUserProfile(username);
 });

@@ -30,36 +30,18 @@ const link = {
 };
 
 const mainContainer = {
-  maxWidth: '100%',
-  width: '600px',
+  maxWidth: '600px',
+  width: '100%',
 };
-
-type EmailType = 'service' | 'moderation' | 'notification';
 
 type LayoutArgs = {
   children: React.ReactNode;
-  emailType: EmailType;
   preview: string;
   settings: TenantSettings;
-  userCode?: string;
-};
-
-export const urlAppend = (path: string, emailType: EmailType) => {
-  const url = new URL(`${path}`);
-  url.searchParams.append('utm_source', emailType);
-  url.searchParams.append('utm_medium', 'email');
-  return url.toString();
 };
 
 export const Layout = (props: LayoutArgs) => {
-  const { children, emailType, preview, settings, userCode } = props;
-
-  const basePreferencesPath = userCode
-    ? `${settings.siteUrl}/email-preferences?code=${userCode}`
-    : `${settings.siteUrl}/settings/notifications`;
-  const preferencesUpdatePath = urlAppend(basePreferencesPath, emailType);
-
-  const isNotificationEmail = emailType === 'notification';
+  const { children, preview, settings } = props;
 
   return (
     <Html lang="en">
@@ -76,14 +58,7 @@ export const Layout = (props: LayoutArgs) => {
           />
           <Section style={card}>{children}</Section>
           <Footer>
-            {!isNotificationEmail && <>This is a service email.</>}
-            {isNotificationEmail && (
-              <>
-                <Link href={preferencesUpdatePath} style={link}>
-                  Unsubscribe or update your email preferences.
-                </Link>
-              </>
-            )}
+            This is a service email.
             <br />
             Something is not right? Send us{' '}
             <Link href={`${settings.siteUrl}/feedback/#page=email`} style={link}>

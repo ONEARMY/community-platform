@@ -26,9 +26,10 @@ const DEFAULT_DELETE = DELETE_OPTIONS.map(({ value }) => value);
 
 interface BanUserButtonProps {
   profile: Profile;
+  onBanned?: () => void;
 }
 
-export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
+export const BanUserButton = observer(({ profile, onBanned }: BanUserButtonProps) => {
   const { profile: activeUser, isUserAuthorized } = useProfileStore();
   const toast = useToast();
   const navigate = useNavigate();
@@ -74,7 +75,9 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
     toast.promise(profileService.ban(profile.id, toDelete), {
       loading: 'Banning user…',
       success: () => {
-        if (toDelete.includes('profile')) {
+        if (onBanned) {
+          onBanned();
+        } else if (toDelete.includes('profile')) {
           navigate('/');
         }
         return {
@@ -122,7 +125,7 @@ export const BanUserButton = observer(({ profile }: BanUserButtonProps) => {
         checkboxLabel="I understand this can't be undone"
         width={500}
       >
-        <p>They won't be able to log in again.</p>
+        <p>They'll be locked out of every community, not just this one.</p>
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 font-bold">Also delete their:</legend>
           {DELETE_OPTIONS.map(({ value, label }) => (

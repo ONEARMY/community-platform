@@ -1,15 +1,7 @@
 import { AuthError, SupabaseClient } from '@supabase/supabase-js';
 import { HTTPException } from 'hono/http-exception';
-import type {
-  ContentReach,
-  Database,
-  DBMedia,
-  DBNews,
-  DBProfile,
-  Moderation,
-  NewsDTO,
-} from 'oa-shared';
-import { News, UserRole } from 'oa-shared';
+import type { Database, DBMedia, DBNews, DBProfile, Moderation, NewsDTO } from 'oa-shared';
+import { News, toNewsContentReach, UserRole } from 'oa-shared';
 import { PollDTO } from 'oa-shared/models/poll';
 import type { LoaderFunctionArgs, MiddlewareFunction } from 'react-router';
 import { logger } from 'src/logger';
@@ -40,7 +32,7 @@ export const middleware: MiddlewareFunction<Response>[] = [
       : next(),
 ];
 
-export const loader = async ({ request }) => {
+export const loader = async ({ request }: LoaderFunctionArgs) => {
   const url = new URL(request.url);
   const params = new URLSearchParams(url.search);
   const q = params.get('q');
@@ -121,9 +113,7 @@ export const action = async ({ request }: LoaderFunctionArgs) => {
       heroImage: formData.has('heroImage')
         ? (JSON.parse(formData.get('heroImage') as string) as DBMedia)
         : null,
-      contentReach: formData.has('contentReach')
-        ? (formData.get('contentReach') as ContentReach)
-        : null,
+      contentReach: toNewsContentReach(formData.get('contentReach')),
       poll: formData.has('poll') ? (JSON.parse(formData.get('poll') as string) as PollDTO) : null,
     } satisfies NewsDTO;
 

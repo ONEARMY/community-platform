@@ -23,6 +23,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       thankYouImageUrl: null,
       isAuthenticated: false,
       userEmail: '',
+      passwordPending: false,
     });
   }
 
@@ -30,12 +31,14 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   let isAuthenticated = false;
   let userEmail = '';
+  let passwordPending = false;
   try {
     const claims = await client.auth.getClaims();
     isAuthenticated = !!claims.data?.claims;
     if (isAuthenticated) {
       const { data: authUser } = await client.auth.getUser();
       userEmail = authUser.user?.email || '';
+      passwordPending = authUser.user?.app_metadata.supporter_password_pending === true;
     }
   } catch {
     // Not authenticated
@@ -48,23 +51,45 @@ export async function loader({ request }: LoaderFunctionArgs) {
       stripeService.getTierConfig(),
     ]);
     const { tiers: tierConfig, thankYouImageUrl } = tierConfigResult;
-    return data({ prices, tierConfig, thankYouImageUrl, isAuthenticated, userEmail });
+    return data({
+      prices,
+      tierConfig,
+      thankYouImageUrl,
+      isAuthenticated,
+      userEmail,
+      passwordPending,
+    });
   } catch (error) {
     logger.error('Failed to load supporter prices:', error);
-    return data({ prices: [], tierConfig: {}, thankYouImageUrl: null, isAuthenticated, userEmail });
+    return data({
+      prices: [],
+      tierConfig: {},
+      thankYouImageUrl: null,
+      isAuthenticated,
+      userEmail,
+      passwordPending,
+    });
   }
 }
 
 export default function Index() {
-  const { blocked, prices, tierConfig, thankYouImageUrl, isAuthenticated, userEmail } =
-    useLoaderData<{
-      blocked?: boolean;
-      prices: SupporterPrice[];
-      tierConfig: TierConfigMap;
-      thankYouImageUrl: string | null;
-      isAuthenticated: boolean;
-      userEmail: string;
-    }>();
+  const {
+    blocked,
+    prices,
+    tierConfig,
+    thankYouImageUrl,
+    isAuthenticated,
+    userEmail,
+    passwordPending,
+  } = useLoaderData<{
+    blocked?: boolean;
+    prices: SupporterPrice[];
+    tierConfig: TierConfigMap;
+    thankYouImageUrl: string | null;
+    isAuthenticated: boolean;
+    userEmail: string;
+    passwordPending: boolean;
+  }>();
 
   if (blocked || !prices.length) {
     return (
@@ -99,6 +124,7 @@ export default function Index() {
             thankYouImageUrl={thankYouImageUrl}
             isAuthenticated={isAuthenticated}
             userEmail={userEmail}
+            passwordPending={passwordPending}
           />
         )}
       </ClientOnly>

@@ -25,7 +25,7 @@ const stats: NotificationStats = {
     comments: { enabled: 1, disabled: 1 },
     replies: { enabled: 2, disabled: 0 },
     research_updates: { enabled: 2, disabled: 0 },
-    content_reach: { all: 1, important: 1, unset: 0 },
+    content_reach: { all: 1, important: 1, none: 0, unset: 0 },
   },
   unsubscribed: 7,
 };
@@ -37,7 +37,7 @@ const notification: AdminNotification = {
   contentType: 'comments',
   isRead: false,
   createdAt: '2026-11-20T10:30:00Z',
-  recipient: { username: 'maker', displayName: 'Maker One' },
+  recipient: { id: 13, username: 'maker', displayName: 'Maker One' },
 };
 
 const renderPage = (overrides: Partial<Parameters<typeof NotificationsPage>[0]> = {}) =>
@@ -87,7 +87,10 @@ describe('NotificationsPage', () => {
   it('lists each notification with recipient, status and date', () => {
     renderPage();
 
-    expect(screen.getByRole('link', { name: 'Maker One' })).toHaveAttribute('href', '/u/maker');
+    expect(screen.getByRole('button', { name: 'Maker One' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
     expect(screen.getByText('Shredder guide')).toBeInTheDocument();
     expect(screen.getByText('Unread', { selector: '[data-slot="badge"]' })).toBeInTheDocument();
     expect(screen.getByText(/20 Nov 2026/)).toBeInTheDocument();

@@ -82,7 +82,7 @@ function Platforms() {
   return (
     <Section
       title="One library, three platforms"
-      intro="Each platform sets its own brand colours. Everything else is shared."
+      intro="Each platform sets its own brand colours and app icon. Everything else is shared."
     >
       <div className="grid gap-4 sm:grid-cols-3">
         {tenantIds.map((id) => (
@@ -95,7 +95,14 @@ function Platforms() {
               <div className="flex-2 bg-primary" />
               <div className="flex-1 bg-secondary" />
             </div>
-            <h3 className="font-heading text-xl">{tenants[id].name}</h3>
+            <div className="flex items-center gap-3">
+              <img
+                src={tenants[id].appIcon}
+                alt=""
+                className="size-10 rounded-lg shadow-sm ring-1 ring-border"
+              />
+              <h3 className="font-heading text-xl">{tenants[id].name}</h3>
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button size="sm">Follow</Button>
               <Badge variant="outline">Projects</Badge>

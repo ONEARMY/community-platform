@@ -1,4 +1,3 @@
-import { MemberBadge } from 'oa-components';
 import type { MapPin, PinProfile } from 'oa-shared';
 import { Link } from 'react-router';
 import defaultProfileImage from '@/assets/images/default_member.svg';
@@ -6,6 +5,7 @@ import { Avatar, AvatarImage } from './avatar';
 import { Button } from './button';
 import { DisplayName } from './display-name';
 import Contact from './icons/contact.svg?react';
+import { MemberBadge } from './member-badge';
 import { ProfileTagsList } from './profile-tags-list';
 
 type CardProfileVariant = 'pin' | 'list';
@@ -75,7 +75,7 @@ function CardDetailsMemberProfile({ variant, item, isLink }: CardDetailsProps) {
             />
           </Avatar>
           <span className="absolute right-0 bottom-0 flex">
-            <MemberBadge profileType={profile.type || undefined} size={22} />
+            <MemberBadge profileType={profile.type || undefined} size="sm" />
           </span>
         </div>
         <div className="flex flex-col">
@@ -128,7 +128,7 @@ function CardDetailsSpaceProfile({ variant, item, isLink }: CardDetailsProps) {
               />
             </Avatar>
             <span className="absolute right-0 bottom-0 m-thin flex">
-              <MemberBadge profileType={profile.type || undefined} size={22} />
+              <MemberBadge profileType={profile.type || undefined} size="sm" />
             </span>
           </div>
           <DisplayName

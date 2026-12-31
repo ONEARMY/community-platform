@@ -1,4 +1,3 @@
-import { HeroBanner } from 'oa-components';
 import { Field, Form } from 'react-final-form';
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import {
@@ -10,13 +9,14 @@ import {
   useNavigate,
   useNavigation,
 } from 'react-router';
+import celebration from 'src/assets/images/celebration.svg';
 import { TextInputField } from 'src/common/Form/TextInput.field';
 import Main from 'src/pages/common/Layout/Main';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { getSecret } from 'src/services/secretsService.server';
 import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import { getReturnUrl, getSiteUrl } from 'src/utils/redirect.server';
-import { generateTags, mergeMeta } from 'src/utils/seo.utils';
+import { pageMeta } from 'src/utils/seo.utils';
 import { required } from 'src/utils/validators';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -53,11 +53,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   return data({ success: true, email: formData.get('email') as string, error: null }, { headers });
 };
 
-export const meta = mergeMeta<typeof loader>(({ loaderData }) => {
-  const title = `Reset Password - ${loaderData?.siteName}`;
-
-  return generateTags(title);
-});
+export const meta = pageMeta(() => ({ title: 'Reset Password' }));
 
 export default function Index() {
   const { turnstileSiteKey } = useLoaderData<typeof loader>();
@@ -74,7 +70,7 @@ export default function Index() {
           return (
             <form data-cy="reset-password-form" method="post">
               <div className="mx-auto mt-10 mb-4 w-full max-w-124 px-2 md:mt-20">
-                <HeroBanner type="celebration" />
+                <img src={celebration} loading="lazy" alt="" />
                 <Card variant="outline">
                   <CardHeader>
                     <h1 className="text-2xl font-semibold">Reset password</h1>

@@ -1,10 +1,10 @@
 import { observer } from 'mobx-react';
-import { MemberBadge } from 'oa-components';
 import { useEffect, useState } from 'react';
 import { useClickOutside } from 'src/common/hooks/useClickOutside';
 import { ProfileModal } from 'src/pages/common/Header/Menu/ProfileModal/ProfileModal';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Avatar, Box, Flex } from 'theme-ui';
+import { MemberBadge } from '@/components/ui/member-badge';
 import ProfileButtons from './ProfileButtons';
 import './profile.css';
 
@@ -41,11 +41,7 @@ const Profile = observer(() => {
             sx={{ objectFit: 'cover', width: '32px', height: '32px' }}
           />
         ) : (
-          <MemberBadge
-            profileType={profile.type || undefined}
-            size={32}
-            sx={{ cursor: 'pointer' }}
-          />
+          <MemberBadge profileType={profile.type || undefined} size="sm" />
         )}
       </Flex>
       {showProfileModal && <ProfileModal onClose={() => setShowProfileModal(false)} />}

@@ -59,7 +59,8 @@ See the Icons page in the Storybook for examples.
 ## Brand art
 
 - Logos, profile badges, map pins and illustrations share one hand-drawn style: a thick black line and flat pastel fills.
-- New art follows that style. Don't use stock illustrations, generic icon sets or AI-generated art.
+- New art follows that style. Don't use stock illustrations or generic icon sets.
+- AI can help draw icons and simple SVGs, in the same style. Don't use AI-generated art for anything more, such as illustrations, logos, badges or photos.
 - Logos, badges and map pins are uploaded for each platform. Design for the art each platform has, and leave room for art you haven't seen.
 - Never redraw, recolour or crop a logo or badge.
 - Use an illustration only to mark a moment: an empty page, a success or an error.

@@ -1,5 +1,4 @@
 import styled from '@emotion/styled';
-import { Icon } from 'oa-components';
 import { theme } from 'oa-themes';
 import { useState } from 'react';
 import { NavLink } from 'react-router';
@@ -90,7 +89,7 @@ export const NavDropdown = ({ group, variant = 'desktop', active, dimmed }: IPro
             },
           }}
         >
-          {group.children.map((child) => (
+          {group.children.map(({ icon: ChildIcon, ...child }) => (
             <DropdownRow
               key={child.path}
               to={child.path}
@@ -98,7 +97,7 @@ export const NavDropdown = ({ group, variant = 'desktop', active, dimmed }: IPro
               onClick={() => setIsOpen(false)}
             >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Icon glyph={child.icon} size={22} />
+                <ChildIcon width={22} height={22} aria-hidden="true" />
                 <Text
                   sx={{
                     fontFamily: 'nav',

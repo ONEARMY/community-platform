@@ -1,5 +1,5 @@
-import { Guidelines } from 'oa-components';
 import { useContext } from 'react';
+import { FormGuidelines } from 'src/common/Form/FormGuidelines';
 import { postingGuidelinesLabels } from 'src/pages/common/labels';
 import { TenantContext } from 'src/pages/common/TenantContext';
 
@@ -23,7 +23,7 @@ export const QuestionPostingGuidelines = () => {
           </>,
         ]
       : []),
-    <>Write your question in English</>,
+    'Write your question in English',
     <>
       Check it hasn't been asked already:{' '}
       <a
@@ -35,11 +35,11 @@ export const QuestionPostingGuidelines = () => {
         search
       </a>
     </>,
-    <>Give enough detail for people to help</>,
-    <>Add a category so others can find it</>,
-    <>Come back to reply to answers</>,
-    <>Get your best answer</>,
+    'Give enough detail for people to help',
+    'Add a category so others can find it',
+    'Come back to reply to answers',
+    'Get your best answer',
   ];
 
-  return <Guidelines title={postingGuidelinesLabels.title} steps={steps} />;
+  return <FormGuidelines title={postingGuidelinesLabels.title} steps={steps} />;
 };

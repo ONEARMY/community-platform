@@ -3,6 +3,7 @@ const FALLBACK_ID = 'section';
 
 const toText = (html: string) =>
   html
+    .replace(/<span class="sr-only">.*?<\/span>/g, '')
     .replace(/<br>/g, ' ')
     .split(/<[^>]*>/)
     .join('')

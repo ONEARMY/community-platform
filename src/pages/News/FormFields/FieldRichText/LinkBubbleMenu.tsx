@@ -10,9 +10,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from 'src/components/ui/tooltip';
+import { richTextLabels } from 'src/pages/common/labels';
 import { Flex, Input } from 'theme-ui';
-
-const OPENS_IN_NEW_TAB = 'Opens in a new tab';
 
 const OPENS_IN_SAME_TAB = 'Opens in the same tab';
 
@@ -132,14 +131,16 @@ export const LinkBubbleMenu = ({ editor }: IProps) => {
                   small
                   variant={openInNewTab ? 'primary' : 'subtle'}
                   type="button"
-                  aria-label={openInNewTab ? OPENS_IN_NEW_TAB : OPENS_IN_SAME_TAB}
+                  aria-label={openInNewTab ? richTextLabels.opensInNewTab : OPENS_IN_SAME_TAB}
                   onClick={toggleNewTab}
                 />
               }
             >
               <ExternalLink size={14} />
             </TooltipTrigger>
-            <TooltipContent>{openInNewTab ? OPENS_IN_NEW_TAB : OPENS_IN_SAME_TAB}</TooltipContent>
+            <TooltipContent>
+              {openInNewTab ? richTextLabels.opensInNewTab : OPENS_IN_SAME_TAB}
+            </TooltipContent>
           </Tooltip>
 
           {activeHref && (

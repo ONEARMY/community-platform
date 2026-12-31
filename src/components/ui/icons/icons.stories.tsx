@@ -68,6 +68,7 @@ import NavSupporter from './nav-supporter.svg?react';
 import NavTags from './nav-tags.svg?react';
 import NavUpdates from './nav-updates.svg?react';
 import NavWelcomeEmail from './nav-welcome-email.svg?react';
+import NewTab from './new-tab.svg?react';
 import Notifications from './notifications.svg?react';
 import NotificationsActive from './notifications-active.svg?react';
 import Search from './search.svg?react';
@@ -114,6 +115,7 @@ const icons = {
   Send,
   NavShare,
   CopyLink,
+  NewTab,
   Delete,
   Stamp,
   Success,

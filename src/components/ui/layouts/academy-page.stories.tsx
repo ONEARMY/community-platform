@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { RichTextContent } from 'src/pages/common/RichTextContent/RichTextContent';
+import { renderTiptapHtml } from 'src/utils/renderTiptapHtml';
 import { addHeadingLinks, getHeadingId, getHeadingLinkLabel } from 'src/utils/headingLinks';
 import { cn } from '@/lib/utils';
 import { Badge } from '../badge';
@@ -23,6 +24,22 @@ const menuLinks: MenuLink[] = [
 
 const title = 'Build a shredder machine';
 
+const warning = renderTiptapHtml({
+  type: 'doc',
+  content: [
+    {
+      type: 'callout',
+      attrs: { type: 'warning' },
+      content: [
+        {
+          type: 'paragraph',
+          content: [{ type: 'text', text: 'Wear gloves when you clean the blades.' }],
+        },
+      ],
+    },
+  ],
+});
+
 const content = `
   <h2>What is this machine?</h2>
   <p>The shredder cuts plastic into small flakes. They are easy to wash, store and move to other workspaces.</p>
@@ -39,7 +56,7 @@ const content = `
       </tbody>
     </table>
   </div>
-  <blockquote><p>Wear gloves when you clean the blades.</p></blockquote>
+  ${warning}
 `;
 
 const subpageIndent = ['', 'pl-3', 'pl-6', 'pl-9'];
@@ -110,7 +127,7 @@ function AcademyPage({ links, section, current, isDraft }: AcademyPageProps) {
                   <Badge>Draft</Badge>
                 </div>
               )}
-              <h1 id={getHeadingId(title)} className="linked-heading mb-6 font-heading text-3xl">
+              <h1 id={getHeadingId(title)} className="linked-heading mb-5 font-heading text-page-title wrap-break-word">
                 {title}
                 <a
                   href={`#${getHeadingId(title)}`}
@@ -143,7 +160,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A page of the Academy, with the menu on the left. Only the section being read is open. On small screens the menu opens from a button that names the section. Every heading links to itself: the icon shows on hover and focus, and always on touch screens. Mirrors `NativeAcademyPage` and `AcademyNav` in `src/pages/Academy` (`/academy-v2`). Its content uses the real `RichTextContent` from `src/pages/common`, which news articles use too. Built from Button, Badge and the Site header pattern.',
+          'A page of the Academy, with the menu on the left. Only the section being read is open. On small screens the menu opens from a button that names the section. Every heading links to itself: the icon shows on hover and focus, and always on touch screens. Mirrors `NativeAcademyPage` and `AcademyNav` in `src/pages/Academy` (`/academy-v2`). Its content uses the real `RichTextContent` from `src/pages/common`, which news articles use too. The Rich text pattern shows everything a page can contain. Built from Button, Badge and the Site header pattern.',
       },
     },
   },

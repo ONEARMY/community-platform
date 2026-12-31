@@ -139,7 +139,12 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
               </Flex>
             ) : null}
 
-            <Heading as="h1" data-cy="news-title" data-testid="news-title">
+            <Heading
+              as="h1"
+              data-cy="news-title"
+              data-testid="news-title"
+              sx={{ fontSize: '2.5rem', lineHeight: 1.15, overflowWrap: 'break-word' }}
+            >
               {news.title}
             </Heading>
 

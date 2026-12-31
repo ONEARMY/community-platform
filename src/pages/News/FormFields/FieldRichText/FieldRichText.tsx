@@ -2,7 +2,7 @@ import Placeholder from '@tiptap/extension-placeholder';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { useEffect } from 'react';
 import type { FieldRenderProps } from 'react-final-form';
-import { tableStyles } from 'src/pages/common/RichTextContent/tableStyles';
+import { richTextStyles } from 'src/pages/common/RichTextContent/richTextStyles';
 import { TIPTAP_EXTENSIONS } from 'src/utils/tiptapExtensions';
 import { Box, Flex, Text } from 'theme-ui';
 import { handleImagePaste } from './handleImagePaste';
@@ -71,70 +71,10 @@ export const FieldRichText = (props: IProps) => {
       <Box
         className={showError ? 'field-rich-text-error' : ''}
         sx={{
-          alignSelf: 'stretch',
-          fontFamily: 'body',
-          lineHeight: 1.5,
+          ...richTextStyles,
           border: '2px solid',
           borderColor: showError ? 'error' : '#f0f0f3',
           borderRadius: 2,
-          a: {
-            textDecoration: 'underline',
-            '&:hover': { textDecoration: 'none' },
-          },
-          img: {
-            borderRadius: 2,
-            maxWidth: '100%',
-          },
-          p: {
-            marginBottom: 2,
-          },
-          'blockquote p': {
-            marginBottom: 0,
-          },
-          h2: {
-            fontSize: '1.875rem',
-            fontWeight: 600,
-            letterSpacing: '-0.025em',
-            marginTop: 4,
-            marginBottom: 2,
-          },
-          h3: {
-            fontSize: '1.5rem',
-            fontWeight: 600,
-            letterSpacing: '-0.025em',
-            marginTop: 4,
-            marginBottom: 2,
-          },
-          h4: {
-            fontSize: '1.25rem',
-            fontWeight: 600,
-            letterSpacing: '-0.025em',
-            marginTop: 4,
-            marginBottom: 2,
-          },
-          h5: {
-            fontSize: '1.125rem',
-            fontWeight: 600,
-            letterSpacing: '-0.025em',
-            marginTop: 4,
-            marginBottom: 2,
-          },
-          'ul, ol': {
-            marginBottom: 2,
-            paddingLeft: 8,
-          },
-          ul: { listStyle: 'disc' },
-          ol: { listStyle: 'decimal' },
-          li: { marginBottom: 0 },
-          blockquote: {
-            paddingX: 4,
-            paddingY: 2,
-            margin: 0,
-            marginBottom: 3,
-            backgroundColor: '#f4f8fd',
-            borderLeft: '3px solid #c8d8ec',
-          },
-          ...tableStyles,
         }}
         {...rest}
       >

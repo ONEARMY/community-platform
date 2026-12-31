@@ -1,4 +1,6 @@
 import type { JSONContent } from '@tiptap/core';
+import { richTextLabels } from 'src/pages/common/labels';
+import { CALLOUT_LABELS, toCalloutType } from './callouts';
 
 /**
  * Renders Tiptap JSON to an HTML string directly, without going through any DOM
@@ -59,44 +61,58 @@ const MARK_TAGS: Record<string, string> = {
   code: 'code',
 };
 
-const renderMarksOpen = (marks: JSONContent['marks'] = []): string =>
-  marks
-    .map((mark) => {
-      if (mark.type === 'link') {
-        // Existing content predates the target attribute, so default to `_blank` (the
-        // editor's own previous fixed behavior) when it isn't set.
-        const target = mark.attrs?.target === '_self' ? '_self' : '_blank';
-        const rel = target === '_blank' ? ' rel="noopener noreferrer"' : '';
-        const href = safeUrl(mark.attrs?.href, ['http:', 'https:', 'mailto:']);
-        return `<a href="${escapeAttr(href)}" target="${target}"${rel}>`;
-      }
-      const tag = MARK_TAGS[mark.type];
-      return tag ? `<${tag}>` : '';
-    })
-    .join('');
+const renderMarks = (marks: JSONContent['marks'] = [], content: string): string =>
+  marks.reduceRight((html, mark) => {
+    const tag = MARK_TAGS[mark.type];
+    return tag ? `<${tag}>${html}</${tag}>` : html;
+  }, content);
 
-const renderMarksClose = (marks: JSONContent['marks'] = []): string =>
-  [...marks]
-    .reverse()
-    .map((mark) => {
-      if (mark.type === 'link') {
-        return '</a>';
-      }
-      const tag = MARK_TAGS[mark.type];
-      return tag ? `</${tag}>` : '';
-    })
-    .join('');
+const getLink = (node?: JSONContent) => node?.marks?.find(({ type }) => type === 'link');
+
+const isSameLink = (node: JSONContent, other?: JSONContent): boolean => {
+  const link = getLink(node)?.attrs;
+  const otherLink = getLink(other)?.attrs;
+  return !!link && !!otherLink && link.href === otherLink.href && link.target === otherLink.target;
+};
+
+const NEW_TAB_NOTE = `<span class="sr-only"> (${richTextLabels.opensInNewTab})</span>`;
+
+// Existing content predates the target attribute, so default to `_blank` (the
+// editor's own previous fixed behavior) when it isn't set.
+const opensNewTab = (attrs: Record<string, unknown> | undefined, href: string): boolean =>
+  attrs?.target !== '_self' && !href.startsWith('mailto:');
+
+const renderLinkOpen = (attrs?: Record<string, unknown>): string => {
+  const href = safeUrl(attrs?.href, ['http:', 'https:', 'mailto:']);
+  const target = opensNewTab(attrs, href)
+    ? 'target="_blank" rel="noopener noreferrer"'
+    : 'target="_self"';
+  return `<a href="${escapeAttr(href)}" ${target}>`;
+};
+
+const renderLinkClose = (attrs?: Record<string, unknown>): string => {
+  const href = safeUrl(attrs?.href, ['http:', 'https:', 'mailto:']);
+  return `${opensNewTab(attrs, href) ? NEW_TAB_NOTE : ''}</a>`;
+};
+
+const renderInlineNode = (node: JSONContent): string => {
+  if (node.type === 'text') {
+    return renderMarks(node.marks, escapeHtml(node.text ?? ''));
+  }
+  return node.type === 'hardBreak' ? '<br>' : '';
+};
 
 const renderInline = (nodes: JSONContent[] = []): string =>
   nodes
-    .map((node) => {
-      if (node.type === 'text') {
-        return `${renderMarksOpen(node.marks)}${escapeHtml(node.text ?? '')}${renderMarksClose(node.marks)}`;
+    .map((node, index) => {
+      const link = getLink(node);
+      const html = renderInlineNode(node);
+      if (!link) {
+        return html;
       }
-      if (node.type === 'hardBreak') {
-        return '<br>';
-      }
-      return '';
+      const open = isSameLink(node, nodes[index - 1]) ? '' : renderLinkOpen(link.attrs);
+      const close = isSameLink(node, nodes[index + 1]) ? '' : renderLinkClose(link.attrs);
+      return `${open}${html}${close}`;
     })
     .join('');
 
@@ -148,6 +164,11 @@ const renderBlock = (node: JSONContent): string => {
       return `<pre><code>${escapeHtml((node.content ?? []).map((c) => c.text ?? '').join(''))}</code></pre>`;
     case 'horizontalRule':
       return '<hr>';
+    case 'callout': {
+      const type = toCalloutType(node.attrs?.type);
+      const content = (node.content ?? []).map(renderBlock).join('');
+      return `<div data-callout="${type}"><p data-callout-label>${CALLOUT_LABELS[type]}</p><div data-callout-content>${content}</div></div>`;
+    }
     case 'table':
       return renderTable(node);
     case 'image': {
@@ -160,7 +181,7 @@ const renderBlock = (node: JSONContent): string => {
       }
 
       const figureStyle = `margin:0;${IMAGE_ALIGN_STYLE}`;
-      return `<figure style="${figureStyle}"><img src="${src}" alt="${alt}" style="display:block;width:100%;"><figcaption style="text-align:center;font-size:0.875rem;color:#6b7280;line-height:1.5;margin-top:5px;">${escapeHtml(caption)}</figcaption></figure>`;
+      return `<figure style="${figureStyle}"><img src="${src}" alt="${alt}" style="display:block;width:100%;"><figcaption style="text-align:center;font-size:0.875rem;color:#5b6370;line-height:1.5;margin-top:5px;">${escapeHtml(caption)}</figcaption></figure>`;
     }
     case 'youtube': {
       const videoId = node.attrs?.videoId;

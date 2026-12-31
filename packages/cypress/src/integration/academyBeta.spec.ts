@@ -60,6 +60,13 @@ describe('[Academy Beta]', () => {
     cy.contains('[role=option]', 'Heading 4').click();
     cy.get('.ProseMirror h4').should('contain.text', body);
 
+    cy.step('Admins can add a warning and carry on writing below it');
+    cy.get('.ProseMirror').click().type('{moveToEnd}{enter}');
+    cy.get('[aria-label="Block type"]').click();
+    cy.contains('[role=option]', 'Warning').click();
+    cy.get('.ProseMirror').type('Wear a mask{enter}{enter}');
+    cy.contains('.ProseMirror [data-callout=warning]', 'Wear a mask');
+
     cy.step('Admins can add a table and change its rows');
     cy.get('[aria-label="Insert table"]').click();
     cy.focused().type('Plastic');
@@ -91,6 +98,9 @@ describe('[Academy Beta]', () => {
     cy.get('[data-cy=academy-title]').should('contain.text', title);
     cy.get('[data-cy=academy-content]').should('contain.text', body);
     cy.get('[data-cy=academy-content] h4').should('contain.text', body);
+    cy.contains('[data-cy=academy-content] [data-callout=warning]', 'Wear a mask')
+      .should('contain.text', 'Warning')
+      .and('be.visible');
     cy.get('[data-cy=academy-content] tr').should('have.length', 4);
     cy.contains('[data-cy=academy-content] th', 'Plastic type').should('be.visible');
     cy.get('[data-cy=academy-nav]').contains('a', title).should('have.attr', 'aria-current', 'page');

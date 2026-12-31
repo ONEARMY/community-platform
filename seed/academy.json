@@ -4977,18 +4977,112 @@
         {
           "type": "heading",
           "attrs": { "level": 2 },
-          "content": [{ "type": "text", "text": "Quote" }]
+          "content": [{ "type": "text", "text": "Table" }]
+        },
+        {
+          "type": "table",
+          "content": [
+            {
+              "type": "tableRow",
+              "content": [
+                {
+                  "type": "tableHeader",
+                  "content": [
+                    { "type": "paragraph", "content": [{ "type": "text", "text": "Plastic" }] }
+                  ]
+                },
+                {
+                  "type": "tableHeader",
+                  "content": [
+                    { "type": "paragraph", "content": [{ "type": "text", "text": "Output" }] }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "tableRow",
+              "content": [
+                {
+                  "type": "tableCell",
+                  "content": [
+                    { "type": "paragraph", "content": [{ "type": "text", "text": "PP" }] }
+                  ]
+                },
+                {
+                  "type": "tableCell",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [{ "type": "text", "text": "10 kg an hour" }]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "tableRow",
+              "content": [
+                {
+                  "type": "tableCell",
+                  "content": [
+                    { "type": "paragraph", "content": [{ "type": "text", "text": "HDPE" }] }
+                  ]
+                },
+                {
+                  "type": "tableCell",
+                  "content": [
+                    { "type": "paragraph", "content": [{ "type": "text", "text": "8 kg an hour" }] }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": { "level": 2 },
+          "content": [{ "type": "text", "text": "Quote, tip and warning" }]
         },
         {
           "type": "blockquote",
           "content": [
             {
               "type": "paragraph",
-              "content": [{ "type": "text", "text": "Wear a mask when you melt plastic." }]
+              "content": [{ "type": "text", "text": "This is a quote." }]
             },
             {
               "type": "paragraph",
               "content": [{ "type": "text", "text": "A quote can have more than one paragraph." }]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "attrs": { "type": "tip" },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Look under your plastic product to see if you can recognise what type of plastic it is."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "attrs": { "type": "warning" },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Wear a mask when you melt plastic."
+                }
+              ]
             }
           ]
         },

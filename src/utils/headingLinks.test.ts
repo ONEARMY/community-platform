@@ -71,6 +71,13 @@ describe('addHeadingLinks', () => {
     expect(labels).toEqual(['Link to Hi iptalert(1)', 'Link to Bye script']);
   });
 
+  it('leaves the new tab note out of the link name', () => {
+    const [heading] = getHeadings('<h2><a href="/a">Tools<span class="sr-only"> (new tab)</span></a></h2>');
+
+    expect(heading.id).toBe('tools');
+    expect(heading.querySelector('.heading-link')?.getAttribute('aria-label')).toBe('Link to Tools');
+  });
+
   it('skips empty headings', () => {
     expect(getHeadings('<h2></h2>')[0].querySelector('a')).toBeNull();
   });

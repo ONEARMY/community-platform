@@ -45,7 +45,7 @@ export function NativeAcademyPage({ menu, page }: IProps) {
             )}
             <h1
               id={titleId}
-              className="linked-heading mb-6 font-heading text-3xl"
+              className="linked-heading mb-5 font-heading text-page-title wrap-break-word"
               data-cy="academy-title"
             >
               {page.title}

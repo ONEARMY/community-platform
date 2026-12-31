@@ -123,7 +123,8 @@ describe('UserPanel', () => {
     const { user } = await openPanel();
 
     await user.click(screen.getByRole('button', { name: 'Edit' }));
-    await user.type(screen.getByLabelText('Display name'), ' Two');
+    expect(screen.getByLabelText('Display name')).toHaveFocus();
+    await user.keyboard(' Two');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByRole('tab', { name: 'Overview' })).toBeInTheDocument();

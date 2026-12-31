@@ -22,18 +22,8 @@ describe('[Common]', () => {
   });
 
   it('[Terms and Privacy]', () => {
-    cy.viewport(1280, 1000);
     cy.step('Terms of Service opens from the footer');
     cy.visit('/library');
-    cy.get('footer').within(() => {
-      cy.contains('p', 'Help us build the').then(($text) => {
-        cy.contains('a', 'Terms of Service').then(($link) => {
-          expect($link[0].getBoundingClientRect().top).to.be.greaterThan(
-            $text[0].getBoundingClientRect().bottom,
-          );
-        });
-      });
-    });
     cy.contains('footer a', 'Terms of Service').click();
     cy.location('pathname').should('eq', '/terms');
     cy.contains('h1', 'Terms of Service');

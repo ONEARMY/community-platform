@@ -50,6 +50,7 @@ export async function countAdminSearchInOtherStates(
   searchQuery: string | null,
   result: { count: number | null; error: { code: string } | null },
   states: readonly ContentState[],
+  categoryId: number | null = null,
 ): Promise<number> {
   if (
     !searchQuery ||
@@ -60,10 +61,11 @@ export async function countAdminSearchInOtherStates(
     return 0;
   }
 
-  const { count, error } = await client
-    .from(table)
-    .select('id', { count: 'exact', head: true })
-    .or(searchQuery);
+  let query = client.from(table).select('id', { count: 'exact', head: true }).or(searchQuery);
+  if (categoryId !== null) {
+    query = query.eq('category', categoryId);
+  }
+  const { count, error } = await query;
 
   if (error) {
     throw error;

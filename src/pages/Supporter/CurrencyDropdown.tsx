@@ -35,7 +35,7 @@ export const CurrencyDropdown = ({
           zIndex: 3,
         }}
       >
-        {value.toUpperCase()}
+        <span>{value.toUpperCase()}</span>
         <Icon glyph="chevron-down" size={10} />
       </Box>
 

@@ -1,6 +1,6 @@
 import { UsersIcon } from 'lucide-react';
 import { Link } from 'react-router';
-import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
+import { AdminFilterMenu, AdminSearchEmpty } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
 import { type CategoryOption, categoryFilter } from 'src/pages/Admin/categoryFilter';
@@ -55,6 +55,7 @@ export interface ResearchPageProps {
   page: number;
   totalPages: number;
   totalCount: number;
+  otherStatesCount?: number;
   unfilteredCount: number;
 }
 
@@ -76,6 +77,7 @@ export function ResearchPage({
   page,
   totalPages,
   totalCount,
+  otherStatesCount = 0,
   unfilteredCount,
 }: ResearchPageProps) {
   const getPageHref = usePageHref();
@@ -84,16 +86,16 @@ export function ResearchPage({
     <div className="flex flex-col gap-4">
       <AdminPageHeader
         title="Research"
-        description="Every research, with its updates, collaborators and useful votes. Drafts and deleted research are hidden until you choose them in Filter."
+        description="Every research, with its updates, collaborators and useful votes."
         isChangedOnLiveSite
-      >
-        <AdminFilterMenu
-          id="research-filters"
-          filters={[contentStateFilter(states), categoryFilter(categories, categoryId)]}
-          shownCount={totalCount}
-          totalCount={unfilteredCount}
-        />
-      </AdminPageHeader>
+      />
+      <AdminFilterMenu
+        id="research-filters"
+        filters={[contentStateFilter(states), categoryFilter(categories, categoryId)]}
+        shownCount={totalCount}
+        totalCount={unfilteredCount}
+        searchable
+      />
 
       <Table>
         <TableHeader>
@@ -114,7 +116,9 @@ export function ResearchPage({
           {research.length === 0 ? (
             <TableRow>
               <TableCell colSpan={10} variant="muted" className="h-24 text-center">
-                {unfilteredCount === 0 ? 'No research yet.' : 'No research matches this filter.'}
+                <AdminSearchEmpty otherStatesCount={otherStatesCount}>
+                  {unfilteredCount === 0 ? 'No research yet.' : 'No research matches this filter.'}
+                </AdminSearchEmpty>
               </TableCell>
             </TableRow>
           ) : (

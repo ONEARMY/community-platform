@@ -131,7 +131,7 @@ describe('RemakesPage', () => {
   it('filters by project state and says so when nothing matches', () => {
     renderPage([], ['deleted'], 3);
 
-    expect(screen.getByText('Project state: Deleted')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Project state Deleted' })).toBeInTheDocument();
     expect(screen.getByText('No remakes match this filter.')).toBeInTheDocument();
     expect(screen.getByText('0 of 3')).toBeInTheDocument();
   });
@@ -140,8 +140,8 @@ describe('RemakesPage', () => {
     renderPage([remake]);
 
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
-      'Filter',
-      '', 'Maker One',
+      'Project state Published',
+      'Maker One',
     ]);
   });
 });

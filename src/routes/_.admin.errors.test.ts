@@ -17,7 +17,7 @@ const routes = [
   {
     loader: news,
     queries: ['news', 'tags', 'categories'],
-    empty: { news: [], states: DEFAULT_STATES, categories: [], categoryId: null, page: 1, totalPages: 1, totalCount: 0, unfilteredCount: 0 },
+    empty: { news: [], states: DEFAULT_STATES, categories: [], categoryId: null, page: 1, totalPages: 1, totalCount: 0, unfilteredCount: 0, otherStatesCount: 0 },
   },
   {
     loader: profileTypes,
@@ -27,7 +27,7 @@ const routes = [
   {
     loader: questions,
     queries: ['questions', 'categories'],
-    empty: { questions: [], states: DEFAULT_STATES, categories: [], categoryId: null, page: 1, totalPages: 1, totalCount: 0, unfilteredCount: 0 },
+    empty: { questions: [], states: DEFAULT_STATES, categories: [], categoryId: null, page: 1, totalPages: 1, totalCount: 0, unfilteredCount: 0, otherStatesCount: 0 },
   },
   {
     loader: settings,

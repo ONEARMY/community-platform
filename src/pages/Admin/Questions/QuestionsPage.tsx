@@ -2,7 +2,7 @@ import { PencilIcon, TrashIcon } from 'lucide-react';
 import type { AdminQuestion } from 'oa-shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
+import { AdminFilterMenu, AdminSearchEmpty } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
 import { type CategoryOption, categoryFilter } from 'src/pages/Admin/categoryFilter';
@@ -30,6 +30,7 @@ interface IProps {
   page: number;
   totalPages: number;
   totalCount: number;
+  otherStatesCount?: number;
   unfilteredCount: number;
 }
 
@@ -41,6 +42,7 @@ export function QuestionsPage({
   page,
   totalPages,
   totalCount,
+  otherStatesCount = 0,
   unfilteredCount,
 }: IProps) {
   const [deletingQuestion, setDeletingQuestion] = useState<AdminQuestion | null>(null);
@@ -50,15 +52,15 @@ export function QuestionsPage({
     <div className="flex flex-col gap-4">
       <AdminPageHeader
         title="Questions"
-        description="Every question members have asked. You can edit or delete them here. Drafts and deleted questions are hidden until you choose them in Filter."
-      >
-        <AdminFilterMenu
-          id="question-filters"
-          filters={[contentStateFilter(states), categoryFilter(categories, categoryId)]}
-          shownCount={totalCount}
-          totalCount={unfilteredCount}
-        />
-      </AdminPageHeader>
+        description="Every question members have asked. You can edit or delete them here."
+      />
+      <AdminFilterMenu
+        id="question-filters"
+        filters={[contentStateFilter(states), categoryFilter(categories, categoryId)]}
+        shownCount={totalCount}
+        totalCount={unfilteredCount}
+        searchable
+      />
 
       <Table>
         <TableHeader>
@@ -78,7 +80,9 @@ export function QuestionsPage({
           {questions.length === 0 ? (
             <TableRow>
               <TableCell colSpan={8} variant="muted" className="h-24 text-center">
-                {unfilteredCount === 0 ? 'No questions yet.' : 'No questions match this filter.'}
+                <AdminSearchEmpty otherStatesCount={otherStatesCount}>
+                  {unfilteredCount === 0 ? 'No questions yet.' : 'No questions match this filter.'}
+                </AdminSearchEmpty>
               </TableCell>
             </TableRow>
           ) : (

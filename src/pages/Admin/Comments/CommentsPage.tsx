@@ -90,15 +90,14 @@ export function CommentsPage({
     <div className="flex flex-col gap-4">
       <AdminPageHeader
         title="Comments"
-        description="Every comment on the site. You can edit or delete them here. Deleted ones are hidden until you filter for them."
-      >
-        <AdminFilterMenu
-          id="comment-filters"
-          filters={[contentStateFilter(states, COMMENT_STATES)]}
-          shownCount={totalCount}
-          totalCount={unfilteredCount}
-        />
-      </AdminPageHeader>
+        description="Every comment on the site. You can edit or delete them here."
+      />
+      <AdminFilterMenu
+        id="comment-filters"
+        filters={[contentStateFilter(states, COMMENT_STATES)]}
+        shownCount={totalCount}
+        totalCount={unfilteredCount}
+      />
 
       <Table>
         <TableHeader>

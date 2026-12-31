@@ -4,6 +4,10 @@ import { parseCategoryId } from 'src/pages/Admin/categoryFilter';
 import type { AdminResearchItem } from 'src/pages/Admin/Research/ResearchPage';
 import { ResearchPage } from 'src/pages/Admin/Research/ResearchPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import {
+  countAdminSearchInOtherStates,
+  getAdminContentSearch,
+} from 'src/services/adminContentSearch.server';
 import { CategoryServiceServer } from 'src/services/categoryService.server';
 import { getAdminPagination } from 'src/utils/adminPagination';
 import { contentStateQuery, parseStates } from 'src/utils/contentState';
@@ -16,6 +20,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const states = parseStates(url.searchParams);
   const stateQuery = contentStateQuery(states);
   const { client } = createSupabaseServerClient(request);
+  const searchQuery = await getAdminContentSearch(client, url.searchParams);
   const categories = await new CategoryServiceServer(client).getOptions('research');
   const categoryId = parseCategoryId(url.searchParams, categories);
 
@@ -44,6 +49,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   if (categoryId !== null) {
     query = query.eq('category', categoryId);
+  }
+
+  if (searchQuery) {
+    query = query.or(searchQuery);
   }
 
   const [{ data, count, error }, unfiltered] = await Promise.all([
@@ -88,6 +97,14 @@ export async function loader({ request }: LoaderFunctionArgs) {
   }
 
   const totalCount = count || 0;
+  const otherStatesCount = await countAdminSearchInOtherStates(
+    client,
+    'research',
+    searchQuery,
+    { count, error },
+    states,
+    categoryId,
+  );
   const totalPages = getTotalPages(totalCount);
 
   const research: AdminResearchItem[] = (data || []).map((item: any) => ({
@@ -122,6 +139,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     totalPages,
     totalCount,
     unfilteredCount: unfiltered.count || 0,
+    otherStatesCount,
   };
 }
 

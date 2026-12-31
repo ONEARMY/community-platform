@@ -1,7 +1,7 @@
 import type { AdminProject } from 'oa-shared';
 import { DifficultyLevelRecord } from 'oa-shared';
 import { Link } from 'react-router';
-import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
+import { AdminFilterMenu, AdminSearchEmpty } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
 import { type CategoryOption, categoryFilter } from 'src/pages/Admin/categoryFilter';
@@ -35,6 +35,7 @@ interface IProps {
   page: number;
   totalPages: number;
   totalCount: number;
+  otherStatesCount?: number;
   unfilteredCount: number;
 }
 
@@ -47,6 +48,7 @@ export function ProjectsPage({
   page,
   totalPages,
   totalCount,
+  otherStatesCount = 0,
   unfilteredCount,
 }: IProps) {
   const getPageHref = usePageHref();
@@ -55,21 +57,21 @@ export function ProjectsPage({
     <div className="flex flex-col gap-4">
       <AdminPageHeader
         title="Projects"
-        description="Every library project, with its moderation status and how it's doing. Drafts and deleted projects are hidden until you choose them in Filter."
+        description="Every library project, with its moderation status and how it's doing."
         isChangedOnLiveSite
         note="Projects from members stay hidden from the library until accepted. You can't accept them here yet, so ask a developer."
-      >
-        <AdminFilterMenu
-          id="project-filters"
-          filters={[
-            contentStateFilter(states),
-            categoryFilter(categories, categoryId),
-            moderationFilter(status),
-          ]}
-          shownCount={totalCount}
-          totalCount={unfilteredCount}
-        />
-      </AdminPageHeader>
+      />
+      <AdminFilterMenu
+        id="project-filters"
+        filters={[
+          contentStateFilter(states),
+          categoryFilter(categories, categoryId),
+          moderationFilter(status),
+        ]}
+        shownCount={totalCount}
+        totalCount={unfilteredCount}
+        searchable
+      />
 
       <Table>
         <TableHeader>
@@ -91,7 +93,9 @@ export function ProjectsPage({
           {projects.length === 0 ? (
             <TableRow>
               <TableCell colSpan={11} variant="muted" className="h-24 text-center">
-                {unfilteredCount === 0 ? 'No projects yet.' : 'No projects match this filter.'}
+                <AdminSearchEmpty otherStatesCount={otherStatesCount}>
+                  {unfilteredCount === 0 ? 'No projects yet.' : 'No projects match this filter.'}
+                </AdminSearchEmpty>
               </TableCell>
             </TableRow>
           ) : (

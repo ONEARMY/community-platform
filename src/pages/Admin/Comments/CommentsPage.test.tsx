@@ -117,7 +117,7 @@ describe('CommentsPage', () => {
   it('filters by state and shows the count against every comment', () => {
     renderPage([comment], { unfilteredCount: 3 });
 
-    expect(screen.getByText('State: Published')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'State Published' })).toBeInTheDocument();
     expect(screen.getByText('1 of 3')).toBeInTheDocument();
   });
 
@@ -130,7 +130,7 @@ describe('CommentsPage', () => {
   it('says when no comments match the filter', () => {
     renderPage([], { states: ['deleted'], unfilteredCount: 3 });
 
-    expect(screen.getByText('State: Deleted')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'State Deleted' })).toBeInTheDocument();
     expect(screen.getByText('No comments match this filter.')).toBeInTheDocument();
     expect(screen.getByText('0 of 3')).toBeInTheDocument();
   });

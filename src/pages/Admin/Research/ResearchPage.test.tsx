@@ -72,8 +72,9 @@ describe('ResearchPage', () => {
   it('marks drafts', () => {
     renderPage([{ ...item, isDraft: true }], 1, 1, ['draft']);
 
-    expect(screen.getByText('Draft')).toBeInTheDocument();
-    expect(screen.queryByText('Published')).not.toBeInTheDocument();
+    const table = within(screen.getByRole('table'));
+    expect(table.getByText('Draft')).toBeInTheDocument();
+    expect(table.queryByText('Published')).not.toBeInTheDocument();
   });
 
   it('shows that a topic has collaborators', () => {
@@ -113,8 +114,9 @@ describe('ResearchPage', () => {
     renderPage([item]);
 
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
-      'Filter',
-      '', 'Maker One',
+      'Search',
+      'State Published',
+      'Maker One',
     ]);
   });
 
@@ -128,14 +130,16 @@ describe('ResearchPage', () => {
     renderPage([], 1, 1, ['published', 'draft'], 6);
 
     expect(screen.getByText('No research matches this filter.')).toBeInTheDocument();
-    expect(screen.getByText('State: Published, Draft')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'State Published, Draft' })).toBeInTheDocument();
     expect(screen.getByText('0 of 6')).toBeInTheDocument();
   });
 
-  it('shows no chip when every state is chosen', () => {
+  it('shows every state when every state is chosen', () => {
     renderPage([item], 1, 1, ['published', 'draft', 'deleted']);
 
-    expect(screen.queryByText(/^State:/)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'State Published, Draft, Deleted' }),
+    ).toBeInTheDocument();
     expect(screen.getByText('Total: 1')).toBeInTheDocument();
   });
 

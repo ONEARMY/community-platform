@@ -5,6 +5,10 @@ import { useLoaderData } from 'react-router';
 import { parseCategoryId } from 'src/pages/Admin/categoryFilter';
 import { QuestionsPage } from 'src/pages/Admin/Questions/QuestionsPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import {
+  countAdminSearchInOtherStates,
+  getAdminContentSearch,
+} from 'src/services/adminContentSearch.server';
 import { CategoryServiceServer } from 'src/services/categoryService.server';
 import { getAdminPagination } from 'src/utils/adminPagination';
 import { contentStateQuery, parseStates } from 'src/utils/contentState';
@@ -19,6 +23,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const states = parseStates(url.searchParams);
   const stateQuery = contentStateQuery(states);
   const { client } = createSupabaseServerClient(request);
+  const searchQuery = await getAdminContentSearch(client, url.searchParams);
   const categories = await new CategoryServiceServer(client).getOptions('questions');
   const categoryId = parseCategoryId(url.searchParams, categories);
 
@@ -46,6 +51,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
     query = query.eq('category', categoryId);
   }
 
+  if (searchQuery) {
+    query = query.or(searchQuery);
+  }
+
   const [{ data, count, error: questionsError }, unfiltered] = await Promise.all([
     query
       .order('published_at', { ascending: false })
@@ -64,6 +73,14 @@ export async function loader({ request }: LoaderFunctionArgs) {
     AdminQuestion.fromDB(question as unknown as DBAdminQuestion),
   );
   const totalCount = count || 0;
+  const otherStatesCount = await countAdminSearchInOtherStates(
+    client,
+    'questions',
+    searchQuery,
+    { count, error: questionsError },
+    states,
+    categoryId,
+  );
 
   return {
     questions,
@@ -74,6 +91,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     totalPages: getTotalPages(totalCount),
     totalCount,
     unfilteredCount: unfiltered.count || 0,
+    otherStatesCount,
   };
 }
 

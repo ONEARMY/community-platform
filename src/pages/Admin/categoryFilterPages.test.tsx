@@ -27,7 +27,11 @@ describe('Category filter on the admin pages', () => {
   ])('shows the chosen category on $name', ({ page }) => {
     render(<RouterProvider router={createMemoryRouter([{ path: '/', element: page }])} />);
 
-    expect(screen.getByText('Category: Events')).toBeInTheDocument();
+    const category = screen.getByRole('combobox', { name: /Category/ });
+    expect(category.textContent).toContain('Category');
+    expect(category.textContent).toContain('Events');
+    expect(screen.getByRole('group', { name: 'Filters' }).contains(category)).toBe(true);
+    expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument();
     expect(screen.getByText('0 of 4')).toBeInTheDocument();
   });
 });

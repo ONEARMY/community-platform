@@ -1,6 +1,6 @@
 import type { AdminNews, Moderation } from 'oa-shared';
 import { Link } from 'react-router';
-import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
+import { AdminFilterMenu, AdminSearchEmpty } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
 import { type CategoryOption, categoryFilter } from 'src/pages/Admin/categoryFilter';
@@ -32,6 +32,7 @@ interface IProps {
   page: number;
   totalPages: number;
   totalCount: number;
+  otherStatesCount?: number;
   unfilteredCount: number;
 }
 
@@ -43,6 +44,7 @@ export function NewsPage({
   page,
   totalPages,
   totalCount,
+  otherStatesCount = 0,
   unfilteredCount,
 }: IProps) {
   const getPageHref = usePageHref();
@@ -51,16 +53,16 @@ export function NewsPage({
     <div className="flex flex-col gap-4">
       <AdminPageHeader
         title="News"
-        description="Every news post, with its status, views and poll. Drafts and deleted posts are hidden until you choose them in Filter."
+        description="Every news post, with its status, views and poll."
         isChangedOnLiveSite
-      >
-        <AdminFilterMenu
-          id="news-filters"
-          filters={[contentStateFilter(states), categoryFilter(categories, categoryId)]}
-          shownCount={totalCount}
-          totalCount={unfilteredCount}
-        />
-      </AdminPageHeader>
+      />
+      <AdminFilterMenu
+        id="news-filters"
+        filters={[contentStateFilter(states), categoryFilter(categories, categoryId)]}
+        shownCount={totalCount}
+        totalCount={unfilteredCount}
+        searchable
+      />
       <Table>
         <TableHeader>
           <TableRow>
@@ -80,7 +82,9 @@ export function NewsPage({
           {news.length === 0 ? (
             <TableRow>
               <TableCell colSpan={10} variant="muted" className="h-24 text-center">
-                {unfilteredCount === 0 ? 'No news yet.' : 'No news matches this filter.'}
+                <AdminSearchEmpty otherStatesCount={otherStatesCount}>
+                  {unfilteredCount === 0 ? 'No news yet.' : 'No news matches this filter.'}
+                </AdminSearchEmpty>
               </TableCell>
             </TableRow>
           ) : (

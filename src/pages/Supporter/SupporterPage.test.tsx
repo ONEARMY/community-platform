@@ -249,6 +249,19 @@ const getStepParam = (router: ReturnType<typeof createMemoryRouter>) =>
 const getPreviewParam = (router: ReturnType<typeof createMemoryRouter>) =>
   new URLSearchParams(router.state.location.search).get('preview');
 
+const translatePage = (container: HTMLElement) => {
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  const textNodes: Node[] = [];
+  while (walker.nextNode()) {
+    textNodes.push(walker.currentNode);
+  }
+  for (const node of textNodes) {
+    const font = document.createElement('font');
+    font.textContent = node.textContent;
+    node.parentNode!.replaceChild(font, node);
+  }
+};
+
 describe('SupporterPage', () => {
   afterEach(() => {
     vi.clearAllMocks();
@@ -496,6 +509,35 @@ describe('SupporterPage', () => {
 
       await waitFor(() => {
         expect(getStepParam(router)).toBe('thank-you');
+      });
+    });
+  });
+
+  describe('when the browser translates the page', () => {
+    it('updates the amount shown and reaches checkout', async () => {
+      mockCreateElementsSubscription.mockResolvedValue({
+        ok: true,
+        clientSecret: 'cs_test',
+        publishableKey: 'pk_test',
+        stripeCustomerId: 'cus_test',
+        accountExists: false,
+      });
+      const user = userEvent.setup();
+      const { container, router } = renderPage('/support');
+      const submit = container.querySelector('[data-cy="supporter-submit"]')!;
+      expect(submit).toHaveTextContent('Support for €16/month');
+
+      translatePage(container);
+
+      await user.click(screen.getByText('€60'));
+      expect(submit).toHaveTextContent('Support for €60/month');
+
+      await user.type(screen.getByPlaceholderText('Your name'), 'Test User');
+      await user.type(screen.getByPlaceholderText('Email'), 'test@example.com');
+      await user.click(submit);
+
+      await waitFor(() => {
+        expect(getStepParam(router)).toBe('checkout');
       });
     });
   });

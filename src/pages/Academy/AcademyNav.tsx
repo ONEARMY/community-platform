@@ -1,15 +1,15 @@
 import type { AcademyMenuLink } from 'oa-shared';
 import { useEffect, useRef, useState } from 'react';
-import { MOBILE_NAV_HEIGHT } from 'src/pages/common/Header/navLayout';
+import { ACADEMY_BAR_HEIGHT, MOBILE_NAV_HEIGHT } from 'src/pages/common/Header/navLayout';
 import { getAncestorIds } from 'src/utils/academyMenuTree';
-import { Button } from '@/components/ui/button';
 import ChevronDown from '@/components/ui/icons/chevron-down.svg?react';
 import ChevronUp from '@/components/ui/icons/chevron-up.svg?react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useTargetPathname } from '@/hooks/use-target-pathname';
 import { AcademyNavList, type AcademyNavListProps } from './AcademyNavList';
 
-const PROBLEM_BUTTON_SPACE = 50;
+const MENU_TITLE = 'Academy menu';
+const ACTION = 'flex shrink-0 items-center gap-1 text-link';
 
 const findCurrentLink = (menu: HTMLElement | null) =>
   menu?.querySelector<HTMLElement>('[aria-current=page]') ?? null;
@@ -64,39 +64,47 @@ export function AcademyNav({ menu, pageId }: IProps) {
     onToggle: toggle,
     onSelect: select,
   };
-  const Chevron = isMenuOpen ? ChevronUp : ChevronDown;
 
   return (
-    <div className="sticky top-0 z-10 shrink-0 desktop-nav:static desktop-nav:w-56">
-      <Popover open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-        <PopoverTrigger
-          render={
-            <Button
-              variant="outline"
-              size="lg"
-              className="w-full justify-between desktop-nav:hidden"
-              data-cy="academy-nav-toggle"
-            />
-          }
-        >
-          <span className="truncate">{section?.name ?? 'Academy menu'}</span>
-          <Chevron />
-        </PopoverTrigger>
-        <PopoverContent
-          ref={popupRef}
-          initialFocus={() => findCurrentLink(popupRef.current)}
-          collisionPadding={{ bottom: MOBILE_NAV_HEIGHT + PROBLEM_BUTTON_SPACE }}
-          className="max-h-(--available-height) w-(--anchor-width) desktop-nav:hidden"
-        >
-          <ScrollingNav {...list} className="min-h-0 overflow-y-auto" />
-        </PopoverContent>
-      </Popover>
+    <>
+      <div className="hidden w-56 shrink-0 desktop-nav:block">
+        <ScrollingNav {...list} className="sticky top-0 -my-6 max-h-dvh overflow-y-auto py-6" />
+      </div>
 
-      <ScrollingNav
-        {...list}
-        className="sticky top-0 -my-6 hidden max-h-dvh overflow-y-auto py-6 desktop-nav:block"
-      />
-    </div>
+      <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+        <SheetTrigger
+          variant="drawer"
+          className="sticky z-10 order-last -mx-4 mt-auto desktop-nav:hidden"
+          style={{ bottom: MOBILE_NAV_HEIGHT, height: ACADEMY_BAR_HEIGHT }}
+          data-cy="academy-nav-toggle"
+        >
+          <span className="truncate">{section?.name ?? MENU_TITLE}</span>{' '}
+          <span className={ACTION}>
+            All pages
+            <ChevronUp className="size-4" />
+          </span>
+        </SheetTrigger>
+        <SheetContent
+          ref={popupRef}
+          side="bottom"
+          variant="drawer"
+          showCloseButton={false}
+          initialFocus={() => findCurrentLink(popupRef.current)}
+          overlayClassName="desktop-nav:hidden"
+          className="desktop-nav:hidden"
+        >
+          <SheetTitle className="sr-only">{MENU_TITLE}</SheetTitle>
+          <SheetClose variant="drawer">
+            <span>{MENU_TITLE}</span>{' '}
+            <span className={ACTION}>
+              Close
+              <ChevronDown className="size-4" />
+            </span>
+          </SheetClose>
+          <ScrollingNav {...list} className="min-h-0 overflow-y-auto px-1 pb-4" />
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }
 

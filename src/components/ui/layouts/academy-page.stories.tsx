@@ -68,7 +68,7 @@ function AcademyPage({ menu, pageId, isDraft }: AcademyPageProps) {
   return (
     <SiteHeader isLoggedIn active="academy">
       <main className="mx-auto w-full max-w-7xl" onClickCapture={stayOnStory}>
-        <div className="flex flex-col gap-6 px-4 py-6 desktop-nav:flex-row desktop-nav:gap-10 desktop-nav:py-10">
+        <div className="flex flex-1 flex-col gap-6 px-4 pt-6 desktop-nav:flex-row desktop-nav:gap-10 desktop-nav:py-10">
           {menu.length > 0 && <AcademyNav menu={menu} pageId={pageId} />}
 
           {menu.length > 0 ? (
@@ -107,7 +107,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A page of the Academy, with the menu on the left and links to the pages before and after it. Only the section being read is open, and the arrows open the others. On small screens the menu opens from a button that names the section and stays at the top of the screen. A long menu scrolls on its own. Mirrors `NativeAcademyPage` in `src/pages/Academy` (`/academy-v2`), and uses its real `AcademyNav` and `AcademyPageLinks`. Its content uses the real `RichTextContent` from `src/pages/common`, which news articles use too. Built from Button, Badge, Collapsible, Popover and the Site header pattern.',
+          'A page of the Academy, with the menu on the left and links to the pages before and after it. Only the section being read is open, and the arrows open the others. On small screens a bar at the bottom of the screen names the section and opens the menu as a drawer. A long menu scrolls on its own. Mirrors `NativeAcademyPage` in `src/pages/Academy` (`/academy-v2`), and uses its real `AcademyNav` and `AcademyPageLinks`. Its content uses the real `RichTextContent` from `src/pages/common`, which news articles use too. Built from Badge, Collapsible, Sheet and the Site header pattern.',
       },
     },
   },

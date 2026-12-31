@@ -19,7 +19,7 @@ interface IProps {
 export function NativeAcademyPage({ menu, page }: IProps) {
   return (
     <Main style={{ flex: 1 }}>
-      <div className="flex flex-col gap-6 px-4 py-6 desktop-nav:flex-row desktop-nav:gap-10 desktop-nav:py-10">
+      <div className="flex flex-1 flex-col gap-6 px-4 pt-6 desktop-nav:flex-row desktop-nav:gap-10 desktop-nav:py-10">
         {menu.length > 0 && <AcademyNav menu={menu} pageId={page?.id ?? null} />}
 
         {page ? (

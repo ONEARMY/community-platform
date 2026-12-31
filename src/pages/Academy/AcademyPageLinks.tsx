@@ -36,7 +36,7 @@ export function AcademyPageLinks({ menu, pageId }: IProps) {
         >
           <ChevronLeft className="size-5 shrink-0" />
           <span className="min-w-0">
-            <span className="block font-sans text-sm text-muted-foreground">Previous</span>
+            <span className="block font-sans text-sm text-muted-foreground">Previous</span>{' '}
             <span className="block font-heading break-words">{previous.name}</span>
           </span>
         </Link>
@@ -49,7 +49,7 @@ export function AcademyPageLinks({ menu, pageId }: IProps) {
           data-cy="academy-next"
         >
           <span className="min-w-0">
-            <span className="block font-sans text-sm text-muted-foreground">Next</span>
+            <span className="block font-sans text-sm text-muted-foreground">Next</span>{' '}
             <span className="block font-heading break-words">{next.name}</span>
           </span>
           <ChevronRight className="size-5 shrink-0" />

@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './button';
+import ChevronDown from './icons/chevron-down.svg?react';
+import ChevronUp from './icons/chevron-up.svg?react';
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetFooter,
@@ -97,6 +100,34 @@ export const Large: Story = {
       </SheetContent>
     </Sheet>
   ),
+};
+
+export const Drawer: Story = {
+  render: () => (
+    <Sheet>
+      <SheetTrigger variant="drawer" className="w-full">
+        <span className="truncate">3. Build</span>{' '}
+        <span className="flex shrink-0 items-center gap-1 text-link">
+          All pages
+          <ChevronUp className="size-4" />
+        </span>
+      </SheetTrigger>
+      <SheetContent side="bottom" variant="drawer" showCloseButton={false}>
+        <SheetTitle className="sr-only">Academy menu</SheetTitle>
+        <SheetClose variant="drawer">
+          <span>Academy menu</span>{' '}
+          <span className="flex shrink-0 items-center gap-1 text-link">
+            Close
+            <ChevronDown className="size-4" />
+          </span>
+        </SheetClose>
+        <div className="overflow-y-auto px-4 pb-4">
+          For a bar at the bottom of a phone screen that opens into a panel.
+        </div>
+      </SheetContent>
+    </Sheet>
+  ),
+  globals: { viewport: { value: 'mobile' } },
 };
 
 export const Mobile: Story = {

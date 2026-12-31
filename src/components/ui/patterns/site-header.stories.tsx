@@ -121,7 +121,7 @@ function MobileNav({ sections, label, active, compact }: NavProps) {
   return (
     <nav
       aria-label={label}
-      className={`flex border-t bg-background py-1.5 desktop-nav:hidden ${compact ? 'no-scrollbar items-start justify-between gap-1 overflow-x-auto px-1' : 'items-center justify-around px-2'}`}
+      className={`sticky bottom-0 z-20 flex min-h-16 border-t bg-background py-1.5 desktop-nav:hidden ${compact ? 'no-scrollbar items-start justify-between gap-1 overflow-x-auto px-1' : 'items-center justify-around px-2'}`}
     >
       {sections.map((section) => (
         <Fragment key={section.id}>

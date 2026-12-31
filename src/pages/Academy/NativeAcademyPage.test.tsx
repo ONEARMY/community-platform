@@ -93,13 +93,25 @@ describe('NativeAcademyPage', () => {
 
   it('keeps the phone menu open for a page with subpages, and closes it for the others', async () => {
     renderPage('intro');
-    fireEvent.click(screen.getByRole('button', { name: 'Intro' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Intro All pages' }));
     const phoneMenu = within(await screen.findByRole('dialog'));
 
     fireEvent.click(phoneMenu.getByRole('link', { name: 'Build' }));
     fireEvent.click(await phoneMenu.findByRole('link', { name: 'Extrusion' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('closes the phone menu without leaving the page', async () => {
+    renderPage('blades');
+    fireEvent.click(screen.getByRole('button', { name: 'Build All pages' }));
+    const phoneMenu = within(await screen.findByRole('dialog', { name: 'Academy menu' }));
+    expect(phoneMenu.getByRole('link', { name: 'Blades' })).toHaveAttribute('aria-current', 'page');
+
+    fireEvent.click(phoneMenu.getByRole('button', { name: 'Academy menu Close' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByRole('button', { name: 'Build All pages' })).toBeInTheDocument();
   });
 
   it('links to the pages before and after, in menu order', () => {

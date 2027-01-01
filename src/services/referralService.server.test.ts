@@ -159,7 +159,8 @@ describe('recordReferralEvent', () => {
     expect(referralPaymentsUpsert).toHaveBeenCalledTimes(1);
   });
 
-  it('records renewal payments without creating a new referral row', async () => {
+  it('creates a missing referral from a renewal', async () => {
+    resolveValidReferralCode.mockResolvedValue({ code: 'MARIO-2345', profileId: 42 });
     const { client, referralsUpsert, referralPaymentsUpsert } = createClientMock({
       existingReferral: { id: 9 },
     });
@@ -171,14 +172,32 @@ describe('recordReferralEvent', () => {
       'tenant-1',
     );
 
+    expect(referralsUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({ ambassador_profile_id: 42, stripe_subscription_id: 'sub_1' }),
+      { onConflict: 'stripe_subscription_id,tenant_id', ignoreDuplicates: true },
+    );
+    expect(referralPaymentsUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({ referral_id: 9, stripe_invoice_id: 'in_2' }),
+      { onConflict: 'stripe_invoice_id,tenant_id', ignoreDuplicates: true },
+    );
+  });
+
+  it.each(['subscription_cycle', 'subscription_update'])('records a %s payment on an existing referral after its code is deactivated', async (billingReason) => {
+    resolveValidReferralCode.mockResolvedValue(null);
+    const { client, referralsUpsert, referralPaymentsUpsert } = createClientMock({
+      existingReferral: { id: 9 },
+    });
+
+    await recordReferralEvent(
+      invoiceEvent({ id: 'in_2', billingReason, referralCode: 'MARIO-2345' }),
+      stripeService,
+      client,
+      'tenant-1',
+    );
+
     expect(referralsUpsert).not.toHaveBeenCalled();
     expect(referralPaymentsUpsert).toHaveBeenCalledWith(
-      {
-        referral_id: 9,
-        stripe_invoice_id: 'in_2',
-        stripe_subscription_id: 'sub_1',
-        tenant_id: 'tenant-1',
-      },
+      expect.objectContaining({ referral_id: 9, stripe_invoice_id: 'in_2' }),
       { onConflict: 'stripe_invoice_id,tenant_id', ignoreDuplicates: true },
     );
   });
@@ -200,7 +219,7 @@ describe('recordReferralEvent', () => {
     expect(referralPaymentsUpsert).not.toHaveBeenCalled();
   });
 
-  it.each(['referralInsertError', 'paymentInsertError'] as const)('propagates %s so Stripe can retry', async (failure) => {
+  it.each(['referralInsertError', 'paymentInsertError'] as const)('propagates %s so the webhook can log it', async (failure) => {
     resolveValidReferralCode.mockResolvedValue({ code: 'MARIO-2345', profileId: 42 });
     const error = new Error('db down');
     const { client } = createClientMock({

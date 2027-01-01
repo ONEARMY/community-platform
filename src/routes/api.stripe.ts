@@ -9,6 +9,7 @@ import { ProfileServiceServer } from 'src/services/profileService.server';
 import { getSecret } from 'src/services/secretsService.server';
 import { methodNotAllowedError } from 'src/utils/httpException';
 import type Stripe from 'stripe';
+import type { ReferralError } from '../services/stripeService';
 import { StripeServiceServer } from '../services/stripeService.server';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -132,6 +133,29 @@ const changeMembership = async (
   }
 };
 
+const checkReferralCode = async (
+  referralCode: unknown,
+  tenantId: string,
+  payer: { authId: string | null; email: string | null },
+): Promise<{ code?: string; error?: ReferralError }> => {
+  if (typeof referralCode !== 'string' || !referralCode.trim()) {
+    return {};
+  }
+
+  try {
+    const adminClient = createSupabaseAdminServerClient();
+    const valid = await new AmbassadorServiceServer(adminClient).resolveValidReferralCode(
+      referralCode,
+      tenantId,
+      payer,
+    );
+    return valid ? { code: valid.code } : { error: 'rejected' };
+  } catch (error) {
+    logger.error('Referral code validation failed:', error);
+    return { error: 'unavailable' };
+  }
+};
+
 export const action = async ({ request }: ActionFunctionArgs) => {
   if (request.method !== 'POST') {
     throw methodNotAllowedError();
@@ -144,7 +168,15 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   }
 
   const body = await request.json();
-  const { action: actionType, priceId, currency, name, email, referralCode } = body;
+  const {
+    action: actionType,
+    priceId,
+    currency,
+    name,
+    email,
+    referralCode,
+    ignoreInvalidReferral,
+  } = body;
 
   const claims = await client.auth.getClaims();
   const isAuthenticated = !!claims.data?.claims;
@@ -176,7 +208,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         );
       }
 
-      let customerId: string;
+      let customerId: string | null = null;
       let accountExists = false;
       let payerAuthId: string | null = null;
       let payerEmail: string | null = null;
@@ -201,13 +233,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
             );
           }
           customerId = existingCustomerId;
-        } else {
-          customerId = await stripeService.createCustomer(payerAuthId, payerEmail, tenantId);
         }
 
-        // Clear out any earlier abandoned checkout attempts so they don't pile up
-        // as orphaned incomplete subscriptions on the customer.
-        await StripeServiceServer.cancelIncompleteSubscriptions(customerId);
         new ProfileServiceServer(client).updateUserActivity(payerAuthId);
       } else {
         if (!email) {
@@ -241,23 +268,31 @@ export const action = async ({ request }: ActionFunctionArgs) => {
           }
         }
 
-        customerId =
-          existingCustomerId ?? (await StripeServiceServer.createGuestCustomer(email, name));
+        customerId = existingCustomerId;
       }
 
-      let validatedReferralCode: string | undefined;
-      if (typeof referralCode === 'string' && referralCode.trim()) {
-        try {
-          const adminClient = createSupabaseAdminServerClient();
-          const valid = await new AmbassadorServiceServer(adminClient).resolveValidReferralCode(
-            referralCode,
-            tenantId,
-            { authId: payerAuthId, email: payerEmail },
-          );
-          validatedReferralCode = valid?.code;
-        } catch (error) {
-          logger.error('Referral code validation failed:', error);
-        }
+      const referral = await checkReferralCode(referralCode, tenantId, {
+        authId: payerAuthId,
+        email: payerEmail,
+      });
+      if (referral.error && ignoreInvalidReferral !== true) {
+        return Response.json(
+          { referralError: referral.error },
+          { headers, status: referral.error === 'rejected' ? 422 : 503 },
+        );
+      }
+
+      if (!customerId) {
+        customerId =
+          isAuthenticated && payerAuthId && payerEmail
+            ? await stripeService.createCustomer(payerAuthId, payerEmail, tenantId)
+            : await StripeServiceServer.createGuestCustomer(email, name);
+      }
+
+      if (isAuthenticated) {
+        // Clear out any earlier abandoned checkout attempts so they don't pile up
+        // as orphaned incomplete subscriptions on the customer.
+        await StripeServiceServer.cancelIncompleteSubscriptions(customerId);
       }
 
       const publishableKey = await getSecret('STRIPE_PUBLISHABLE_KEY');
@@ -267,7 +302,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         priceId,
         currency,
         isAuthenticated ? name : undefined,
-        validatedReferralCode,
+        referral.code,
       );
 
       return Response.json(

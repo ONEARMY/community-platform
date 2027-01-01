@@ -31,6 +31,8 @@ export const formatPrice = (minorUnits: number, currency: string) =>
 
 export const getCurrencySymbol = (currency: string) => currencySymbol(currency, navigator.language);
 
+const REFERRAL_WARNINGS: ReferralStatus[] = ['not-found', 'rejected', 'unavailable'];
+
 type PageState = 'form' | 'checkout' | 'thank-you';
 
 export const SupporterPage = ({
@@ -257,7 +259,7 @@ export const SupporterPage = ({
       return;
     }
     setReferralInput(value);
-    if (referralStatus === 'not-found' || referralStatus === 'unavailable') {
+    if (REFERRAL_WARNINGS.includes(referralStatus)) {
       setReferralStatus('open');
     }
   };
@@ -304,7 +306,10 @@ export const SupporterPage = ({
       currency,
       name,
       email,
-      ...(referralCode && { referralCode }),
+      ...(referralCode && {
+        referralCode,
+        ignoreInvalidReferral: REFERRAL_WARNINGS.includes(referralStatus),
+      }),
     });
 
     if (result.ok) {
@@ -313,6 +318,9 @@ export const SupporterPage = ({
       setStripeCustomerId(result.stripeCustomerId);
       setAccountExists(result.accountExists);
       setPageState('checkout');
+    } else if (result.referralError) {
+      setAppliedReferral(null);
+      setReferralStatus(result.referralError);
     } else if (result.error === FRIENDLY_MESSAGES['supporter/already-subscribed']) {
       if (isAuthenticated) {
         sonnerToast.custom(

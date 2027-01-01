@@ -14,6 +14,7 @@ export const referralLabels = {
   referredBy: (displayName: string) => `Referred by ${displayName}`,
   remove: 'Remove',
   notFound: 'We could not find that code. Check it or continue without one.',
+  rejected: "This code can't be used here. Check it or continue without one.",
   unavailable: 'We could not check your code. Try again or continue without one.',
 };
 

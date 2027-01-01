@@ -128,7 +128,11 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     try {
       await recordReferralEvent(event, stripeService, client, tenantId);
     } catch (error) {
-      logger.error('Failed to record referral event:', error);
+      const invoice = event.data.object as Stripe.Invoice;
+      logger.error(
+        `Failed to record referral for subscription ${invoice.parent?.subscription_details?.subscription} (invoice ${invoice.id}):`,
+        error,
+      );
     }
 
     await notifyMembershipEvent(event, stripeService, tenantId, siteUrl);

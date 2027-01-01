@@ -241,6 +241,7 @@ describe('paying without logging in', () => {
       'price_1',
       'eur',
       undefined,
+      undefined,
     );
   });
 });
@@ -323,7 +324,7 @@ describe('elements_subscription referral code', () => {
     );
   });
 
-  const postCheckout = (referralCode?: string) =>
+  const postCheckout = (referralCode?: string, ignoreInvalidReferral?: boolean) =>
     action({
       request: new Request('http://localhost/api/stripe', {
         method: 'POST',
@@ -334,6 +335,7 @@ describe('elements_subscription referral code', () => {
           name: 'Guest',
           email: 'guest@example.com',
           referralCode,
+          ignoreInvalidReferral,
         }),
         headers: { 'Content-Type': 'application/json' },
       }),
@@ -374,35 +376,70 @@ describe('elements_subscription referral code', () => {
       'cus_guest',
       'price_1',
       'eur',
-      'Guest',
+      undefined,
       'MARIO-2345',
     );
   });
 
-  it('ignores an invalid or self-referred code and still creates the subscription', async () => {
+  it.each([
+    ['rejected', 422, () => Promise.resolve(null)],
+    ['unavailable', 503, () => Promise.reject(new Error('db down'))],
+  ])('reports a %s code before creating anything in Stripe', async (referralError, status, resolve) => {
     (createSupabaseServerClient as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
       client: {
-        auth: {
-          getClaims: vi.fn().mockResolvedValue({ data: null }),
-        },
+        auth: { getClaims: vi.fn().mockResolvedValue({ data: null }) },
         rpc: vi.fn().mockResolvedValue({ data: [] }),
       },
       headers: new Headers(),
     });
-    vi.mocked(StripeServiceServer.createGuestCustomer).mockResolvedValue('cus_guest');
-
-    const resolveValidReferralCode = vi.fn().mockResolvedValue(null);
     (AmbassadorServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(
       function () {
-        return { resolveValidReferralCode };
+        return { resolveValidReferralCode: vi.fn(resolve) };
       },
     );
 
     const res = await postCheckout('SELF-1234');
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(status);
+    expect(await res.json()).toEqual({ referralError });
+    expect(StripeServiceServer.createGuestCustomer).not.toHaveBeenCalled();
+    expect(StripeServiceServer.cancelIncompleteSubscriptions).not.toHaveBeenCalled();
+    expect(StripeServiceServer.createSubscriptionWithPaymentIntent).not.toHaveBeenCalled();
+
+    vi.mocked(StripeServiceServer.createGuestCustomer).mockResolvedValue('cus_guest');
+
+    expect((await postCheckout('SELF-1234', true)).status).toBe(200);
     expect(StripeServiceServer.createSubscriptionWithPaymentIntent).toHaveBeenCalledWith(
       'cus_guest',
+      'price_1',
+      'eur',
+      undefined,
+      undefined,
+    );
+  });
+
+  it('creates the customer and subscription for a member checking out without a code', async () => {
+    (createSupabaseServerClient as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+      client: {
+        auth: {
+          getClaims: vi.fn().mockResolvedValue({ data: { claims: { sub: 'user-1' } } }),
+          getUser: vi.fn().mockResolvedValue({ data: { user: { email: 'member@example.com' } } }),
+        },
+      },
+      headers: new Headers(),
+    });
+    const createCustomer = vi.fn().mockResolvedValue('cus_member');
+    (StripeServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
+      return { getCustomerByAuthId: vi.fn().mockResolvedValue(null), createCustomer };
+    });
+
+    const res = await postCheckout();
+
+    expect(res.status).toBe(200);
+    expect(createCustomer).toHaveBeenCalledWith('user-1', 'member@example.com', 'tenant-1');
+    expect(StripeServiceServer.createGuestCustomer).not.toHaveBeenCalled();
+    expect(StripeServiceServer.createSubscriptionWithPaymentIntent).toHaveBeenCalledWith(
+      'cus_member',
       'price_1',
       'eur',
       'Guest',

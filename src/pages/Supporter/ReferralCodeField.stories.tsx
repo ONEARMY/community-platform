@@ -104,6 +104,7 @@ export const Applied: Story = { args: { initialStatus: 'applied', initialInput: 
 export const CheckoutPending: Story = { args: { initialStatus: 'applied', initialInput: referral.code, isLoading: true } };
 export const CheckoutPendingEditable: Story = { args: { initialStatus: 'open', initialInput: referral.code, isLoading: true } };
 export const InvalidCode: Story = { args: { initialStatus: 'not-found', initialInput: 'UNKNOWN-1234' } };
+export const RejectedAtCheckout: Story = { args: { initialStatus: 'rejected', initialInput: referral.code } };
 export const Unavailable: Story = { args: { initialStatus: 'unavailable', initialInput: referral.code } };
 export const Mobile: Story = {
   args: { initialStatus: 'open', initialInput: referral.code },

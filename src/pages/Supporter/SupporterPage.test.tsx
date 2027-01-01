@@ -749,9 +749,34 @@ describe('SupporterPage', () => {
       await userEvent.click(screen.getByRole('button', { name: /Support/ }));
       await waitFor(() => {
         expect(mockCreateElementsSubscription).toHaveBeenCalledWith(
-          expect.objectContaining({ referralCode: 'NOPE-1234' }),
+          expect.objectContaining({ referralCode: 'NOPE-1234', ignoreInvalidReferral: apply }),
         );
       });
+    });
+
+    it.each(['rejected', 'unavailable'] as const)('warns once when checkout reports a %s code, then continues', async (referralError) => {
+      mockLookupReferralCode.mockResolvedValue({ ok: true, code: 'MARIO-2345', displayName: 'Mario' });
+      mockCreateElementsSubscription.mockResolvedValueOnce({ ok: false, error: 'Something went wrong.', referralError });
+      renderPage('/support?ref=MARIO-2345', { isAuthenticated: true, userEmail: 'test@test.com' });
+
+      await screen.findByText(referralLabels.applied, { selector: '[role="status"]' });
+      await userEvent.click(screen.getByRole('button', { name: /Support/ }));
+
+      expect(await screen.findByText(referralLabels[referralError])).toBeInTheDocument();
+      expect(screen.queryByText('Something went wrong.')).not.toBeInTheDocument();
+      const input = screen.getByPlaceholderText(referralLabels.placeholder);
+      expect(input).toHaveValue('MARIO-2345');
+      expect(input).toHaveFocus();
+
+      mockCreateElementsSubscription.mockResolvedValueOnce({ ok: false, error: 'Temporary checkout issue' });
+      expect(mockCreateElementsSubscription).toHaveBeenLastCalledWith(
+        expect.objectContaining({ ignoreInvalidReferral: false }),
+      );
+      await userEvent.click(screen.getByRole('button', { name: /Support/ }));
+      await screen.findByText('Temporary checkout issue');
+      expect(mockCreateElementsSubscription).toHaveBeenLastCalledWith(
+        expect.objectContaining({ referralCode: 'MARIO-2345', ignoreInvalidReferral: true }),
+      );
     });
 
     it.each(['/support', '/support?ref=MARIO-2345'])('blocks checkout during referral validation on %s', async (url) => {

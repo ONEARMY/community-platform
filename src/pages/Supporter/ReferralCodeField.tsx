@@ -4,7 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { referralLabels } from './labels';
-import { useSupporterContext } from './SupporterContext';
+import { type ReferralStatus, useSupporterContext } from './SupporterContext';
+
+const ERROR_MESSAGES: Partial<Record<ReferralStatus, string>> = {
+  'not-found': referralLabels.notFound,
+  rejected: referralLabels.rejected,
+  unavailable: referralLabels.unavailable,
+};
 
 export const ReferralCodeField = () => {
   const {
@@ -32,7 +38,12 @@ export const ReferralCodeField = () => {
       actionRef.current?.focus();
     } else if (previous === 'applied' && referralStatus === 'closed') {
       actionRef.current?.focus();
-    } else if (previous === 'closed' || previous === 'checking') {
+    } else if (
+      previous === 'closed' ||
+      previous === 'checking' ||
+      referralStatus === 'rejected' ||
+      referralStatus === 'unavailable'
+    ) {
       inputRef.current?.focus();
     }
   }, [referralStatus]);
@@ -98,9 +109,8 @@ export const ReferralCodeField = () => {
     );
   }
 
-  const isNotFound = referralStatus === 'not-found';
-  const isUnavailable = referralStatus === 'unavailable';
-  const hasError = isNotFound || isUnavailable;
+  const errorMessage = ERROR_MESSAGES[referralStatus];
+  const isInvalid = referralStatus === 'not-found' || referralStatus === 'rejected';
   const canApply = !!referralInput.trim() && !isLocked;
 
   return (
@@ -108,7 +118,7 @@ export const ReferralCodeField = () => {
       data-cy="referral-open"
       className={cn(
         'flex w-full flex-col gap-1.5 rounded-unit border border-dashed p-2',
-        isNotFound ? 'border-destructive' : 'border-input',
+        isInvalid ? 'border-destructive' : 'border-input',
       )}
     >
       <div className="flex w-full items-center gap-1.5">
@@ -123,8 +133,8 @@ export const ReferralCodeField = () => {
           onChange={(e) => setReferralInput(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={isLocked}
-          aria-invalid={isNotFound}
-          aria-describedby={hasError ? errorId : undefined}
+          aria-invalid={isInvalid}
+          aria-describedby={errorMessage ? errorId : undefined}
         />
         <Button
           type="button"
@@ -137,9 +147,9 @@ export const ReferralCodeField = () => {
           {isChecking ? referralLabels.checking : referralLabels.apply}
         </Button>
       </div>
-      {hasError && (
+      {errorMessage && (
         <p id={errorId} role="status" data-cy="referral-error" className="text-sm text-destructive">
-          {isNotFound ? referralLabels.notFound : referralLabels.unavailable}
+          {errorMessage}
         </p>
       )}
     </div>

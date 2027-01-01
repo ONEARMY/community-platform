@@ -1,15 +1,19 @@
+import { logger } from 'src/logger';
 import { notifyMembershipEvent } from 'src/services/membershipNotifier.server';
 import { recordReferralEvent } from 'src/services/referralService.server';
 import { StripeAdminService, StripeServiceServer } from 'src/services/stripeService.server';
+import { sendMembershipWelcomeEmail } from 'src/services/welcomeEmailService.server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { action } from './api.stripe.webhook';
 
+vi.mock('src/logger', () => ({ logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() } }));
 vi.mock('src/repository/supabaseAdmin.server');
 vi.mock('src/services/membershipNotifier.server');
 vi.mock('src/services/referralService.server');
 vi.mock('src/services/secretsService.server');
 vi.mock('src/services/stripeService.server');
+vi.mock('src/services/welcomeEmailService.server');
 
 const setup = (opts: {
   type: string;
@@ -58,15 +62,25 @@ describe('membership webhook', () => {
     vi.stubEnv('TENANT_ID', 'tenant-1');
   });
 
-  it('continues membership processing when referral recording fails', async () => {
+  it('logs a failed referral and still finishes membership processing', async () => {
     setup({
       type: 'invoice.payment_succeeded',
-      object: { id: 'in_1', billing_reason: 'subscription_create' },
+      object: {
+        id: 'in_1',
+        billing_reason: 'subscription_create',
+        parent: { subscription_details: { subscription: 'sub_1' } },
+      },
     });
-    vi.mocked(recordReferralEvent).mockRejectedValueOnce(new Error('Database unavailable'));
+    const error = new Error('Database unavailable');
+    vi.mocked(recordReferralEvent).mockRejectedValueOnce(error);
 
     expect((await deliver()).status).toBe(200);
+    expect(logger.error).toHaveBeenCalledWith(
+      'Failed to record referral for subscription sub_1 (invoice in_1):',
+      error,
+    );
     expect(notifyMembershipEvent).toHaveBeenCalledTimes(1);
+    expect(sendMembershipWelcomeEmail).toHaveBeenCalledTimes(1);
   });
 
   it.each([

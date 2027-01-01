@@ -17,6 +17,7 @@ type ElementsSubscriptionParams = {
   name: string;
   email: string;
   referralCode?: string;
+  ignoreInvalidReferral?: boolean;
 };
 
 type LookupReferralCodeResponse =
@@ -24,6 +25,8 @@ type LookupReferralCodeResponse =
   | { ok: false; reason: 'not-found' | 'unavailable' };
 
 const REFERRAL_LOOKUP_TIMEOUT_MS = 10_000;
+
+export type ReferralError = 'rejected' | 'unavailable';
 
 type ElementsSubscriptionResponse =
   | {
@@ -33,7 +36,7 @@ type ElementsSubscriptionResponse =
       stripeCustomerId: string;
       accountExists: boolean;
     }
-  | { ok: false; error: string };
+  | { ok: false; error: string; referralError?: ReferralError };
 
 type CreateSupporterAccountParams = {
   name: string;
@@ -84,7 +87,11 @@ const createElementsSubscription = async (
     const data = await response.json();
 
     if (!response.ok) {
-      return { ok: false, error: data.error || 'Something went wrong.' };
+      return {
+        ok: false,
+        error: data.error || 'Something went wrong.',
+        referralError: data.referralError,
+      };
     }
 
     return {

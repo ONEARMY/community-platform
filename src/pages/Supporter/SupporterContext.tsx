@@ -9,6 +9,7 @@ export type ReferralStatus =
   | 'checking'
   | 'applied'
   | 'not-found'
+  | 'rejected'
   | 'unavailable';
 
 export type AppliedReferral = {

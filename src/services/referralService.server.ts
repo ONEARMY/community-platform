@@ -34,13 +34,6 @@ export async function recordReferralEvent(
   }
 
   const invoice = event.data.object;
-  if (
-    invoice.billing_reason !== 'subscription_create' &&
-    invoice.billing_reason !== 'subscription_cycle'
-  ) {
-    return;
-  }
-
   const details = getSubscriptionDetails(invoice);
   if (!details) {
     return;
@@ -49,7 +42,7 @@ export async function recordReferralEvent(
   const { subscriptionId, referralCode } = details;
   const customerId = typeof invoice.customer === 'string' ? invoice.customer : null;
 
-  if (invoice.billing_reason === 'subscription_create' && referralCode && customerId) {
+  if (referralCode && customerId) {
     const [authId, customer] = await Promise.all([
       stripeService.getAuthIdByStripeCustomerId(customerId, tenantId),
       StripeServiceServer.getStripeCustomer(customerId),

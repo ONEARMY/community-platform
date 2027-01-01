@@ -56,11 +56,22 @@ describe('choosing the folder for an upload', () => {
     expect(await getFolder('research', 5, { collaborators: ['maker'] })).toBe('research/5');
   });
 
-  it('allows editors to upload to news only', async () => {
+  it('allows editors to upload to news and questions only', async () => {
     const roles = [UserRole.EDITOR];
 
     expect(await getFolder('news', 5, { roles })).toBe('news/5');
-    await expect(getFolder('questions', 5, { roles })).rejects.toMatchObject({ status: 403 });
+    expect(await getFolder('questions', 5, { roles })).toBe('questions/5');
+    await expect(getFolder('projects', 5, { roles })).rejects.toMatchObject({ status: 403 });
+    await expect(getFolder('research', 5, { roles })).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('allows moderators to upload to questions only', async () => {
+    const roles = [UserRole.MODERATOR];
+
+    expect(await getFolder('questions', 5, { roles })).toBe('questions/5');
+    for (const contentType of ['news', 'projects', 'research']) {
+      await expect(getFolder(contentType, 5, { roles })).rejects.toMatchObject({ status: 403 });
+    }
   });
 
   it('only lets members upload to their own profile, unless they are an admin', async () => {

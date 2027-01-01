@@ -17,14 +17,27 @@ const mockClass = (target: unknown, instance: object) =>
     return instance;
   });
 
-const createResearch = async (roles: string[] | null) => {
+const createResearch = async (
+  roles: string[] | null,
+  createResearchRoles: string[] | null = [UserRole.ADMIN, UserRole.RESEARCH_CREATOR],
+) => {
   const single = vi.fn().mockResolvedValue({ data: { id: 1, title: 'Shredding' }, error: null });
   const insert = vi.fn(() => ({ select: () => ({ single }) }));
 
   (createSupabaseServerClient as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
     client: {
       auth: { getClaims: vi.fn().mockResolvedValue({ data: { claims: { sub: 'user-1' } } }) },
-      from: () => ({ insert }),
+      from: (table: string) => ({
+        insert,
+        select: () => ({
+          eq: () => ({
+            single: vi.fn().mockResolvedValue({
+              data: table === 'tenant_settings' ? { create_research_roles: createResearchRoles } : null,
+              error: null,
+            }),
+          }),
+        }),
+      }),
     },
     headers: new Headers(),
   });
@@ -56,7 +69,7 @@ describe('creating research', () => {
   it.each([
     ['no roles', null],
     ['an unrelated role', [UserRole.EDITOR]],
-  ])('refuses a member with %s', async (_, roles) => {
+  ])('refuses a member with %s when the community restricts research', async (_, roles) => {
     const { insert, res } = await createResearch(roles);
 
     expect(res.status).toBe(403);
@@ -65,6 +78,13 @@ describe('creating research', () => {
 
   it.each([UserRole.ADMIN, UserRole.RESEARCH_CREATOR])('allows the %s role', async (role) => {
     const { insert, res } = await createResearch([role]);
+
+    expect(res.status).toBe(201);
+    expect(insert).toHaveBeenCalledOnce();
+  });
+
+  it('allows a member without roles when the community allows every member', async () => {
+    const { insert, res } = await createResearch(null, null);
 
     expect(res.status).toBe(201);
     expect(insert).toHaveBeenCalledOnce();

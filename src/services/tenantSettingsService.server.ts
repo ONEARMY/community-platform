@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { JSONContent } from '@tiptap/core';
+import { HTTPException } from 'hono/http-exception';
 import Keyv from 'keyv';
 import type { Database, ImpactMetric, Json } from 'oa-shared';
 import { TenantSettings, UserRole } from 'oa-shared';
@@ -47,10 +48,11 @@ export class TenantSettingsService {
     const cachedTenantSettings =
       !cacheBypass && isProductionEnvironment() ? await cache.get('tenant-settings') : undefined;
 
-    const [data, hasMembershipTiers] = await Promise.all([
+    const [settingsResult, hasMembershipTiers] = await Promise.all([
       cachedTenantSettings ? null : this.fetchSettingsRow(),
       this.getMembershipTiers(cacheBypass),
     ]);
+    const data = settingsResult?.error ? null : settingsResult?.data;
 
     if (cachedTenantSettings) {
       cachedTenantSettings.hasMembershipTiers = hasMembershipTiers;
@@ -81,7 +83,8 @@ export class TenantSettingsService {
       showImpact: data?.show_impact ?? undefined,
       impactMetrics: (data?.impact_metrics as unknown as ImpactMetric[] | null) ?? [],
       hasMembershipTiers,
-      createResearchRoles: this.validateRoles(data?.create_research_roles),
+      createResearchRoles: this.validateRoles(data),
+      createResearchUnavailable: !this.isCreateResearchSettingAvailable(data),
       gaTrackingId: data?.ga_tracking_id ?? undefined,
       membershipTerms: data?.membership_terms ?? undefined,
       pwaIcons: data?.pwa_icons ?? undefined,
@@ -160,7 +163,7 @@ export class TenantSettingsService {
   }
 
   private async fetchSettingsRow() {
-    const { data } = await this.client
+    const { data, error } = await this.client
       .from('tenant_settings')
       .select(
         `site_name,
@@ -200,7 +203,7 @@ export class TenantSettingsService {
       .eq('tenant_id', process.env.TENANT_ID!)
       .single();
 
-    return data;
+    return { data, error };
   }
 
   private async getMembershipTiers(cacheBypass: boolean): Promise<boolean> {
@@ -241,18 +244,61 @@ export class TenantSettingsService {
     }
   }
 
+  async getCreateResearchRoles(): Promise<UserRole[] | undefined> {
+    const { data, error } = await this.client
+      .from('tenant_settings')
+      .select('create_research_roles')
+      .eq('tenant_id', process.env.TENANT_ID!)
+      .single();
+
+    if (error || !this.isCreateResearchSettingAvailable(data)) {
+      if (error) {
+        logger.error(error);
+      }
+      throw new HTTPException(500, {
+        message: 'Research creation settings are unavailable',
+        res: Response.json(
+          { error: 'Research creation settings are unavailable', status: 500 },
+          { status: 500 },
+        ),
+      });
+    }
+
+    return this.validateRoles(data);
+  }
+
+  private isCreateResearchSettingAvailable(
+    data: { create_research_roles?: string[] | null } | null | undefined,
+  ): boolean {
+    if (!data) {
+      return false;
+    }
+
+    const roles = data.create_research_roles;
+    if (roles === null || (Array.isArray(roles) && roles.length === 0)) {
+      return true;
+    }
+
+    return (
+      Array.isArray(roles) &&
+      roles.some((role) => (Object.values(UserRole) as string[]).includes(role))
+    );
+  }
+
   private validateRoles(
-    create_research_roles: string[] | undefined | null,
+    data: { create_research_roles?: string[] | null } | null | undefined,
   ): UserRole[] | undefined {
-    if (!create_research_roles || create_research_roles.length === 0) {
+    if (!this.isCreateResearchSettingAvailable(data)) {
+      return [UserRole.ADMIN];
+    }
+
+    const roles = data?.create_research_roles;
+    if (roles == null || roles.length === 0) {
       return undefined;
     }
 
-    const validRoles = Object.values(UserRole);
-    const validated = create_research_roles.filter((role) =>
-      validRoles.includes(role as UserRole),
+    return roles.filter((role) =>
+      (Object.values(UserRole) as string[]).includes(role),
     ) as UserRole[];
-
-    return validated.length > 0 ? validated : undefined;
   }
 }

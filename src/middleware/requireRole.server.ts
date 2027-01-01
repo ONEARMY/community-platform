@@ -3,6 +3,7 @@ import type { MiddlewareFunction } from 'react-router';
 import { redirect } from 'react-router';
 import { sessionContext } from 'src/context';
 import type { ForbiddenPage } from 'src/pages/Forbidden/labels';
+import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { redirectServiceServer } from 'src/services/redirectService.server';
 import { forbiddenError, unauthorizedError } from 'src/utils/httpException';
 
@@ -41,15 +42,35 @@ export const requireAnyRole = (
 };
 
 // API routes return a JSON error Response instead of redirecting - a redirect breaks fetch() callers.
-export const requireRoleApi = (role: UserRole): MiddlewareFunction<Response> => {
-  return ({ context }) => {
+export const requireRoleApi = (
+  role: UserRole,
+  options: { fresh?: boolean } = {},
+): MiddlewareFunction<Response> => {
+  return async ({ request, context }) => {
     const session = context.get(sessionContext);
 
     if (!session) {
       throw unauthorizedError().getResponse();
     }
 
-    if (!session.roles.includes(role)) {
+    let roles = session.roles;
+
+    if (options.fresh) {
+      const { client } = createSupabaseServerClient(request);
+      const { data: profiles, error } = await client
+        .from('profiles')
+        .select('id,roles')
+        .eq('auth_id', session.authId)
+        .limit(1);
+
+      if (error) {
+        throw forbiddenError().getResponse();
+      }
+
+      roles = profiles?.at(0)?.roles ?? [];
+    }
+
+    if (!roles.includes(role)) {
       throw forbiddenError().getResponse();
     }
   };

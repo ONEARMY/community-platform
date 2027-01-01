@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { HTTPException } from 'hono/http-exception';
 import type { Database, DBMedia, DBQuestion, QuestionDTO } from 'oa-shared';
-import { Question, UserRole } from 'oa-shared';
+import { Question } from 'oa-shared';
 import type { LoaderFunctionArgs, Params } from 'react-router';
 import { IMAGE_SIZES } from 'src/config/imageTransforms';
 import { logger } from 'src/logger';
@@ -9,7 +9,6 @@ import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import { QuestionServiceServer } from 'src/services/questionService.server';
 import { StorageServiceServer } from 'src/services/storageService.server';
-import { hasAdminRights } from 'src/utils/helpers';
 import {
   conflictError,
   forbiddenError,
@@ -18,6 +17,7 @@ import {
   unauthorizedError,
   validationError,
 } from 'src/utils/httpException';
+import { canDeleteQuestion, canEditQuestion } from 'src/utils/permissions';
 import { convertToSlug } from 'src/utils/slug';
 import { ContentServiceServer } from '../services/contentService.server';
 
@@ -130,14 +130,7 @@ async function deleteQuestion(request: Request, id: number) {
       throw notFoundError('Question');
     }
 
-    const isCreator = question.created_by === profile.id;
-
-    if (
-      !isCreator &&
-      !profile.roles?.includes(UserRole.ADMIN) &&
-      !profile.roles?.includes(UserRole.EDITOR) &&
-      !profile.roles?.includes(UserRole.MODERATOR)
-    ) {
+    if (!canDeleteQuestion(profile, question)) {
       throw forbiddenError();
     }
 
@@ -214,9 +207,7 @@ async function validateRequest(
     throw validationError('You must set a username before editing content', 'username');
   }
 
-  const isCreator = currentQuestion.created_by === profile.id;
-
-  if (!isCreator && !hasAdminRights(profile)) {
+  if (!canEditQuestion(profile, currentQuestion)) {
     throw forbiddenError();
   }
 }

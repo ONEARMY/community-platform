@@ -7,7 +7,7 @@ import { trackEvent } from 'src/common/Analytics';
 import { useToast } from 'src/common/Toast';
 import { logger } from 'src/logger';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
-import { hasAdminRights } from 'src/utils/helpers';
+import { canDeleteResearch } from 'src/utils/permissions';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { researchService } from '../../research.service';
 
@@ -25,7 +25,7 @@ const DeleteResearchButton = observer(({ research }: DeleteResearchButtonProps) 
   const [isDeleting, setIsDeleting] = useState(false);
 
   const isDeletable = useMemo(() => {
-    return !!profile && (hasAdminRights(profile) || research.author?.username === profile.username);
+    return canDeleteResearch(profile, research);
   }, [profile, research.author]);
 
   const handleDelete = async (research: ResearchItem) => {

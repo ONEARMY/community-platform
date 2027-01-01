@@ -8,14 +8,20 @@ Roles are stored per tenant in `profiles.roles`, so someone can be an admin on o
 
 | Role | What it lets you do |
 | --- | --- |
-| `admin` | Everything below, plus the whole admin area at `/admin`. Content an admin publishes is accepted straight away, without moderation. |
-| `editor` | Create and edit news (including its polls), edit or delete anyone's remakes, edit anyone's questions. |
-| `moderator` | Ban members, edit anyone's questions, see profiles that are still awaiting moderation. |
-| `research_creator` | Start new research (if the tenant lists it in `create_research_roles`, which it does by default). |
+| `admin` | Can do everything the other roles can, and use the whole admin area at `/admin`. Can edit or delete anything people post. Content an admin publishes is accepted straight away, without moderation. |
+| `editor` | Write, edit and delete news (including its polls). Edit or delete anyone's questions and remakes. |
+| `moderator` | Ban members. Edit or delete anyone's questions. See profiles that are still awaiting moderation. |
+| `research_creator` | Start new research if the tenant lists this role in `create_research_roles`. |
 | `beta-tester` | See features that are still behind `AuthWrapper roleRequired={UserRole.BETA_TESTER}`. |
 | `subscriber` | Defined, but nothing checks it at the moment. |
 
-Admins, editors and moderators count as **staff**: they get news emails even for posts limited to certain badges, and they can't be banned.
+Everyone can edit and delete what they made.
+
+Admins, editors and moderators count as **staff**: they can read all news, with or without a badge, and they get news emails even for posts limited to certain badges.
+
+The community chooses which roles can start research with `create_research_roles`. Admins can start research whenever the community settings are available. If `create_research_roles` is null or an empty list, this intentionally allows every signed-in member to start research. If the community settings cannot be read, or the list contains only invalid role names, starting research is unavailable. Collaborators can edit the research and add updates. Only the author or an admin can delete it.
+
+Admins, editors, moderators and research creators can't be banned. Research creators are protected from banning even though they aren't staff. Nobody can ban themselves.
 
 ### Giving someone a role
 
@@ -27,9 +33,11 @@ Roles are cached in a signed cookie for up to 10 minutes, so the change can take
 
 ### Checking a role in code
 
+The rules for questions, research, news, projects, remakes, comments and banning live in `src/utils/permissions.ts`, for example `canEditQuestion(user, question)`. Pages, API routes, services and UI buttons all use these functions, and pass its role lists to `requireAnyRole` and `requireAnyRoleApi`.
+
 Server-side, use the middleware in `src/middleware/requireRole.server.ts`: `requireRole` / `requireAnyRole` for pages, `requireRoleApi` / `requireAnyRoleApi` for `api.*` routes. The whole `/admin` area is gated once, in `_.admin.tsx`, with `requireRole(UserRole.ADMIN, ...)`. Admin API routes (`api.admin.*`) each gate themselves with `requireRoleApi(UserRole.ADMIN)`.
 
-Showing or hiding buttons in the UI is separate and reads `profile.roles` from the profile store. **Hiding a button isn't a permission check**; always gate the route too. See [Role Checks](./technical-decisions.md#role-checks).
+Showing or hiding buttons in the UI uses the same functions in `src/utils/permissions.ts` with the profile from the profile store. **Hiding a button isn't a permission check**; always gate the route too. See [Role Checks](./technical-decisions.md#role-checks).
 
 ## The user panel
 

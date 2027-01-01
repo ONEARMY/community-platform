@@ -1,19 +1,18 @@
 import { HTTPException } from 'hono/http-exception';
 import { UserRole } from 'oa-shared';
 import type { ActionFunctionArgs, LoaderFunctionArgs, MiddlewareFunction } from 'react-router';
-import { sessionContext } from 'src/context';
 import { logger } from 'src/logger';
+import { requireRoleApi } from 'src/middleware/requireRole.server';
 import { sessionMiddleware } from 'src/middleware/session.server';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
-import {
-  forbiddenError,
-  methodNotAllowedError,
-  unauthorizedError,
-  validationError,
-} from 'src/utils/httpException';
+import { methodNotAllowedError, validationError } from 'src/utils/httpException';
 import { ProfileTypesServiceServer } from '@/services/profileTypesService.server';
 
-export const middleware: MiddlewareFunction<Response>[] = [sessionMiddleware];
+export const middleware: MiddlewareFunction<Response>[] = [
+  sessionMiddleware,
+  (args, next) =>
+    args.request.method === 'POST' ? requireRoleApi(UserRole.ADMIN)(args, next) : next(),
+];
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { client, headers } = createSupabaseServerClient(request);
@@ -30,22 +29,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
   return Response.json({}, { headers, status: 500 });
 }
 
-export const action = async ({ request, context }: ActionFunctionArgs) => {
+export const action = async ({ request }: ActionFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
 
   try {
     if (request.method !== 'POST') {
       throw methodNotAllowedError();
-    }
-
-    const session = context.get(sessionContext);
-
-    if (!session) {
-      throw unauthorizedError();
-    }
-
-    if (!session.roles.includes(UserRole.ADMIN)) {
-      throw forbiddenError();
     }
 
     const body = await request.json();

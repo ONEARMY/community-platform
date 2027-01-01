@@ -1,4 +1,4 @@
-import type { DBProfile, Profile } from 'oa-shared';
+import type { Profile } from 'oa-shared';
 import { DEFAULT_PUBLIC_CONTACT_PREFERENCE } from 'src/pages/UserSettings/constants';
 
 const specialCharactersPattern = /[^a-zA-Z0-9_-]/gi;
@@ -37,15 +37,6 @@ export const capitalizeFirstLetter = (str: string) => {
     return '';
   }
   return str.charAt(0).toUpperCase() + str.slice(1);
-};
-
-export const hasAdminRights = (user?: DBProfile | Partial<Profile>) => {
-  if (!user) {
-    return false;
-  }
-  const roles = user.roles && Array.isArray(user.roles) ? user.roles : [];
-
-  return roles.includes('admin');
 };
 
 export const isUserContactable = (user: Partial<Profile> | null) => {

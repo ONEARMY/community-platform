@@ -12,7 +12,7 @@ import { CommentSection } from 'src/pages/common/Comments/CommentSection';
 import { contentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
-import { hasAdminRights } from 'src/utils/helpers';
+import { canEditProject } from 'src/utils/permissions';
 import { Card, Flex } from 'theme-ui';
 import { ArticleCallToAction } from '@/components/ui/article-call-to-action';
 import { UsefulButton } from '@/components/ui/useful-button';
@@ -47,10 +47,8 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
   const remakesCardRef = useRef<HTMLDivElement>(null);
 
   const isEditable = useMemo(() => {
-    return (
-      !!activeUser && (hasAdminRights(activeUser) || item.author?.username === activeUser.username)
-    );
-  }, [activeUser, item.author]);
+    return canEditProject(activeUser, item);
+  }, [activeUser, item]);
 
   useEffect(() => {
     if (!commentsLoaded || location.hash !== '#remakes') {

@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { LibraryServiceServer } from 'src/services/libraryService.server';
 import { describe, expect, it } from 'vitest';
 
-import type { DBAdminProject } from 'oa-shared';
+import type { DBAdminProject, DBProject } from 'oa-shared';
 
 const dbAdminProject: DBAdminProject = {
   id: 4,
@@ -189,5 +189,39 @@ describe('LibraryServiceServer.getAdminPage', () => {
     await expect(new LibraryServiceServer(client).getAdminPage(1, 20)).rejects.toMatchObject({
       code: '42501',
     });
+  });
+});
+
+describe('LibraryServiceServer project permissions', () => {
+  const admin = { id: 2, username: 'admin', roles: ['admin'] };
+  const owner = { id: 1, username: 'owner', roles: [] };
+  const member = { id: 3, username: 'member', roles: [] };
+  const project = { id: 4, created_by: 1, author: { id: 1, username: 'owner' } } as DBProject;
+
+  it.each([admin, owner, member])('throws for a missing project for $username', async (profile) => {
+    const { client } = buildClient({
+      status: 406,
+      body: { code: 'PGRST116', message: 'No rows found' },
+    });
+    const service = new LibraryServiceServer(client);
+
+    await expect(
+      service.isAllowedToEditProject(null as unknown as DBProject, profile),
+    ).rejects.toThrow('Project not found');
+    await expect(
+      service.isAllowedToEditProject(undefined as unknown as DBProject, profile),
+    ).rejects.toThrow('Project not found');
+    await expect(service.isAllowedToEditProjectById(999, profile)).rejects.toThrow(
+      'Project not found',
+    );
+  });
+
+  it('allows the owner and admins to edit an existing project and denies other members', async () => {
+    const { client } = buildClient({ status: 200, body: project });
+    const service = new LibraryServiceServer(client);
+
+    await expect(service.isAllowedToEditProjectById(4, owner)).resolves.toBe(true);
+    await expect(service.isAllowedToEditProjectById(4, admin)).resolves.toBe(true);
+    await expect(service.isAllowedToEditProjectById(4, member)).resolves.toBe(false);
   });
 });

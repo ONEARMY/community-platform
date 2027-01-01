@@ -2,7 +2,6 @@ import { EllipsisVerticalIcon } from 'lucide-react';
 import { observer } from 'mobx-react';
 import { Icon } from 'oa-components';
 import type { Reply } from 'oa-shared';
-import { UserRole } from 'oa-shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button as UiButton } from 'src/components/ui/button';
 import {
@@ -15,6 +14,7 @@ import { UsefulButtonLite } from 'src/components/ui/useful-button-lite';
 import { commentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
+import { canEditComment } from 'src/utils/permissions';
 import { Box, Flex } from 'theme-ui';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { CommentDisplay } from './CommentDisplay';
@@ -40,10 +40,7 @@ export const CommentReply = observer(({ comment, onEdit, onDelete }: ICommentIte
   const { profile: activeUser } = useProfileStore();
 
   const isEditable = useMemo(() => {
-    return (
-      activeUser?.username === comment.createdBy?.username ||
-      activeUser?.roles?.includes(UserRole.ADMIN)
-    );
+    return canEditComment(activeUser, comment);
   }, [activeUser, comment]);
 
   useEffect(() => {

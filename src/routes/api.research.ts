@@ -1,6 +1,6 @@
 import { HTTPException } from 'hono/http-exception';
 import type { DBMedia, DBResearchItem, ResearchDTO, ResearchStatus } from 'oa-shared';
-import { ResearchItem, UserRole } from 'oa-shared';
+import { ResearchItem } from 'oa-shared';
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import { IMAGE_SIZES } from 'src/config/imageTransforms';
 import { logger } from 'src/logger';
@@ -11,12 +11,14 @@ import { ContentServiceServer } from 'src/services/contentService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import { StorageServiceServer } from 'src/services/storageService.server';
 import { SubscribersServiceServer } from 'src/services/subscribersService.server';
+import { TenantSettingsService } from 'src/services/tenantSettingsService.server';
 import {
   conflictError,
   forbiddenError,
   methodNotAllowedError,
   validationError,
 } from 'src/utils/httpException';
+import { canCreateResearch } from 'src/utils/permissions';
 import { convertToSlug } from 'src/utils/slug';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -122,10 +124,9 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       throw validationError('User not found');
     }
 
-    if (
-      !profile.roles?.includes(UserRole.ADMIN) &&
-      !profile.roles?.includes(UserRole.RESEARCH_CREATOR)
-    ) {
+    const createResearchRoles = await new TenantSettingsService(client).getCreateResearchRoles();
+
+    if (!canCreateResearch(profile, createResearchRoles)) {
       throw forbiddenError();
     }
 

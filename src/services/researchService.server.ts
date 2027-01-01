@@ -6,11 +6,11 @@ import {
   DBResearchItem,
   DBResearchUpdate,
   type UserResearch,
-  UserRole,
 } from 'oa-shared';
 import { IMAGE_SIZES } from 'src/config/imageTransforms';
 import { logger } from 'src/logger';
 import { escapeFilterValue } from 'src/utils/helpers';
+import { canDeleteResearch, canEditResearch } from 'src/utils/permissions';
 import { ImageServiceServer } from './imageService.server';
 import { ProfileServiceServer } from './profileService.server';
 import { StorageServiceServer } from './storageService.server';
@@ -203,31 +203,33 @@ export class ResearchServiceServer {
   }
 
   async isAllowedToEditResearch(research: DBResearchItem, profile: EditorProfile) {
-    if (profile.id === research.author?.id) {
-      return true;
+    if (research == null) {
+      throw new Error('Research not found');
     }
 
-    if (
-      profile.username &&
-      Array.isArray(research.collaborators) &&
-      research.collaborators.includes(profile.username)
-    ) {
-      return true;
-    }
-
-    return profile.roles?.includes(UserRole.ADMIN);
+    return canEditResearch(profile, research);
   }
 
-  async isAllowedToEditResearchById(id: number, profile: EditorProfile) {
+  private async getResearchPermissions(id: number) {
     const researchResult = await this.client
       .from('research')
       .select('id,created_by,collaborators,author:profiles(id,username)')
       .eq('id', id)
       .single();
 
-    const research = researchResult.data as unknown as DBResearchItem | null;
+    return researchResult.data as unknown as DBResearchItem;
+  }
 
-    return !!research && this.isAllowedToEditResearch(research, profile);
+  async isAllowedToEditResearchById(id: number, profile: EditorProfile) {
+    return this.isAllowedToEditResearch(await this.getResearchPermissions(id), profile);
+  }
+
+  async isAllowedToDeleteResearchById(id: number, profile: EditorProfile) {
+    const research = await this.getResearchPermissions(id);
+    if (!research) {
+      return await this.isAllowedToEditResearch(research, profile);
+    }
+    return canDeleteResearch(profile, research);
   }
 
   async getById(id: number) {
@@ -252,11 +254,6 @@ export class ResearchServiceServer {
       return false;
     }
 
-    return (
-      profile &&
-      (profile.id === research.created_by ||
-        (profile.username && research.collaborators?.includes(profile.username)) ||
-        profile?.roles?.includes(UserRole.ADMIN))
-    );
+    return canEditResearch(profile, research);
   }
 }

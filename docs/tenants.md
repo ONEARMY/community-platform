@@ -42,7 +42,7 @@ The full list is in `supabase/schemas/tenant_settings.sql`. The main ones:
 | `color_primary`, `color_accent` (and their `_hover`), `color_secondary` | The theme. Admins can change these later at `/admin/settings/theme`. |
 | `library_heading`, `academy_resource`, `profile_guidelines`, `questions_guidelines` | Copy and links shown on those pages. |
 | `organisation_signup_description`, `organisation_activity` | Copy for the organisation sign-up flow. |
-| `create_research_roles` | Which roles may start research, e.g. `{admin,research_creator}`. |
+| `create_research_roles` | Which roles may start research, e.g. `{admin,research_creator}`. Null or an empty list allows every signed-in member. |
 | `show_impact` | Shows the impact section on profiles. Admins turn it on or off at `/admin/settings/impact`. |
 | `impact_metrics` | The impact figures spaces can report, in display order. Highlighted ones show at the top. Edited at `/admin/settings/impact`. |
 | `grow_photos`, `share_message` | The grow page's photos (up to six, phones show the first three) and the message on its share card. The first photo is also the picture for shared links to pages without their own. Edited at `/admin/settings/grow`. |

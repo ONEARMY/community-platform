@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react';
-import { type News, UserRole } from 'oa-shared';
+import type { News } from 'oa-shared';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ClientOnly } from 'remix-utils/client-only';
@@ -8,6 +8,7 @@ import { Breadcrumbs } from 'src/pages/common/Breadcrumbs/Breadcrumbs';
 import { contentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { buildStatisticsLabel } from 'src/utils/helpers';
+import { canEditNews } from 'src/utils/permissions';
 import { AspectRatio, Button, Card, Divider, Flex, Heading, Image, Text } from 'theme-ui';
 import { Badge } from '@/components/ui/badge';
 import { ContentStatistics } from '@/components/ui/content-statistics';
@@ -33,14 +34,11 @@ interface IProps {
 export const NewsPage = observer(({ news, cta }: IProps) => {
   const [subscribersCount, setSubscribersCount] = useState<number>(news.subscriberCount);
   const heroImageRef = useRef<HTMLImageElement>(null);
-  const { profile, isUserAuthorized } = useProfileStore();
+  const { profile } = useProfileStore();
 
   const isEditable = useMemo(() => {
-    return (
-      isUserAuthorized([UserRole.ADMIN, UserRole.EDITOR]) ||
-      news.author?.username === profile?.username
-    );
-  }, [profile, news.author]);
+    return canEditNews(profile, news);
+  }, [profile, news]);
 
   const allImages = useMemo(() => {
     const images: {

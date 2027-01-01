@@ -93,7 +93,7 @@ describe('Comment action menus', () => {
 
   it.each([false, true])('toggles following replies when following is %s', async (isFollowing) => {
     const user = userEvent.setup();
-    mocks.profile.mockReturnValue({ profile: { username: 'another-user', roles: [] } });
+    mocks.profile.mockReturnValue({ profile: { id: 2, username: 'another-user', roles: [] } });
     mocks.subscription.mockReturnValue({ isSubscribed: isFollowing, toggle: mocks.toggleFollow });
     renderActions();
     await user.click(screen.getByRole('button', { name: commentLabels.showActions }));
@@ -123,7 +123,7 @@ describe('Comment action menus', () => {
 
   it.each([false, true])('shows edit and delete for the author (reply: %s)', async (isReply) => {
     const user = userEvent.setup();
-    mocks.profile.mockReturnValue({ profile: { username: 'author', roles: [] } });
+    mocks.profile.mockReturnValue({ profile: { id: 1, username: 'author', roles: [] } });
     renderActions(isReply);
     await user.click(screen.getByRole('button', { name: commentLabels.showActions }));
 

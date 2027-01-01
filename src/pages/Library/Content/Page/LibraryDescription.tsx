@@ -7,8 +7,9 @@ import TimeNeeded from 'src/assets/icons/icon-time-needed.svg';
 import { DownloadWrapper } from 'src/common/DownloadWrapper';
 import { userHasPremiumTier } from 'src/common/PremiumTierWrapper';
 import { contentLabels } from 'src/pages/common/labels';
-import { buildStatisticsLabel, capitalizeFirstLetter, hasAdminRights } from 'src/utils/helpers';
+import { buildStatisticsLabel, capitalizeFirstLetter } from 'src/utils/helpers';
 import { MODERATION_BADGE_VARIANTS } from 'src/utils/moderation';
+import { canEditProject } from 'src/utils/permissions';
 import { createUsefulStatistic } from 'src/utils/statistics';
 import { Box, Card, Divider, Flex, Heading, Image, Text } from 'theme-ui';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -44,11 +45,8 @@ export const LibraryDescription = ({
   votedUsefulCount,
 }: IProps) => {
   const isEditable = useMemo(() => {
-    return (
-      !!loggedInUser &&
-      (hasAdminRights(loggedInUser) || item.author?.username === loggedInUser.username)
-    );
-  }, [loggedInUser, item.author]);
+    return canEditProject(loggedInUser, item);
+  }, [loggedInUser, item]);
 
   const showFeedback = item.moderationFeedback && item.moderation !== 'accepted' && isEditable;
 

@@ -4,31 +4,40 @@ import { getGuideHref } from '../guides';
 export function WhoCanDoWhat() {
   return (
     <>
-      <p>
-        Roles belong to one community. Someone can be an admin here and a normal member somewhere
-        else.
-      </p>
+      <p>Everyone can edit and delete what they made. Roles let someone do more.</p>
 
       <h2>The roles</h2>
       <dl>
         <dt>Admin</dt>
         <dd>
-          Can do everything the other roles can, and use this admin area. What an admin publishes
-          goes live straight away.
+          Can do everything the other roles can, and use this admin area. Can edit or delete
+          anything people post. What an admin publishes goes live straight away.
         </dd>
         <dt>Editor</dt>
-        <dd>
-          Writes and edits news. Can edit or delete anyone's remakes, and edit anyone's questions.
-        </dd>
+        <dd>Writes, edits and deletes news. Can edit or delete anyone's questions and remakes.</dd>
         <dt>Moderator</dt>
         <dd>
-          Can ban people and edit anyone's questions. Can also see profiles that are still awaiting
-          moderation.
+          Can ban people. Can edit or delete anyone's questions. Can also see profiles that are
+          still awaiting moderation.
         </dd>
         <dt>Research creator</dt>
         <dd>Can start new research.</dd>
+        <dt>Beta tester</dt>
+        <dd>Sees new features while we're still testing them.</dd>
       </dl>
-      <p>Nobody with one of these roles can be banned.</p>
+      <p>Admins, editors and moderators can read all news, with or without a badge.</p>
+
+      <h2>Research</h2>
+      <p>
+        Each community chooses who can start research. Admins always can. Collaborators can edit the
+        research and add updates. Only the author or an admin can delete it.
+      </p>
+
+      <h2>Who can't be banned</h2>
+      <p>
+        Admins, editors, moderators and research creators can't be banned. You can't ban yourself
+        either.
+      </p>
 
       <h2>Giving someone a role</h2>
       <p>

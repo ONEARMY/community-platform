@@ -5,7 +5,7 @@ import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { CommentServiceServer } from 'src/services/commentService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
-import { isUserAdmin } from 'src/utils/isAdmin';
+import { canDeleteComment, canEditComment } from 'src/utils/permissions';
 
 type Supabase = {
   headers: Headers;
@@ -74,7 +74,7 @@ async function updateComment(
 
   const comment = commentData as DBComment;
 
-  if (comment.created_by !== user.id && !isUserAdmin(user)) {
+  if (!canEditComment(user, comment)) {
     return data({}, { headers, status: 403, statusText: 'forbidden' });
   }
 
@@ -99,7 +99,7 @@ async function deleteComment({ client, headers }: Supabase, id: number, user: DB
 
   const comment = commentData as DBComment;
 
-  if (comment.created_by !== user.id && !isUserAdmin(user)) {
+  if (!canDeleteComment(user, comment)) {
     return data({}, { headers, status: 403, statusText: 'forbidden' });
   }
 

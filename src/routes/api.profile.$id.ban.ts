@@ -1,5 +1,4 @@
 import { HTTPException } from 'hono/http-exception';
-import { UserRole } from 'oa-shared';
 import type { ActionFunctionArgs, MiddlewareFunction } from 'react-router';
 import { logger } from 'src/logger';
 import { requireAnyRoleApi } from 'src/middleware/requireRole.server';
@@ -14,6 +13,7 @@ import {
   notFoundError,
   unauthorizedError,
 } from 'src/utils/httpException';
+import { banUserRoles, isProtectedFromBan } from 'src/utils/permissions';
 
 const CONTENT_TABLES = {
   projects: ['projects'],
@@ -26,7 +26,7 @@ const DELETE_OPTIONS = [...Object.keys(CONTENT_TABLES), 'comments', 'profile'];
 
 export const middleware: MiddlewareFunction<Response>[] = [
   sessionMiddleware,
-  requireAnyRoleApi([UserRole.ADMIN, UserRole.MODERATOR]),
+  requireAnyRoleApi(banUserRoles),
 ];
 
 export const action = async ({ request, params }: ActionFunctionArgs) => {
@@ -66,14 +66,7 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
       throw forbiddenError('You cannot ban yourself');
     }
 
-    // Prevent banning users with protected roles
-    const targetHasProtectedRole =
-      targetProfile.roles?.includes(UserRole.ADMIN) ||
-      targetProfile.roles?.includes(UserRole.EDITOR) ||
-      targetProfile.roles?.includes(UserRole.RESEARCH_CREATOR) ||
-      targetProfile.roles?.includes(UserRole.MODERATOR);
-
-    if (targetHasProtectedRole) {
+    if (isProtectedFromBan(targetProfile)) {
       throw forbiddenError('Users with protected roles cannot be banned');
     }
 

@@ -9,7 +9,7 @@ import type {
   IMediaFile,
   ProjectDTO,
 } from 'oa-shared';
-import { Project, ProjectStep, UserRole } from 'oa-shared';
+import { Project, ProjectStep } from 'oa-shared';
 import type { ActionFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
@@ -23,6 +23,7 @@ import {
   methodNotAllowedError,
   validationError,
 } from 'src/utils/httpException';
+import { canPublishProjectWithoutModeration } from 'src/utils/permissions';
 import { convertToSlug } from 'src/utils/slug';
 import { isPathInFolders } from 'src/utils/storage';
 
@@ -228,7 +229,7 @@ async function updateProject(
   const isFirstPublish = currentProject.is_draft && !data.isDraft && !currentProject.published_at;
 
   if (currentProject.is_draft && !data.isDraft) {
-    moderation = profile?.roles?.includes(UserRole.ADMIN) ? 'accepted' : 'awaiting-moderation';
+    moderation = canPublishProjectWithoutModeration(profile) ? 'accepted' : 'awaiting-moderation';
   }
 
   const now = new Date().toISOString();

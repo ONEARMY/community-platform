@@ -171,6 +171,24 @@ describe('[Question]', () => {
       cy.step('Updated content is visible');
       cy.url().should('include', `/questions/${question.slug}`);
       cy.contains(adminEdit);
+
+      cy.step('Moderator logs in and opens the same question');
+      cy.logout();
+      const moderator = getTenantUser(users.moderator);
+      cy.signIn(moderator.email, moderator.password);
+      cy.visit("/questions/" + question.slug);
+      cy.get('[data-cy=Username]').should('not.contain', moderator.username);
+
+      cy.step('Moderator can edit the question');
+      cy.get('[data-cy=edit]').should('be.visible').click();
+      cy.url().should('include', "/questions/" + question.slug + "/edit");
+      const moderatorEdit = ' [edited by moderator]';
+      cy.get('[data-cy=field-description]').should('be.visible').type(moderatorEdit, { delay: 5 });
+      cy.get('[data-cy=submit]').click();
+
+      cy.step('Moderator sees their change');
+      cy.url().should('include', "/questions/" + question.slug);
+      cy.contains(moderatorEdit);
     });
   });
 

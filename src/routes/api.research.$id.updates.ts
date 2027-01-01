@@ -1,6 +1,6 @@
 import { HTTPException } from 'hono/http-exception';
 import type { DBMedia, DBProfile, DBResearchItem, IMediaFile, ResearchUpdateDTO } from 'oa-shared';
-import { ResearchUpdate, UserRole } from 'oa-shared';
+import { ResearchUpdate } from 'oa-shared';
 import type { ActionFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
@@ -13,6 +13,7 @@ import {
   unauthorizedError,
   validationError,
 } from 'src/utils/httpException';
+import { canEditResearch } from 'src/utils/permissions';
 
 export const action = async ({ request, params }: ActionFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
@@ -134,11 +135,7 @@ function validateRequest(
     throw validationError('User not found', 'profile');
   }
 
-  if (
-    profile.id !== research.author?.id &&
-    !(profile.username && research.collaborators?.includes(profile.username)) &&
-    !profile.roles?.includes(UserRole.ADMIN)
-  ) {
+  if (!canEditResearch(profile, research)) {
     throw forbiddenError('You do not have permission to add updates to this research');
   }
 }

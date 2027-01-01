@@ -9,12 +9,12 @@ import {
   type Moderation,
   Project,
   ProjectStepDTO,
-  UserRole,
 } from 'oa-shared';
 import { IMAGE_SIZES } from 'src/config/imageTransforms';
 import { logger } from 'src/logger';
 import { CONTENT_STATES, type ContentState, contentStateQuery } from 'src/utils/contentState';
 import { escapeFilterValue } from 'src/utils/helpers';
+import { canEditProject } from 'src/utils/permissions';
 import { ImageServiceServer } from './imageService.server';
 import { StorageServiceServer } from './storageService.server';
 
@@ -209,11 +209,11 @@ export class LibraryServiceServer {
     project: DBProject,
     profile: { id: number; username: string | null; roles: string[] | null },
   ) {
-    if (profile.id === project.author?.id) {
-      return true;
+    if (project == null) {
+      throw new Error('Project not found');
     }
 
-    return profile.roles?.includes(UserRole.ADMIN);
+    return canEditProject(profile, project);
   }
 
   async isAllowedToEditProjectById(
@@ -226,9 +226,9 @@ export class LibraryServiceServer {
       .eq('id', id)
       .single();
 
-    const project = projectResult.data as unknown as DBProject | null;
+    const project = projectResult.data as unknown as DBProject;
 
-    return !!project && this.isAllowedToEditProject(project, profile);
+    return this.isAllowedToEditProject(project, profile);
   }
 
   async getById(id: number) {

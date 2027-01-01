@@ -9,12 +9,12 @@ export const ROLE_OPTIONS = [
   {
     value: UserRole.EDITOR,
     label: 'Editor',
-    ability: "write news and edit anyone's questions or remakes",
+    ability: "write news, and edit or delete anyone's questions or remakes",
   },
   {
     value: UserRole.MODERATOR,
     label: 'Moderator',
-    ability: "ban members and edit anyone's questions",
+    ability: "ban members, and edit or delete anyone's questions",
   },
   { value: UserRole.RESEARCH_CREATOR, label: 'Research creator', ability: 'start new research' },
   {

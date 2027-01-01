@@ -3,7 +3,6 @@ import { EllipsisVerticalIcon } from 'lucide-react';
 import { observer } from 'mobx-react';
 import { Button, Icon } from 'oa-components';
 import type { Comment, DiscussionContentType } from 'oa-shared';
-import { UserRole } from 'oa-shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import CheckmarkEmptyIcon from 'src/assets/icons/checkmark-empty.svg?react';
@@ -21,6 +20,7 @@ import { commentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useSubscription } from 'src/stores/Subscription/useSubscription';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
+import { canEditComment } from 'src/utils/permissions';
 import { Card, Flex } from 'theme-ui';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import ThunderboltIcon from '@/components/ui/icons/thunderbolt.svg?react';
@@ -79,10 +79,8 @@ export const CommentItem = observer((props: ICommentItemProps) => {
   );
 
   const isEditable = useMemo(() => {
-    return (
-      profile?.username === comment.createdBy?.username || profile?.roles?.includes(UserRole.ADMIN)
-    );
-  }, [profile]);
+    return canEditComment(profile, comment);
+  }, [profile, comment]);
 
   const acceptedAnswer = useAcceptedAnswer(comment.id);
 

@@ -348,4 +348,20 @@ export const users: Users = {
     },
     profileType: 'member',
   },
+  moderator: {
+    createdAt: new Date('2022-01-30T18:51:57.719Z'),
+    displayName: 'demo_moderator',
+    username: 'demo_moderator',
+    roles: [UserRole.MODERATOR],
+    email: 'demo_moderator@community.test',
+    password: 'demo_moderator',
+    about: 'moderator',
+    photo: {
+      id: 'string',
+      path: 'string',
+      fullPath: 'string',
+      publicUrl: 'string',
+    },
+    profileType: 'member',
+  },
 };

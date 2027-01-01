@@ -19,6 +19,7 @@ describe('[Admin - Guides]', () => {
 
     cy.step('The sidebar opens each guide');
     openGuide('Who can do what');
+    cy.contains("Who can't be banned").should('be.visible');
     openGuide('Handle with care');
     openGuide('Not in the app yet');
     openGuide('Reviewing organisations');

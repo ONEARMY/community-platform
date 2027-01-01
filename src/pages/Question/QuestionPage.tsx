@@ -12,7 +12,8 @@ import { contentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
 import { formatImagesForGallery } from 'src/utils/formatImageListForGallery';
-import { buildStatisticsLabel, hasAdminRights } from 'src/utils/helpers';
+import { buildStatisticsLabel } from 'src/utils/helpers';
+import { canEditQuestion } from 'src/utils/permissions';
 import { createUsefulStatistic } from 'src/utils/statistics';
 import { Box, Button, Card, Divider, Flex, Heading, Text } from 'theme-ui';
 import { Badge } from '@/components/ui/badge';
@@ -43,8 +44,8 @@ export const QuestionPage = observer(({ question }: IProps) => {
   const [subscribersCount, setSubscribersCount] = useState<number>(question.subscriberCount);
 
   const isEditable = useMemo(() => {
-    return hasAdminRights(activeUser) || question.author?.username === activeUser?.username;
-  }, [activeUser, question.author]);
+    return canEditQuestion(activeUser, question);
+  }, [activeUser, question]);
 
   const handleAcceptAnswerChange = async (commentId?: number) => {
     try {

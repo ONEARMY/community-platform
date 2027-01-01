@@ -1,9 +1,9 @@
+import { observer } from 'mobx-react';
 import { SearchField, Select } from 'oa-components';
 import type { Category, ResearchStatus } from 'oa-shared';
 import { ResearchStatusRecord } from 'oa-shared';
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { AuthWrapper } from 'src/common/AuthWrapper';
 import { FieldContainer } from 'src/common/Form/FieldContainer';
 import { useClickOutside } from 'src/common/hooks/useClickOutside';
 import { UserAction } from 'src/common/UserAction';
@@ -15,6 +15,8 @@ import { MobileSortModal } from 'src/pages/common/Layout/MobileSortModal';
 import { contentLabels } from 'src/pages/common/labels';
 import { TenantContext } from 'src/pages/common/TenantContext';
 import { categoryService } from 'src/services/categoryService';
+import { useProfileStore } from 'src/stores/Profile/profile.store';
+import { canCreateResearch } from 'src/utils/permissions';
 import { Button, Flex } from 'theme-ui';
 import { useDebouncedCallback } from 'use-debounce';
 import { Button as UiButton } from '@/components/ui/button';
@@ -22,6 +24,7 @@ import SearchIcon from '@/components/ui/icons/search.svg?react';
 import SlidersIcon from '@/components/ui/icons/sliders.svg?react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useReturnPath } from '@/hooks/use-return-path';
+import { researchPageLabels } from '../labels';
 import type { ResearchSortOption } from '../ResearchSortOptions';
 import { ResearchSortOptions } from '../ResearchSortOptions';
 import { ResearchSearchParams } from './ResearchSearchParams';
@@ -43,11 +46,12 @@ const researchStatusOptions: { label: string; value: ResearchStatus | '' }[] = [
 
 const DEFAULT_SORT: ResearchSortOption = 'LatestUpdated';
 
-export const ResearchFilterHeader = (props: IProps) => {
+export const ResearchFilterHeader = observer((props: IProps) => {
   const signUpPath = useReturnPath('/sign-up');
   const { itemCount, draftCount, handleShowDrafts, showDrafts } = props;
 
   const tenantContext = useContext(TenantContext);
+  const { profile } = useProfileStore();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -173,23 +177,25 @@ export const ResearchFilterHeader = (props: IProps) => {
     (status ? 1 : 0);
 
   const createResearchRoles = tenantContext?.createResearchRoles;
+  const researchSettingsAvailable = !!tenantContext && !tenantContext.createResearchUnavailable;
+  const canCreate = researchSettingsAvailable && canCreateResearch(profile, createResearchRoles);
 
   const actionComponents = (
     <UserAction
       incompleteProfile={
-        <AuthWrapper roleRequired={tenantContext?.createResearchRoles}>
+        canCreate && (
           <Tooltip>
             <TooltipTrigger render={<Link to="/settings" />}>
               <Button type="button" variant="disabled" data-cy="complete-profile-research">
                 {CREATE}
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Complete your profile to add your research</TooltipContent>
+            <TooltipContent>{researchPageLabels.incompleteProfile}</TooltipContent>
           </Tooltip>
-        </AuthWrapper>
+        )
       }
       loggedIn={
-        <AuthWrapper roleRequired={createResearchRoles}>
+        canCreate && (
           <Flex sx={{ gap: 2 }}>
             <DraftButton
               showDrafts={showDrafts}
@@ -202,9 +208,10 @@ export const ResearchFilterHeader = (props: IProps) => {
               </Button>
             </Link>
           </Flex>
-        </AuthWrapper>
+        )
       }
       loggedOut={
+        researchSettingsAvailable &&
         (!createResearchRoles ||
           (Array.isArray(createResearchRoles) && createResearchRoles.length === 0)) && (
           <Link to={signUpPath}>
@@ -375,4 +382,4 @@ export const ResearchFilterHeader = (props: IProps) => {
       />
     </>
   );
-};
+});

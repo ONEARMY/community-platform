@@ -1,7 +1,7 @@
 import { AuthError, SupabaseClient } from '@supabase/supabase-js';
 import { HTTPException } from 'hono/http-exception';
 import type { Database, DBMedia, DBNews, DBProfile, Moderation, NewsDTO } from 'oa-shared';
-import { News, toNewsContentReach, UserRole } from 'oa-shared';
+import { News, toNewsContentReach } from 'oa-shared';
 import { PollDTO } from 'oa-shared/models/poll';
 import type { LoaderFunctionArgs, MiddlewareFunction } from 'react-router';
 import { logger } from 'src/logger';
@@ -18,6 +18,7 @@ import { SubscribersServiceServer } from 'src/services/subscribersService.server
 import { extractPlainTextFromTiptapJson } from 'src/utils/extractPlainTextFromTiptapJson';
 import { getSummaryFromTiptapJson } from 'src/utils/getSummaryFromTiptapJson';
 import { conflictError, methodNotAllowedError, validationError } from 'src/utils/httpException';
+import { canReadRestrictedNews, newsEditorRoles } from 'src/utils/permissions';
 import { renderNewsBodyHtml } from 'src/utils/renderNewsBodyHtml';
 import { convertToSlug } from 'src/utils/slug';
 import { ContentServiceServer } from '../services/contentService.server';
@@ -27,9 +28,7 @@ import { PollServiceServer } from '../services/pollService.server';
 export const middleware: MiddlewareFunction<Response>[] = [
   sessionMiddleware,
   (args, next) =>
-    args.request.method === 'POST'
-      ? requireAnyRoleApi([UserRole.ADMIN, UserRole.EDITOR])(args, next)
-      : next(),
+    args.request.method === 'POST' ? requireAnyRoleApi(newsEditorRoles)(args, next) : next(),
 ];
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -47,10 +46,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
   if (claims?.data?.claims?.sub) {
     const profile = await new ProfileServiceServer(client).getByAuthId(claims.data.claims.sub);
-    isAdmin =
-      !!profile?.roles?.includes(UserRole.ADMIN) ||
-      !!profile?.roles?.includes(UserRole.EDITOR) ||
-      !!profile?.roles?.includes(UserRole.MODERATOR);
+    isAdmin = canReadRestrictedNews(profile);
     userProfileId = profile?.id ?? null;
     await new ProfileServiceServer(client).updateUserActivity(claims.data.claims.sub);
   }

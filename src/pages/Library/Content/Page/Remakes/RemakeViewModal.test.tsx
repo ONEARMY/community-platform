@@ -134,7 +134,7 @@ describe('RemakeViewModal', () => {
 
   it('renders remake actions inside the dialog', async () => {
     const author = FactoryRemakeAuthor();
-    mockUseProfileStore.mockReturnValue({ profile: { username: author.username, roles: [] } });
+    mockUseProfileStore.mockReturnValue({ profile: { id: author.id, username: author.username, roles: [] } });
     getWrapper([FactoryRemake({ author })]);
 
     await userEvent.click(screen.getByRole('button', { name: 'Show actions' }));
@@ -148,7 +148,7 @@ describe('RemakeViewModal', () => {
     const remake = FactoryRemake({ author });
     const onEdit = vi.fn();
     const onDelete = vi.fn();
-    mockUseProfileStore.mockReturnValue({ profile: { username: author.username, roles: [] } });
+    mockUseProfileStore.mockReturnValue({ profile: { id: author.id, username: author.username, roles: [] } });
     getWrapper([remake], vi.fn(), false, onEdit, onDelete);
 
     await userEvent.click(screen.getByRole('button', { name: 'Show actions' }));
@@ -166,7 +166,7 @@ describe('RemakeViewModal', () => {
 
   it('keeps carousel navigation separate from the action menu keyboard input', async () => {
     const author = FactoryRemakeAuthor();
-    mockUseProfileStore.mockReturnValue({ profile: { username: author.username, roles: [] } });
+    mockUseProfileStore.mockReturnValue({ profile: { id: author.id, username: author.username, roles: [] } });
     getWrapper([FactoryRemake({ author, images: [FactoryRemakeImage(), FactoryRemakeImage()] })]);
 
     await userEvent.click(screen.getByRole('button', { name: 'Show actions' }));

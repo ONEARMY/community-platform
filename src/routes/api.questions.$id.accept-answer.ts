@@ -3,7 +3,7 @@ import { data, type LoaderFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
-import { isUserAdmin } from 'src/utils/isAdmin';
+import { canAcceptQuestionAnswer } from 'src/utils/permissions';
 
 export async function action({ params, request }: LoaderFunctionArgs) {
   const questionId = params.id ? Number(params.id) : null;
@@ -46,7 +46,7 @@ export async function action({ params, request }: LoaderFunctionArgs) {
     }
 
     // Only the question author or admins can mark answers as accepted
-    if (questionData.created_by !== profile.id && !isUserAdmin(profile)) {
+    if (!canAcceptQuestionAnswer(profile, questionData)) {
       return data({}, { headers, status: 403, statusText: 'forbidden' });
     }
 

@@ -26,6 +26,7 @@ export type SeedProfileTypeName =
 
 export type SeedPerson = {
   email: string;
+  password?: string;
   profileTypeName: SeedProfileTypeName;
   profile: TablesInsert<'profiles'>;
   membership?: SeedMembership;
@@ -487,6 +488,23 @@ export const buildPeopleSeed = (tenant_id: string, now: Date): SeedPerson[] => {
         country: null,
         about: null,
         created_at: daysAgo(now, 1),
+        last_active: daysAgo(now, 1),
+        last_visited: daysAgo(now, 1),
+      },
+    },
+    {
+      email: 'admin@seed.com',
+      password: '123456',
+      profileTypeName: 'member',
+      profile: {
+        ...base,
+        type: 'member',
+        username: 'admin',
+        display_name: 'Admin',
+        country: 'Portugal',
+        roles: ['admin'],
+        about: 'An admin account for testing the platform locally.',
+        created_at: daysAgo(now, 300),
         last_active: daysAgo(now, 1),
         last_visited: daysAgo(now, 1),
       },

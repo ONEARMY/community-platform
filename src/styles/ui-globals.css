@@ -48,6 +48,7 @@
   --color-green: var(--green);
   --color-softblue: var(--softblue);
   --color-softyellow: var(--softyellow);
+  --color-softorange: var(--softorange);
   --color-blue: var(--blue);
   --color-grey: var(--grey);
   --color-offwhite: var(--offwhite);
@@ -85,6 +86,8 @@
   --radius-flag: 3px;
   --text-control-sm: 0.8rem;
   --text-card-heading: 1.375rem;
+  --text-page-title: 2.5rem;
+  --text-page-title--line-height: 1.15;
   --spacing-hairline: 2px;
   --spacing-thin: 3px;
   --spacing-icon: 1rem;
@@ -144,6 +147,7 @@
   --green: #00c3a9;
   --softblue: #e2edf7;
   --softyellow: #f5ede2;
+  --softorange: #ffd9b8;
   --blue: #83ceeb;
   --grey: #61646b;
   --offwhite: #ececec;
@@ -225,6 +229,48 @@
   }
   @media (min-width: 52em) {
     background-size: 80% auto;
+  }
+}
+
+@utility linked-heading {
+  position: relative;
+  scroll-margin-top: --spacing(4);
+}
+
+@utility heading-link {
+  position: absolute;
+  top: calc(0.5lh - 22px);
+  left: --spacing(-4);
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  transition: opacity 0.3s;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: --spacing(4);
+    background-color: currentColor;
+    mask: url('../components/ui/icons/copy-link.svg') center / 80% no-repeat;
+  }
+  @media (min-width: 52em) {
+    left: -44px;
+    &::before {
+      inset: 0;
+      width: auto;
+      mask-size: 22px;
+    }
+  }
+  .linked-heading:hover > & {
+    opacity: 0.5;
+  }
+  @media (hover: none) {
+    opacity: 0.5;
+  }
+  .linked-heading > &:hover,
+  &:focus-visible {
+    opacity: 1;
   }
 }
 

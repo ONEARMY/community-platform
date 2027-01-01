@@ -8,6 +8,7 @@ import { ReactNodeViewRenderer } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { ImageNodeView } from 'src/pages/News/FormFields/FieldRichText/ImageNodeView';
 import { YoutubeNodeView } from 'src/pages/News/FormFields/FieldRichText/YoutubeNodeView';
+import { CALLOUT_LABELS, toCalloutType } from './callouts';
 
 /**
  * CSS `text-align` has no visual effect on an `<img>` element (it only affects inline
@@ -104,6 +105,35 @@ export const Youtube = Node.create({
   },
 });
 
+export const Callout = Node.create({
+  name: 'callout',
+  group: 'block',
+  content: '(paragraph | bulletList | orderedList)+',
+  defining: true,
+  addAttributes() {
+    return {
+      type: {
+        default: 'tip',
+        parseHTML: (element) => toCalloutType(element.getAttribute('data-callout')),
+        rendered: false,
+      },
+    };
+  },
+  parseHTML() {
+    return [{ tag: 'div[data-callout]', contentElement: '[data-callout-content]' }];
+  },
+  renderHTML({ node }) {
+    const type = toCalloutType(node.attrs.type);
+
+    return [
+      'div',
+      { 'data-callout': type },
+      ['p', { 'data-callout-label': '', contenteditable: 'false' }, CALLOUT_LABELS[type]],
+      ['div', { 'data-callout-content': '' }, 0],
+    ];
+  },
+});
+
 export const TIPTAP_EXTENSIONS = [
   StarterKit.configure({
     heading: { levels: [2, 3, 4] },
@@ -120,5 +150,6 @@ export const TIPTAP_EXTENSIONS = [
   }),
   Image,
   Youtube,
+  Callout,
   TableKit.configure({ table: { renderWrapper: true } }),
 ];

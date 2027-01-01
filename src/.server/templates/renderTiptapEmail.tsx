@@ -1,31 +1,67 @@
 import type { JSONContent } from '@tiptap/core';
 import { Column, Heading, Img, Link, Row, Text } from 'react-email';
+import { CALLOUT_LABELS, type CalloutType, toCalloutType } from 'src/utils/callouts';
 import { safeUrl } from 'src/utils/renderTiptapHtml';
 
 // Mirrors the live article view so an email looks like the web page it's generated from:
-// the `sx` block on the news body <Box> in src/pages/News/NewsPage.tsx, and the shared
+// `richTextStyles` in src/pages/common/RichTextContent/richTextStyles.ts, and the shared
 // theme spacing scale in packages/themes/src/common/commonStyles.ts (`space: [0, 5, 10, 15,
 // 20, ...]`, i.e. index N = N * 5px, also used for `radii`).
-const baseHeaderStyle = { fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1.2 };
+const headingFont = "'Varela Round', Arial, sans-serif";
+const codeFont = 'Menlo, Consolas, monospace';
+const outline = '#1b1b1b';
+const greyLine = '#cfd4d6';
+
+const baseHeaderStyle = { fontFamily: headingFont, fontWeight: 400 };
 const headingStyles: Record<number, React.CSSProperties> = {
-  2: { ...baseHeaderStyle, fontSize: '1.875rem', marginTop: 20, marginBottom: 10 },
-  3: { ...baseHeaderStyle, fontSize: '1.5rem', marginTop: 20, marginBottom: 10 },
-  4: { ...baseHeaderStyle, fontSize: '1.25rem', marginTop: 20, marginBottom: 10 },
+  2: { ...baseHeaderStyle, fontSize: '28px', lineHeight: 1.2, marginTop: 40, marginBottom: 10 },
+  3: { ...baseHeaderStyle, fontSize: '24px', lineHeight: 1.25, marginTop: 30, marginBottom: 10 },
+  4: { ...baseHeaderStyle, fontSize: '20px', lineHeight: 1.3, marginTop: 25, marginBottom: 5 },
 };
 
 const paragraphStyle: React.CSSProperties = { marginTop: 0, marginBottom: 10 };
-const listStyle: React.CSSProperties = { marginBottom: 10, paddingLeft: 40 };
-const listItemStyle: React.CSSProperties = { marginBottom: 0 };
+const listStyle: React.CSSProperties = { marginTop: 0, marginBottom: 20, paddingLeft: 30 };
+const compactListStyle: React.CSSProperties = { ...listStyle, marginTop: 5, marginBottom: 0 };
+const listItemStyle: React.CSSProperties = { marginBottom: 5 };
 
 const blockQuoteStyle: React.CSSProperties = {
-  paddingLeft: 20,
-  paddingRight: 20,
-  paddingTop: 10,
-  paddingBottom: 10,
+  padding: '5px 20px',
   margin: 0,
   marginBottom: 20,
-  backgroundColor: '#f4f8fd',
-  borderLeft: '3px solid #c8d8ec',
+  borderLeft: `4px solid ${outline}`,
+};
+const calloutStyle: React.CSSProperties = {
+  padding: '15px 20px',
+  border: `2px solid ${outline}`,
+  borderRadius: 15,
+};
+const calloutColors: Record<CalloutType, string> = { tip: '#e2edf7', warning: '#ffd9b8' };
+const calloutLabelStyle: React.CSSProperties = {
+  margin: '0 0 3px',
+  fontFamily: headingFont,
+  fontSize: '18px',
+};
+const inlineCodeStyle: React.CSSProperties = {
+  padding: '2px 6px',
+  border: `1px solid ${greyLine}`,
+  borderRadius: 5,
+  fontFamily: codeFont,
+  fontSize: '13px',
+};
+const codeBlockStyle: React.CSSProperties = {
+  margin: '0 0 20px',
+  padding: '15px 20px',
+  border: `1px solid ${greyLine}`,
+  borderRadius: 10,
+  fontFamily: codeFont,
+  fontSize: '13px',
+  lineHeight: 1.6,
+  whiteSpace: 'pre-wrap',
+};
+const dividerStyle: React.CSSProperties = {
+  margin: '25px 0',
+  border: 0,
+  borderTop: `2px solid ${greyLine}`,
 };
 const tableStyle: React.CSSProperties = {
   width: '100%',
@@ -43,10 +79,8 @@ const tableHeaderStyle: React.CSSProperties = {
   fontWeight: 600,
   backgroundColor: '#f4f8fd',
 };
-// The web view doesn't set an explicit link color (it falls back to the browser default),
-// so there's no live value to mirror here — this keeps react-email's own <Markdown> default.
 const linkStyle: React.CSSProperties = {
-  color: '#007bff',
+  color: '#2a61ba',
   textDecoration: 'underline',
   backgroundColor: 'transparent',
 };
@@ -78,6 +112,16 @@ const renderMarks = (node: JSONContent, key: number | string): React.ReactNode =
         break;
       case 'underline':
         content = <u key={`${key}-u`}>{content}</u>;
+        break;
+      case 'strike':
+        content = <s key={`${key}-s`}>{content}</s>;
+        break;
+      case 'code':
+        content = (
+          <code key={`${key}-c`} style={inlineCodeStyle}>
+            {content}
+          </code>
+        );
         break;
       case 'link':
         // Unlike the web view, email links always open in a new tab regardless of the
@@ -224,20 +268,26 @@ const renderBlock = (
     }
     case 'bulletList':
       return (
-        <ul key={key} style={{ ...listStyle, listStyleType: 'disc' }}>
+        <ul
+          key={key}
+          style={{ ...(hasNoMargin ? compactListStyle : listStyle), listStyleType: 'disc' }}
+        >
           {node.content?.map((item, i) => renderListItem(item, i))}
         </ul>
       );
     case 'orderedList':
       return (
-        <ol key={key} style={{ ...listStyle, listStyleType: 'decimal' }}>
+        <ol
+          key={key}
+          style={{ ...(hasNoMargin ? compactListStyle : listStyle), listStyleType: 'decimal' }}
+        >
           {node.content?.map((item, i) => renderListItem(item, i))}
         </ol>
       );
     case 'blockquote':
       return (
         <blockquote key={key} style={blockQuoteStyle}>
-          {node.content?.map((child, i) => renderBlock(child, i, true))}
+          {renderQuotedBlocks(node.content)}
         </blockquote>
       );
     case 'image':
@@ -245,7 +295,15 @@ const renderBlock = (
     case 'youtube':
       return renderYoutube(node, key);
     case 'horizontalRule':
-      return <hr key={key} />;
+      return <hr key={key} style={dividerStyle} />;
+    case 'callout':
+      return renderCallout(node, key);
+    case 'codeBlock':
+      return (
+        <pre key={key} style={codeBlockStyle}>
+          <code>{node.content?.map((child) => child.text)}</code>
+        </pre>
+      );
     case 'table':
       return renderTable(node, key);
     default:
@@ -253,9 +311,25 @@ const renderBlock = (
   }
 };
 
+const renderQuotedBlocks = (nodes: JSONContent[] = []): React.ReactNode =>
+  nodes.map((child, i) => renderBlock(child, i, i === nodes.length - 1));
+
+const renderCallout = (node: JSONContent, key: number | string): React.ReactNode => {
+  const type = toCalloutType(node.attrs?.type);
+
+  return (
+    <Row key={key} style={{ marginBottom: 20, borderCollapse: 'separate' }}>
+      <Column style={{ ...calloutStyle, backgroundColor: calloutColors[type] }}>
+        <Text style={calloutLabelStyle}>{CALLOUT_LABELS[type]}</Text>
+        {renderQuotedBlocks(node.content)}
+      </Column>
+    </Row>
+  );
+};
+
 const renderListItem = (node: JSONContent, key: number | string): React.ReactNode => (
   <li key={key} style={listItemStyle}>
-    {node.content?.map((child, i) => renderBlock(child, i))}
+    {node.content?.map((child, i) => renderBlock(child, i, true))}
   </li>
 );
 

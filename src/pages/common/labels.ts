@@ -42,3 +42,9 @@ export const contentLabels = {
   search: 'Search',
   supportAuthor: 'Support the author',
 };
+
+export const richTextLabels = {
+  tip: 'Tip',
+  warning: 'Warning',
+  opensInNewTab: 'Opens in a new tab',
+};

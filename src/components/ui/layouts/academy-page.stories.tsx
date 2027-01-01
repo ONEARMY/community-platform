@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { RichTextContent } from 'src/pages/common/RichTextContent/RichTextContent';
+import { renderTiptapHtml } from 'src/utils/renderTiptapHtml';
+import { addHeadingLinks, getHeadingId, getHeadingLinkLabel } from 'src/utils/headingLinks';
 import { cn } from '@/lib/utils';
 import { Badge } from '../badge';
 import { Button } from '../button';
@@ -20,6 +22,24 @@ const menuLinks: MenuLink[] = [
   { name: '4. Collect', level: 1 },
 ];
 
+const title = 'Build a shredder machine';
+
+const warning = renderTiptapHtml({
+  type: 'doc',
+  content: [
+    {
+      type: 'callout',
+      attrs: { type: 'warning' },
+      content: [
+        {
+          type: 'paragraph',
+          content: [{ type: 'text', text: 'Wear gloves when you clean the blades.' }],
+        },
+      ],
+    },
+  ],
+});
+
 const content = `
   <h2>What is this machine?</h2>
   <p>The shredder cuts plastic into small flakes. They are easy to wash, store and move to other workspaces.</p>
@@ -36,7 +56,7 @@ const content = `
       </tbody>
     </table>
   </div>
-  <blockquote><p>Wear gloves when you clean the blades.</p></blockquote>
+  ${warning}
 `;
 
 const subpageIndent = ['', 'pl-3', 'pl-6', 'pl-9'];
@@ -55,7 +75,7 @@ function AcademyPage({ links, section, current, isDraft }: AcademyPageProps) {
   return (
     <SiteHeader isLoggedIn active="academy">
       <main className="mx-auto w-full max-w-7xl">
-        <div className="flex flex-col gap-6 px-4 py-6 desktop-nav:flex-row desktop-nav:gap-10 desktop-nav:py-10">
+        <div className="mx-auto flex w-full max-w-134 flex-col gap-6 px-4 py-6 desktop-nav:max-w-none desktop-nav:flex-row desktop-nav:gap-10 desktop-nav:py-10">
           {links.length > 0 && (
             <div className="shrink-0 desktop-nav:w-56">
               <Button
@@ -107,8 +127,15 @@ function AcademyPage({ links, section, current, isDraft }: AcademyPageProps) {
                   <Badge>Draft</Badge>
                 </div>
               )}
-              <h1 className="mb-6 font-heading text-3xl">Build a shredder machine</h1>
-              <RichTextContent html={content} />
+              <h1 id={getHeadingId(title)} className="linked-heading mb-5 font-heading text-page-title wrap-break-word">
+                {title}
+                <a
+                  href={`#${getHeadingId(title)}`}
+                  className="heading-link"
+                  aria-label={getHeadingLinkLabel(title)}
+                />
+              </h1>
+              <RichTextContent html={addHeadingLinks(content, title)} />
             </article>
           ) : (
             <div className="flex flex-1 flex-col gap-1 py-10 text-center">
@@ -133,7 +160,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A page of the Academy, with the menu on the left. Only the section being read is open. On small screens the menu opens from a button that names the section. Mirrors `NativeAcademyPage` and `AcademyNav` in `src/pages/Academy` (`/academy-v2`). Its content uses the real `RichTextContent` from `src/pages/common`, which news articles use too. Built from Button, Badge and the Site header pattern.',
+          'A page of the Academy, with the menu on the left. Only the section being read is open. On small screens the menu opens from a button that names the section. Every heading links to itself: the icon shows on hover and focus, and always on touch screens. Mirrors `NativeAcademyPage` and `AcademyNav` in `src/pages/Academy` (`/academy-v2`). Its content uses the real `RichTextContent` from `src/pages/common`, which news articles use too. The Rich text pattern shows everything a page can contain. Built from Button, Badge and the Site header pattern.',
       },
     },
   },

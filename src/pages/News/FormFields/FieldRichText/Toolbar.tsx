@@ -25,6 +25,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from 'src/components/ui/tooltip';
+import { CALLOUT_LABELS, type CalloutType, toCalloutType } from 'src/utils/callouts';
 import { Flex } from 'theme-ui';
 import { AddImage } from './AddImage';
 import { AddYoutube } from './AddYoutube';
@@ -35,16 +36,25 @@ interface IProps {
   imageUploadHandler: (image: File) => Promise<Image | null>;
 }
 
-const HEADING_LEVELS = [2, 3] as const;
+const HEADING_LEVELS = [2, 3, 4] as const;
 
 const BLOCK_TYPES = [
   { value: 'paragraph', label: 'Paragraph' },
   { value: 'heading-2', label: 'Heading 2' },
   { value: 'heading-3', label: 'Heading 3' },
+  { value: 'heading-4', label: 'Heading 4' },
   { value: 'blockquote', label: 'Quote' },
+  { value: 'tip', label: CALLOUT_LABELS.tip },
+  { value: 'warning', label: CALLOUT_LABELS.warning },
 ] as const;
 
+const isCalloutType = (value: string): value is CalloutType => value in CALLOUT_LABELS;
+
 const getActiveBlockType = (editor: Editor): string => {
+  if (editor.isActive('callout')) {
+    return toCalloutType(editor.getAttributes('callout').type);
+  }
+
   if (editor.isActive('blockquote')) {
     return 'blockquote';
   }
@@ -58,12 +68,20 @@ const getActiveBlockType = (editor: Editor): string => {
   return 'paragraph';
 };
 
-const setBlockType = (editor: Editor, value: string | null) => {
+export const setBlockType = (editor: Editor, value: string | null) => {
   if (!value) {
     return;
   }
 
   const chain = editor.chain().focus();
+
+  if (editor.isActive('callout')) {
+    if (isCalloutType(value)) {
+      chain.updateAttributes('callout', { type: value }).run();
+      return;
+    }
+    chain.lift('callout');
+  }
 
   if (value === 'blockquote') {
     chain.toggleBlockquote().run();
@@ -74,7 +92,9 @@ const setBlockType = (editor: Editor, value: string | null) => {
     chain.unsetBlockquote();
   }
 
-  if (value.startsWith('heading-')) {
+  if (isCalloutType(value)) {
+    chain.setParagraph().wrapIn('callout', { type: value }).run();
+  } else if (value.startsWith('heading-')) {
     const level = Number(value.split('-')[1]) as (typeof HEADING_LEVELS)[number];
     chain.setHeading({ level }).run();
   } else {

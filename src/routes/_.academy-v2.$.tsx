@@ -8,6 +8,7 @@ import { NotFoundPage } from 'src/pages/NotFound/NotFound';
 import { ACADEMY_BETA_ROLES } from 'src/pages/PageList';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { AcademyServiceServer } from 'src/services/academyService.server';
+import { addHeadingLinks } from 'src/utils/headingLinks';
 import { renderTiptapHtml } from 'src/utils/renderTiptapHtml';
 import { pageMeta } from 'src/utils/seo.utils';
 
@@ -44,7 +45,10 @@ export async function loader({ request, context, params }: LoaderFunctionArgs) {
           id: page.id,
           title: page.title,
           bodyHtml: page.content
-            ? processStandaloneYouTubeUrls(processYouTubeLinks(renderTiptapHtml(page.content)))
+            ? addHeadingLinks(
+                processStandaloneYouTubeUrls(processYouTubeLinks(renderTiptapHtml(page.content))),
+                page.title,
+              )
             : '',
           isDraft: page.isDraft,
         }

@@ -31,6 +31,23 @@ describe('renderTiptapEmail', () => {
     expect(output).toContain('src="https://example.com/a.png"');
   });
 
+  it('shows tips, warnings and code', async () => {
+    const paragraph = (text: string, marks: object[] = []) => ({
+      type: 'paragraph',
+      content: [{ type: 'text', text, marks }],
+    });
+    const output = await html([
+      { type: 'callout', attrs: { type: 'tip' }, content: [paragraph('Look under it.')] },
+      { type: 'callout', attrs: { type: 'warning' }, content: [paragraph('Wear a mask.')] },
+      paragraph('npm', [{ type: 'code' }]),
+      { type: 'codeBlock', content: [{ type: 'text', text: 'collect' }] },
+    ]);
+
+    expect(output).toMatch(/Tip<\/p>.*Look under it\..*Warning<\/p>.*Wear a mask\./s);
+    expect(output).toMatch(/<code[^>]*>npm<\/code>/);
+    expect(output).toMatch(/<pre[^>]*><code>collect<\/code><\/pre>/);
+  });
+
   it('shows tables', async () => {
     const cell = (type: string, text: string, attrs = {}) => ({
       type,

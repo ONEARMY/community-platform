@@ -56,7 +56,9 @@ export const NewsEmail = (props: IProps) => {
         }}
       />
       <Header>
-        <Heading customStyle={{ padding: '0 20px' }}>{notification.title}</Heading>
+        <Heading customStyle={{ padding: '0 20px', fontSize: '36px' }}>
+          {notification.title}
+        </Heading>
         {notification.email.displayDate && (
           <Heading as="h4" customStyle={{ color: '#696969', padding: '0 20px' }}>
             {notification.email.displayDate}

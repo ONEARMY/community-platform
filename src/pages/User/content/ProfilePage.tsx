@@ -5,6 +5,8 @@ import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { ClientOnly } from 'remix-utils/client-only';
 import { trackEvent } from 'src/common/Analytics';
+import PageHeader from 'src/common/PageHeader';
+import { Breadcrumbs } from 'src/pages/common/Breadcrumbs/Breadcrumbs';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Flex, Image } from 'theme-ui';
 import { BanUserButton } from './BanUserButton';
@@ -31,60 +33,64 @@ export const ProfilePage = observer((props: IProps) => {
   const shouldShowUpgrade = upgradeBadge && isViewingOwnProfile;
 
   return (
-    <div className="flex w-full flex-col gap-6 pt-6">
-      <ClientOnly fallback={<></>}>
-        {() => (
-          <>
-            <div className="mx-auto flex w-full max-w-192 justify-center gap-2 empty:hidden sm:justify-end">
-              {isViewingOwnProfile ? (
-                <>
-                  {shouldShowUpgrade && (
-                    <a
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      href={upgradeBadge.actionUrl}
-                      data-cy="UpgradeBadge"
-                      onClick={() => {
-                        trackEvent({
-                          category: 'profiles',
-                          action: 'upgradeBadgeClicked',
-                          label: upgradeBadge.actionLabel,
-                        });
-                      }}
-                      style={{ textDecoration: 'none' }}
-                    >
-                      <Button
-                        type="button"
-                        sx={{
-                          backgroundColor: 'white',
+    <div className="flex w-full flex-col">
+      <div className="mx-auto w-full max-w-192">
+        <PageHeader
+          actions={
+            <ClientOnly fallback={<></>}>
+              {() =>
+                isViewingOwnProfile ? (
+                  <>
+                    {shouldShowUpgrade && (
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href={upgradeBadge.actionUrl}
+                        data-cy="UpgradeBadge"
+                        onClick={() => {
+                          trackEvent({
+                            category: 'profiles',
+                            action: 'upgradeBadgeClicked',
+                            label: upgradeBadge.actionLabel,
+                          });
                         }}
+                        style={{ textDecoration: 'none' }}
                       >
-                        <Flex sx={{ alignItems: 'center', gap: 1 }}>
-                          {upgradeBadge.imageUrl && (
-                            <Image
-                              src={upgradeBadge.imageUrl}
-                              sx={{ height: 20, width: 20, flexShrink: 0 }}
-                              alt={upgradeBadge.displayName || 'badge'}
-                            />
-                          )}
-                          {upgradeBadge.actionLabel}
-                        </Flex>
+                        <Button
+                          type="button"
+                          sx={{
+                            backgroundColor: 'white',
+                          }}
+                        >
+                          <Flex sx={{ alignItems: 'center', gap: 1 }}>
+                            {upgradeBadge.imageUrl && (
+                              <Image
+                                src={upgradeBadge.imageUrl}
+                                sx={{ height: 20, width: 20, flexShrink: 0 }}
+                                alt={upgradeBadge.displayName || 'badge'}
+                              />
+                            )}
+                            {upgradeBadge.actionLabel}
+                          </Flex>
+                        </Button>
+                      </a>
+                    )}
+                    <Link to="/settings">
+                      <Button type="button" data-cy="EditYourProfile">
+                        Edit profile
                       </Button>
-                    </a>
-                  )}
-                  <Link to="/settings">
-                    <Button type="button" data-cy="EditYourProfile">
-                      Edit your profile
-                    </Button>
-                  </Link>
-                </>
-              ) : (
-                <BanUserButton profile={profile} />
-              )}
-            </div>
-          </>
-        )}
-      </ClientOnly>
+                    </Link>
+                  </>
+                ) : (
+                  <BanUserButton profile={profile} />
+                )
+              }
+            </ClientOnly>
+          }
+        >
+          <Breadcrumbs steps={[{ text: 'Profiles' }, { text: profile.displayName }]} />
+        </PageHeader>
+      </div>
 
       <ClientOnly fallback={<></>}>
         {() => (

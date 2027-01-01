@@ -1,82 +1,129 @@
 import type { AcademyMenuLink } from 'oa-shared';
-import { useState } from 'react';
-import { Link } from 'react-router';
-import { getAncestorIds, getVisibleRows } from 'src/utils/academyMenuTree';
-import { Button } from '@/components/ui/button';
+import { useEffect, useRef, useState } from 'react';
+import { ACADEMY_BAR_HEIGHT, MOBILE_NAV_HEIGHT } from 'src/pages/common/Header/navLayout';
+import { getAncestorIds } from 'src/utils/academyMenuTree';
 import ChevronDown from '@/components/ui/icons/chevron-down.svg?react';
 import ChevronUp from '@/components/ui/icons/chevron-up.svg?react';
-import { cn } from '@/lib/utils';
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { useTargetPathname } from '@/hooks/use-target-pathname';
+import { AcademyNavList, type AcademyNavListProps } from './AcademyNavList';
 
-const SUBPAGE_INDENT = ['', 'pl-3', 'pl-6', 'pl-9'];
-const NAV_ID = 'academy-nav';
+const MENU_TITLE = 'Academy menu';
+const ACTION = 'flex shrink-0 items-center gap-1 text-link';
+
+const findCurrentLink = (menu: HTMLElement | null) =>
+  menu?.querySelector<HTMLElement>('[aria-current=page]') ?? null;
 
 interface IProps {
   menu: AcademyMenuLink[];
   pageId: number | null;
 }
 
-export function AcademyNav({ menu, pageId }: IProps) {
-  const [isOpen, setIsOpen] = useState(false);
+interface ArrangedMenu {
+  currentId: number | null;
+  openIds: Set<number>;
+}
 
-  const ancestorIds = pageId === null ? [] : getAncestorIds(menu, pageId);
-  const openIds = new Set(pageId === null ? [] : [...ancestorIds, pageId]);
-  const sectionId = ancestorIds[0] ?? pageId;
+export function AcademyNav({ menu, pageId }: IProps) {
+  const targetPathname = useTargetPathname();
+  const popupRef = useRef<HTMLDivElement>(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [arranged, setArranged] = useState<ArrangedMenu | null>(null);
+
+  const target = menu.find(({ slug }) => `/academy-v2/${slug}` === targetPathname);
+  const currentId = target?.page_id ?? pageId;
+  const currentParentIds = currentId === null ? [] : getAncestorIds(menu, currentId);
+  const sectionId = currentParentIds[0] ?? currentId;
   const section = menu.find((item) => item.page_id === sectionId);
-  const Chevron = isOpen ? ChevronUp : ChevronDown;
+
+  const openIds =
+    arranged?.currentId === currentId
+      ? arranged.openIds
+      : new Set(currentId === null ? [] : [...currentParentIds, currentId]);
+
+  const toggle = (id: number) => {
+    const isOpen = openIds.has(id);
+    const others = [...openIds].filter((openId) => openId !== id);
+
+    setArranged({ currentId, openIds: new Set(isOpen ? others : [...others, id]) });
+  };
+
+  const select = (hasSubpages: boolean) => {
+    setArranged(null);
+
+    if (!hasSubpages) {
+      setIsMenuOpen(false);
+    }
+  };
+
+  const list = {
+    items: menu,
+    currentId,
+    currentParentIds,
+    openIds,
+    onToggle: toggle,
+    onSelect: select,
+  };
 
   return (
-    <div className="shrink-0 desktop-nav:w-56">
-      <Button
-        variant="outline"
-        size="lg"
-        className="w-full justify-between desktop-nav:hidden"
-        aria-expanded={isOpen}
-        aria-controls={NAV_ID}
-        onClick={() => setIsOpen(!isOpen)}
-        data-cy="academy-nav-toggle"
-      >
-        <span className="truncate">{section?.name ?? 'Academy menu'}</span>
-        <Chevron />
-      </Button>
+    <>
+      <div className="hidden w-56 shrink-0 desktop-nav:block">
+        <ScrollingNav {...list} className="sticky top-0 -my-6 max-h-dvh overflow-y-auto py-6" />
+      </div>
 
-      <nav
-        id={NAV_ID}
-        aria-label="Academy"
-        className={cn(
-          'pt-4 desktop-nav:sticky desktop-nav:top-6 desktop-nav:block desktop-nav:pt-0',
-          !isOpen && 'hidden',
-        )}
-        data-cy="academy-nav"
-      >
-        <ul>
-          {getVisibleRows(menu, openIds).map(({ item }) => {
-            const isTopLevel = item.level === 1;
+      <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+        <SheetTrigger
+          variant="drawer"
+          className="sticky z-10 order-last -mx-4 mt-auto desktop-nav:hidden"
+          style={{ bottom: MOBILE_NAV_HEIGHT, height: ACADEMY_BAR_HEIGHT }}
+          data-cy="academy-nav-toggle"
+        >
+          <span className="truncate">{section?.name ?? MENU_TITLE}</span>{' '}
+          <span className={ACTION}>
+            All pages
+            <ChevronUp className="size-4" />
+          </span>
+        </SheetTrigger>
+        <SheetContent
+          ref={popupRef}
+          side="bottom"
+          variant="drawer"
+          showCloseButton={false}
+          initialFocus={() => findCurrentLink(popupRef.current)}
+          overlayClassName="desktop-nav:hidden"
+          className="desktop-nav:hidden"
+        >
+          <SheetTitle className="sr-only">{MENU_TITLE}</SheetTitle>
+          <SheetClose variant="drawer">
+            <span>{MENU_TITLE}</span>{' '}
+            <span className={ACTION}>
+              Close
+              <ChevronDown className="size-4" />
+            </span>
+          </SheetClose>
+          <ScrollingNav {...list} className="min-h-0 overflow-y-auto px-1 pb-4" />
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}
 
-            return (
-              <li
-                key={item.page_id}
-                className={cn(!isTopLevel && 'ml-3 border-l-4 border-primary')}
-              >
-                <Link
-                  to={`/academy-v2/${item.slug}`}
-                  prefetch="intent"
-                  aria-current={item.page_id === pageId ? 'page' : undefined}
-                  onClick={() => setIsOpen(false)}
-                  className={cn(
-                    'flex min-h-9 items-center rounded-md px-3 py-1 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50',
-                    isTopLevel ? 'font-heading' : 'text-sm',
-                    SUBPAGE_INDENT[item.level - 1],
-                    item.page_id === sectionId && 'bg-foreground/10',
-                    item.page_id === pageId && !isTopLevel && 'bg-primary-soft',
-                  )}
-                >
-                  {item.name}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    </div>
+function ScrollingNav({ className, ...list }: AcademyNavListProps & { className: string }) {
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    const link = findCurrentLink(nav);
+
+    if (nav && link) {
+      const distance = link.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+      nav.scrollTop += distance - nav.clientHeight / 2;
+    }
+  }, []);
+
+  return (
+    <nav ref={navRef} aria-label="Academy" className={className} data-cy="academy-nav">
+      <AcademyNavList {...list} />
+    </nav>
   );
 }

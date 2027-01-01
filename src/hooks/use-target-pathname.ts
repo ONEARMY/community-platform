@@ -1,9 +1,12 @@
 import { useLocation, useNavigation } from 'react-router';
 
+const INSTANT_AREAS = ['/admin', '/academy-v2'];
+
 export function useTargetPathname() {
   const { pathname } = useLocation();
   const navigation = useNavigation();
-  const isAdminNavigation = pathname.startsWith('/admin') && !navigation.formMethod;
+  const isInstantNavigation =
+    INSTANT_AREAS.some((area) => pathname.startsWith(area)) && !navigation.formMethod;
 
-  return (isAdminNavigation && navigation.location?.pathname) || pathname;
+  return (isInstantNavigation && navigation.location?.pathname) || pathname;
 }

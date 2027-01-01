@@ -1,7 +1,7 @@
 import { Button } from 'oa-components';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
-import { MOBILE_NAV_HEIGHT } from 'src/pages/common/Header/navLayout';
+import { ACADEMY_BAR_HEIGHT, MOBILE_NAV_HEIGHT } from 'src/pages/common/Header/navLayout';
 import { Box, Text } from 'theme-ui';
 
 export const StickyButton = () => {
@@ -18,11 +18,14 @@ export const StickyButton = () => {
     return null;
   }
 
+  const barHeight = location.pathname.startsWith('/academy-v2') ? ACADEMY_BAR_HEIGHT : 0;
+  const mobileBottom = `${MOBILE_NAV_HEIGHT + barHeight + 8}px`;
+
   return (
     <Box
       sx={{
         position: 'fixed',
-        bottom: [`${MOBILE_NAV_HEIGHT + 8}px`, `${MOBILE_NAV_HEIGHT + 8}px`, 5],
+        bottom: [mobileBottom, mobileBottom, 5],
         right: [2, 2, 5],
         display: 'block',
         zIndex: 3000,

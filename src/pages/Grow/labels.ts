@@ -1,3 +1,5 @@
+import { shortFormatNumber } from 'src/utils/helpers';
+
 export const pageTitle = 'Help grow the community';
 
 export const hero = {
@@ -13,7 +15,7 @@ export const invite = {
 
 export const linkOpens = {
   summary: (visits: number) =>
-    `Your link has been opened ${visits === 1 ? 'once' : `${visits.toLocaleString('en-GB')} times`}.`,
+    `Your link has been opened ${visits === 1 ? 'once' : `${shortFormatNumber(visits)} times`}.`,
 };
 
 export const card = {

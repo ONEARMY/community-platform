@@ -32,10 +32,10 @@ describe('AudiencePage', () => {
     const tabs = screen.getAllByRole('tab');
     expect(tabs).toHaveLength(4);
     expect(tabs[0]).toHaveTextContent(audienceLabels.segmentNames.casual);
-    expect(tabs[0]).toHaveTextContent('8,412');
+    expect(tabs[0]).toHaveTextContent('8.4K');
     expect(tabs[0]).toHaveTextContent(audienceLabels.share('58.1%'));
     expect(tabs[1]).toHaveTextContent(audienceLabels.segmentNames.active);
-    expect(tabs[2]).toHaveTextContent('1,948');
+    expect(tabs[2]).toHaveTextContent('1.9K');
     expect(tabs[2]).toHaveTextContent(audienceLabels.share('13.4%'));
     expect(tabs[3]).toHaveTextContent(audienceLabels.segmentNames.core);
     expect(tabs[3]).toHaveTextContent(audienceLabels.share('0.2%'));
@@ -57,7 +57,7 @@ describe('AudiencePage', () => {
     expect(screen.getByRole('heading', { name: audienceLabels.title })).toBeInTheDocument();
     expect(screen.getByText(audienceLabels.intro)).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: audienceLabels.allAccounts('14,490') }),
+      screen.getByRole('heading', { name: audienceLabels.allAccounts('14.5K') }),
     ).toBeInTheDocument();
     expect(screen.getByText(audienceLabels.coreNote)).toBeInTheDocument();
     expect(screen.getByText(audienceLabels.chooseSegment)).toBeInTheDocument();

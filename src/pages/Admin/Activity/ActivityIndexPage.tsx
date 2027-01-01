@@ -22,6 +22,14 @@ export function ActivityIndexPage({ counts }: IProps) {
             </span>
           ),
         },
+        '/admin/emails': {
+          main: <CountFact count={counts.emails} one="sent" />,
+          extra: (
+            <span className="text-muted-foreground">
+              <CountFact count={counts.emailsOpened} one="opened" />
+            </span>
+          ),
+        },
         '/admin/shares': {
           main: <CountFact count={counts.shares} one="share" many="shares" />,
           extra: (

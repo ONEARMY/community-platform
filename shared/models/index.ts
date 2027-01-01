@@ -1,3 +1,4 @@
+export * from './academy';
 export * from './adminMetrics';
 export * from './audience';
 export * from './author';
@@ -8,6 +9,7 @@ export * from './common';
 export * from './content';
 export * from './db';
 export * from './document';
+export * from './email';
 export * from './emailGuide';
 export * from './filesForm';
 export * from './library';

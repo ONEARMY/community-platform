@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
 import { Input } from '@/components/ui/input';
 import { Pagination } from '@/components/ui/pagination';
@@ -27,6 +28,7 @@ const VIA_LABELS: Record<string, string> = {
 };
 
 export interface AuditProfile {
+  id?: number;
   username: string | null;
   displayName: string;
 }
@@ -52,15 +54,7 @@ interface IProps {
 function ProfileName({ profile, fallback }: { profile: AuditProfile | null; fallback: string }) {
   const name = profile?.displayName || profile?.username || fallback;
 
-  if (!profile?.username) {
-    return <span>{name}</span>;
-  }
-
-  return (
-    <Link to={`/u/${profile.username}`} className="font-medium hover:underline">
-      {name}
-    </Link>
-  );
+  return <MemberName id={profile?.id} name={name} className="font-medium" />;
 }
 
 function ChangeValue({ value, isOld }: { value: AuditValue; isOld?: boolean }) {

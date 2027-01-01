@@ -26,8 +26,8 @@ describe('[Admin - Content - Map pins]', () => {
     cy.expectModerationStatus(improvementsNeeded.name!, 'Improvements needed');
     cy.expectModerationStatus(rejected.name!, 'Rejected');
 
-    cy.step('The profile link opens the profile of the pin owner');
-    cy.contains('tr', accepted.name!).find('a[href^="/u/"]').click();
-    cy.location('pathname').should('match', /^\/u\//);
+    cy.step('The profile name opens the pin owner');
+    cy.contains('tr', accepted.name!).find('button[aria-haspopup=dialog]').click();
+    cy.contains('[data-slot=sheet-content] a', 'See live profile');
   });
 });

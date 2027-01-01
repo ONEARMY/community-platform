@@ -5,7 +5,7 @@ export function OurDesignGuide() {
     <>
       <p>
         <a href={DESIGN_GUIDE_URL} target="_blank" rel="noopener noreferrer">
-          The design guide<span className="sr-only"> (opens in a new tab)</span>
+          The design guide <span className="sr-only">(opens in a new tab)</span>
         </a>{' '}
         shows everything our sites are built from: buttons, colours, icons, emails and whole pages.
         It's made with a tool called Storybook, so you might hear people call it that. It's public,

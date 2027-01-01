@@ -62,6 +62,12 @@ export default defineConfig({
           return await supabaseService.getPasswordResetToken(email);
         },
 
+        async 'recordNewsEmails'(newsEmails) {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          await supabaseService.recordNewsEmails(newsEmails);
+          return null;
+        },
+
         async 'countListedItems'(table: 'projects' | 'questions' | 'research') {
           const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
           return await supabaseService.countListedItems(table);
@@ -72,6 +78,11 @@ export default defineConfig({
             `${config.env.RESEND_BASE_URL}/sent?to=${encodeURIComponent(address)}`,
           );
           return await response.json();
+        },
+
+        async 'endStripeCustomer'(email: string) {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          return await supabaseService.endStripeCustomer(email);
         },
 
         async 'sendStripeEvent'(event: StripeEvent) {
@@ -152,8 +163,9 @@ export default defineConfig({
               'organisation_applications',
               'new_member_checklist',
               'share_events',
-              'academy_content',
+              'emails',
               'banners',
+              'academy_pages',
               'user_export_logs',
               'profiles',
             ],

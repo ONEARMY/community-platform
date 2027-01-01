@@ -93,12 +93,17 @@ describe('src/utils/helpers', () => {
 
   describe('shortFormatNumber', () => {
     it('returns small numbers unchanged', () => {
+      expect(shortFormatNumber(0)).toEqual('0');
       expect(shortFormatNumber(345)).toEqual('345');
+      expect(shortFormatNumber(999)).toEqual('999');
     });
 
     it('shortens thousands and millions', () => {
       expect(shortFormatNumber(1000)).toEqual('1K');
       expect(shortFormatNumber(1500)).toEqual('1.5K');
+      expect(shortFormatNumber(10000)).toEqual('10K');
+      expect(shortFormatNumber(37843)).toEqual('37.8K');
+      expect(shortFormatNumber(999950)).toEqual('1M');
       expect(shortFormatNumber(2099999)).toEqual('2.1M');
     });
   });

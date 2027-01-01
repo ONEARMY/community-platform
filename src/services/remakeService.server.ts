@@ -29,7 +29,7 @@ const ADMIN_REMAKE_SELECT = `
   description,
   images,
   project:projects(slug, title, deleted),
-  profile:profiles(username, display_name)
+  profile:profiles(id, username, display_name)
 `;
 
 const ADMIN_REMAKE_SELECT_BY_PROJECT = `
@@ -38,7 +38,7 @@ const ADMIN_REMAKE_SELECT_BY_PROJECT = `
   description,
   images,
   project:projects!inner(slug, title, deleted),
-  profile:profiles(username, display_name)
+  profile:profiles(id, username, display_name)
 `;
 
 export class RemakeServiceServer {

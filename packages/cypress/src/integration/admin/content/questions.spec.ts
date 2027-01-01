@@ -15,10 +15,10 @@ describe('[Admin - Content - Questions]', () => {
     cy.location('pathname').should('eq', `/questions/${question.slug}`);
     cy.go('back');
 
-    cy.step('Question author links to their profile');
-    cy.contains('tr', question.title).find('a[href^="/u/"]').click();
-    cy.location('pathname').should('match', /^\/u\//);
-    cy.go('back');
+    cy.step('Question author name opens their panel');
+    cy.contains('tr', question.title).find('button[aria-haspopup=dialog]').first().click();
+    cy.contains('[data-slot=sheet-content] a', 'See live profile');
+    cy.closeDialog();
 
     cy.step('Edit links to the question edit page');
     cy.adminAction('Edit', question.title);

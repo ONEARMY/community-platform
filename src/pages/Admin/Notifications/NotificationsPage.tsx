@@ -1,7 +1,8 @@
 import type { NotificationStats } from 'oa-shared';
-import { Link } from 'react-router';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from 'recharts';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { MemberName } from 'src/pages/Admin/MemberName';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ChartConfig } from '@/components/ui/chart';
@@ -49,7 +50,7 @@ export interface AdminNotification {
   contentType: string;
   isRead: boolean;
   createdAt: string;
-  recipient: { username: string | null; displayName: string } | null;
+  recipient: { id?: number; username: string | null; displayName: string } | null;
 }
 
 export interface NotificationsPageProps {
@@ -311,15 +312,7 @@ function Recipient({ recipient }: { recipient: AdminNotification['recipient'] })
     return <span className="text-muted-foreground">-</span>;
   }
 
-  if (!recipient.username) {
-    return <>{recipient.displayName}</>;
-  }
-
-  return (
-    <Link to={`/u/${recipient.username}`} className="hover:underline">
-      {recipient.displayName}
-    </Link>
-  );
+  return <MemberName id={recipient.id} name={recipient.displayName} />;
 }
 
 export function NotificationsPage({
@@ -338,7 +331,9 @@ export function NotificationsPage({
         title="Notifications"
         description="What we told members about, and how much of it they read."
       >
-        <span className="text-sm text-muted-foreground">Total: {stats.total}</span>
+        <span className="text-sm text-muted-foreground">
+          Total: {shortFormatNumber(stats.total)}
+        </span>
       </AdminPageHeader>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

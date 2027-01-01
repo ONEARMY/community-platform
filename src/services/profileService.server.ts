@@ -99,7 +99,9 @@ export class ProfileServiceServer {
         ),
         pin:map_pins(
           id,
-          moderation
+          moderation,
+          name,
+          country
         )`,
       )
       .eq('id', id)

@@ -40,7 +40,7 @@ describe('AmbassadorsPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Ambassadors' })).toBeInTheDocument();
     expect(screen.getByText('View only.')).toBeInTheDocument();
     expect(screen.getByRole('note')).toHaveTextContent("New supporters aren't counted here yet.");
-    expect(screen.getByText('1,250')).toBeInTheDocument();
+    expect(screen.getByText('1.3K')).toBeInTheDocument();
     expect(screen.getByText('48')).toBeInTheDocument();
     expect(screen.getByText('17')).toBeInTheDocument();
   });
@@ -49,9 +49,9 @@ describe('AmbassadorsPage', () => {
     renderPage();
 
     const row = screen.getByRole('row', { name: /MAKERONE-X4K2/ });
-    expect(within(row).getByRole('link', { name: 'Maker One' })).toHaveAttribute(
-      'href',
-      '/u/maker',
+    expect(within(row).getByRole('button', { name: 'Maker One' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
     );
     expect(within(row).getByRole('cell', { name: '4' })).toBeInTheDocument();
     expect(within(row).getByRole('cell', { name: '20' })).toBeInTheDocument();

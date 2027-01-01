@@ -22,18 +22,18 @@ describe('ActivePanel', () => {
   it('shows why people are here and what they do', () => {
     render(<ActivePanel details={activeDetails} hasMessaging hasProfileTypes />);
 
-    expectBar(labels.reasons.activeMemberProfile, '2,940');
-    expectBar(labels.reasons.otherProfileType, '1,166');
-    expectTile(labels.contributors.title, '1,720');
-    expectTile(labels.otherActionsOnly.title, '1,830');
+    expectBar(labels.reasons.activeMemberProfile, '2.9K');
+    expectBar(labels.reasons.otherProfileType, '1.2K');
+    expectTile(labels.contributors.title, '1.7K');
+    expectTile(labels.otherActionsOnly.title, '1.8K');
     expectTile(labels.quietSpaces.title, '556');
   });
 
   it('shows messages sent, received and both', () => {
     render(<ActivePanel details={activeDetails} hasMessaging hasProfileTypes />);
 
-    expectTile(audienceLabels.sentMessage.title, '1,140');
-    expectTile(audienceLabels.receivedMessage.title, '1,530');
+    expectTile(audienceLabels.sentMessage.title, '1.1K');
+    expectTile(audienceLabels.receivedMessage.title, '1.5K');
     expectTile(labels.bothMessages.title, '410');
   });
 
@@ -76,7 +76,7 @@ describe('ActivePanel', () => {
     );
 
     expect(screen.getByText(labels.aboutMemberOnly.heading)).toBeInTheDocument();
-    expectBar(labels.contributions.comments, '3,240');
+    expectBar(labels.contributions.comments, '3.2K');
     expectBar(labels.contributions.questions, '410');
     expectBar(labels.contributions.projects, '186');
     expectBar(labels.contributions.research_updates, '142');

@@ -11,6 +11,7 @@ import { validationError } from 'src/utils/httpException';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { action, middleware } from './api.admin.profiles.$id';
+import { middleware as activityMiddleware } from './api.admin.profiles.$id.activity';
 import { middleware as notificationsMiddleware } from './api.admin.profiles.$id.notifications';
 
 vi.mock('src/repository/supabase.server');
@@ -86,6 +87,7 @@ describe('admin profile route', () => {
   it.each([
     ['the profile route', middleware],
     ['the notifications route', notificationsMiddleware],
+    ['the activity route', activityMiddleware],
   ])('keeps non-admins out of %s', async (_, routeMiddleware) => {
     const callAs = async (session: Session) => {
       const context = new RouterContextProvider();

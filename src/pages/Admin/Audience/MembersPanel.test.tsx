@@ -17,11 +17,11 @@ describe('MembersPanel', () => {
   it('shows status and tier', () => {
     render(<MembersPanel details={membersDetails} hasMessaging />);
 
-    expectBar(labels.status.active, '1,702');
+    expectBar(labels.status.active, '1.7K');
     expectBar(labels.status.pause_planned, '61');
     expectBar(labels.status.paused, '118');
     expectBar(labels.status.set_to_end, '67');
-    expectBar('Tier 1', '1,104');
+    expectBar('Tier 1', '1.1K');
     expectBar('Tier 2', '512');
     expectBar('Tier 3', '214');
     expectBar('PRO', '118');
@@ -30,7 +30,7 @@ describe('MembersPanel', () => {
   it('shows who has finished signing up, and how long the rest have waited', () => {
     render(<MembersPanel details={membersDetails} hasMessaging />);
 
-    expectTile(labels.signupComplete.title, '1,786');
+    expectTile(labels.signupComplete.title, '1.8K');
     expectTile(labels.noUsername.title, '162');
     expectBar(labels.noUsernameByTime.under_1_week, '22');
     expectBar(labels.noUsernameByTime.weeks_1_to_4, '31');

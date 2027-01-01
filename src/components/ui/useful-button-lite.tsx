@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { shortFormatNumber } from 'src/utils/helpers';
 import StarActiveIcon from '@/components/ui/icons/star-active.svg?react';
 import { cn } from '@/lib/utils';
 
@@ -36,7 +37,7 @@ export function UsefulButtonLite({
     <div className="relative isolate flex items-center self-end">
       {votedUsefulCount > 0 && (
         <span className="z-10 -mr-3 flex h-useful-lite-icon min-w-9 items-center rounded-l-unit bg-muted pr-1 pl-1.5 text-sm">
-          {votedUsefulCount}
+          {shortFormatNumber(votedUsefulCount)}
         </span>
       )}
       <button

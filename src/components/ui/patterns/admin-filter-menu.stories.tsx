@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Badge } from '../badge';
 import { Button } from '../button';
 import { Checkbox } from '../checkbox';
@@ -43,6 +44,19 @@ export const moderationFilter: Filter = {
   multiple: false,
 };
 
+export const categoryFilter: Filter = {
+  param: 'category',
+  label: 'Category',
+  options: [
+    { value: 'all', label: 'All' },
+    { value: '1', label: 'Guides' },
+    { value: '2', label: 'Machines' },
+    { value: '3', label: 'Moulds' },
+  ],
+  defaultSelected: ['all'],
+  multiple: false,
+};
+
 const isSame = (a: string[], b: string[]) =>
   a.length === b.length && a.every((value) => b.includes(value));
 
@@ -79,7 +93,9 @@ export function AdminFilterMenu({
     <div className="flex flex-col items-end gap-2">
       <div className="flex items-center gap-2">
         <span className="text-sm text-muted-foreground">
-          {shownCount < totalCount ? `${shownCount} of ${totalCount}` : `Total: ${totalCount}`}
+          {shownCount < totalCount
+            ? `${shortFormatNumber(shownCount)} of ${shortFormatNumber(totalCount)}`
+            : `Total: ${shortFormatNumber(totalCount)}`}
         </span>
         <Popover>
           <PopoverTrigger render={<Button variant="outline" size="sm" />}>Filter</PopoverTrigger>
@@ -204,7 +220,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The Filter button on the admin content pages: News, Projects, Research, Questions and Remakes. It opens a popover with a State checklist, and a Moderation select on Projects. Only published items show by default, with a chip that says so. Removing the chip shows everything. The count shows how many items match out of all of them. Mirrors `AdminFilterMenu` in `src/pages/Admin`, which keeps the filters in the URL. Built from Popover, Checkbox, Label, Select, Badge and Button.',
+          'The Filter button on the admin content pages: News, Projects, Research, Questions and Remakes. It opens a popover with a State checklist, a Category select on all of them except Remakes, and a Moderation select on Projects. Only published items show by default, with a chip that says so. Removing the chip shows everything. The count shows how many items match out of all of them. Mirrors `AdminFilterMenu` in `src/pages/Admin`, which keeps the filters in the URL. Built from Popover, Checkbox, Label, Select, Badge and Button.',
       },
     },
   },
@@ -215,8 +231,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const WithCategory: Story = {
+  args: { filters: [stateFilter, categoryFilter] },
+};
+
 export const WithModeration: Story = {
-  args: { filters: [stateFilter, moderationFilter] },
+  args: { filters: [stateFilter, categoryFilter, moderationFilter] },
 };
 
 export const SeveralStates: Story = {

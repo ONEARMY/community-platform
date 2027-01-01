@@ -1,7 +1,7 @@
 import { buttons } from 'src/pages/UserSettings/labels';
 import '@testing-library/jest-dom/vitest';
 
-import { act, waitFor } from '@testing-library/react';
+import { act, type RenderResult, waitFor } from '@testing-library/react';
 import { WithImpactMetrics } from 'src/test/factories/impactMetrics';
 import { FactoryUser } from 'src/test/factories/User';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -45,7 +45,7 @@ describe('SettingsPageImpact', () => {
 
   it('renders existing and missing impact', async () => {
     // Act
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = FormProvider(
         <WithImpactMetrics>
@@ -55,7 +55,7 @@ describe('SettingsPageImpact', () => {
     });
 
     await waitFor(() => {
-      expect(wrapper.getAllByText('Plastic recycled: 43,000 kg')).toHaveLength(1);
+      expect(wrapper.getAllByText('Plastic recycled: 43K kg')).toHaveLength(1);
       expect(wrapper.getAllByText('Volunteers: 45 people')).toHaveLength(1);
 
       expect(wrapper.getAllByText(buttons.impact.edit, { exact: false })).toHaveLength(7);

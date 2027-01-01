@@ -197,7 +197,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'An admin page that lists every ambassador code, with totals and a chart of new codes above it. A note above the title says what is not counted yet. Nothing can be changed on it. Mirrors `AmbassadorsPage` in `src/pages/Admin/Ambassadors` (`/admin/ambassadors`), its `StatCard` and its `AdminPageHeader`. Member names link to their profile on the real page, and long lists have pagination. Built from Alert, Card, Chart, Table and the Site header and Admin section patterns.',
+          'An admin page that lists every ambassador code, with totals and a chart of new codes above it. A note above the title says what is not counted yet. Nothing can be changed on it. Mirrors `AmbassadorsPage` in `src/pages/Admin/Ambassadors` (`/admin/ambassadors`), its `StatCard` and its `AdminPageHeader`. Member names open the Admin user panel pattern on the real page, and long lists have pagination. Built from Alert, Card, Chart, Table and the Site header and Admin section patterns.',
       },
     },
   },

@@ -1,5 +1,5 @@
-import type { ImpactMetric, IUserImpact } from 'oa-shared';
-import { numberWithCommas } from 'src/utils/helpers';
+import type { IImpactDataField, ImpactMetric, IUserImpact } from 'oa-shared';
+import { shortFormatNumber } from 'src/utils/helpers';
 
 export interface ImpactPoint {
   year: number;
@@ -12,7 +12,7 @@ export interface ImpactSeries {
 }
 
 export const formatImpactValue = (value: number, unit?: string) =>
-  unit ? `${numberWithCommas(value)} ${unit}` : numberWithCommas(value);
+  unit ? `${shortFormatNumber(value)} ${unit}` : shortFormatNumber(value);
 
 export const toImpactNumber = (value: unknown) => {
   if (typeof value === 'number') {
@@ -34,7 +34,9 @@ export const getImpactSeries = (
       points: Object.entries(impact ?? {})
         .map(([year, fields]) => ({
           year: Number(year),
-          field: fields?.find((field) => field.id === metric.id && field.isVisible),
+          field: fields?.find(
+            (field: IImpactDataField) => field.id === metric.id && field.isVisible,
+          ),
         }))
         .map(({ year, field }) => ({ year, value: toImpactNumber(field?.value) }))
         .filter(({ value }) => Number.isFinite(value))

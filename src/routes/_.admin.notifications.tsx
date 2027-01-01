@@ -27,7 +27,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         content_type,
         is_read,
         created_at,
-        recipient:profiles!notifications_owned_by_id_fkey(username, display_name)
+        recipient:profiles!notifications_owned_by_id_fkey(id, username, display_name)
       `,
         { count: 'exact' },
       )
@@ -59,7 +59,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
     isRead: !!item.is_read,
     createdAt: item.created_at,
     recipient: item.recipient
-      ? { username: item.recipient.username, displayName: item.recipient.display_name || '' }
+      ? {
+          id: item.recipient.id,
+          username: item.recipient.username,
+          displayName: item.recipient.display_name || '',
+        }
       : null,
   }));
 

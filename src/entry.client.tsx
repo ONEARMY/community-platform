@@ -1,6 +1,6 @@
 import { CacheProvider } from '@emotion/react';
 import * as Sentry from '@sentry/react-router';
-import { startTransition, useMemo, useState } from 'react';
+import { type PropsWithChildren, startTransition, useMemo, useState } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { HydratedRouter } from 'react-router/dom';
 import { isProductionEnvironment, SENTRY_CONFIG } from './config/config';
@@ -15,7 +15,7 @@ if (isProductionEnvironment()) {
 
 listenForInstallPrompt(markAppDownloaded);
 
-const ClientCacheProvider = ({ children }) => {
+const ClientCacheProvider = ({ children }: PropsWithChildren) => {
   const [cache, setCache] = useState(createEmotionCache());
 
   const clientStyleContextValue = useMemo(

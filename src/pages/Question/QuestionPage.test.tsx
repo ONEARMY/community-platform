@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest';
 
 import { createMemoryRouter, createRoutesFromElements, Route, RouterProvider } from 'react-router';
 import { faker } from '@faker-js/faker';
-import { act, render, waitFor, within } from '@testing-library/react';
+import { act, render, type RenderResult, waitFor, within } from '@testing-library/react';
 import { ThemeProvider } from '@theme-ui/core';
 import { Provider } from 'mobx-react';
 import { UserRole } from 'oa-shared';
@@ -93,7 +93,7 @@ describe('Questions', () => {
       };
 
       // Act
-      let wrapper;
+      let wrapper!: RenderResult;
       act(() => {
         wrapper = getWrapper(mockQuestionItem);
       });
@@ -124,7 +124,7 @@ describe('Questions', () => {
       mockQuestionItem.category = null;
 
       // Act
-      let wrapper;
+      let wrapper!: RenderResult;
       act(() => {
         wrapper = getWrapper(mockQuestionItem);
       });

@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { act, waitFor } from '@testing-library/react';
+import { act, type RenderResult, waitFor } from '@testing-library/react';
 import { FactoryMapPin } from 'src/test/factories/MapPin';
 import { factoryImage, FactoryUser } from 'src/test/factories/User';
 import { describe, expect, it, vi } from 'vitest';
@@ -45,7 +45,7 @@ describe('SettingsPageMapPin', () => {
     mockGetCurrentUserMapPin.mockResolvedValue(null);
 
     // Act
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = FormProvider(<SettingsPageMapPin />);
     });
@@ -65,7 +65,7 @@ describe('SettingsPageMapPin', () => {
     mockGetCurrentUserMapPin.mockResolvedValue(null);
 
     // Act
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = FormProvider(<SettingsPageMapPin />);
     });
@@ -105,7 +105,7 @@ describe('SettingsPageMapPin', () => {
     mockGetCurrentUserMapPin.mockResolvedValue(mockPin); // Mock a pin for a space
 
     // Act
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = FormProvider(<SettingsPageMapPin />);
     });
@@ -113,7 +113,7 @@ describe('SettingsPageMapPin', () => {
     await waitFor(() => {
       expect(wrapper.queryAllByTestId('descriptionMember')).toHaveLength(0);
       expect(wrapper.getAllByTestId('notApprovedYet')).toHaveLength(1);
-      expect(wrapper.getAllByText(mockPin.name, { exact: false })).toHaveLength(1);
+      expect(wrapper.getAllByText(mockPin.name!, { exact: false })).toHaveLength(1);
       expect(wrapper.queryAllByText(moderationFeedback, { exact: false })).toHaveLength(0);
     });
   });
@@ -127,7 +127,7 @@ describe('SettingsPageMapPin', () => {
     mockUseProfileStore.mockReturnValue({ profile: mockUser, update: vi.fn(), isComplete: true });
     mockGetCurrentUserMapPin.mockResolvedValue(null);
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = FormProvider(<SettingsPageMapPin />);
     });
@@ -149,7 +149,7 @@ describe('SettingsPageMapPin', () => {
       FactoryMapPin({ moderation: 'accepted', profile: mockUser as PinProfile }),
     );
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = FormProvider(<SettingsPageMapPin />);
     });
@@ -169,7 +169,7 @@ describe('SettingsPageMapPin', () => {
     mockUseProfileStore.mockReturnValue({ profile: mockUser, update: vi.fn(), isComplete: true });
     mockGetCurrentUserMapPin.mockResolvedValue(null);
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = FormProvider(<SettingsPageMapPin />);
     });
@@ -197,7 +197,7 @@ describe('SettingsPageMapPin', () => {
     });
     mockGetCurrentUserMapPin.mockResolvedValue(null);
 
-    let wrapper;
+    let wrapper!: RenderResult;
     act(() => {
       wrapper = FormProvider(<SettingsPageMapPin />);
     });

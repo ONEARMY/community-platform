@@ -1,7 +1,7 @@
 import arrayMutators from 'final-form-arrays';
 import { FormApi } from 'node_modules/final-form/dist';
 import { Button } from 'oa-components';
-import type { NewsFormData } from 'oa-shared';
+import type { MediaWithPublicUrl, NewsFormData } from 'oa-shared';
 import { useCallback, useMemo, useState } from 'react';
 import { Form } from 'react-final-form';
 import { useNavigate } from 'react-router';
@@ -36,11 +36,14 @@ interface IProps {
   formAction: MainFormAction;
 }
 
+type NewsFormValues = NewsFormData & { existingHeroImage?: MediaWithPublicUrl | null };
+
 export const NewsForm = (props: IProps) => {
   const toast = useToast();
   const navigate = useNavigate();
   const [isSubmittingDraft, setIsSubmittingDraft] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const id = props?.id || null;
   const isEdit = props.formAction === 'edit';
@@ -50,10 +53,12 @@ export const NewsForm = (props: IProps) => {
       return;
     }
     setShowDeleteModal(false);
+    setIsDeleting(true);
     try {
       await newsService.deleteNews(id);
       window.location.assign('/news');
     } catch (e) {
+      setIsDeleting(false);
       logger.error(e.message || 'Error deleting news');
     }
   };
@@ -139,8 +144,8 @@ export const NewsForm = (props: IProps) => {
     [props.id],
   );
 
-  const validateForm = useCallback((values) => {
-    const errors = {};
+  const validateForm = useCallback((values: NewsFormValues) => {
+    const errors: Record<string, string> = {};
     if (!extractPlainTextFromTiptapJson(values.body).trim()) {
       errors['body'] = 'Write something in the body.';
     }
@@ -205,7 +210,7 @@ export const NewsForm = (props: IProps) => {
           };
 
           const unsavedChangesDialog = (
-            <UnsavedChangesDialog hasChanges={dirty && !submitSucceeded} />
+            <UnsavedChangesDialog hasChanges={dirty && !submitSucceeded && !isDeleting} />
           );
           const validate = composeValidators(required, minValue(NEWS_MIN_TITLE_LENGTH));
 

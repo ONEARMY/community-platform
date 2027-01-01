@@ -78,7 +78,8 @@ export const meta = pageMeta<typeof loader>(({ loaderData }) => {
   }
 
   return {
-    title: `${research.title} - Research`,
+    title: research.title,
+    section: 'Research',
     description: research.description,
     imageUrl: research.image?.publicUrl,
     type: 'article',

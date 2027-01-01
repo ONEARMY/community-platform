@@ -10,6 +10,7 @@ import { sessionMiddleware } from 'src/middleware/session.server';
 import { AdminPageArea } from 'src/pages/Admin/AdminPageArea';
 import { AdminSidebar } from 'src/pages/Admin/AdminSidebar';
 import { findAdminPage, getAdminTitle } from 'src/pages/Admin/adminSections';
+import { UserPanelProvider } from 'src/pages/Admin/UserPanel/UserPanelProvider';
 import Main from 'src/pages/common/Layout/Main';
 import { ForbiddenPage } from 'src/pages/Forbidden/labels';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
@@ -61,7 +62,7 @@ export default function AdminLayout() {
   const { organisationCount } = useLoaderData<typeof loader>();
   const current = findAdminPage(useTargetPathname());
 
-  if (!current) {
+  if (!current || current.section.pages.length === 1) {
     return (
       <Main style={{ flex: 1 }} ignoreMaxWidth>
         <AdminPageArea className="flex w-full flex-1 flex-col">
@@ -103,7 +104,9 @@ export default function AdminLayout() {
             </Breadcrumb>
           </header>
           <AdminPageArea className="flex-1 overflow-auto p-4">
-            <Outlet />
+            <UserPanelProvider>
+              <Outlet />
+            </UserPanelProvider>
           </AdminPageArea>
         </SidebarInset>
       </SidebarProvider>

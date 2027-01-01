@@ -1,7 +1,7 @@
 import type { AudienceSegment } from 'oa-shared';
 import type { ReactNode } from 'react';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { cn } from '@/lib/utils';
-import { formatCount } from './formatCount';
 import { audienceLabels } from './labels';
 import { SEGMENT_COLOURS } from './segmentColours';
 
@@ -28,7 +28,7 @@ export function BarSection({ segment, heading, rows }: BarSectionProps) {
           <li key={label} className="flex flex-col gap-1 text-sm">
             <span className="flex justify-between gap-2">
               <span>{label}</span>
-              <span className="font-semibold">{formatCount(total)}</span>
+              <span className="font-semibold">{shortFormatNumber(total)}</span>
             </span>
             <span className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
               <span
@@ -63,7 +63,7 @@ interface StatTileProps {
 export function StatTile({ count, title, description }: StatTileProps) {
   return (
     <div className="flex flex-col gap-0.5 rounded-lg border p-3">
-      <span className="text-2xl font-bold">{formatCount(count)}</span>
+      <span className="text-2xl font-bold">{shortFormatNumber(count)}</span>
       <span className="text-sm font-semibold">{title}</span>
       <span className="text-xs text-muted-foreground">{description}</span>
     </div>

@@ -1,4 +1,4 @@
-import { FieldValidator } from 'final-form';
+import type { FieldValidator, Mutator } from 'final-form';
 import { getSpecialCharacters, stripSpecialCharacters } from './helpers';
 import { isUrl } from './urlHelper';
 
@@ -81,7 +81,7 @@ const draftValidationWrapper = (
  *            FORM MUTATORS
  * **************************************************************************/
 
-const addProtocolMutator = ([name], state, { changeValue }) => {
+const addProtocolMutator: Mutator = ([name], state, { changeValue }) => {
   changeValue(state, name, (val: string) => ensureExternalUrl(val));
 };
 /**

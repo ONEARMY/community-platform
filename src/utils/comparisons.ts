@@ -1,5 +1,11 @@
 import type { Tag } from 'oa-shared';
 
+interface ComparableImage {
+  blob?: Blob;
+  fullPath?: string;
+  size?: number;
+}
+
 /** Functions used to give as callback to the isEqual prop of form fields.
  *  The isEqual callback is used to determine if a field is dirty.
  */
@@ -22,7 +28,7 @@ export const COMPARISONS = {
     }
     return !!a && a?.id === b?.id;
   },
-  image: (a, b): boolean => {
+  image: (a?: ComparableImage | null, b?: ComparableImage | null): boolean => {
     // When there was no image and there still isn't one it's not dirty
     if (!a && !b) {
       return true;
@@ -37,9 +43,9 @@ export const COMPARISONS = {
       return false;
     }
     // When the image didn't change it's not dirty
-    return a.fullPath === b.fullPath && a.size === b.size;
+    return a?.fullPath === b?.fullPath && a?.size === b?.size;
   },
-  step: (a, b): boolean => {
+  step: (a?: unknown[] | null, b?: unknown[] | null): boolean => {
     if (!a && !b) {
       return true;
     }

@@ -90,6 +90,14 @@ export const handleImagePaste = (
     return false;
   }
 
+  const html = clipboardData.getData('text/html');
+
+  const isTableWithoutImages = /<table[\s>]/i.test(html) && !/<img\s/i.test(html);
+
+  if (isTableWithoutImages) {
+    return false;
+  }
+
   const imageFiles = Array.from(clipboardData.items)
     .filter((item) => item.kind === 'file' && item.type.startsWith('image/'))
     .map((item) => item.getAsFile())
@@ -105,7 +113,6 @@ export const handleImagePaste = (
     return true;
   }
 
-  const html = clipboardData.getData('text/html');
   const src = html.match(/<img[^>]+src="([^"]+)"/i)?.[1];
 
   if (!src) {

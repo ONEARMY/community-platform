@@ -187,7 +187,7 @@ describe('RemakeServiceServer', () => {
       expect(requests[0].searchParams.get('offset')).toBe('20');
       expect(requests[0].searchParams.get('limit')).toBe('20');
       expect(requests[0].searchParams.get('select')).toMatch(
-        /project:projects\(slug,title,deleted\)[\s\S]*profile:profiles\(username,display_name\)/,
+        /project:projects\(slug,title,deleted\)[\s\S]*profile:profiles\(id,username,display_name\)/,
       );
       expect(requests[0].searchParams.has('project.deleted')).toBe(false);
     });

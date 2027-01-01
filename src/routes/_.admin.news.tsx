@@ -2,8 +2,10 @@ import type { DBAdminNews } from 'oa-shared';
 import { AdminNews } from 'oa-shared';
 import type { LoaderFunctionArgs } from 'react-router';
 import { useLoaderData } from 'react-router';
+import { parseCategoryId } from 'src/pages/Admin/categoryFilter';
 import { NewsPage } from 'src/pages/Admin/News/NewsPage';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { CategoryServiceServer } from 'src/services/categoryService.server';
 import { getAdminPagination } from 'src/utils/adminPagination';
 import { contentStateQuery, parseStates } from 'src/utils/contentState';
 
@@ -17,6 +19,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const states = parseStates(url.searchParams);
   const stateQuery = contentStateQuery(states);
   const { client } = createSupabaseServerClient(request);
+  const categories = await new CategoryServiceServer(client).getOptions('news');
+  const categoryId = parseCategoryId(url.searchParams, categories);
 
   let newsQuery = client.from('news').select(
     `id,
@@ -31,12 +35,16 @@ export async function loader({ request }: LoaderFunctionArgs) {
         total_views,
         poll,
         deleted,
-        profiles(display_name, username)`,
+        profiles(id, display_name, username)`,
     { count: 'exact' },
   );
 
   if (stateQuery) {
     newsQuery = newsQuery.or(stateQuery);
+  }
+
+  if (categoryId !== null) {
+    newsQuery = newsQuery.eq('category', categoryId);
   }
 
   const [newsResult, unfiltered, tagsResult] = await Promise.all([
@@ -64,6 +72,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   return {
     news,
     states,
+    categories,
+    categoryId,
     page,
     totalPages: getTotalPages(totalCount),
     totalCount,

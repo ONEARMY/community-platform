@@ -19,6 +19,9 @@ const escapeAttr = (text: string): string => escapeHtml(text).replace(/"/g, '&qu
 
 const TEXT_ALIGNS = ['left', 'center', 'right', 'justify'];
 
+const renderAlign = (align: unknown): string =>
+  TEXT_ALIGNS.includes(align as string) ? ` style="text-align: ${align};"` : '';
+
 export const safeUrl = (value: unknown, protocols: string[]): string => {
   if (typeof value !== 'string') {
     return '';
@@ -100,9 +103,33 @@ const renderInline = (nodes: JSONContent[] = []): string =>
 const renderListItem = (node: JSONContent): string =>
   `<li>${(node.content ?? []).map(renderBlock).join('')}</li>`;
 
+const renderSpan = (name: 'colspan' | 'rowspan', value: unknown): string =>
+  Number.isInteger(value) && (value as number) > 1 ? ` ${name}="${value}"` : '';
+
+const renderTableCell = (node: JSONContent, rowIndex: number): string => {
+  const isHeader = node.type === 'tableHeader';
+  const tag = isHeader ? 'th' : 'td';
+  const scope = isHeader ? ` scope="${rowIndex === 0 ? 'col' : 'row'}"` : '';
+  const spans =
+    renderSpan('colspan', node.attrs?.colspan) + renderSpan('rowspan', node.attrs?.rowspan);
+  const content = (node.content ?? []).map(renderBlock).join('');
+
+  return `<${tag}${scope}${spans}${renderAlign(node.attrs?.align)}>${content}</${tag}>`;
+};
+
+const renderTable = (node: JSONContent): string => {
+  const rows = (node.content ?? [])
+    .map(
+      (row, rowIndex) =>
+        `<tr>${(row.content ?? []).map((cell) => renderTableCell(cell, rowIndex)).join('')}</tr>`,
+    )
+    .join('');
+
+  return `<div role="region" aria-label="Table" tabindex="0" style="overflow-x:auto;"><table><tbody>${rows}</tbody></table></div>`;
+};
+
 const renderBlock = (node: JSONContent): string => {
-  const textAlign = node.attrs?.textAlign;
-  const alignStyle = TEXT_ALIGNS.includes(textAlign) ? ` style="text-align: ${textAlign};"` : '';
+  const alignStyle = renderAlign(node.attrs?.textAlign);
 
   switch (node.type) {
     case 'paragraph':
@@ -121,6 +148,8 @@ const renderBlock = (node: JSONContent): string => {
       return `<pre><code>${escapeHtml((node.content ?? []).map((c) => c.text ?? '').join(''))}</code></pre>`;
     case 'horizontalRule':
       return '<hr>';
+    case 'table':
+      return renderTable(node);
     case 'image': {
       const src = escapeAttr(safeUrl(node.attrs?.src, ['http:', 'https:']));
       const alt = escapeAttr(node.attrs?.alt ?? '');

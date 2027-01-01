@@ -8,7 +8,7 @@ import { Breadcrumbs } from 'src/pages/common/Breadcrumbs/Breadcrumbs';
 import { contentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { buildStatisticsLabel } from 'src/utils/helpers';
-import { AspectRatio, Box, Button, Card, Divider, Flex, Heading, Image, Text } from 'theme-ui';
+import { AspectRatio, Button, Card, Divider, Flex, Heading, Image, Text } from 'theme-ui';
 import { Badge } from '@/components/ui/badge';
 import { ContentStatistics } from '@/components/ui/content-statistics';
 import { DisplayDate } from '@/components/ui/display-date';
@@ -21,6 +21,7 @@ import { useImageLightbox } from '@/hooks/use-image-lightbox';
 import { CommentSection } from '../common/Comments/CommentSection';
 import { DraftTag } from '../common/Drafts/DraftTag';
 import { PollDisplay } from '../common/Polls/PollDisplay';
+import { RichTextContent } from '../common/RichTextContent/RichTextContent';
 import { NewsLockedImage } from './NewsLockedImage';
 import { type NewsCta, NewsMemberCta } from './NewsMemberCta';
 
@@ -159,101 +160,7 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
               {news.summary}
             </Text>
           ) : (
-            <Box
-              data-cy="news-body"
-              sx={{
-                alignSelf: 'stretch',
-                fontFamily: 'body',
-                lineHeight: 1.5,
-                a: {
-                  textDecoration: 'underline',
-                  '&:hover': { textDecoration: 'none' },
-                },
-                p: {
-                  marginBottom: 2,
-                },
-                'blockQuote p': {
-                  marginBottom: 0,
-                },
-                h2: {
-                  fontSize: '1.875rem',
-                  fontWeight: 600,
-                  letterSpacing: '-0.025em',
-                  lineHeight: 1.2,
-                  marginTop: 4,
-                  marginBottom: 2,
-                },
-                h3: {
-                  fontSize: '1.5rem',
-                  fontWeight: 600,
-                  letterSpacing: '-0.025em',
-                  lineHeight: 1.2,
-                  marginTop: 4,
-                  marginBottom: 2,
-                },
-                h4: {
-                  fontSize: '1.25rem',
-                  fontWeight: 600,
-                  letterSpacing: '-0.025em',
-                  lineHeight: 1.2,
-                  marginTop: 4,
-                  marginBottom: 2,
-                },
-                h5: {
-                  fontSize: '1.125rem',
-                  fontWeight: 600,
-                  letterSpacing: '-0.025em',
-                  lineHeight: 1.2,
-                  marginTop: 4,
-                  marginBottom: 2,
-                },
-                'ul, ol': {
-                  marginBottom: 2,
-                  paddingLeft: 8,
-                },
-                ul: {
-                  listStyle: 'disc',
-                },
-                ol: {
-                  listStyle: 'decimal',
-                },
-                li: {
-                  marginBottom: 0,
-                  '> p': {
-                    marginBottom: 0,
-                  },
-                },
-                blockQuote: {
-                  paddingX: 4,
-                  paddingY: 2,
-                  margin: 0,
-                  marginBottom: 4,
-                  backgroundColor: '#f4f8fd',
-                  borderLeft: '3px solid #c8d8ec',
-                },
-                img: {
-                  borderRadius: 2,
-                  maxWidth: '100%',
-                  display: 'block',
-                  margin: '0 auto',
-                },
-                figure: {
-                  margin: 0,
-                  marginBottom: 4,
-                },
-                figcaption: {
-                  fontSize: '0.875rem',
-                  color: '#6b7280',
-                  textAlign: 'center',
-                  marginTop: 1,
-                },
-                iframe: {
-                  maxHeight: ['300px', '370px', '420px'],
-                },
-              }}
-            >
-              <div dangerouslySetInnerHTML={{ __html: news.bodyHtml }} />
-            </Box>
+            <RichTextContent data-cy="news-body" html={news.bodyHtml} />
           )}
 
           {news.poll && <PollDisplay pollData={news.poll} profile={profile} />}

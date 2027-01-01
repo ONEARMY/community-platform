@@ -15,28 +15,28 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   }
 
   try {
-    const { email, name, stripeCustomerId } = await request.json();
+    const { name, clientSecret } = await request.json();
 
-    if (!email || !name || !stripeCustomerId) {
-      return Response.json(
-        { error: 'Email, name, and stripeCustomerId are required.' },
-        { status: 400 },
-      );
+    if (!name || typeof clientSecret !== 'string') {
+      return Response.json({ error: 'Name and clientSecret are required.' }, { status: 400 });
     }
 
     const adminClient = createSupabaseAdminServerClient();
     const stripeAdmin = new StripeAdminService();
 
-    const customer = await StripeServiceServer.getStripeCustomer(stripeCustomerId);
-    if (!customer || customer.email?.toLowerCase() !== email.toLowerCase()) {
-      return Response.json({ error: 'Invalid customer or email mismatch.' }, { status: 400 });
-    }
+    const stripeCustomerId = await StripeServiceServer.getPaidCustomerId(clientSecret);
+    const customer = stripeCustomerId
+      ? await StripeServiceServer.getStripeCustomer(stripeCustomerId)
+      : null;
+    const subscription = stripeCustomerId
+      ? await StripeServiceServer.getSubscription(stripeCustomerId)
+      : null;
 
-    const subscription = await StripeServiceServer.getSubscription(stripeCustomerId);
-    if (!subscription) {
+    if (!stripeCustomerId || !customer?.email || !subscription) {
       return Response.json({ error: 'Payment not confirmed yet.' }, { status: 403 });
     }
 
+    const { email } = customer;
     const tenantId = process.env.TENANT_ID;
     if (!tenantId) {
       return Response.json({ error: 'Server configuration error' }, { status: 500 });

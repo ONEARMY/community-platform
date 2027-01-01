@@ -18,10 +18,10 @@ describe('CasualPanel', () => {
 
     const rows = within(getList(labels.lastActiveHeading)).getAllByRole('listitem');
     expect(rows).toHaveLength(4);
-    expect(rows[0]).toHaveTextContent(`${labels.lastActive.days_91_to_180}1,310`);
-    expect(rows[1]).toHaveTextContent(`${labels.lastActive.months_6_to_12}1,904`);
-    expect(rows[2]).toHaveTextContent(`${labels.lastActive.over_12_months}3,486`);
-    expect(rows[3]).toHaveTextContent(`${labels.lastActive.never}1,712`);
+    expect(rows[0]).toHaveTextContent(`${labels.lastActive.days_91_to_180}1.3K`);
+    expect(rows[1]).toHaveTextContent(`${labels.lastActive.months_6_to_12}1.9K`);
+    expect(rows[2]).toHaveTextContent(`${labels.lastActive.over_12_months}3.5K`);
+    expect(rows[3]).toHaveTextContent(`${labels.lastActive.never}1.7K`);
   });
 
   it('shows who could come back', () => {
@@ -29,13 +29,13 @@ describe('CasualPanel', () => {
 
     expect(screen.getByText(labels.aboutIntro)).toBeInTheDocument();
     expect(screen.getByText(labels.visitedRecently.title).parentElement).toHaveTextContent(
-      '2,310',
+      '2.3K',
     );
     expect(screen.getByText(labels.signedUpRecently.title).parentElement).toHaveTextContent('412');
     expect(screen.getByText(labels.wereActiveBefore.title).parentElement).toHaveTextContent(
-      '6,700',
+      '6.7K',
     );
-    expect(screen.getByText(labels.getEmails.title).parentElement).toHaveTextContent('6,120');
+    expect(screen.getByText(labels.getEmails.title).parentElement).toHaveTextContent('6.1K');
     expect(screen.getByText(labels.tip)).toBeInTheDocument();
   });
 
@@ -68,10 +68,10 @@ describe('CasualPanel', () => {
 
     const rows = within(getList(labels.yearJoinedHeading)).getAllByRole('listitem');
     expect(rows).toHaveLength(4);
-    expect(rows[0]).toHaveTextContent('20261,240');
-    expect(rows[1]).toHaveTextContent('20251,890');
-    expect(rows[2]).toHaveTextContent('20242,210');
-    expect(rows[3]).toHaveTextContent(`${labels.yearOrEarlier(2023)}3,072`);
+    expect(rows[0]).toHaveTextContent('20261.2K');
+    expect(rows[1]).toHaveTextContent('20251.9K');
+    expect(rows[2]).toHaveTextContent('20242.2K');
+    expect(rows[3]).toHaveTextContent(`${labels.yearOrEarlier(2023)}3.1K`);
   });
 
   it('still shows its headings when the segment is empty', () => {

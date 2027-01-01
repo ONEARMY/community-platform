@@ -1,6 +1,6 @@
 import { HTTPException } from 'hono/http-exception';
 import type { DBMedia, DBResearchItem, ResearchDTO, ResearchStatus } from 'oa-shared';
-import { ResearchItem } from 'oa-shared';
+import { ResearchItem, UserRole } from 'oa-shared';
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import { IMAGE_SIZES } from 'src/config/imageTransforms';
 import { logger } from 'src/logger';
@@ -11,7 +11,12 @@ import { ContentServiceServer } from 'src/services/contentService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
 import { StorageServiceServer } from 'src/services/storageService.server';
 import { SubscribersServiceServer } from 'src/services/subscribersService.server';
-import { conflictError, methodNotAllowedError, validationError } from 'src/utils/httpException';
+import {
+  conflictError,
+  forbiddenError,
+  methodNotAllowedError,
+  validationError,
+} from 'src/utils/httpException';
 import { convertToSlug } from 'src/utils/slug';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -110,17 +115,24 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     validateRequest(request, data);
 
-    const slug = convertToSlug(data.title);
-
-    if (await new ContentServiceServer(client).isDuplicateNewSlug(slug, 'research')) {
-      throw conflictError('This research already exists');
-    }
-
     const profileService = new ProfileServiceServer(client);
     const profile = await profileService.getByAuthId(claims.data.claims.sub);
 
     if (!profile) {
       throw validationError('User not found');
+    }
+
+    if (
+      !profile.roles?.includes(UserRole.ADMIN) &&
+      !profile.roles?.includes(UserRole.RESEARCH_CREATOR)
+    ) {
+      throw forbiddenError();
+    }
+
+    const slug = convertToSlug(data.title);
+
+    if (await new ContentServiceServer(client).isDuplicateNewSlug(slug, 'research')) {
+      throw conflictError('This research already exists');
     }
 
     if (!profile.username) {

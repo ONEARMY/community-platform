@@ -31,8 +31,8 @@ describe('toImpactNumber', () => {
 
 describe('formatImpactValue', () => {
   it('adds the unit only when there is one', () => {
-    expect(formatImpactValue(1200, 'kg')).toBe('1,200 kg');
-    expect(formatImpactValue(1200)).toBe('1,200');
+    expect(formatImpactValue(1200, 'kg')).toBe('1.2K kg');
+    expect(formatImpactValue(1200)).toBe('1.2K');
   });
 });
 

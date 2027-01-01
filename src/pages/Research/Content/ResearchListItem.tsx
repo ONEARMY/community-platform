@@ -300,11 +300,11 @@ const ResearchListItem = observer(({ item, showWeeklyVotes }: IProps) => {
                     }}
                   >
                     <Text color="black" sx={_commonStatisticStyle}>
-                      {usefulDisplayCount}
+                      {shortFormatNumber(usefulDisplayCount)}
                       <Icon glyph="star-active" ml={1} />
                     </Text>
                     <Text color="black" sx={_commonStatisticStyle}>
-                      {item.commentCount || 0}
+                      {shortFormatNumber(item.commentCount || 0)}
                       <Icon glyph="comment" ml={1} />
                     </Text>
                   </Box>

@@ -36,7 +36,7 @@ describe('SharesPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Shares' })).toBeInTheDocument();
     expect(screen.getByText('View only.')).toBeInTheDocument();
-    expect(screen.getByText('1,200')).toBeInTheDocument();
+    expect(screen.getByText('1.2K')).toBeInTheDocument();
     expect(screen.getByText('35')).toBeInTheDocument();
     expect(screen.getByText('8')).toBeInTheDocument();
   });
@@ -44,7 +44,7 @@ describe('SharesPage', () => {
   it('lists how members share, with counts and percentages', () => {
     renderPage();
 
-    expect(screen.getByText('Copied the link').closest('li')).toHaveTextContent('1,080 (90%)');
+    expect(screen.getByText('Copied the link').closest('li')).toHaveTextContent('1.1K (90%)');
     expect(screen.getByText('Sent from the share menu').closest('li')).toHaveTextContent(
       '120 (10%)',
     );
@@ -54,7 +54,7 @@ describe('SharesPage', () => {
     renderPage();
 
     const row = screen.getByRole('row', { name: /Maker One/ });
-    expect(within(row).getByRole('link')).toHaveAttribute('href', '/u/maker');
+    expect(within(row).getByRole('button', { name: 'Maker One' })).toBeInTheDocument();
     expect(within(row).getByRole('cell', { name: '4' })).toBeInTheDocument();
     expect(within(row).getByRole('cell', { name: '20' })).toBeInTheDocument();
     expect(screen.getByText('No Username')).toBeInTheDocument();

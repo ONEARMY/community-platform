@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync } from 'node:fs';
 
@@ -14,8 +16,29 @@ import type {
   TenantSettings,
 } from 'oa-shared';
 
+const AUTH_BATCH_SIZE = 6;
+
+const runInBatches = async <Item, Result>(
+  items: Item[],
+  run: (item: Item) => Promise<Result>,
+): Promise<Result[]> => {
+  const results: Result[] = [];
+
+  for (let start = 0; start < items.length; start += AUTH_BATCH_SIZE) {
+    const batch = items.slice(start, start + AUTH_BATCH_SIZE);
+    results.push(...(await Promise.all(batch.map(run))));
+  }
+
+  return results;
+};
+
 type SeedData = {
   [tableName: string]: Array<Record<string, any>>;
+};
+
+type NewsEmails = {
+  slug: string;
+  emails: { status: string; minute: number }[][];
 };
 
 export class SupabaseTestsService {
@@ -66,7 +89,7 @@ export class SupabaseTestsService {
     );
 
     console.log(`Deleting ${toDelete.size} auth users for tenant ${this.tenantId}`);
-    await Promise.all([...toDelete].map((id) => this.adminClient.auth.admin.deleteUser(id)));
+    await runInBatches([...toDelete], (id) => this.adminClient.auth.admin.deleteUser(id));
     SupabaseTestsService.seededAuthIds.clear();
   }
 
@@ -190,6 +213,21 @@ export class SupabaseTestsService {
     if (error) throw new Error(`Creating a password reset link failed: ${error.message}`);
 
     return data.properties.hashed_token;
+  }
+
+  async endStripeCustomer(email: string) {
+    const endedCustomerId = `cus_test_canceled_${email}`;
+
+    const { error } = await this.adminClient
+      .from('stripe_customers')
+      .update({ stripe_customer_id: endedCustomerId })
+      .eq('stripe_customer_id', `cus_test_${email}`)
+      .eq('tenant_id', this.tenantId)
+      .select('auth_id')
+      .single();
+    if (error) throw new Error(`Ending the membership of ${email} failed: ${error.message}`);
+
+    return endedCustomerId;
   }
 
   async seedResearch(profiles: DBProfile[], tagsData) {
@@ -438,11 +476,11 @@ export class SupabaseTestsService {
     const { categories } = await this.seedCategories('news');
 
     const { news } = await this.seedDatabase({
-      news: MOCK_DATA.news.map(({ profile_badges, ...news }) => ({
+      news: MOCK_DATA.news.map(({ profile_badges, ...news }, i) => ({
         ...news,
         created_by: profiles[0].id,
         tags: [tagsData.data[0].id, tagsData.data[1].id],
-        category: categories.data[0].id,
+        category: categories.data[i % 2].id,
         tenant_id: this.tenantId,
         published_at: news.created_at,
       })),
@@ -460,6 +498,42 @@ export class SupabaseTestsService {
 
     const { comments } = await this.seedComment(profiles, news, 'news');
     await this.seedReply(profiles, comments, news);
+  }
+
+  async recordNewsEmails({ slug, emails }: NewsEmails) {
+    const { data: news } = await this.client
+      .from('news')
+      .select('id')
+      .eq('slug', slug)
+      .eq('tenant_id', this.tenantId)
+      .single()
+      .throwOnError();
+
+    for (const [index, events] of emails.entries()) {
+      const resendId = createHash('md5').update(`${this.tenantId}-${slug}-${index}`).digest('hex');
+
+      for (const { status, minute } of events) {
+        const eventAt = new Date(Date.UTC(2026, 0, 1, 9, minute)).toISOString();
+        const isOpen = status === 'opened';
+
+        await this.adminClient
+          .rpc('record_email_event', {
+            p_tenant_id: this.tenantId,
+            p_resend_id: resendId,
+            p_category: 'news',
+            p_profile_id: null,
+            p_source_type: 'news',
+            p_source_id: news.id,
+            p_sent_at: new Date(Date.UTC(2026, 0, 1, 9)).toISOString(),
+            p_status: status,
+            p_status_at: eventAt,
+            p_open_count: isOpen ? 1 : 0,
+            p_last_opened_at: isOpen ? eventAt : null,
+            p_bounce_type: status === 'bounced' ? 'Permanent' : null,
+          })
+          .throwOnError();
+      }
+    }
   }
 
   async seedMap(profiles) {
@@ -496,6 +570,7 @@ export class SupabaseTestsService {
         cover_image: await this.seedCoverImage('projects', item.coverImage),
         deleted: item.deleted,
         moderation: item.moderation,
+        total_views: item.totalViews ?? 0,
         tenant_id: this.tenantId,
         published_at: item.createdAt,
         ...(item.moderationFeedback ? { moderation_feedback: item.moderationFeedback } : {}),
@@ -631,18 +706,16 @@ export class SupabaseTestsService {
       password: user['password'],
     }));
 
-    const profiles: (DBProfile | null)[] = await Promise.all(
-      accounts.map((account) => {
-        const profileType = profileTypes.find((t) => t.name === account.profileType) || profileTypes[0];
-        return this.createAuthAndProfile(
-          account,
-          profileBadges[0].id,
-          [profileTags[0].id, profileTags[1].id],
-          profileType.id,
-          profileImages,
-        );
-      }),
-    );
+    const profiles: (DBProfile | null)[] = await runInBatches(accounts, (account) => {
+      const profileType = profileTypes.find((t) => t.name === account.profileType) || profileTypes[0];
+      return this.createAuthAndProfile(
+        account,
+        profileBadges[0].id,
+        [profileTags[0].id, profileTags[1].id],
+        profileType.id,
+        profileImages,
+      );
+    });
 
     return { profiles: profiles.filter(Boolean) };
   }

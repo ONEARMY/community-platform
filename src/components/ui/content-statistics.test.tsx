@@ -59,4 +59,12 @@ describe('ContentStatistics', () => {
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
+
+  it('shortens large counts while keeping the full number in aria-label', () => {
+    const stat = usefulStat({ label: 'views', stat: 37843, modalComponent: undefined });
+    render(<ContentStatistics statistics={[stat]} alwaysShow />);
+
+    const count = screen.getByRole('img', { name: '37843 views' });
+    expect(count.textContent).toBe('37.8K');
+  });
 });

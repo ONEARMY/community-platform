@@ -47,7 +47,10 @@ describe('CorePanel', () => {
     expect(screen.getAllByRole('row')).toHaveLength(9);
     expect(getRow('Hana K.')).toHaveTextContent('Admin, Editor');
     expect(getRow('Jo L.')).toHaveTextContent(labels.roles.beta_tester);
-    expect(screen.getByRole('link', { name: 'Hana K.' })).toHaveAttribute('href', '/u/hana-k');
+    expect(screen.getByRole('button', { name: 'Hana K.' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    );
   });
 
   it('highlights anyone inactive for more than 90 days', () => {

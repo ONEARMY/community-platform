@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { MemberName } from 'src/pages/Admin/MemberName';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -33,6 +34,7 @@ const DATE_TIME_FORMAT = new Intl.DateTimeFormat('en-GB', {
 });
 
 interface MessageProfile {
+  id?: number;
   username: string | null;
   displayName: string;
 }
@@ -57,15 +59,7 @@ function ProfileName({ profile }: { profile: MessageProfile | null }) {
     return <span className="text-muted-foreground">-</span>;
   }
 
-  if (!profile.username) {
-    return <>{profile.displayName}</>;
-  }
-
-  return (
-    <Link to={`/u/${profile.username}`} className="hover:underline">
-      {profile.displayName}
-    </Link>
-  );
+  return <MemberName id={profile.id} name={profile.displayName} />;
 }
 
 export function MessagesPage({ messages, page, totalPages, totalCount }: MessagesPageProps) {
@@ -77,7 +71,9 @@ export function MessagesPage({ messages, page, totalPages, totalCount }: Message
   return (
     <div className="flex flex-col gap-4">
       <AdminPageHeader title="Messages" description="Private messages between members.">
-        <span className="text-sm text-muted-foreground">Total: {totalCount}</span>
+        <span className="text-sm text-muted-foreground">
+          Total: {shortFormatNumber(totalCount)}
+        </span>
       </AdminPageHeader>
 
       {isShown ? (

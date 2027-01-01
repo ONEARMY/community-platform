@@ -1,9 +1,10 @@
 import type { DBProfile } from 'oa-shared';
+import type { LoaderFunctionArgs } from 'react-router';
 import { ProfileFactory } from 'src/factories/profileFactory.server';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { escapeFilterValue } from 'src/utils/helpers';
 
-export const loader = async ({ request }) => {
+export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { client, headers } = createSupabaseServerClient(request);
 
   const url = new URL(request.url);

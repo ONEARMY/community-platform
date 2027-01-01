@@ -4,10 +4,13 @@ import { Link } from 'react-router';
 import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
+import { type CategoryOption, categoryFilter } from 'src/pages/Admin/categoryFilter';
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
 import { type ModerationStatusFilter, moderationFilter } from 'src/pages/Admin/ModerationFilter';
 import type { ContentState } from 'src/utils/contentState';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
@@ -28,6 +31,8 @@ interface IProps {
   projects: AdminProject[];
   status: ModerationStatusFilter;
   states: ContentState[];
+  categories: CategoryOption[];
+  categoryId: number | null;
   page: number;
   totalPages: number;
   totalCount: number;
@@ -38,6 +43,8 @@ export function ProjectsPage({
   projects,
   status,
   states,
+  categories,
+  categoryId,
   page,
   totalPages,
   totalCount,
@@ -55,7 +62,11 @@ export function ProjectsPage({
       >
         <AdminFilterMenu
           id="project-filters"
-          filters={[contentStateFilter(states), moderationFilter(status)]}
+          filters={[
+            contentStateFilter(states),
+            categoryFilter(categories, categoryId),
+            moderationFilter(status),
+          ]}
           shownCount={totalCount}
           totalCount={unfilteredCount}
         />
@@ -99,12 +110,8 @@ export function ProjectsPage({
                 <TableCell>
                   {!project.author ? (
                     <span className="text-muted-foreground">Author unavailable</span>
-                  ) : project.author.username ? (
-                    <Link to={`/u/${project.author.username}`} className="hover:underline">
-                      {project.author.displayName}
-                    </Link>
                   ) : (
-                    project.author.displayName
+                    <MemberName id={project.author.id} name={project.author.displayName} />
                   )}
                 </TableCell>
                 <TableCell>{project.category}</TableCell>
@@ -120,10 +127,10 @@ export function ProjectsPage({
                 <TableCell>
                   {project.publishedAt && PUBLISHED_AT_FORMAT.format(project.publishedAt)}
                 </TableCell>
-                <TableCell>{project.stepCount}</TableCell>
-                <TableCell>{project.commentCount}</TableCell>
-                <TableCell>{project.totalViews}</TableCell>
-                <TableCell>{project.remakeCount}</TableCell>
+                <TableCell>{shortFormatNumber(project.stepCount)}</TableCell>
+                <TableCell>{shortFormatNumber(project.commentCount)}</TableCell>
+                <TableCell>{shortFormatNumber(project.totalViews)}</TableCell>
+                <TableCell>{shortFormatNumber(project.remakeCount)}</TableCell>
               </TableRow>
             ))
           )}

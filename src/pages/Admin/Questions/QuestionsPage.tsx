@@ -5,8 +5,11 @@ import { Link } from 'react-router';
 import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
+import { type CategoryOption, categoryFilter } from 'src/pages/Admin/categoryFilter';
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import type { ContentState } from 'src/utils/contentState';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Button } from '@/components/ui/button';
 import { Pagination } from '@/components/ui/pagination';
 import {
@@ -23,6 +26,8 @@ import { DeleteQuestionDialog } from './DeleteQuestionDialog';
 interface IProps {
   questions: AdminQuestion[];
   states: ContentState[];
+  categories: CategoryOption[];
+  categoryId: number | null;
   page: number;
   totalPages: number;
   totalCount: number;
@@ -32,6 +37,8 @@ interface IProps {
 export function QuestionsPage({
   questions,
   states,
+  categories,
+  categoryId,
   page,
   totalPages,
   totalCount,
@@ -48,7 +55,7 @@ export function QuestionsPage({
       >
         <AdminFilterMenu
           id="question-filters"
-          filters={[contentStateFilter(states)]}
+          filters={[contentStateFilter(states), categoryFilter(categories, categoryId)]}
           shownCount={totalCount}
           totalCount={unfilteredCount}
         />
@@ -82,7 +89,7 @@ export function QuestionsPage({
                   <Link to={'/questions/' + question.slug}>{question.title}</Link>
                 </TableCell>
                 <TableCell>
-                  <Link to={'/u/' + question.authorUserName}>{question.authorDisplayName}</Link>
+                  <MemberName id={question.authorId} name={question.authorDisplayName} />
                 </TableCell>
                 <TableCell>{question.category !== null ? question.category.name : ''}</TableCell>
                 {/* <TableCell>{question.moderation}</TableCell> */}
@@ -92,8 +99,8 @@ export function QuestionsPage({
                 <TableCell>
                   {question.publishedAt !== null ? question.publishedAt.toLocaleDateString() : ''}
                 </TableCell>
-                <TableCell>{question.commentCount}</TableCell>
-                <TableCell>{question.totalViews}</TableCell>
+                <TableCell>{shortFormatNumber(question.commentCount)}</TableCell>
+                <TableCell>{shortFormatNumber(question.totalViews)}</TableCell>
                 <TableCell>
                   <div className="flex gap-1">
                     <Link

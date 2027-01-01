@@ -71,7 +71,7 @@ export const FilesFields = (props: FilesFieldsProps) => {
   );
 };
 
-const WarningMessages = ({ show }) => {
+const WarningMessages = ({ show }: { show: boolean }) => {
   const { error } = fileLabels.files;
 
   return (

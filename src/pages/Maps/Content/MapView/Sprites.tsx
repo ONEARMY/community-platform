@@ -1,5 +1,4 @@
-import { divIcon, point } from 'leaflet';
-import { MarkerCluster } from 'leaflet.markercluster';
+import { divIcon, type MarkerCluster, point } from 'leaflet';
 import type { MapPin } from 'oa-shared';
 import clusterIcon from 'src/assets/icons/map-cluster.svg';
 import AwaitingModerationHighlight from 'src/assets/icons/map-unpproved-pin.svg';

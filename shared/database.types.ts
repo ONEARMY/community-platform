@@ -3,30 +3,39 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
-      academy_content: {
+      academy_pages: {
         Row: {
           content: Json | null;
           created_at: string;
           id: number;
+          is_draft: boolean;
+          menu_title: string | null;
+          modified_at: string;
+          slug: string;
           tenant_id: string;
           title: string;
-          updated_at: string;
         };
         Insert: {
           content?: Json | null;
           created_at?: string;
           id?: number;
+          is_draft?: boolean;
+          menu_title?: string | null;
+          modified_at?: string;
+          slug: string;
           tenant_id: string;
-          title?: string;
-          updated_at?: string;
+          title: string;
         };
         Update: {
           content?: Json | null;
           created_at?: string;
           id?: number;
+          is_draft?: boolean;
+          menu_title?: string | null;
+          modified_at?: string;
+          slug?: string;
           tenant_id?: string;
           title?: string;
-          updated_at?: string;
         };
         Relationships: [];
       };
@@ -269,6 +278,62 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: 'email_preference_changes_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      emails: {
+        Row: {
+          bounce_type: string | null;
+          category: string;
+          id: number;
+          last_opened_at: string | null;
+          open_count: number;
+          profile_id: number | null;
+          resend_id: string;
+          sent_at: string;
+          source_id: number | null;
+          source_type: string | null;
+          status: Database['public']['Enums']['email_status'];
+          status_at: string;
+          tenant_id: string;
+        };
+        Insert: {
+          bounce_type?: string | null;
+          category: string;
+          id?: number;
+          last_opened_at?: string | null;
+          open_count?: number;
+          profile_id?: number | null;
+          resend_id: string;
+          sent_at: string;
+          source_id?: number | null;
+          source_type?: string | null;
+          status: Database['public']['Enums']['email_status'];
+          status_at: string;
+          tenant_id: string;
+        };
+        Update: {
+          bounce_type?: string | null;
+          category?: string;
+          id?: number;
+          last_opened_at?: string | null;
+          open_count?: number;
+          profile_id?: number | null;
+          resend_id?: string;
+          sent_at?: string;
+          source_id?: number | null;
+          source_type?: string | null;
+          status?: Database['public']['Enums']['email_status'];
+          status_at?: string;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'emails_profile_id_fkey';
             columns: ['profile_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
@@ -1817,6 +1882,8 @@ export type Database = {
       };
       tenant_settings: {
         Row: {
+          academy_menu: Json;
+          academy_menu_modified_at: string;
           academy_resource: string | null;
           color_accent: string | null;
           color_accent_hover: string | null;
@@ -1862,6 +1929,8 @@ export type Database = {
           welcome_email_subject: string | null;
         };
         Insert: {
+          academy_menu?: Json;
+          academy_menu_modified_at?: string;
           academy_resource?: string | null;
           color_accent?: string | null;
           color_accent_hover?: string | null;
@@ -1907,6 +1976,8 @@ export type Database = {
           welcome_email_subject?: string | null;
         };
         Update: {
+          academy_menu?: Json;
+          academy_menu_modified_at?: string;
           academy_resource?: string | null;
           color_accent?: string | null;
           color_accent_hover?: string | null;
@@ -2052,6 +2123,24 @@ export type Database = {
         Args: { source_id_input: number };
         Returns: string[];
       };
+      create_academy_page: {
+        Args: {
+          p_content?: Json;
+          p_is_draft: boolean;
+          p_menu_index?: number;
+          p_menu_level?: number;
+          p_menu_modified_at?: string;
+          p_menu_title?: string;
+          p_slug: string;
+          p_tenant_id: string;
+          p_title: string;
+        };
+        Returns: number;
+      };
+      delete_academy_page: {
+        Args: { p_id: number; p_menu: Json; p_menu_modified_at: string };
+        Returns: boolean;
+      };
       get_admin_comments: {
         Args: { p_limit: number; p_offset: number; p_states: string[] };
         Returns: {
@@ -2077,6 +2166,7 @@ export type Database = {
         Args: { p_since: string; p_tenant_id: string };
         Returns: Json;
       };
+      get_admin_email_stats: { Args: { p_tenant_id: string }; Returns: Json };
       get_admin_notification_stats: {
         Args: { p_tenant_id: string; p_weeks?: number };
         Returns: Json;
@@ -2557,6 +2647,7 @@ export type Database = {
         Args: { exclude_profile_id?: number; username: string };
         Returns: boolean;
       };
+      is_valid_academy_menu: { Args: { menu: Json }; Returns: boolean };
       is_valid_impact_metrics: { Args: { metrics: Json }; Returns: boolean };
       news_search_fields: {
         Args: { '': Database['public']['Tables']['news']['Row'] };
@@ -2582,6 +2673,24 @@ export type Database = {
         } & 'the function public.questions_search_fields with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
       };
       read_secret: { Args: { secret_name: string }; Returns: string };
+      record_email_event: {
+        Args: {
+          p_auth_id?: string;
+          p_bounce_type: string;
+          p_category: string;
+          p_last_opened_at: string;
+          p_open_count: number;
+          p_profile_id: number;
+          p_resend_id: string;
+          p_sent_at: string;
+          p_source_id: number;
+          p_source_type: string;
+          p_status: Database['public']['Enums']['email_status'];
+          p_status_at: string;
+          p_tenant_id: string;
+        };
+        Returns: undefined;
+      };
       record_share_visit: { Args: { p_code: string }; Returns: undefined };
       save_audience_snapshots: { Args: never; Returns: undefined };
       set_profile_roles: {
@@ -2603,6 +2712,15 @@ export type Database = {
     Enums: {
       content_reach: 'all' | 'important' | 'none';
       content_types: 'questions' | 'projects' | 'research' | 'news' | 'comments';
+      email_status:
+        | 'sent'
+        | 'delayed'
+        | 'delivered'
+        | 'opened'
+        | 'clicked'
+        | 'complained'
+        | 'bounced'
+        | 'failed';
       notification_action_types: 'newComment' | 'newContent' | 'newReply' | 'newNews';
       notification_content_types:
         | 'news'
@@ -2752,6 +2870,16 @@ export const Constants = {
     Enums: {
       content_reach: ['all', 'important', 'none'],
       content_types: ['questions', 'projects', 'research', 'news', 'comments'],
+      email_status: [
+        'sent',
+        'delayed',
+        'delivered',
+        'opened',
+        'clicked',
+        'complained',
+        'bounced',
+        'failed',
+      ],
       notification_action_types: ['newComment', 'newContent', 'newReply', 'newNews'],
       notification_content_types: [
         'news',

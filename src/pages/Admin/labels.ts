@@ -1,5 +1,6 @@
 import type { Moderation } from 'oa-shared';
 import type { ContentState } from 'src/utils/contentState';
+import { shortFormatNumber } from 'src/utils/helpers';
 
 export const adminLabels = {
   loadError: 'We could not load this page. Refresh the page to try again.',
@@ -22,10 +23,13 @@ export const adminLabels = {
     state: 'State',
     projectState: 'Project state',
     moderation: 'Moderation',
+    category: 'Category',
+    all: 'All',
     reset: 'Reset to default',
     remove: (name: string) => `Remove ${name}`,
-    shown: (shown: number, total: number) => `${shown} of ${total}`,
-    total: (total: number) => `Total: ${total}`,
+    shown: (shown: number, total: number) =>
+      `${shortFormatNumber(shown)} of ${shortFormatNumber(total)}`,
+    total: (total: number) => `Total: ${shortFormatNumber(total)}`,
   },
   confirmDelete: (name: string) =>
     `Are you sure you want to delete "${name}"? This cannot be undone.`,

@@ -3,8 +3,11 @@ import { Link } from 'react-router';
 import { AdminFilterMenu } from 'src/pages/Admin/AdminFilterMenu';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { ContentStateBadge } from 'src/pages/Admin/ContentStateBadge';
+import { type CategoryOption, categoryFilter } from 'src/pages/Admin/categoryFilter';
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
+import { MemberName } from 'src/pages/Admin/MemberName';
 import type { ContentState } from 'src/utils/contentState';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Badge } from '@/components/ui/badge';
 import { Pagination } from '@/components/ui/pagination';
 import {
@@ -42,12 +45,14 @@ export interface AdminResearchItem {
   updateCount: number;
   collaboratorCount: number;
   category: string | null;
-  author: { username: string | null; displayName: string } | null;
+  author: { id?: number; username: string | null; displayName: string } | null;
 }
 
 export interface ResearchPageProps {
   research: AdminResearchItem[];
   states: ContentState[];
+  categories: CategoryOption[];
+  categoryId: number | null;
   page: number;
   totalPages: number;
   totalCount: number;
@@ -67,6 +72,8 @@ function StatusBadge({ status }: { status: string | null }) {
 export function ResearchPage({
   research,
   states,
+  categories,
+  categoryId,
   page,
   totalPages,
   totalCount,
@@ -83,7 +90,7 @@ export function ResearchPage({
       >
         <AdminFilterMenu
           id="research-filters"
-          filters={[contentStateFilter(states)]}
+          filters={[contentStateFilter(states), categoryFilter(categories, categoryId)]}
           shownCount={totalCount}
           totalCount={unfilteredCount}
         />
@@ -122,12 +129,8 @@ export function ResearchPage({
                 <TableCell>
                   {!item.author ? (
                     <span className="text-muted-foreground">-</span>
-                  ) : item.author.username ? (
-                    <Link to={`/u/${item.author.username}`} className="hover:underline">
-                      {item.author.displayName}
-                    </Link>
                   ) : (
-                    item.author.displayName
+                    <MemberName id={item.author.id} name={item.author.displayName} />
                   )}
                 </TableCell>
                 <TableCell>{item.category || '-'}</TableCell>
@@ -137,9 +140,9 @@ export function ResearchPage({
                 <TableCell>
                   <ContentStateBadge isDraft={item.isDraft} deleted={item.deleted} />
                 </TableCell>
-                <TableCell>{item.totalViews}</TableCell>
-                <TableCell>{item.totalUseful}</TableCell>
-                <TableCell>{item.updateCount}</TableCell>
+                <TableCell>{shortFormatNumber(item.totalViews)}</TableCell>
+                <TableCell>{shortFormatNumber(item.totalUseful)}</TableCell>
+                <TableCell>{shortFormatNumber(item.updateCount)}</TableCell>
                 <TableCell>
                   {item.collaboratorCount > 0 ? (
                     <span
@@ -147,7 +150,7 @@ export function ResearchPage({
                       title={`${item.collaboratorCount} collaborators`}
                     >
                       <UsersIcon className="size-3.5 text-muted-foreground" />
-                      {item.collaboratorCount}
+                      {shortFormatNumber(item.collaboratorCount)}
                     </span>
                   ) : (
                     '-'

@@ -1,4 +1,5 @@
-import { useBlocker } from 'react-router';
+import { useCallback } from 'react';
+import { useBeforeUnload, useBlocker } from 'react-router';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 
 /**
@@ -12,6 +13,17 @@ type IProps = {
 export const UnsavedChangesDialog = ({ hasChanges }: IProps) => {
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) => hasChanges && currentLocation !== nextLocation,
+  );
+
+  useBeforeUnload(
+    useCallback(
+      (event) => {
+        if (hasChanges) {
+          event.preventDefault();
+        }
+      },
+      [hasChanges],
+    ),
   );
 
   return (

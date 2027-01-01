@@ -16,7 +16,6 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "jsxImportSource": "@emotion/react",
-    "noImplicitAny": false,
     "strictPropertyInitialization": false,
     "experimentalDecorators": true,
     "typeRoots": [
@@ -41,7 +40,7 @@
       "*": ["./*"]
     }
   },
-  "include": ["src/**/*", "types", "vite-env.d.ts", ".storybook/**/*"],
+  "include": ["src/**/*", "types", "vite-env.d.ts", ".storybook/**/*", "seed.ts"],
   "exclude": [
     "node_modules",
     "build",

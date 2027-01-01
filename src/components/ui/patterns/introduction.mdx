@@ -5,6 +5,7 @@ import * as AdminSectionStories from './admin-section.stories';
 import * as AudienceSegmentDetailsStories from './audience-segment-details.stories';
 import * as CheckboxGroupStories from './checkbox-group.stories';
 import * as CommentStories from './comment.stories';
+import * as ContentCardsStories from './content-cards.stories';
 import * as ContentListItemStories from './content-list-item.stories';
 import * as DestructiveConfirmationStories from './destructive-confirmation.stories';
 import * as EmailGuideStories from './email-guide.stories';
@@ -30,6 +31,7 @@ Patterns use only components from this library. Where a page still uses a piece 
 - [Form field](?path=/docs/patterns-formfield--docs) mirrors the title field on the research form. Built from Label, Input and CharacterCount.
 - [Form guidelines](?path=/docs/patterns-formguidelines--docs) mirrors the posting steps beside the research, question, library and news forms. Built from Card.
 - [Content list item](?path=/docs/patterns-contentlistitem--docs) mirrors an item on the research list. Built from Card, Username, DisplayDate, TagList and UsefulButton.
+- [Content cards](?path=/docs/patterns-contentcards--docs) mirrors the cards on the library, research, questions and news lists. Renders the pages' own cards.
 - [Comment](?path=/docs/patterns-comment--docs) mirrors a comment under research, projects, questions and news. Built from Avatar, Username, DisplayDate, LinkifyText and UsefulButtonLite.
 - [Destructive confirmation](?path=/docs/patterns-destructiveconfirmation--docs) mirrors deleting a project. Built from Button and ConfirmModal.
 - [Engagement footer](?path=/docs/patterns-engagementfooter--docs) mirrors the end of a project or research page. Built from ArticleCallToAction, Button and UsefulButton.
@@ -60,6 +62,10 @@ Whole pages built from these live in [Layouts](?path=/docs/layouts-introduction-
 ## Content list item
 
 <Canvas of={ContentListItemStories.Default} />
+
+## Content cards
+
+<Canvas of={ContentCardsStories.Library} />
 
 ## Comment
 

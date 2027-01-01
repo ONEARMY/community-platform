@@ -101,7 +101,6 @@ export class Project implements IContentDoc, IDownloadable, IModeration {
   steps: ProjectStep[];
   isDraft: boolean;
   usefulCount: number;
-  usefulVotesLastWeek?: number;
   subscriberCount: number;
   commentCount: number;
   remakeCount?: number;
@@ -137,7 +136,6 @@ export class Project implements IContentDoc, IDownloadable, IModeration {
       subscriberCount: obj.subscriber_count || 0,
       commentCount: obj.comment_count || 0,
       usefulCount: obj.useful_count || 0,
-      usefulVotesLastWeek: obj.useful_votes_last_week || 0,
       isDraft: obj.is_draft || false,
       fileDownloadCount: obj.file_download_count || 0,
       files: obj.files,

@@ -3,6 +3,20 @@ import { createContext, useContext } from 'react';
 
 export type Interval = 'month' | 'year';
 
+export type ReferralStatus =
+  | 'closed'
+  | 'open'
+  | 'checking'
+  | 'applied'
+  | 'not-found'
+  | 'rejected'
+  | 'unavailable';
+
+export type AppliedReferral = {
+  code: string;
+  displayName: string;
+};
+
 export type SupporterState = {
   currency: string;
   setCurrency: (c: string) => void;
@@ -47,6 +61,14 @@ export type SupporterState = {
   onSupport: () => void;
   onPaymentSuccess: () => void;
   onBack: () => void;
+
+  referralStatus: ReferralStatus;
+  referralInput: string;
+  setReferralInput: (value: string) => void;
+  appliedReferral: AppliedReferral | null;
+  onOpenReferral: () => void;
+  onApplyReferral: () => void;
+  onRemoveReferral: () => void;
 };
 
 const SupporterContext = createContext<SupporterState | null>(null);

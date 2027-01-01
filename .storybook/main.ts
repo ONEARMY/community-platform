@@ -11,6 +11,7 @@ const config: StorybookConfig = {
   stories: [
     '../src/components/ui/**/*.mdx',
     '../src/components/ui/**/*.stories.tsx',
+    '../src/pages/Supporter/*.stories.tsx',
     '../src/.server/templates/**/*.stories.tsx',
     '../supabase/functions/send-email/_templates/**/*.stories.tsx',
   ],

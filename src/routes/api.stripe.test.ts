@@ -1,11 +1,18 @@
 import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
+import { createSupabaseAdminServerClient } from 'src/repository/supabaseAdmin.server';
+import { AmbassadorServiceServer } from 'src/services/ambassadorService.server';
+import { isBlockedRegion } from 'src/services/geoBlock.server';
+import { ProfileServiceServer } from 'src/services/profileService.server';
+import { getSecret } from 'src/services/secretsService.server';
 import { StripeServiceServer } from 'src/services/stripeService.server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { action, loader } from './api.stripe';
 
 vi.mock('src/repository/supabase.server');
+vi.mock('src/repository/supabaseAdmin.server');
+vi.mock('src/services/ambassadorService.server');
 vi.mock('src/services/stripeService.server');
 vi.mock('src/services/geoBlock.server');
 vi.mock('src/services/profileService.server');
@@ -234,6 +241,7 @@ describe('paying without logging in', () => {
       'price_1',
       'eur',
       undefined,
+      undefined,
     );
   });
 });
@@ -297,5 +305,145 @@ describe('membership status', () => {
 
     expect(body.hasSubscription).toBe(true);
     expect(body.subscription.pauseScheduledAt).toBeNull();
+  });
+});
+
+describe('elements_subscription referral code', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.stubEnv('TENANT_ID', 'tenant-1');
+    vi.mocked(isBlockedRegion).mockResolvedValue(false);
+    vi.mocked(getSecret).mockResolvedValue('pk_test_123');
+    vi.mocked(createSupabaseAdminServerClient).mockReturnValue({} as never);
+    (ProfileServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
+      return { updateUserActivity: vi.fn() };
+    });
+    vi.mocked(StripeServiceServer.cancelIncompleteSubscriptions).mockResolvedValue(0);
+    vi.mocked(StripeServiceServer.createSubscriptionWithPaymentIntent).mockResolvedValue(
+      'cs_test_123',
+    );
+  });
+
+  const postCheckout = (referralCode?: string, ignoreInvalidReferral?: boolean) =>
+    action({
+      request: new Request('http://localhost/api/stripe', {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'elements_subscription',
+          priceId: 'price_1',
+          currency: 'eur',
+          name: 'Guest',
+          email: 'guest@example.com',
+          referralCode,
+          ignoreInvalidReferral,
+        }),
+        headers: { 'Content-Type': 'application/json' },
+      }),
+      params: {},
+      context: {},
+      // biome-ignore lint/suspicious/noExplicitAny: minimal args stub
+    } as any) as Promise<Response>;
+
+  it('passes a validated referral code to createSubscriptionWithPaymentIntent', async () => {
+    (createSupabaseServerClient as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+      client: {
+        auth: {
+          getClaims: vi.fn().mockResolvedValue({ data: null }),
+        },
+        rpc: vi.fn().mockResolvedValue({ data: [] }),
+      },
+      headers: new Headers(),
+    });
+    vi.mocked(StripeServiceServer.createGuestCustomer).mockResolvedValue('cus_guest');
+
+    const resolveValidReferralCode = vi
+      .fn()
+      .mockResolvedValue({ code: 'MARIO-2345', profileId: 42 });
+    (AmbassadorServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(
+      function () {
+        return { resolveValidReferralCode };
+      },
+    );
+
+    const res = await postCheckout('mario-2345');
+
+    expect(res.status).toBe(200);
+    expect(resolveValidReferralCode).toHaveBeenCalledWith('mario-2345', 'tenant-1', {
+      authId: null,
+      email: 'guest@example.com',
+    });
+    expect(StripeServiceServer.createSubscriptionWithPaymentIntent).toHaveBeenCalledWith(
+      'cus_guest',
+      'price_1',
+      'eur',
+      undefined,
+      'MARIO-2345',
+    );
+  });
+
+  it.each([
+    ['rejected', 422, () => Promise.resolve(null)],
+    ['unavailable', 503, () => Promise.reject(new Error('db down'))],
+  ])('reports a %s code before creating anything in Stripe', async (referralError, status, resolve) => {
+    (createSupabaseServerClient as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+      client: {
+        auth: { getClaims: vi.fn().mockResolvedValue({ data: null }) },
+        rpc: vi.fn().mockResolvedValue({ data: [] }),
+      },
+      headers: new Headers(),
+    });
+    (AmbassadorServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(
+      function () {
+        return { resolveValidReferralCode: vi.fn(resolve) };
+      },
+    );
+
+    const res = await postCheckout('SELF-1234');
+
+    expect(res.status).toBe(status);
+    expect(await res.json()).toEqual({ referralError });
+    expect(StripeServiceServer.createGuestCustomer).not.toHaveBeenCalled();
+    expect(StripeServiceServer.cancelIncompleteSubscriptions).not.toHaveBeenCalled();
+    expect(StripeServiceServer.createSubscriptionWithPaymentIntent).not.toHaveBeenCalled();
+
+    vi.mocked(StripeServiceServer.createGuestCustomer).mockResolvedValue('cus_guest');
+
+    expect((await postCheckout('SELF-1234', true)).status).toBe(200);
+    expect(StripeServiceServer.createSubscriptionWithPaymentIntent).toHaveBeenCalledWith(
+      'cus_guest',
+      'price_1',
+      'eur',
+      undefined,
+      undefined,
+    );
+  });
+
+  it('creates the customer and subscription for a member checking out without a code', async () => {
+    (createSupabaseServerClient as unknown as ReturnType<typeof vi.fn>).mockReturnValue({
+      client: {
+        auth: {
+          getClaims: vi.fn().mockResolvedValue({ data: { claims: { sub: 'user-1' } } }),
+          getUser: vi.fn().mockResolvedValue({ data: { user: { email: 'member@example.com' } } }),
+        },
+      },
+      headers: new Headers(),
+    });
+    const createCustomer = vi.fn().mockResolvedValue('cus_member');
+    (StripeServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
+      return { getCustomerByAuthId: vi.fn().mockResolvedValue(null), createCustomer };
+    });
+
+    const res = await postCheckout();
+
+    expect(res.status).toBe(200);
+    expect(createCustomer).toHaveBeenCalledWith('user-1', 'member@example.com', 'tenant-1');
+    expect(StripeServiceServer.createGuestCustomer).not.toHaveBeenCalled();
+    expect(StripeServiceServer.createSubscriptionWithPaymentIntent).toHaveBeenCalledWith(
+      'cus_member',
+      'price_1',
+      'eur',
+      'Guest',
+      undefined,
+    );
   });
 });

@@ -16,7 +16,17 @@ type ElementsSubscriptionParams = {
   currency: string;
   name: string;
   email: string;
+  referralCode?: string;
+  ignoreInvalidReferral?: boolean;
 };
+
+type LookupReferralCodeResponse =
+  | { ok: true; code: string; displayName: string }
+  | { ok: false; reason: 'not-found' | 'unavailable' };
+
+const REFERRAL_LOOKUP_TIMEOUT_MS = 10_000;
+
+export type ReferralError = 'rejected' | 'unavailable';
 
 type ElementsSubscriptionResponse =
   | {
@@ -26,7 +36,7 @@ type ElementsSubscriptionResponse =
       stripeCustomerId: string;
       accountExists: boolean;
     }
-  | { ok: false; error: string };
+  | { ok: false; error: string; referralError?: ReferralError };
 
 type CreateSupporterAccountParams = {
   name: string;
@@ -77,7 +87,11 @@ const createElementsSubscription = async (
     const data = await response.json();
 
     if (!response.ok) {
-      return { ok: false, error: data.error || 'Something went wrong.' };
+      return {
+        ok: false,
+        error: data.error || 'Something went wrong.',
+        referralError: data.referralError,
+      };
     }
 
     return {
@@ -210,6 +224,36 @@ const setPassword = async (params: SetPasswordParams): Promise<SetPasswordRespon
   }
 };
 
+const lookupReferralCode = async (code: string): Promise<LookupReferralCodeResponse> => {
+  const normalized = code.trim().toUpperCase();
+  if (!normalized) {
+    return { ok: false, reason: 'not-found' };
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REFERRAL_LOOKUP_TIMEOUT_MS);
+  try {
+    const response = await fetch(`/api/ambassador/${encodeURIComponent(normalized)}`, {
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      return { ok: false, reason: response.status === 404 ? 'not-found' : 'unavailable' };
+    }
+
+    const data = await response.json();
+    return {
+      ok: true,
+      code: normalized,
+      displayName: data.displayName ?? '',
+    };
+  } catch (error) {
+    logger.error(error);
+    return { ok: false, reason: 'unavailable' };
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
 export const stripeService = {
   getSubscriptionStatus,
   createElementsSubscription,
@@ -219,4 +263,5 @@ export const stripeService = {
   createSupporterAccount,
   linkExistingAccount,
   setPassword,
+  lookupReferralCode,
 };

@@ -11,7 +11,12 @@ import { stripeService } from 'src/services/stripeService';
 import type { SupporterPrice, TierConfigMap } from 'src/services/stripeService.server';
 import { currencySymbol, formatCurrency } from 'src/utils/currency';
 import { CheckoutView } from './CheckoutView';
-import { type Interval, SupporterProvider } from './SupporterContext';
+import {
+  type AppliedReferral,
+  type Interval,
+  type ReferralStatus,
+  SupporterProvider,
+} from './SupporterContext';
 import { SupporterForm } from './SupporterForm';
 import { ThankYouAccountForm } from './ThankYouAccountForm';
 import { ThankYouAuthenticatedView } from './ThankYouAuthenticatedView';
@@ -25,6 +30,8 @@ export const formatPrice = (minorUnits: number, currency: string) =>
   formatCurrency(minorUnits, currency, navigator.language);
 
 export const getCurrencySymbol = (currency: string) => currencySymbol(currency, navigator.language);
+
+const REFERRAL_WARNINGS: ReferralStatus[] = ['not-found', 'rejected', 'unavailable'];
 
 type PageState = 'form' | 'checkout' | 'thank-you';
 
@@ -78,6 +85,13 @@ export const SupporterPage = ({
     const tier = searchParams.get('tier');
     return tier ? parseInt(tier, 10) : null;
   });
+
+  const [initialRef] = useState(() => searchParams.get('ref')?.trim() || '');
+  const [referralStatus, setReferralStatus] = useState<ReferralStatus>(
+    initialRef && !previewMode ? 'checking' : 'closed',
+  );
+  const [referralInput, setReferralInput] = useState(initialRef);
+  const [appliedReferral, setAppliedReferral] = useState<AppliedReferral | null>(null);
 
   const [pageState, setPageState] = useState<PageState>(
     previewMode === 'checkout'
@@ -149,7 +163,14 @@ export const SupporterPage = ({
 
   useEffect(() => {
     if (!previewMode && !searchParams.has('payment')) {
-      setSearchParams({ step: pageState }, { replace: true });
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current);
+          next.set('step', pageState);
+          return next;
+        },
+        { replace: true },
+      );
     }
   }, [pageState]);
 
@@ -207,19 +228,103 @@ export const SupporterPage = ({
     setSearchParams({ step: 'thank-you' }, { replace: true });
   }, [isAuthenticated, previewMode, searchParams]);
 
+  useEffect(() => {
+    if (previewMode || !initialRef) {
+      return;
+    }
+
+    let cancelled = false;
+    setReferralStatus('checking');
+
+    stripeService.lookupReferralCode(initialRef).then((result) => {
+      if (cancelled) {
+        return;
+      }
+      if (result.ok) {
+        setAppliedReferral({ code: result.code, displayName: result.displayName });
+        setReferralStatus('applied');
+      } else {
+        setAppliedReferral(null);
+        setReferralStatus(result.reason === 'unavailable' ? 'unavailable' : 'not-found');
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialRef, previewMode]);
+
+  const handleOpenReferral = () => {
+    if (isLoading) {
+      return;
+    }
+    setReferralStatus('open');
+  };
+
+  const handleReferralInputChange = (value: string) => {
+    if (isLoading) {
+      return;
+    }
+    setReferralInput(value);
+    if (REFERRAL_WARNINGS.includes(referralStatus)) {
+      setReferralStatus('open');
+    }
+  };
+
+  const handleApplyReferral = async () => {
+    const code = referralInput.trim();
+    if (!code || referralStatus === 'checking' || isLoading) {
+      return;
+    }
+
+    setReferralStatus('checking');
+    const result = await stripeService.lookupReferralCode(code);
+
+    if (result.ok) {
+      setAppliedReferral({ code: result.code, displayName: result.displayName });
+      setReferralInput(result.code);
+      setReferralStatus('applied');
+    } else {
+      setAppliedReferral(null);
+      setReferralStatus(result.reason === 'unavailable' ? 'unavailable' : 'not-found');
+    }
+  };
+
+  const handleRemoveReferral = () => {
+    if (isLoading) {
+      return;
+    }
+    setAppliedReferral(null);
+    setReferralInput('');
+    setReferralStatus('closed');
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete('ref');
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
   const handleSupport = async () => {
-    if (previewMode) {
+    if (previewMode || referralStatus === 'checking' || isLoading) {
       return;
     }
 
     setIsLoading(true);
     setError(null);
 
+    const referralCode = appliedReferral?.code || referralInput.trim();
     const result = await stripeService.createElementsSubscription({
       priceId: selectedPrice!.id,
       currency,
       name,
       email,
+      ...(referralCode && {
+        referralCode,
+        ignoreInvalidReferral: REFERRAL_WARNINGS.includes(referralStatus),
+      }),
     });
 
     if (result.ok) {
@@ -228,6 +333,9 @@ export const SupporterPage = ({
       setStripeCustomerId(result.stripeCustomerId);
       setAccountExists(result.accountExists);
       setPageState('checkout');
+    } else if (result.referralError) {
+      setAppliedReferral(null);
+      setReferralStatus(result.referralError);
     } else if (result.error === FRIENDLY_MESSAGES['supporter/already-subscribed']) {
       if (isAuthenticated) {
         sonnerToast.custom(
@@ -328,6 +436,13 @@ export const SupporterPage = ({
     onSupport: handleSupport,
     onPaymentSuccess: handlePaymentSuccess,
     onBack: handleBack,
+    referralStatus,
+    referralInput,
+    setReferralInput: handleReferralInputChange,
+    appliedReferral,
+    onOpenReferral: handleOpenReferral,
+    onApplyReferral: handleApplyReferral,
+    onRemoveReferral: handleRemoveReferral,
   };
 
   return (

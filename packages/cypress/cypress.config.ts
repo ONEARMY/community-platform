@@ -149,6 +149,8 @@ export default defineConfig({
               'projects',
               'categories',
               'tags',
+              'referral_payments',
+              'referrals',
               'stripe_customers',
               'stripe_subscriptions',
               'stripe_badge_products',

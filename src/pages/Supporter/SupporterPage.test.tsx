@@ -721,10 +721,35 @@ describe('SupporterPage', () => {
       expect(await screen.findByText(referralLabels.applied, { selector: '[role="status"]' })).toBeInTheDocument();
       expect(screen.getByText(referralLabels.referredBy('Mario'))).toBeInTheDocument();
 
-      const remove = screen.getByRole('button', { name: referralLabels.remove });
-      expect(remove).toHaveFocus();
+      const field = screen.getByRole('group', { name: referralLabels.placeholder });
+      expect(field).toHaveFocus();
+      await userEvent.click(screen.getByRole('button', { name: referralLabels.remove }));
+      expect(screen.getByRole('button', { name: referralLabels.toggle })).toBeInTheDocument();
+      expect(field).toHaveFocus();
+    });
+
+    it('does not take focus when a code from the link is applied', async () => {
+      const lookup = Promise.withResolvers<{ ok: true; code: string; displayName: string }>();
+      mockLookupReferralCode.mockReturnValue(lookup.promise);
+      renderPage('/support?ref=MARIO-2345');
+
+      const name = screen.getByPlaceholderText('Your name');
+      await userEvent.type(name, 'An');
+      lookup.resolve({ ok: true, code: 'MARIO-2345', displayName: 'Mario' });
+      await screen.findByText(referralLabels.applied, { selector: '[role="status"]' });
+
+      expect(name).toHaveFocus();
+    });
+
+    it('keeps the code in the URL until it is removed', async () => {
+      mockLookupReferralCode.mockResolvedValue({ ok: true, code: 'MARIO-2345', displayName: 'Mario' });
+      const { router } = renderPage('/support?ref=MARIO-2345');
+
+      const remove = await screen.findByRole('button', { name: referralLabels.remove });
+      expect(router.state.location.search).toBe('?ref=MARIO-2345&step=form');
+
       await userEvent.click(remove);
-      expect(screen.getByRole('button', { name: referralLabels.toggle })).toHaveFocus();
+      await waitFor(() => expect(router.state.location.search).toBe('?step=form'));
     });
 
     it.each([true, false])('sends the entered code for server validation (Apply clicked: %s)', async (apply) => {

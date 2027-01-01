@@ -163,7 +163,14 @@ export const SupporterPage = ({
 
   useEffect(() => {
     if (!previewMode && !searchParams.has('payment')) {
-      setSearchParams({ step: pageState }, { replace: true });
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current);
+          next.set('step', pageState);
+          return next;
+        },
+        { replace: true },
+      );
     }
   }, [pageState]);
 
@@ -290,6 +297,14 @@ export const SupporterPage = ({
     setAppliedReferral(null);
     setReferralInput('');
     setReferralStatus('closed');
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete('ref');
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   const handleSupport = async () => {

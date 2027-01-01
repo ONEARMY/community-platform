@@ -23,6 +23,12 @@ const getSubscriptionDetails = (invoice: Stripe.Invoice) => {
   };
 };
 
+const getPaidPeriod = (invoice: Stripe.Invoice) =>
+  invoice.lines.data.find((line) => line.parent?.subscription_item_details?.proration === false)
+    ?.period;
+
+const toIsoDate = (seconds: number) => new Date(seconds * 1000).toISOString();
+
 export async function recordReferralEvent(
   event: Stripe.Event,
   stripeService: StripeServiceServer,
@@ -72,6 +78,11 @@ export async function recordReferralEvent(
     }
   }
 
+  const period = getPaidPeriod(invoice);
+  if (!period) {
+    return;
+  }
+
   const { data: referral, error: referralError } = await client
     .from('referrals')
     .select('id')
@@ -91,7 +102,8 @@ export async function recordReferralEvent(
     {
       referral_id: referral.id,
       stripe_invoice_id: invoice.id,
-      stripe_subscription_id: subscriptionId,
+      period_start: toIsoDate(period.start),
+      period_end: toIsoDate(period.end),
       tenant_id: tenantId,
     },
     { onConflict: 'stripe_invoice_id,tenant_id', ignoreDuplicates: true },

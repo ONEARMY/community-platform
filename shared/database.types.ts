@@ -1439,25 +1439,28 @@ export type Database = {
         Row: {
           created_at: string;
           id: number;
+          period_end: string;
+          period_start: string;
           referral_id: number;
           stripe_invoice_id: string;
-          stripe_subscription_id: string;
           tenant_id: string;
         };
         Insert: {
           created_at?: string;
           id?: number;
+          period_end: string;
+          period_start: string;
           referral_id: number;
           stripe_invoice_id: string;
-          stripe_subscription_id: string;
           tenant_id: string;
         };
         Update: {
           created_at?: string;
           id?: number;
+          period_end?: string;
+          period_start?: string;
           referral_id?: number;
           stripe_invoice_id?: string;
-          stripe_subscription_id?: string;
           tenant_id?: string;
         };
         Relationships: [

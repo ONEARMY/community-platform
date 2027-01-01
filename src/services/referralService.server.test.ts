@@ -48,12 +48,18 @@ const createClientMock = (opts: {
   };
 };
 
+const line = (start: string, end: string, proration = false) => ({
+  period: { start: Date.parse(start) / 1000, end: Date.parse(end) / 1000 },
+  parent: { subscription_item_details: { proration } },
+});
+
 const invoiceEvent = (opts: {
   id?: string;
   billingReason?: string;
   customer?: string;
   subscription?: string;
   referralCode?: string;
+  lines?: unknown[];
 }) =>
   ({
     type: 'invoice.payment_succeeded',
@@ -68,6 +74,7 @@ const invoiceEvent = (opts: {
             metadata: opts.referralCode ? { referral_code: opts.referralCode } : {},
           },
         },
+        lines: { data: opts.lines ?? [line('2027-01-01', '2027-02-01')] },
       },
     },
     // biome-ignore lint/suspicious/noExplicitAny: minimal stripe event mock
@@ -127,7 +134,8 @@ describe('recordReferralEvent', () => {
       {
         referral_id: 9,
         stripe_invoice_id: 'in_1',
-        stripe_subscription_id: 'sub_1',
+        period_start: '2027-01-01T00:00:00.000Z',
+        period_end: '2027-02-01T00:00:00.000Z',
         tenant_id: 'tenant-1',
       },
       { onConflict: 'stripe_invoice_id,tenant_id', ignoreDuplicates: true },
@@ -200,6 +208,43 @@ describe('recordReferralEvent', () => {
       expect.objectContaining({ referral_id: 9, stripe_invoice_id: 'in_2' }),
       { onConflict: 'stripe_invoice_id,tenant_id', ignoreDuplicates: true },
     );
+  });
+
+  it('records the full period when the invoice also has prorations', async () => {
+    const { client, referralPaymentsUpsert } = createClientMock({ existingReferral: { id: 9 } });
+
+    await recordReferralEvent(
+      invoiceEvent({
+        lines: [line('2027-01-15', '2027-02-01', true), line('2027-02-01', '2028-02-01')],
+      }),
+      stripeService,
+      client,
+      'tenant-1',
+    );
+
+    expect(referralPaymentsUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        period_start: '2027-02-01T00:00:00.000Z',
+        period_end: '2028-02-01T00:00:00.000Z',
+      }),
+      expect.anything(),
+    );
+  });
+
+  it('does not record a payment for a tier change within a paid period', async () => {
+    const { client, referralPaymentsUpsert } = createClientMock({ existingReferral: { id: 9 } });
+
+    await recordReferralEvent(
+      invoiceEvent({
+        billingReason: 'subscription_update',
+        lines: [line('2027-01-15', '2027-02-01', true), line('2027-01-15', '2027-02-01', true)],
+      }),
+      stripeService,
+      client,
+      'tenant-1',
+    );
+
+    expect(referralPaymentsUpsert).not.toHaveBeenCalled();
   });
 
   it('does not create a referral or payment row when code is invalid or self-referred', async () => {

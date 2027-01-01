@@ -22,7 +22,7 @@ const renderHeader = () => {
   const router = createMemoryRouter([
     {
       path: '/',
-      element: <NewsListHeader draftCount={0} handleShowDrafts={vi.fn()} showDrafts={false} />,
+      element: <NewsListHeader draftCount={0} handleShowDrafts={vi.fn()} showDrafts={false} filter={vi.fn()} />,
     },
   ]);
   return render(
@@ -48,4 +48,23 @@ describe('NewsListHeader', () => {
     expect(getByRole('heading', { level: 1 })).toHaveTextContent('Hello, Dave');
     expect(queryByText(headings.tagline)).not.toBeInTheDocument();
   });
+
 });
+
+describe('Member News Toggle', () => {
+  it('is disabled for non members', () => {
+    mockProfileStore.profile = undefined;
+    const { getByRole, queryByText } = renderHeader();
+
+    expect(getByRole('button', {name: 'Members'})).not.toBeEnabled()
+    expect(getByRole('button', {name: 'Public'})).not.toBeEnabled()
+  });
+
+  it('starts with nothing pressed', () => {
+    mockProfileStore.profile = FactoryUser({ displayName: 'Dave' });
+    const { getByRole, queryByText } = renderHeader();
+
+    expect(getByRole('button', {name: 'Members'})).not.toHaveAttribute('data-pressed')
+    expect(getByRole('button', {name: 'Public'})).not.toHaveAttribute('data-pressed')
+  });
+})

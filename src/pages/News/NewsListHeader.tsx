@@ -1,8 +1,9 @@
 import { UserRole } from 'oa-shared';
 import { Link } from 'react-router';
+import { Tooltip, TooltipContent, TooltipTrigger } from 'src/components/ui/tooltip';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Button, Flex, Heading, Text } from 'theme-ui';
-
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import DraftButton from '../common/Drafts/DraftButton';
 import { headings } from './labels';
 
@@ -10,10 +11,11 @@ interface IProps {
   draftCount: number;
   handleShowDrafts: () => void;
   showDrafts: boolean;
+  filter: (f: string) => void;
 }
 
 export const NewsListHeader = (props: IProps) => {
-  const { draftCount, handleShowDrafts, showDrafts } = props;
+  const { draftCount, handleShowDrafts, showDrafts, filter } = props;
   const { profile, isUserAuthorized } = useProfileStore();
 
   return (
@@ -46,6 +48,60 @@ export const NewsListHeader = (props: IProps) => {
             </Heading>
             <Text sx={{ fontSize: [3, 5], color: 'grey' }}>{headings.tagline}</Text>
           </>
+        )}
+      </Flex>
+      <Flex sx={{ alignSelf: 'flex-start' }}>
+        {profile ? (
+          <ToggleGroup
+            data-cy="member-news-toggle"
+            onValueChange={(e) => {
+              const a = e.at(0);
+              filter(a || '');
+            }}
+          >
+            <ToggleGroupItem data-cy="toggle-member-button" variant="outline" value="Members">
+              Members
+            </ToggleGroupItem>
+            <ToggleGroupItem data-cy="toggle-public-button" variant="outline" value="Public">
+              Public
+            </ToggleGroupItem>
+          </ToggleGroup>
+        ) : (
+          <ToggleGroup data-cy="member-news-toggle">
+            <Tooltip data-cy="member-toggle-tooltip">
+              <TooltipTrigger
+                render={<span tabIndex={0} />}
+                data-cy="member-toggle-tooltip-trigger"
+                aria-label="member only news items"
+                className="inline-flex items-center text-xs text-foreground sm:text-sm"
+              >
+                <ToggleGroupItem
+                  data-cy="toggle-member-button"
+                  variant="outline"
+                  value="Members"
+                  disabled
+                >
+                  Members
+                </ToggleGroupItem>
+              </TooltipTrigger>
+              <TooltipContent>
+                <Flex style={{ flexDirection: 'column' }}>
+                  <Text>Become a member to access exclusive news</Text>
+                  <Link style={{ textDecorationLine: 'underline' }} to="/support?step=form">
+                    Learn more
+                  </Link>
+                </Flex>
+              </TooltipContent>
+            </Tooltip>
+            <ToggleGroupItem
+              data-cy="toggle-public-button"
+              variant="outline"
+              value="Public"
+              disabled
+            >
+              Public
+            </ToggleGroupItem>
+          </ToggleGroup>
         )}
       </Flex>
       {isUserAuthorized([UserRole.ADMIN, UserRole.EDITOR]) && (

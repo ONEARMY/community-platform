@@ -35,5 +35,15 @@ describe('[Admin - Activity - Messages]', () => {
     cy.step('Selecting the message shows its full text');
     cy.selectMessage(message);
     cy.expectSelectedMessage(message);
+
+    cy.step("The sender's activity counts the message without showing it");
+    cy.openUserPanel(message, sender.displayName);
+    cy.contains('[data-slot=sheet-content] [role=tab]', 'Activity').click();
+    cy.contains('[data-slot=sheet-content] dl > div', 'Messages sent')
+      .find('dd')
+      .invoke('text')
+      .then(Number)
+      .should('be.greaterThan', 0);
+    cy.contains('[data-slot=sheet-content]', message).should('not.exist');
   });
 });

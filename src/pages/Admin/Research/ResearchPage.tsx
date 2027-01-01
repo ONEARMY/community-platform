@@ -7,6 +7,7 @@ import { type CategoryOption, categoryFilter } from 'src/pages/Admin/categoryFil
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
 import { MemberName } from 'src/pages/Admin/MemberName';
 import type { ContentState } from 'src/utils/contentState';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Badge } from '@/components/ui/badge';
 import { Pagination } from '@/components/ui/pagination';
 import {
@@ -139,9 +140,9 @@ export function ResearchPage({
                 <TableCell>
                   <ContentStateBadge isDraft={item.isDraft} deleted={item.deleted} />
                 </TableCell>
-                <TableCell>{item.totalViews}</TableCell>
-                <TableCell>{item.totalUseful}</TableCell>
-                <TableCell>{item.updateCount}</TableCell>
+                <TableCell>{shortFormatNumber(item.totalViews)}</TableCell>
+                <TableCell>{shortFormatNumber(item.totalUseful)}</TableCell>
+                <TableCell>{shortFormatNumber(item.updateCount)}</TableCell>
                 <TableCell>
                   {item.collaboratorCount > 0 ? (
                     <span
@@ -149,7 +150,7 @@ export function ResearchPage({
                       title={`${item.collaboratorCount} collaborators`}
                     >
                       <UsersIcon className="size-3.5 text-muted-foreground" />
-                      {item.collaboratorCount}
+                      {shortFormatNumber(item.collaboratorCount)}
                     </span>
                   ) : (
                     '-'

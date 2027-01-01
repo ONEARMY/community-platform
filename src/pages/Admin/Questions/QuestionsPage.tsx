@@ -9,6 +9,7 @@ import { type CategoryOption, categoryFilter } from 'src/pages/Admin/categoryFil
 import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
 import { MemberName } from 'src/pages/Admin/MemberName';
 import type { ContentState } from 'src/utils/contentState';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Button } from '@/components/ui/button';
 import { Pagination } from '@/components/ui/pagination';
 import {
@@ -98,8 +99,8 @@ export function QuestionsPage({
                 <TableCell>
                   {question.publishedAt !== null ? question.publishedAt.toLocaleDateString() : ''}
                 </TableCell>
-                <TableCell>{question.commentCount}</TableCell>
-                <TableCell>{question.totalViews}</TableCell>
+                <TableCell>{shortFormatNumber(question.commentCount)}</TableCell>
+                <TableCell>{shortFormatNumber(question.totalViews)}</TableCell>
                 <TableCell>
                   <div className="flex gap-1">
                     <Link

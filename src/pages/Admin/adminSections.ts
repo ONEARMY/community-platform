@@ -10,6 +10,8 @@ import NavCategories from '@/components/ui/icons/nav-categories.svg?react';
 import NavColourTheme from '@/components/ui/icons/nav-colour-theme.svg?react';
 import NavComments from '@/components/ui/icons/nav-comments.svg?react';
 import NavContent from '@/components/ui/icons/nav-content.svg?react';
+import NavEmails from '@/components/ui/icons/nav-emails.svg?react';
+import NavExport from '@/components/ui/icons/nav-export.svg?react';
 import NavGuides from '@/components/ui/icons/nav-guides.svg?react';
 import NavHome from '@/components/ui/icons/nav-home.svg?react';
 import NavImpact from '@/components/ui/icons/nav-impact.svg?react';
@@ -82,6 +84,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
         icon: NavOrganisations,
         hasReviewCount: true,
       },
+      { label: 'Export', href: '/admin/users/export', icon: NavExport },
       { label: 'Profile types', href: '/admin/profile-types', icon: NavProfileTypes },
       { label: 'Badges', href: '/admin/badges', icon: NavBadges },
       { label: 'Impact', href: '/admin/settings/impact', icon: NavImpact },
@@ -183,6 +186,13 @@ export const ADMIN_SECTIONS: AdminSection[] = [
         href: '/admin/notifications',
         description: 'What members get told about.',
         icon: NavNotifications,
+        isViewOnly: true,
+      },
+      {
+        label: 'Emails',
+        href: '/admin/emails',
+        description: 'How many of our emails arrive and get opened.',
+        icon: NavEmails,
         isViewOnly: true,
       },
       {

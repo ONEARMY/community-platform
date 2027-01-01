@@ -5,8 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { render } from '../test/utils';
 import { Modal } from './Modal';
 
-const DEFAULT_MAX_WIDTH = '90vw';
-const DEFAULT_MAX_HEIGHT = '95vh';
+const DEFAULT_MAX_WIDTH = `${window.innerWidth * 0.9}px`;
+const DEFAULT_MAX_HEIGHT = `${window.innerHeight * 0.95}px`;
 
 describe('Modal', () => {
   it('limits its width and height to the viewport', () => {

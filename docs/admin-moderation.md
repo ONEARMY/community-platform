@@ -95,10 +95,11 @@ These numbers and posts come from `/api/admin/home`, which the page asks for aft
 | **Overview** (`/admin/users`) | Totals for accounts, new accounts in 30 days, supporters and organisations to review; new accounts each week for 12 weeks; onboarding steps; profile types; supporters by tier. |
 | **Segments** (`/admin/audience`) | Every account, sorted into core team, members, active community or casual community. Counts are worked out when the page loads. See [Audience segments](./audience.md). |
 | **Onboarding** (`/admin/onboarding`) | How many new members complete each step of the checklist on the news page. Counts members who joined since it started on 17 December 2026, without organisations. |
-| **Profiles** (`/admin/profiles`) | Every profile, with its email, last sign in, roles, profile type and badges. Searchable by name, username or email. **Edit** opens a panel to change the profile, its space details and its roles, ban the person, and see the notifications they got. See [Editing a profile](#editing-a-profile). |
+| **Profiles** (`/admin/profiles`) | Every profile, with its email, last sign in, roles, profile type and badges. Searchable by name, username or email. **Edit** opens a panel to change the profile, its space details and its roles, ban the person, and see the notifications they got. The panel's **Activity** tab lists what they posted, including drafts and deleted items, and counts the messages they sent without showing them. See [Editing a profile](#editing-a-profile). |
 | **Supporters** (`/admin/supporters`) | Paying members, with their email and tier. |
 | **Ambassadors** (`/admin/ambassadors`) | Every member with an ambassador code, with how often they shared their link and how often it was opened. It doesn't count new supporters yet. |
 | **Organisations** (`/admin/organisations`) | The organisation moderation queue (above). Searchable by name or username. |
+| **Export** (`/admin/users/export`) | Download a CSV of users. Filter who to include, tick the fields you need, and see who exported before. See [User export](./user-export.md). |
 | **Profile types** (`/admin/profile-types`) | The kinds of profile members can choose (e.g. workspace, member). A type marked as a space goes through organisation moderation. |
 | **Badges** (`/admin/badges`) | Profile badges and who they're for. See [Badges](./badges.md) before changing these. |
 | **Impact** (`/admin/settings/impact`) | The yearly figures spaces can report about their work, their order, and which ones are highlighted. |
@@ -132,7 +133,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 
 | Screen | What it's for |
 | --- | --- |
-| **Academy pages** (`/admin/academy`) | Every page in the new Academy, and the menu that holds them. Drag a page to move it, or use its actions menu. Moves are saved straight away and can be undone. Pages under the short dash aren't in the menu. Save a page as a draft until it's ready, then publish it. **Unpublish** turns a published page back into a draft. Only admins see drafts. Only beta testers and admins see published pages. |
+| **Academy pages** (`/admin/academy`) | Every page in the new Academy, and the menu that holds them. Drag a page to move it, or use its actions menu. Moves are saved straight away and can be undone. Pages under the short dash aren't in the menu. Save a page as a draft until it's ready, then publish it. **Unpublish** turns a published page back into a draft. Only admins see drafts. Only beta testers and admins see published pages. If someone else saves a page while you're editing it, your save is refused so theirs isn't lost. |
 
 ### Activity
 
@@ -142,6 +143,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 | **Comments** (`/admin/comments`) | Every comment with its state. You can edit or delete a comment here. Deleted comments are hidden until you choose them in Filter. |
 | **Messages** (`/admin/messages`) | Every member-to-member message, with sender and receiver. **These are private messages**, so they stay hidden until you choose **Show messages**. Only open them to deal with a report of abuse or spam. |
 | **Notifications** (`/admin/notifications`) | How many notifications went out each week by type, and how many were read. A notification is read once the member opens it or chooses **Mark all read**. |
+| **Emails** (`/admin/emails`) | How many of our emails were delivered, opened or didn't arrive, by week and by type, and for the 10 latest news emails. See [Email](./email.md#tracking-what-happens-to-an-email). |
 | **Shares** (`/admin/shares`) | How often members share their link from the grow page, how often those links are opened, and the 10 members whose links are opened most. |
 | **Audit log** (`/admin/audit-log`) | Every ban, and every change to a profile's status, feedback, type and roles, with who made it. Newest first, and searchable. |
 
@@ -154,7 +156,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 | **Banner** (`/admin/banners`) | A message across the top of every page, with an optional link. |
 | **News CTA** (`/admin/settings/news-cta`) | The box shown to non-members on members-only news: title, body, image and a "How does it work?" link. |
 | **Welcome email** (`/admin/settings/welcome-email`) | The email new paying members get. Use `{name}` for their name. "Send test email to me" sends it to you. See [Email](./email.md). |
-| **Grow** (`/admin/settings/grow`) | The grow page (`/grow`), where members invite a friend: its photos and the message on its share card. |
+| **Grow** (`/admin/settings/grow`) | The grow page (`/grow`), where members invite a friend: its photos and the message on its share card. The first photo is also the picture for shared links to pages without their own. |
 
 Settings are cached for up to an hour per server in production. Saving from an admin screen clears the cache on the server you're using, so another server may show the old value for a while.
 

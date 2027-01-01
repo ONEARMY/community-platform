@@ -25,6 +25,8 @@ const activityCounts = {
   messages: 3,
   notifications: 20,
   notificationsRead: 8,
+  emails: 14,
+  emailsOpened: 6,
   shares: 1,
   visits: 11,
   auditChanges: 2,
@@ -67,7 +69,7 @@ describe('ContentIndexPage', () => {
   it('counts what each page lists', () => {
     renderPage(<ContentIndexPage counts={contentCounts} />);
 
-    expect(cardFor('Projects')).toHaveTextContent('1,264 published');
+    expect(cardFor('Projects')).toHaveTextContent('1.3K published');
     expect(cardFor('Projects')).toHaveTextContent('2 to moderate');
     expect(cardFor('Remakes')).toHaveTextContent('1 remake');
     expect(cardFor('Categories')).toHaveTextContent('1 category');
@@ -96,6 +98,7 @@ describe('ActivityIndexPage', () => {
 
     expect(cardFor('Messages')).toHaveTextContent('3 sent');
     expect(cardFor('Notifications')).toHaveTextContent('20 sent8 read');
+    expect(cardFor('Emails')).toHaveTextContent('14 sent6 opened');
     expect(cardFor('Shares')).toHaveTextContent('1 share11 opened');
   });
 });

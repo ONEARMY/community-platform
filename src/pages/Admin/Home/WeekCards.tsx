@@ -1,6 +1,6 @@
-import { formatCount } from 'src/pages/Admin/Audience/formatCount';
 import { StatCard } from 'src/pages/Admin/StatCard';
 import type { AdminWeekCounts } from 'src/services/adminCountsService.server';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -24,7 +24,7 @@ export function WeekCards({ counts }: IProps) {
             key={count}
             title={title}
             value={counts[count].thisWeek}
-            detail={`${formatCount(counts[count].lastWeek)} last week`}
+            detail={`${shortFormatNumber(counts[count].lastWeek)} last week`}
             to={to}
           />
         ) : (

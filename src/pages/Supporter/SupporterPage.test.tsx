@@ -252,6 +252,19 @@ const getStepParam = (router: ReturnType<typeof createMemoryRouter>) =>
 const getPreviewParam = (router: ReturnType<typeof createMemoryRouter>) =>
   new URLSearchParams(router.state.location.search).get('preview');
 
+const translatePage = (container: HTMLElement) => {
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  const textNodes: Node[] = [];
+  while (walker.nextNode()) {
+    textNodes.push(walker.currentNode);
+  }
+  for (const node of textNodes) {
+    const font = document.createElement('font');
+    font.textContent = node.textContent;
+    node.parentNode!.replaceChild(font, node);
+  }
+};
+
 describe('SupporterPage', () => {
   afterEach(() => {
     vi.clearAllMocks();
@@ -503,6 +516,35 @@ describe('SupporterPage', () => {
     });
   });
 
+  describe('when the browser translates the page', () => {
+    it('updates the amount shown and reaches checkout', async () => {
+      mockCreateElementsSubscription.mockResolvedValue({
+        ok: true,
+        clientSecret: 'cs_test',
+        publishableKey: 'pk_test',
+        stripeCustomerId: 'cus_test',
+        accountExists: false,
+      });
+      const user = userEvent.setup();
+      const { container, router } = renderPage('/support');
+      const submit = container.querySelector('[data-cy="supporter-submit"]')!;
+      expect(submit).toHaveTextContent('Support for €16/month');
+
+      translatePage(container);
+
+      await user.click(screen.getByText('€60'));
+      expect(submit).toHaveTextContent('Support for €60/month');
+
+      await user.type(screen.getByPlaceholderText('Your name'), 'Test User');
+      await user.type(screen.getByPlaceholderText('Email'), 'test@example.com');
+      await user.click(submit);
+
+      await waitFor(() => {
+        expect(getStepParam(router)).toBe('checkout');
+      });
+    });
+  });
+
   describe('interval switching preserves selection index', () => {
     it('keeps the same position when switching from monthly to yearly', async () => {
       renderPage('/support');
@@ -599,7 +641,7 @@ describe('SupporterPage', () => {
       mockCreateSupporterAccount.mockResolvedValue({ ok: true });
 
       const { router } = renderPage(
-        '/support?payment=success&customer=cus_123&email=test@test.com&name=Test',
+        '/support?payment=success&customer=cus_123&email=test@test.com&name=Test&payment_intent_client_secret=pi_1_secret_1',
       );
 
       await waitFor(() => {
@@ -786,7 +828,7 @@ describe('SupporterPage', () => {
   });
 
   describe('choosing emails after paying', () => {
-    const paidUrl = '/support?payment=success&customer=cus_123&email=test@test.com&name=Test';
+    const paidUrl = '/support?payment=success&customer=cus_123&email=test@test.com&name=Test&payment_intent_client_secret=pi_1_secret_1';
     const assign = vi.fn();
 
     beforeEach(() => {
@@ -825,6 +867,10 @@ describe('SupporterPage', () => {
       renderPage(paidUrl);
 
       expect(await screen.findByText(emailPreferences.heading)).toBeInTheDocument();
+      expect(mockCreateSupporterAccount).toHaveBeenCalledWith({
+        name: 'Test',
+        clientSecret: 'pi_1_secret_1',
+      });
       expect(screen.queryByText('Set up your account')).not.toBeInTheDocument();
 
       await saveEmails();

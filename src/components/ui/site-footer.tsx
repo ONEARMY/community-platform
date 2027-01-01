@@ -32,7 +32,7 @@ function SiteFooter({ className, siteName, ...props }: SiteFooterProps) {
       </p>
       <nav
         aria-label="Legal"
-        className="mt-2 flex flex-wrap justify-center gap-x-6 min-[52rem]:justify-start min-[70rem]:mt-0 min-[70rem]:ml-6"
+        className="mt-2 flex flex-wrap justify-center gap-x-6 min-[52rem]:justify-start min-[70rem]:mt-0 min-[70rem]:ml-0 min-[70rem]:basis-full min-[70rem]:pl-7"
       >
         <LegalLink to="/terms">Terms of Service</LegalLink>
         <LegalLink to="/privacy">Privacy Policy</LegalLink>
@@ -55,7 +55,7 @@ function FooterLink({ className, ...props }: React.ComponentProps<'a'>) {
 function LegalLink(props: Pick<React.ComponentProps<typeof Link>, 'to' | 'children'>) {
   return (
     <Link
-      className="inline-flex min-h-9 items-center whitespace-nowrap text-white underline min-[52rem]:min-h-0"
+      className="inline-flex min-h-9 items-center whitespace-nowrap text-sm text-white/70 underline hover:text-white focus-visible:text-white min-[52rem]:min-h-0"
       {...props}
     />
   );

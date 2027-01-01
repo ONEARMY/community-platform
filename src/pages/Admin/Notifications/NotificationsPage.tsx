@@ -2,6 +2,7 @@ import type { NotificationStats } from 'oa-shared';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from 'recharts';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { MemberName } from 'src/pages/Admin/MemberName';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ChartConfig } from '@/components/ui/chart';
@@ -330,7 +331,9 @@ export function NotificationsPage({
         title="Notifications"
         description="What we told members about, and how much of it they read."
       >
-        <span className="text-sm text-muted-foreground">Total: {stats.total}</span>
+        <span className="text-sm text-muted-foreground">
+          Total: {shortFormatNumber(stats.total)}
+        </span>
       </AdminPageHeader>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

@@ -271,10 +271,10 @@ export const SupporterForm = () => {
             color={tierColor}
           >
             {isLoading ? (
-              supporterFormLabels.processing
+              <span>{supporterFormLabels.processing}</span>
             ) : (
               <>
-                Support for {formatPrice(selectedAmount, currency)}/{label}
+                <span>{`Support for ${formatPrice(selectedAmount, currency)}/${label}`}</span>
                 <ArrowRight className="size-5" />
               </>
             )}

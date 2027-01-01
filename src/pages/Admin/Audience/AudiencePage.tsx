@@ -9,11 +9,11 @@ import {
   type MembersDetails,
 } from 'oa-shared';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ActivePanel } from './ActivePanel';
 import { CasualPanel } from './CasualPanel';
 import { CorePanel } from './CorePanel';
-import { formatCount } from './formatCount';
 import { audienceLabels } from './labels';
 import { MembersPanel } from './MembersPanel';
 import { SEGMENT_COLOURS } from './segmentColours';
@@ -75,7 +75,7 @@ export function AudiencePage({
       <section className="flex flex-col gap-2 rounded-lg border p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-sm font-semibold">
-            {audienceLabels.allAccounts(formatCount(total))}
+            {audienceLabels.allAccounts(shortFormatNumber(total))}
           </h2>
           <span className="text-xs text-muted-foreground">{audienceLabels.coreNote}</span>
         </div>
@@ -104,7 +104,7 @@ export function AudiencePage({
                   />
                   {audienceLabels.segmentNames[segment]}
                 </span>
-                <span className="text-3xl font-bold">{formatCount(count)}</span>
+                <span className="text-3xl font-bold">{shortFormatNumber(count)}</span>
                 <span className="text-xs text-muted-foreground">{getShareLabel(count, total)}</span>
               </span>
             </TabsTrigger>

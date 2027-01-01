@@ -110,6 +110,13 @@ describe('[Settings]', () => {
     cy.step('User image shown in header');
     cy.get('[data-cy="header-avatar"]').should('have.attr', 'src').and('include', userImage);
 
+    cy.step('Warns about changes made after saving');
+    cy.get('[data-cy=displayName]').type(' again');
+    cy.get('[data-cy=page-link]:visible').contains('Projects').click();
+    cy.get('[data-cy=page-link]:visible').contains('Library').click();
+    cy.contains('You have unsaved changes. Leave this page anyway?');
+    cy.cancelConfirmModal();
+
     cy.step('Updated settings display on profile');
     cy.visit(`u/${newMember.username}`);
     cy.get('[data-cy=emptyProfileMessage]').should('not.exist');
@@ -300,7 +307,7 @@ describe('[Precious Plastic]', () => {
       cy.get('[data-cy=ImpactTile-employees]').contains('7 people');
       cy.get('[data-cy=ImpactTile-machines]').should('not.exist');
       cy.contains('button', 'Per year').click();
-      cy.contains('td', '10,003 USD');
+      cy.contains('td', '10K USD');
       cy.contains('td', '28 people');
     });
 

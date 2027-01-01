@@ -43,6 +43,7 @@ export const NewsForm = (props: IProps) => {
   const navigate = useNavigate();
   const [isSubmittingDraft, setIsSubmittingDraft] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const id = props?.id || null;
   const isEdit = props.formAction === 'edit';
@@ -52,10 +53,12 @@ export const NewsForm = (props: IProps) => {
       return;
     }
     setShowDeleteModal(false);
+    setIsDeleting(true);
     try {
       await newsService.deleteNews(id);
       window.location.assign('/news');
     } catch (e) {
+      setIsDeleting(false);
       logger.error(e.message || 'Error deleting news');
     }
   };
@@ -207,7 +210,7 @@ export const NewsForm = (props: IProps) => {
           };
 
           const unsavedChangesDialog = (
-            <UnsavedChangesDialog hasChanges={dirty && !submitSucceeded} />
+            <UnsavedChangesDialog hasChanges={dirty && !submitSucceeded && !isDeleting} />
           );
           const validate = composeValidators(required, minValue(NEWS_MIN_TITLE_LENGTH));
 

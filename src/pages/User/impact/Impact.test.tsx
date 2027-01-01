@@ -35,7 +35,7 @@ describe('Impact', () => {
     );
 
     const plastic = screen.getByText('Plastic recycled').closest('[data-cy^=ImpactTile]')!;
-    expect(plastic).toHaveTextContent('2,300 kg');
+    expect(plastic).toHaveTextContent('2.3K kg');
     expect(plastic).toHaveTextContent('since 2023');
     expect(plastic).toHaveTextContent('+20% vs 2024');
 
@@ -63,8 +63,8 @@ describe('Impact', () => {
     const rows = within(screen.getByRole('table')).getAllByRole('row');
     expect(rows.map((row) => row.textContent)).toEqual([
       'YearPlastic recycledVolunteers',
-      '20251,200 kg6 people',
-      '20241,000 kg-',
+      '20251.2K kg6 people',
+      '20241K kg-',
       '2023100 kg4 people',
     ]);
   });

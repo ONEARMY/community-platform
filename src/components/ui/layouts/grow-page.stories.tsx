@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { cn } from '@/lib/utils';
 import { Button } from '../button';
 import CopyLinkIcon from '../icons/copy-link.svg?react';
@@ -126,7 +127,7 @@ function ShareCard({ copied }: { copied: Copied }) {
 }
 
 function LinkOpens({ visits }: { visits: number }) {
-  const opened = visits === 1 ? 'once' : `${visits.toLocaleString('en-GB')} times`;
+  const opened = visits === 1 ? 'once' : `${shortFormatNumber(visits)} times`;
 
   return (
     <div className="flex items-center gap-3 border-b-2 border-dashed border-outline pb-3">

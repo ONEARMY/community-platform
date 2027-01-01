@@ -31,6 +31,17 @@ describe('[Research.Create]', () => {
     cy.visit('/research/create');
     cy.url().should('contain', '/forbidden');
 
+    cy.step("Can't publish research without the role by going around the form");
+    cy.request({
+      method: 'POST',
+      url: '/api/research',
+      form: true,
+      body: { title, description, isDraft: true },
+      failOnStatusCode: false,
+    })
+      .its('status')
+      .should('eq', 403);
+
     cy.logout();
     cy.signIn(admin.email, admin.password);
     cy.step('Create the research article');

@@ -27,6 +27,7 @@ Many readers use English as a second language, or read us through a translation 
 - Keep sentences under 15 words.
 - Avoid idioms, slang and wordplay. "Gotta" and "oh nos" don't translate.
 - Be literal about time: "up to 3 days", not "a few days".
+- Shorten big numbers: "37.8K views", not "37,843 views". Being easy to read matters more than being exact. Only prices, payments and numbers people type stay exact.
 
 ### Encouraging
 

@@ -1,5 +1,4 @@
 import { HTTPException } from 'hono/http-exception';
-import type { ContentType } from 'oa-shared';
 import type { ActionFunctionArgs } from 'react-router';
 import { sessionContext } from 'src/context';
 import { logger } from 'src/logger';
@@ -9,6 +8,7 @@ import {
   getPendingDocumentPath,
   StorageServiceServer,
 } from 'src/services/storageService.server';
+import { UploadFolderServiceServer } from 'src/services/uploadFolderService.server';
 import {
   methodNotAllowedError,
   notFoundError,
@@ -16,6 +16,7 @@ import {
   unauthorizedError,
   validationError,
 } from 'src/utils/httpException';
+import { sanitizeFileName } from 'src/utils/storage';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -33,13 +34,14 @@ export const action = async ({ request, context }: ActionFunctionArgs) => {
 
     const body = await request.json();
     const uploadId = body.uploadId as string;
-    const contentType = body.contentType as ContentType;
+    const contentType = body.contentType as string;
     const id = body.id ? Number(body.id) : null;
-    const fileName = String(body.fileName ?? '').replace(/[^a-zA-Z0-9._-]/g, '_');
 
-    if (!UUID_REGEX.test(uploadId) || !fileName) {
+    if (!UUID_REGEX.test(uploadId) || !body.fileName) {
       throw validationError('Invalid upload');
     }
+
+    const folder = await new UploadFolderServiceServer(client).getFolder(contentType, id, session);
 
     const storage = new StorageServiceServer(client);
     const pendingPath = getPendingDocumentPath(session.authId, uploadId);
@@ -56,8 +58,8 @@ export const action = async ({ request, context }: ActionFunctionArgs) => {
 
     const document = await storage.moveFile(
       pendingPath,
-      id ? `${contentType}/${id}` : `users/${session.authId}`,
-      fileName,
+      folder,
+      sanitizeFileName(String(body.fileName)),
     );
 
     return Response.json({ document }, { headers });

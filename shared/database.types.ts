@@ -285,6 +285,62 @@ export type Database = {
           },
         ];
       };
+      emails: {
+        Row: {
+          bounce_type: string | null;
+          category: string;
+          id: number;
+          last_opened_at: string | null;
+          open_count: number;
+          profile_id: number | null;
+          resend_id: string;
+          sent_at: string;
+          source_id: number | null;
+          source_type: string | null;
+          status: Database['public']['Enums']['email_status'];
+          status_at: string;
+          tenant_id: string;
+        };
+        Insert: {
+          bounce_type?: string | null;
+          category: string;
+          id?: number;
+          last_opened_at?: string | null;
+          open_count?: number;
+          profile_id?: number | null;
+          resend_id: string;
+          sent_at: string;
+          source_id?: number | null;
+          source_type?: string | null;
+          status: Database['public']['Enums']['email_status'];
+          status_at: string;
+          tenant_id: string;
+        };
+        Update: {
+          bounce_type?: string | null;
+          category?: string;
+          id?: number;
+          last_opened_at?: string | null;
+          open_count?: number;
+          profile_id?: number | null;
+          resend_id?: string;
+          sent_at?: string;
+          source_id?: number | null;
+          source_type?: string | null;
+          status?: Database['public']['Enums']['email_status'];
+          status_at?: string;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'emails_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       file_downloads: {
         Row: {
           content_id: number;
@@ -1940,6 +1996,7 @@ export type Database = {
           site_url: string;
           supported_modules: string | null;
           tenant_id: string;
+          user_export_fields: string[] | null;
           welcome_email_content: Json | null;
           welcome_email_from_name: string | null;
           welcome_email_subject: string | null;
@@ -1986,6 +2043,7 @@ export type Database = {
           site_url: string;
           supported_modules?: string | null;
           tenant_id: string;
+          user_export_fields?: string[] | null;
           welcome_email_content?: Json | null;
           welcome_email_from_name?: string | null;
           welcome_email_subject?: string | null;
@@ -2032,6 +2090,7 @@ export type Database = {
           site_url?: string;
           supported_modules?: string | null;
           tenant_id?: string;
+          user_export_fields?: string[] | null;
           welcome_email_content?: Json | null;
           welcome_email_from_name?: string | null;
           welcome_email_subject?: string | null;
@@ -2067,6 +2126,44 @@ export type Database = {
           {
             foreignKeyName: 'useful_votes_user_id_fkey';
             columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      user_export_logs: {
+        Row: {
+          created_at: string;
+          fields: string[];
+          filters: Json;
+          id: number;
+          profile_id: number | null;
+          row_count: number;
+          tenant_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          fields: string[];
+          filters?: Json;
+          id?: number;
+          profile_id?: number | null;
+          row_count: number;
+          tenant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          fields?: string[];
+          filters?: Json;
+          id?: number;
+          profile_id?: number | null;
+          row_count?: number;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_export_logs_profile_id_fkey';
+            columns: ['profile_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -2142,6 +2239,7 @@ export type Database = {
         Args: { p_since: string; p_tenant_id: string };
         Returns: Json;
       };
+      get_admin_email_stats: { Args: { p_tenant_id: string }; Returns: Json };
       get_admin_notification_stats: {
         Args: { p_tenant_id: string; p_weeks?: number };
         Returns: Json;
@@ -2527,6 +2625,54 @@ export type Database = {
           email: string;
         }[];
       };
+      get_user_export: {
+        Args: {
+          p_after_id: number;
+          p_filters: Json;
+          p_limit: number;
+          p_tenant_id: string;
+        };
+        Returns: {
+          badges: string;
+          comments_count: number;
+          country: string;
+          created_at: string;
+          email: string;
+          email_confirmed_at: string;
+          id: number;
+          impact: Json;
+          last_active: string;
+          last_visited: string;
+          map_pin_country: string;
+          map_pin_moderation: string;
+          membership_tier: string;
+          profile_type: string;
+          projects_count: number;
+          projects_useful_votes: number;
+          questions_count: number;
+          questions_useful_votes: number;
+          remakes_count: number;
+          research_count: number;
+          research_updates_count: number;
+          research_useful_votes: number;
+          signup_source: string;
+          subscription_cancel_at: string;
+          subscription_first_paid_at: string;
+          subscription_pause_scheduled_at: string;
+          subscription_status: string;
+          tags: string;
+          total_views: number;
+          username: string;
+        }[];
+      };
+      get_user_export_count: {
+        Args: { p_filters: Json; p_tenant_id: string };
+        Returns: number;
+      };
+      get_user_export_first_impact_year: {
+        Args: { p_tenant_id: string };
+        Returns: number;
+      };
       get_user_id_by_email: {
         Args: { email: string };
         Returns: {
@@ -2600,16 +2746,54 @@ export type Database = {
         } & 'the function public.questions_search_fields with parameter or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache';
       };
       read_secret: { Args: { secret_name: string }; Returns: string };
+      record_email_event: {
+        Args: {
+          p_auth_id?: string;
+          p_bounce_type: string;
+          p_category: string;
+          p_last_opened_at: string;
+          p_open_count: number;
+          p_profile_id: number;
+          p_resend_id: string;
+          p_sent_at: string;
+          p_source_id: number;
+          p_source_type: string;
+          p_status: Database['public']['Enums']['email_status'];
+          p_status_at: string;
+          p_tenant_id: string;
+        };
+        Returns: undefined;
+      };
       record_share_visit: { Args: { p_code: string }; Returns: undefined };
       save_audience_snapshots: { Args: never; Returns: undefined };
       set_profile_roles: {
         Args: { p_profile_id: number; p_roles: string[] };
         Returns: undefined;
       };
+      user_export_profile_ids: {
+        Args: {
+          p_after_id: number;
+          p_filters: Json;
+          p_limit: number;
+          p_tenant_id: string;
+        };
+        Returns: {
+          id: number;
+        }[];
+      };
     };
     Enums: {
       content_reach: 'all' | 'important' | 'none';
       content_types: 'questions' | 'projects' | 'research' | 'news' | 'comments';
+      email_status:
+        | 'sent'
+        | 'delayed'
+        | 'delivered'
+        | 'opened'
+        | 'clicked'
+        | 'complained'
+        | 'bounced'
+        | 'failed';
       notification_action_types: 'newComment' | 'newContent' | 'newReply' | 'newNews';
       notification_content_types:
         | 'news'
@@ -2759,6 +2943,16 @@ export const Constants = {
     Enums: {
       content_reach: ['all', 'important', 'none'],
       content_types: ['questions', 'projects', 'research', 'news', 'comments'],
+      email_status: [
+        'sent',
+        'delayed',
+        'delivered',
+        'opened',
+        'clicked',
+        'complained',
+        'bounced',
+        'failed',
+      ],
       notification_action_types: ['newComment', 'newContent', 'newReply', 'newNews'],
       notification_content_types: [
         'news',

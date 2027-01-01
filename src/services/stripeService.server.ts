@@ -348,16 +348,34 @@ export class StripeServiceServer {
       throw new Error('Stripe is not configured');
     }
 
-    const existing = await stripe.customers.list({ email, limit: 1 });
-    if (existing.data.length > 0) {
-      return existing.data[0].id;
-    }
-
     const customer = await stripe.customers.create({
       email,
       ...(name && { name }),
     });
     return customer.id;
+  }
+
+  static async getPaidCustomerId(clientSecret: string): Promise<string | null> {
+    const stripe = await getStripe();
+    if (!stripe) {
+      return null;
+    }
+
+    try {
+      const paymentIntent = await stripe.paymentIntents.retrieve(clientSecret.split('_secret_')[0]);
+
+      if (
+        paymentIntent.client_secret !== clientSecret ||
+        !['succeeded', 'processing'].includes(paymentIntent.status) ||
+        typeof paymentIntent.customer !== 'string'
+      ) {
+        return null;
+      }
+
+      return paymentIntent.customer;
+    } catch {
+      return null;
+    }
   }
 
   static async createSubscriptionWithPaymentIntent(
@@ -706,13 +724,27 @@ export class StripeServiceServer {
     return data?.id ?? null;
   }
 
-  async getAuthIdByStripeCustomerEmail(stripeCustomerId: string): Promise<string | null> {
+  async getUnlinkedAuthIdByStripeCustomerEmail(
+    stripeCustomerId: string,
+    tenantId: string,
+  ): Promise<string | null> {
     const customer = await StripeServiceServer.getStripeCustomer(stripeCustomerId);
-    if (!customer?.email) {
+    const authId = customer?.email ? await this.getAuthIdByEmail(customer.email) : null;
+    if (!authId) {
       return null;
     }
 
-    return this.getAuthIdByEmail(customer.email);
+    const { data: linkedCustomer, error } = await this.client
+      .from('stripe_customers')
+      .select('id')
+      .eq('auth_id', authId)
+      .eq('tenant_id', tenantId)
+      .maybeSingle();
+    if (error) {
+      throw error;
+    }
+
+    return linkedCustomer ? null : authId;
   }
 
   async getAuthIdByEmail(email: string): Promise<string | null> {

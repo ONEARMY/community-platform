@@ -36,9 +36,8 @@ type ElementsSubscriptionResponse =
   | { ok: false; error: string };
 
 type CreateSupporterAccountParams = {
-  email: string;
   name: string;
-  stripeCustomerId: string;
+  clientSecret: string;
 };
 
 type CreateSupporterAccountResponse = { ok: true } | { ok: false; error: string };

@@ -8,6 +8,7 @@ import { contentStateFilter } from 'src/pages/Admin/contentStateFilter';
 import { MemberName } from 'src/pages/Admin/MemberName';
 import { ModerationBadge } from 'src/pages/Admin/ModerationBadge';
 import type { ContentState } from 'src/utils/contentState';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
@@ -128,8 +129,8 @@ export function NewsPage({
                     <span className="text-muted-foreground">—</span>
                   )}
                 </TableCell>
-                <TableCell>{item.commentCount}</TableCell>
-                <TableCell>{item.totalViews}</TableCell>
+                <TableCell>{shortFormatNumber(item.commentCount)}</TableCell>
+                <TableCell>{shortFormatNumber(item.totalViews)}</TableCell>
                 <TableCell>{item.hasPoll ? 'Yes' : 'No'}</TableCell>
               </TableRow>
             ))

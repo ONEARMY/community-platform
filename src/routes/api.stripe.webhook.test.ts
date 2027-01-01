@@ -27,7 +27,7 @@ const setup = (opts: {
   (StripeServiceServer as unknown as ReturnType<typeof vi.fn>).mockImplementation(function () {
     return {
       getAuthIdByStripeCustomerId: vi.fn().mockResolvedValue(authId),
-      getAuthIdByStripeCustomerEmail: vi.fn().mockResolvedValue(null),
+      getUnlinkedAuthIdByStripeCustomerEmail: vi.fn().mockResolvedValue(null),
     };
   });
 

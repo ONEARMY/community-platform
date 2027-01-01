@@ -38,4 +38,12 @@ describe('CommentsTitle', () => {
 
     expect(getByText(`1 ${COMMENTS.slice(0, -1)}`)).toBeInTheDocument();
   });
+
+  it('shortens large comment counts', () => {
+    const comment = {} as Comment;
+    const comments = Array.from({ length: 1250 }, () => comment);
+    const { getByText } = render(<CommentsTitle comments={comments} />);
+
+    expect(getByText(`1.3K ${COMMENTS}`)).toBeInTheDocument();
+  });
 });

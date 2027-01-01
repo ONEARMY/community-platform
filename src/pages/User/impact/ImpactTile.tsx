@@ -1,4 +1,4 @@
-import { numberWithCommas } from 'src/utils/helpers';
+import { numberWithCommas, shortFormatNumber } from 'src/utils/helpers';
 import { cn } from '@/lib/utils';
 import { getGrowth, getHeadline, getYearRange, type ImpactSeries } from './series';
 
@@ -23,7 +23,7 @@ export const ImpactTile = ({ series }: Props) => {
       <div className="flex flex-1 items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <p className="font-heading text-3xl">
-            {numberWithCommas(headline.value)}
+            {shortFormatNumber(headline.value)}
             {metric.unit && <span className="text-base"> {metric.unit}</span>}
           </p>
           <p className="text-sm text-muted-foreground">{headline.caption}</p>

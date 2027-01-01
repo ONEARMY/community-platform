@@ -19,7 +19,7 @@ describe('ImpactField', () => {
       <ImpactField field={{ id: 'plastic', value: 23000, isVisible: true }} metric={plastic} />,
     );
 
-    screen.getByText('Plastic recycled: 23,000 kg');
+    screen.getByText('Plastic recycled: 23K kg');
     expect(container.querySelector('img')?.getAttribute('src')).toBe(plastic.iconUrl);
   });
 

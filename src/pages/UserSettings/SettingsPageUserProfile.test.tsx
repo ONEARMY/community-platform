@@ -1,14 +1,18 @@
 import '@testing-library/jest-dom/vitest';
 import { faker } from '@faker-js/faker';
-import { act, type RenderResult, waitFor } from '@testing-library/react';
+import { act, type RenderResult, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { FactoryUser } from 'src/test/factories/User';
+import { isWarnedOnClosingTab } from 'src/test/utils/closeTab';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TenantContext, TenantSettingsContext } from '../common/TenantContext';
 import { FormProvider } from './__mocks__/FormProvider';
+import { buttons } from './labels';
 import { SettingsPageUserProfile } from './SettingsPageUserProfile';
 import { UserRole, type ProfileTag, type ProfileType } from 'oa-shared';
 
 const mockUseProfileStore = vi.hoisted(() => vi.fn());
+const updateProfile = vi.hoisted(() => vi.fn());
 
 const mockProfileTypes = [
   {
@@ -39,6 +43,8 @@ vi.mock('src/stores/Profile/profile.store', () => ({
   useProfileStore: mockUseProfileStore,
   ProfileStoreProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
+
+vi.mock('src/services/profileService', () => ({ profileService: { update: updateProfile } }));
 
 vi.mock('src/services/profileTypesService', () => ({
   profileTypesService: {
@@ -191,5 +197,34 @@ describe('UserSettings', () => {
       expect(wrapper.queryByTestId('PublicContactSection')).toBeNull();
       expect(wrapper.getAllByTestId('photo')).toHaveLength(1);
     });
+  });
+
+  it('warns about changes made after saving, but not about saved ones', async () => {
+    const mockUser = FactoryUser({
+      displayName: 'Dave',
+      username: 'dave',
+      about: 'I build machines',
+      type: { id: 1, name: 'member', isSpace: false } as ProfileType,
+    });
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    updateProfile.mockResolvedValue(mockUser);
+    mockUseProfileStore.mockReturnValue({
+      profile: mockUser,
+      profileTypes: mockProfileTypes,
+      update: vi.fn(),
+      refresh: vi.fn(),
+      isUserAuthorized: vi.fn().mockReturnValue(false),
+    });
+    FormProvider(<SettingsPageUserProfile />);
+
+    await userEvent.type(screen.getByDisplayValue('Dave'), ' H');
+    expect(isWarnedOnClosingTab()).toBe(true);
+
+    await userEvent.click(screen.getByRole('button', { name: buttons.save }));
+    await waitFor(() => expect(updateProfile).toHaveBeenCalled());
+    await waitFor(() => expect(isWarnedOnClosingTab()).toBe(false));
+
+    await userEvent.type(screen.getByDisplayValue('Dave H'), 'akkens');
+    expect(isWarnedOnClosingTab()).toBe(true);
   });
 });

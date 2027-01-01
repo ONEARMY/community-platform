@@ -1,7 +1,7 @@
 import type { AdminContentCounts } from 'src/services/adminCountsService.server';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Badge } from '@/components/ui/badge';
 import { AdminSectionIndex } from '../AdminSectionIndex';
-import { formatCount } from '../Audience/formatCount';
 import { CountFact } from '../CountFact';
 
 const PUBLISHED = 'published';
@@ -22,7 +22,7 @@ export function ContentIndexPage({ counts }: IProps) {
           extra: counts.projectsToModerate > 0 && (
             <Badge variant="warning">
               <span className="normal-case">
-                {formatCount(counts.projectsToModerate)} to moderate
+                {shortFormatNumber(counts.projectsToModerate)} to moderate
               </span>
             </Badge>
           ),

@@ -23,20 +23,12 @@ export const numberWithCommas = (number: number) => {
   return new Intl.NumberFormat('en-US').format(number);
 };
 
-export const shortFormatNumber = (num: number): string => {
-  const units = [
-    { value: 1000000, suffix: 'M' },
-    { value: 1000, suffix: 'K' },
-  ];
+const compactNumberFormat = new Intl.NumberFormat('en-US', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
 
-  for (const { value, suffix } of units) {
-    if (num >= value) {
-      return (num / value).toFixed(1).replace(/\.0$/, '') + suffix;
-    }
-  }
-
-  return num.toString();
-};
+export const shortFormatNumber = (num: number): string => compactNumberFormat.format(num);
 
 // Take a string and capitalises the first letter
 // hello world => Hello world

@@ -5,6 +5,7 @@ import { formatShare } from 'src/pages/Admin/Notifications/notificationStats';
 import { StatCard } from 'src/pages/Admin/StatCard';
 import { WeeklyCard } from 'src/pages/Admin/WeeklyCard';
 import type { ShareMethod } from 'src/services/shareService';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ChartConfig } from '@/components/ui/chart';
 import {
@@ -28,8 +29,6 @@ const WEEKLY_CONFIG: ChartConfig = {
   shares: { label: 'Shares', color: 'var(--color-chart-1)' },
   visits: { label: 'Visits', color: 'var(--color-chart-2)' },
 };
-
-const formatCount = (count: number) => count.toLocaleString('en-GB');
 
 function MethodsCard({ methods, total }: { methods: ShareStats['methods']; total: number }) {
   return (
@@ -120,8 +119,8 @@ export function SharesPage({ stats }: { stats: ShareStats }) {
                       name={member.display_name || member.username}
                     />
                   </TableCell>
-                  <TableCell>{formatCount(member.shares)}</TableCell>
-                  <TableCell>{formatCount(member.visits)}</TableCell>
+                  <TableCell>{shortFormatNumber(member.shares)}</TableCell>
+                  <TableCell>{shortFormatNumber(member.visits)}</TableCell>
                 </TableRow>
               ))
             )}

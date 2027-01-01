@@ -204,6 +204,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         } else {
           customerId = await stripeService.createCustomer(payerAuthId, payerEmail, tenantId);
         }
+
+        // Clear out any earlier abandoned checkout attempts so they don't pile up
+        // as orphaned incomplete subscriptions on the customer.
+        await StripeServiceServer.cancelIncompleteSubscriptions(customerId);
         new ProfileServiceServer(client).updateUserActivity(payerAuthId);
       } else {
         if (!email) {
@@ -218,11 +222,12 @@ export const action = async ({ request }: ActionFunctionArgs) => {
           email,
         });
         accountExists = Array.isArray(existingUser) && existingUser.length > 0;
+        let existingCustomerId: string | null = null;
 
         if (accountExists && existingUser) {
           const userId = existingUser[0].id;
           payerAuthId = userId;
-          const existingCustomerId = await stripeService.getCustomerByAuthId(userId);
+          existingCustomerId = await stripeService.getCustomerByAuthId(userId);
           if (existingCustomerId) {
             const existingSub = await StripeServiceServer.getSubscription(existingCustomerId);
             if (existingSub) {
@@ -236,7 +241,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
           }
         }
 
-        customerId = await StripeServiceServer.createGuestCustomer(email, name);
+        customerId =
+          existingCustomerId ?? (await StripeServiceServer.createGuestCustomer(email, name));
       }
 
       let validatedReferralCode: string | undefined;
@@ -254,17 +260,13 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         }
       }
 
-      // Clear out any earlier abandoned checkout attempts so they don't pile up
-      // as orphaned incomplete subscriptions on the customer.
-      await StripeServiceServer.cancelIncompleteSubscriptions(customerId);
-
       const publishableKey = await getSecret('STRIPE_PUBLISHABLE_KEY');
 
       const clientSecret = await StripeServiceServer.createSubscriptionWithPaymentIntent(
         customerId,
         priceId,
         currency,
-        name,
+        isAuthenticated ? name : undefined,
         validatedReferralCode,
       );
 

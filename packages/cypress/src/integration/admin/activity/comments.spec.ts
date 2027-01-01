@@ -41,6 +41,12 @@ describe('[Admin - Activity - Comments]', () => {
     cy.expectToast('Profile saved');
     cy.contains('[data-slot=sheet-content] [role=tab]', 'Overview');
     cy.contains('[data-slot=sheet-content]', newName);
+
+    cy.step("Admin sees the commenter's comments in their activity");
+    cy.contains('[data-slot=sheet-content] [role=tab]', 'Activity').click();
+    cy.contains('[data-slot=sheet-content] li', questionComment);
+    cy.contains('[data-slot=sheet-content] li', newsComment);
+    cy.contains('[data-slot=sheet-content] li', newsReply);
     cy.closeDialog();
     cy.contains('tr', questionComment).contains(newName);
     cy.location('pathname').should('eq', '/admin/comments');
@@ -96,5 +102,17 @@ describe('[Admin - Activity - Comments]', () => {
     cy.contains(newsComment).should('not.exist');
     cy.get('[data-cy=show-replies]').first().click();
     cy.contains('[data-cy=ReplyItem]', newsReply);
+
+    cy.step('Deleted comments stay in the activity, labelled and with no link');
+    cy.logout();
+    cy.signIn(admin.email, admin.password);
+    cy.visit('/admin/comments');
+    cy.openUserPanel(newsReply, newName);
+    cy.contains('[data-slot=sheet-content] [role=tab]', 'Activity').click();
+    cy.contains('[data-slot=sheet-content] li', fixedQuestionComment)
+      .should('contain', 'Deleted')
+      .find('a')
+      .should('not.exist');
+    cy.contains('[data-slot=sheet-content] li a', newsReply);
   });
 });

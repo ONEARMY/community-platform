@@ -2,6 +2,7 @@ import type { EmailReach } from 'oa-shared';
 import { useEffect, useState } from 'react';
 import { logger } from 'src/logger';
 import { newsService } from 'src/services/newsService';
+import { shortFormatNumber } from 'src/utils/helpers';
 
 const COUNT_DELAY_MS = 300;
 
@@ -67,7 +68,7 @@ export function NewsReachCount(props: IProps) {
             "We couldn't count the readers. You can still publish your news."}
           {count.status === 'ready' && (
             <>
-              This email goes to <strong>{count.people.toLocaleString('en')}</strong>{' '}
+              This email goes to <strong>{shortFormatNumber(count.people)}</strong>{' '}
               {count.people === 1 ? 'person' : 'people'}.
             </>
           )}

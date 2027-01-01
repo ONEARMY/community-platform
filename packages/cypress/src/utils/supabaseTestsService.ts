@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync } from 'node:fs';
 
@@ -10,6 +12,7 @@ import type {
   DBProfileType,
   DBResearchItem,
   Profile,
+  SignupSource,
   TenantSettings,
 } from 'oa-shared';
 
@@ -31,6 +34,11 @@ const runInBatches = async <Item, Result>(
 
 type SeedData = {
   [tableName: string]: Array<Record<string, any>>;
+};
+
+type NewsEmails = {
+  slug: string;
+  emails: { status: string; minute: number }[][];
 };
 
 export class SupabaseTestsService {
@@ -205,6 +213,21 @@ export class SupabaseTestsService {
     if (error) throw new Error(`Creating a password reset link failed: ${error.message}`);
 
     return data.properties.hashed_token;
+  }
+
+  async endStripeCustomer(email: string) {
+    const endedCustomerId = `cus_test_canceled_${email}`;
+
+    const { error } = await this.adminClient
+      .from('stripe_customers')
+      .update({ stripe_customer_id: endedCustomerId })
+      .eq('stripe_customer_id', `cus_test_${email}`)
+      .eq('tenant_id', this.tenantId)
+      .select('auth_id')
+      .single();
+    if (error) throw new Error(`Ending the membership of ${email} failed: ${error.message}`);
+
+    return endedCustomerId;
   }
 
   async seedResearch(profiles: DBProfile[], tagsData) {
@@ -477,6 +500,42 @@ export class SupabaseTestsService {
     await this.seedReply(profiles, comments, news);
   }
 
+  async recordNewsEmails({ slug, emails }: NewsEmails) {
+    const { data: news } = await this.client
+      .from('news')
+      .select('id')
+      .eq('slug', slug)
+      .eq('tenant_id', this.tenantId)
+      .single()
+      .throwOnError();
+
+    for (const [index, events] of emails.entries()) {
+      const resendId = createHash('md5').update(`${this.tenantId}-${slug}-${index}`).digest('hex');
+
+      for (const { status, minute } of events) {
+        const eventAt = new Date(Date.UTC(2026, 0, 1, 9, minute)).toISOString();
+        const isOpen = status === 'opened';
+
+        await this.adminClient
+          .rpc('record_email_event', {
+            p_tenant_id: this.tenantId,
+            p_resend_id: resendId,
+            p_category: 'news',
+            p_profile_id: null,
+            p_source_type: 'news',
+            p_source_id: news.id,
+            p_sent_at: new Date(Date.UTC(2026, 0, 1, 9)).toISOString(),
+            p_status: status,
+            p_status_at: eventAt,
+            p_open_count: isOpen ? 1 : 0,
+            p_last_opened_at: isOpen ? eventAt : null,
+            p_bounce_type: status === 'bounced' ? 'Permanent' : null,
+          })
+          .throwOnError();
+      }
+    }
+  }
+
   async seedMap(profiles) {
     const response = await this.seedDatabase({
       map_pins: MOCK_DATA.mapPins.map(({ username, ...pin }) => ({
@@ -511,6 +570,7 @@ export class SupabaseTestsService {
         cover_image: await this.seedCoverImage('projects', item.coverImage),
         deleted: item.deleted,
         moderation: item.moderation,
+        total_views: item.totalViews ?? 0,
         tenant_id: this.tenantId,
         published_at: item.createdAt,
         ...(item.moderationFeedback ? { moderation_feedback: item.moderationFeedback } : {}),
@@ -551,6 +611,28 @@ export class SupabaseTestsService {
         images: [],
         tenant_id: this.tenantId,
       })),
+    });
+  }
+
+  async seedMembership(profileBadges, profiles: DBProfile[]) {
+    const tierBadge = profileBadges.find((badge) => badge.name === 'pro');
+
+    await this.seedDatabase({
+      stripe_subscriptions: MOCK_DATA.subscriptions.map((subscription, index) => {
+        const profile = profiles.find(({ username }) => username === subscription.username);
+
+        return {
+          auth_id: profile.auth_id,
+          stripe_customer_id: `cus_test_${index}`,
+          stripe_subscription_id: `sub_test_${index}`,
+          status: subscription.status,
+          first_paid_at: subscription.firstPaidAt,
+          cancel_at: subscription.cancelAt,
+          pause_scheduled_at: subscription.pauseScheduledAt,
+          tier_badge_id: tierBadge.id,
+          tenant_id: this.tenantId,
+        };
+      }),
     });
   }
 
@@ -720,7 +802,7 @@ export class SupabaseTestsService {
   }
 
   async createProfile(
-    user: Partial<Profile>,
+    user: Partial<Profile> & { lastVisited?: Date; signupSource?: SignupSource },
     authId: string,
     profileBadgeId: number,
     profilTagIds: number[],
@@ -760,6 +842,8 @@ export class SupabaseTestsService {
       is_blocked_from_messaging: user.isBlockedFromMessaging || false,
       is_contactable: user.isContactable ?? true,
       last_active: user.lastActive || null,
+      last_visited: user.lastVisited?.toISOString() ?? null,
+      signup_source: user.signupSource,
       website: user.website || null,
       moderation: user.moderation || null,
       moderation_feedback: user.moderationFeedback || null,

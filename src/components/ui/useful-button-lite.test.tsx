@@ -39,6 +39,12 @@ describe('UsefulButtonLite', () => {
     expect(screen.getByText('5')).toBeInTheDocument();
   });
 
+  it('shortens large vote counts', () => {
+    renderButton({ ...defaultProps, votedUsefulCount: 1200 });
+
+    expect(screen.getByText('1.2K')).toBeInTheDocument();
+  });
+
   it('does not show the count when there are no votes', () => {
     renderButton({ ...defaultProps, votedUsefulCount: 0 });
 

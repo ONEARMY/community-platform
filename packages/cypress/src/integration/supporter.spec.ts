@@ -6,7 +6,7 @@ const linkedSupporter = getTenantUser(MOCK_DATA.users.linked_supporter);
 const existingMember = getTenantUser(MOCK_DATA.users.howto_creator);
 
 const stripeReturnUrl = (email: string) =>
-  `/support?payment=success&customer=cus_test_${encodeURIComponent(email)}&email=${encodeURIComponent(email)}&name=Test%20Supporter`;
+  `/support?payment=success&customer=cus_test_${encodeURIComponent(email)}&email=${encodeURIComponent(email)}&name=Test%20Supporter&payment_intent_client_secret=${encodeURIComponent(`pi_test_cus_test_${email}_secret_test`)}`;
 
 const existingMemberReturnUrl = (email: string) => `${stripeReturnUrl(email)}&accountExists=true`;
 
@@ -45,6 +45,19 @@ describe('[Supporter]', () => {
   it('[New supporter returns from Stripe and sets up their account]', () => {
     const newSupporter = getTenantUser({ email: 'new_supporter@test.com' });
     const password = 'new-supporter-password';
+
+    cy.step('Someone else cannot claim the payment without its secret');
+    cy.request({
+      method: 'POST',
+      url: '/api/stripe/create-account',
+      body: {
+        name: 'Someone Else',
+        clientSecret: `pi_test_cus_test_${newSupporter.email}_secret_guess`,
+      },
+      failOnStatusCode: false,
+    })
+      .its('status')
+      .should('eq', 403);
 
     cy.visit(stripeReturnUrl(newSupporter.email));
 

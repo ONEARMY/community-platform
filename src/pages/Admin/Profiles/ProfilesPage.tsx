@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { MemberName } from 'src/pages/Admin/MemberName';
 import { useUserPanel } from 'src/pages/Admin/UserPanel/UserPanelContext';
+import { shortFormatNumber } from 'src/utils/helpers';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -94,7 +95,9 @@ export function ProfilesPage({
   return (
     <div className="flex flex-col gap-4">
       <AdminPageHeader title="Profiles" description="Find, edit or ban anyone in the community.">
-        <span className="text-sm text-muted-foreground">Total: {totalCount}</span>
+        <span className="text-sm text-muted-foreground">
+          Total: {shortFormatNumber(totalCount)}
+        </span>
         <form role="search" onSubmit={handleSearch} className="w-full sm:w-auto">
           <Input
             key={search}

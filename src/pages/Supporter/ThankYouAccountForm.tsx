@@ -8,7 +8,7 @@ import { ThankYouEmailPreferences } from './ThankYouEmailPreferences';
 import { ThankYouLayout } from './ThankYouLayout';
 
 export const ThankYouAccountForm = () => {
-  const { email, name, stripeCustomerId, accountCreated, accountAutoCreated, previewMode } =
+  const { name, clientSecret, accountCreated, accountAutoCreated, previewMode } =
     useSupporterContext();
 
   const [password, setPassword] = useState('');
@@ -34,9 +34,8 @@ export const ThankYouAccountForm = () => {
 
     if (!accountCreated) {
       const created = await stripeService.createSupporterAccount({
-        email,
         name,
-        stripeCustomerId: stripeCustomerId!,
+        clientSecret: clientSecret!,
       });
       if (!created.ok) {
         setError(created.error);

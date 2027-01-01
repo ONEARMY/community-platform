@@ -1,5 +1,6 @@
 import type { Comment } from 'oa-shared';
 import { useMemo } from 'react';
+import { shortFormatNumber } from 'src/utils/helpers';
 
 export const NO_COMMENTS = 'Start the discussion';
 export const COMMENTS = 'Comments';
@@ -21,7 +22,7 @@ export function CommentsTitle({ comments, noun = COMMENTS }: IProps) {
 
     const label = commentCount === 1 && noun.endsWith('s') ? noun.slice(0, -1) : noun;
 
-    return `${commentCount} ${label}`;
+    return `${shortFormatNumber(commentCount)} ${label}`;
   }, [comments, noun]);
 
   return (

@@ -101,7 +101,7 @@ describe('NewsReachSection', () => {
 
     expect(getReachCount).toHaveBeenCalledTimes(1);
     expect(getReachCount).toHaveBeenCalledWith([], 'important', expect.any(AbortSignal));
-    expect(screen.getByRole('status')).toHaveTextContent('This email goes to 1,234 people.');
+    expect(screen.getByRole('status')).toHaveTextContent('This email goes to 1.2K people.');
 
     press(MEMBERS);
     await waitForCount();

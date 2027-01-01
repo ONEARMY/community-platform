@@ -4,10 +4,10 @@ import { render } from "@testing-library/react";
 import { DownloadCounter } from "@/components/ui/download-counter";
 
 describe('DownloadCounter', () => {
-  it('formats large numbers with commas', () => {
+  it('shortens large numbers', () => {
     const { getByText } = render(<DownloadCounter total={1234567} />);
 
-    expect(getByText('1,234,567 downloads')).toBeInTheDocument();
+    expect(getByText('1.2M downloads')).toBeInTheDocument();
   });
 
   it('uses the plural "downloads" for counts other than one', () => {

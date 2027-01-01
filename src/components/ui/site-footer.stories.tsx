@@ -21,6 +21,11 @@ export const Default: Story = {
   args: { siteName: 'Precious Plastic' },
 };
 
+export const Desktop: Story = {
+  ...Default,
+  globals: { viewport: { value: 'desktop' } },
+};
+
 export const LongSiteName: Story = {
   args: { siteName: 'Project Kamp Community Platform' },
 };

@@ -733,6 +733,35 @@ export type AdminProfileChanges = Partial<{
   roles: string[];
 }>;
 
+export const ADMIN_ACTIVITY_TYPES = [
+  'comments',
+  'questions',
+  'projects',
+  'research',
+  'remakes',
+  'news',
+] as const;
+
+export type AdminActivityType = (typeof ADMIN_ACTIVITY_TYPES)[number];
+
+export type AdminActivityItem = {
+  id: number;
+  title: string;
+  context: string | null;
+  createdAt: string;
+  link: string | null;
+  isDraft: boolean;
+  deleted: boolean;
+};
+
+export type AdminProfileActivity = {
+  counts: Record<AdminActivityType, number>;
+  totals: { messages: number; useful: number; following: number; downloads: number };
+  type: AdminActivityType | null;
+  items: AdminActivityItem[];
+  totalPages: number;
+};
+
 export type AdminProfileNotification = {
   id: number;
   createdAt: string;

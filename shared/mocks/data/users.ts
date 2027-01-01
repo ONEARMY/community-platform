@@ -1,5 +1,6 @@
 import type { Profile } from '../../models';
-import { UserRole } from '../../models';
+import { SignupSource, UserRole } from '../../models';
+import { workspaceImpact } from './impact';
 
 type Users = {
   [id: string]: Partial<Profile> & {
@@ -11,6 +12,8 @@ type Users = {
     stripeCustomer?: boolean;
     subscriptionStatus?: string;
     withoutProfile?: boolean;
+    lastVisited?: Date;
+    signupSource?: SignupSource;
   };
 };
 export const users: Users = {
@@ -30,6 +33,8 @@ export const users: Users = {
     website: 'http://demo_user.example.com',
     about: "Hi! I'm a robot 🤖 Beep boop",
     email: 'demo_user@community.test',
+    lastVisited: new Date('2026-12-01T09:00:00.000Z'),
+    signupSource: SignupSource.MEMBERSHIP,
     password: 'demo_user',
     profileType: 'member',
   },
@@ -208,35 +213,7 @@ export const users: Users = {
     email: 'settings_workplace_new@test.com',
     password: 'test1234',
     roles: [UserRole.BETA_TESTER],
-    impact: {
-      2022: [
-        {
-          id: 'plastic',
-          value: 43000,
-          isVisible: true,
-        },
-        {
-          id: 'revenue',
-          value: 36000,
-          isVisible: true,
-        },
-        {
-          id: 'employees',
-          value: 3,
-          isVisible: true,
-        },
-        {
-          id: 'volunteers',
-          value: 45,
-          isVisible: false,
-        },
-        {
-          id: 'machines',
-          value: 2,
-          isVisible: true,
-        },
-      ],
-    },
+    impact: workspaceImpact,
     isContactable: false,
     about: '',
     photo: {

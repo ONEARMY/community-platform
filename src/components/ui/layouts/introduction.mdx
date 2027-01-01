@@ -3,6 +3,7 @@ import * as AcademyPageStories from './academy-page.stories';
 import * as AdminAcademyPageStories from './admin-academy-page.stories';
 import * as AdminAmbassadorsPageStories from './admin-ambassadors-page.stories';
 import * as AdminEmailsPageStories from './admin-emails-page.stories';
+import * as AdminExportPageStories from './admin-export-page.stories';
 import * as AdminGuideStories from './admin-guide.stories';
 import * as AdminHomeStories from './admin-home.stories';
 import * as AdminIndexPageStories from './admin-index-page.stories';
@@ -31,6 +32,7 @@ Layouts use only components and patterns from this library. Where a page still u
 - [Admin onboarding page](?path=/docs/layouts-adminonboardingpage--docs) mirrors the admin page that shows how far new members get. Built from Card and the Site header and Admin section patterns.
 - [Admin ambassadors page](?path=/docs/layouts-adminambassadorspage--docs) mirrors the admin page that lists ambassador codes. Built from Alert, Card, Chart, Table and the Site header and Admin section patterns.
 - [Admin emails page](?path=/docs/layouts-adminemailspage--docs) mirrors the admin page that shows what happened to our emails. Built from Alert, Card, Chart, Table and the Site header and Admin section patterns.
+- [Admin export page](?path=/docs/layouts-adminexportpage--docs) mirrors the admin page that downloads a CSV of users. Built from Button, Table and the Site header, Admin section, Section card and Checkbox group patterns.
 - [Admin settings page](?path=/docs/layouts-adminsettingspage--docs) mirrors the admin settings pages, such as Grow. Built from Label, Textarea and Button.
 - [Admin stats page](?path=/docs/layouts-adminstatspage--docs) mirrors the admin page that counts shares. Built from Card, Chart, Table and the Site header and Admin section patterns.
 - [Content list page](?path=/docs/layouts-contentlistpage--docs) mirrors the research, questions and library lists. Built from ToggleGroup, Select, Input, Button and the Content list item pattern.
@@ -72,6 +74,10 @@ Layouts use only components and patterns from this library. Where a page still u
 ## Admin emails page
 
 <Canvas of={AdminEmailsPageStories.Default} />
+
+## Admin export page
+
+<Canvas of={AdminExportPageStories.Default} />
 
 ## Admin settings page
 

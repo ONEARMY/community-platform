@@ -160,7 +160,7 @@ export const Default: Story = {};
 export const WaitingForReview: Story = {
   args: {
     section: 'Audience',
-    pages: ['Overview', 'Segments', 'Onboarding', 'Supporters', 'Ambassadors', 'Organisations', 'Profile types'],
+    pages: ['Overview', 'Segments', 'Onboarding', 'Supporters', 'Ambassadors', 'Organisations', 'Export', 'Profile types'],
     page: 'Organisations',
     viewOnlyPages: ['Overview', 'Segments', 'Onboarding', 'Supporters', 'Ambassadors'],
     counts: { Organisations: 3 },

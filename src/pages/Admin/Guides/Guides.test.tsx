@@ -36,7 +36,7 @@ describe('GuidesPage', () => {
     );
     expect(guideTitles).toEqual([
       ['Who can do what', 'Handle with care', 'Not in the app yet'],
-      ['Reviewing organisations', 'Badges'],
+      ['Reviewing organisations', 'Badges', 'Exporting user data'],
       ['Audience segments', 'Emails we send', 'Our design guide'],
     ]);
   });

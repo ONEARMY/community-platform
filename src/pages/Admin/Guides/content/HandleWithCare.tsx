@@ -29,6 +29,13 @@ export function HandleWithCare() {
         <Link to={getGuideHref('badges')}>Badges guide</Link>.
       </p>
 
+      <h2>Exporting user data</h2>
+      <p>
+        An <Link to="/admin/users/export">export</Link> can include people's email addresses. Only
+        download what you need. Read more in the{' '}
+        <Link to={getGuideHref('exporting-user-data')}>Exporting user data guide</Link>.
+      </p>
+
       <h2>Profile types</h2>
       <p>
         Some <Link to="/admin/profile-types">profile types</Link> are marked as a space. New

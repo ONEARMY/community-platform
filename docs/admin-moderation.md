@@ -99,6 +99,7 @@ These numbers and posts come from `/api/admin/home`, which the page asks for aft
 | **Supporters** (`/admin/supporters`) | Paying members, with their email and tier. |
 | **Ambassadors** (`/admin/ambassadors`) | Every member with an ambassador code, with how often they shared their link and how often it was opened. It doesn't count new supporters yet. |
 | **Organisations** (`/admin/organisations`) | The organisation moderation queue (above). Searchable by name or username. |
+| **Export** (`/admin/users/export`) | Download a CSV of users. Filter who to include, tick the fields you need, and see who exported before. See [User export](./user-export.md). |
 | **Profile types** (`/admin/profile-types`) | The kinds of profile members can choose (e.g. workspace, member). A type marked as a space goes through organisation moderation. |
 | **Badges** (`/admin/badges`) | Profile badges and who they're for. See [Badges](./badges.md) before changing these. |
 | **Impact** (`/admin/settings/impact`) | The yearly figures spaces can report about their work, their order, and which ones are highlighted. |

@@ -9,7 +9,7 @@ import { loader as questions } from './_.admin.questions';
 import { loader as settings } from './_.admin.settings._index';
 import { loader as supporters } from './_.admin.supporters';
 import { loader as tags } from './_.admin.tags';
-import { loader as users } from './_.admin.users';
+import { loader as users } from './_.admin.users._index';
 
 const routes = [
   { loader: banners, queries: ['banners'], empty: { banner: null } },

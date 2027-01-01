@@ -28,6 +28,7 @@ export interface TenantSettingsInput {
   welcomeEmailFromName?: string | null;
   welcomeEmailSubject?: string | null;
   welcomeEmailContent?: JSONContent | null;
+  userExportFields?: string[] | null;
 }
 
 export interface WelcomeEmailSettings {
@@ -119,6 +120,7 @@ export class TenantSettingsService {
         welcome_email_from_name: input.welcomeEmailFromName,
         welcome_email_subject: input.welcomeEmailSubject,
         welcome_email_content: input.welcomeEmailContent as Json | null | undefined,
+        user_export_fields: input.userExportFields,
       })
       .eq('tenant_id', process.env.TENANT_ID!);
 
@@ -127,6 +129,20 @@ export class TenantSettingsService {
     }
 
     await cache.delete('tenant-settings');
+  }
+
+  async getUserExportFields(): Promise<string[] | null> {
+    const { data, error } = await this.client
+      .from('tenant_settings')
+      .select('user_export_fields')
+      .eq('tenant_id', process.env.TENANT_ID!)
+      .maybeSingle();
+
+    if (error) {
+      throw error;
+    }
+
+    return data?.user_export_fields ?? null;
   }
 
   async getWelcomeEmail(): Promise<WelcomeEmailSettings> {

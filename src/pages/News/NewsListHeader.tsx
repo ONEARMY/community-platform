@@ -53,28 +53,34 @@ export const NewsListHeader = (props: IProps) => {
       <Flex sx={{ alignSelf: 'flex-start' }}>
         {profile ? (
           <ToggleGroup
+            data-cy="member-news-toggle"
             onValueChange={(e) => {
               const a = e.at(0);
               filter(a || '');
             }}
           >
-            <ToggleGroupItem variant="outline" value="Members">
+            <ToggleGroupItem data-cy="toggle-member-button" variant="outline" value="Members">
               Members
             </ToggleGroupItem>
-            <ToggleGroupItem variant="outline" value="Public">
+            <ToggleGroupItem data-cy="toggle-public-button" variant="outline" value="Public">
               Public
             </ToggleGroupItem>
           </ToggleGroup>
         ) : (
-          <ToggleGroup>
-            <Tooltip>
+          <ToggleGroup data-cy="member-news-toggle">
+            <Tooltip data-cy="member-toggle-tooltip">
               <TooltipTrigger
                 render={<span tabIndex={0} />}
-                data-cy="member-only-toggle"
+                data-cy="member-toggle-tooltip-trigger"
                 aria-label="member only news items"
                 className="inline-flex items-center text-xs text-foreground sm:text-sm"
               >
-                <ToggleGroupItem variant="outline" value="Members" disabled>
+                <ToggleGroupItem
+                  data-cy="toggle-member-button"
+                  variant="outline"
+                  value="Members"
+                  disabled
+                >
                   Members
                 </ToggleGroupItem>
               </TooltipTrigger>
@@ -87,7 +93,12 @@ export const NewsListHeader = (props: IProps) => {
                 </Flex>
               </TooltipContent>
             </Tooltip>
-            <ToggleGroupItem variant="outline" value="Public" disabled>
+            <ToggleGroupItem
+              data-cy="toggle-public-button"
+              variant="outline"
+              value="Public"
+              disabled
+            >
               Public
             </ToggleGroupItem>
           </ToggleGroup>

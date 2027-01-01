@@ -123,7 +123,14 @@ function AdminExportPage({ history }: AdminExportPageProps) {
                   history.map(({ date, exportedBy, rows }) => (
                     <TableRow key={date}>
                       <TableCell variant="muted">{date}</TableCell>
-                      <TableCell variant="strong">{exportedBy}</TableCell>
+                      <TableCell variant="strong">
+                        <button
+                          type="button"
+                          className="cursor-pointer text-left underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-current"
+                        >
+                          {exportedBy}
+                        </button>
+                      </TableCell>
                       <TableCell>{rows}</TableCell>
                     </TableRow>
                   ))

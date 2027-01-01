@@ -7,7 +7,7 @@ import {
   getExportFields,
   getImpactYears,
   getPresetKeys,
-  STANDARD_EXPORT,
+  toSavedKeys,
 } from './exportFields';
 
 const metrics: ImpactMetric[] = [
@@ -66,11 +66,6 @@ describe('export fields', () => {
     expect(read('membership_tier')).toBe('PRO');
   });
 
-  it('builds the standard export only from real keys', () => {
-    const keys = EXPORT_FIELDS.map((field) => field.key);
-    expect(STANDARD_EXPORT.fields.every((key) => keys.includes(key))).toBe(true);
-  });
-
   it('includes every field in the standard export, impact too', () => {
     const fields = getExportFields(tenant());
     expect(getPresetKeys(fields)).toEqual(fields.map((field) => field.key));
@@ -82,6 +77,26 @@ describe('export fields', () => {
       'projects_count',
       'impact.2025.plastic',
     ]);
+  });
+
+  it('includes new impact years when every impact field was saved', () => {
+    const before = getExportFields(tenant());
+    const saved = toSavedKeys(before, [
+      'projects_count',
+      ...buildImpactFields(tenant()).map((field) => field.key),
+    ]);
+    const nextYear = tenant({ impactYears: [2026, 2025, 2024] });
+
+    expect(saved).toEqual(['projects_count', 'impact']);
+    expect(getPresetKeys(getExportFields(nextYear), saved)).toEqual([
+      'projects_count',
+      ...buildImpactFields(nextYear).map((field) => field.key),
+    ]);
+  });
+
+  it('saves only the chosen impact fields when some are left out', () => {
+    const chosen = ['projects_count', 'impact.2025.plastic'];
+    expect(toSavedKeys(getExportFields(tenant()), chosen)).toEqual(chosen);
   });
 
   it('falls back to every field when none of the saved ones exist', () => {

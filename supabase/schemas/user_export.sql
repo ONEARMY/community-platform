@@ -247,7 +247,7 @@ CREATE OR REPLACE FUNCTION "public"."get_user_export_first_impact_year"("p_tenan
     ) parsed
     WHERE json_typeof(parsed.impact) = 'object'
   ) objects, json_object_keys(objects.impact) AS year_key
-  WHERE year_key ~ '^[0-9]{4}$';
+  WHERE year_key ~ '^20[0-3][0-9]$';
 $$;
 
 REVOKE EXECUTE ON FUNCTION "public"."user_export_profile_ids"("text", "jsonb", bigint, integer) FROM PUBLIC, "anon", "authenticated";

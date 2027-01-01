@@ -4,6 +4,7 @@ import type { LoaderFunctionArgs } from 'react-router';
 import { logger } from 'src/logger';
 import { getExportFields, getPresetKeys } from 'src/pages/Admin/Users/Export/exportFields';
 import {
+  isMissingDays,
   parseExportFilters,
   parseFieldKeys,
   toFilterJson,
@@ -58,26 +59,32 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     }
 
     const chosen = fields.filter((field) => keys.includes(field.key));
-    const filters = toFilterJson(parseExportFilters(params));
+    const exportFilters = parseExportFilters(params);
+
+    if (isMissingDays(exportFilters)) {
+      throw validationError('Enter a number of days', 'days');
+    }
+
+    const filters = toFilterJson(exportFilters);
+    const rowCount = await service.count(filters);
+    await service.log({ profileId: profile.id, filters, fields: keys, rowCount });
+
     const encoder = new TextEncoder();
 
     const body = new ReadableStream<Uint8Array>({
       async start(controller) {
         try {
-          let rowCount = 0;
           controller.enqueue(
             encoder.encode(CSV_BYTE_ORDER_MARK + toCsvRow(chosen.map((field) => field.key))),
           );
 
           for await (const rows of service.rows(filters)) {
-            rowCount += rows.length;
             const csv = rows
               .map((row) => toCsvRow(chosen.map((field) => field.value(row))))
               .join('');
             controller.enqueue(encoder.encode(csv));
           }
 
-          await service.log({ profileId: profile.id, filters, fields: keys, rowCount });
           controller.close();
         } catch (error) {
           logger.error('Error streaming user export:', error);

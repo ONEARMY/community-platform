@@ -24,6 +24,7 @@ export const FILTER_PARAMS = {
 export const FIELDS_PARAM = 'fields';
 export const NO_BADGE = 'none';
 export const JOINED_FROM_DEFAULT = '2010-01-01';
+const MAX_ACTIVE_DAYS = 36500;
 
 export const today = () => new Date().toISOString().slice(0, 10);
 
@@ -38,7 +39,7 @@ const toChosenIds = (params: URLSearchParams, name: string) =>
 
 const toDays = (value: string | null) => {
   const days = Number(value);
-  return value && Number.isInteger(days) && days > 0 ? days : null;
+  return value && Number.isInteger(days) && days > 0 ? Math.min(days, MAX_ACTIVE_DAYS) : null;
 };
 
 const toDate = (value: string | null) =>
@@ -48,6 +49,9 @@ const toActiveMode = (value: string | null) =>
   ACTIVE_MODES.find((activeMode) => activeMode === value) ?? null;
 
 const needsDays = (mode: ActiveMode | null) => mode === 'within' || mode === 'before';
+
+export const isMissingDays = (filters: ExportFilters) =>
+  needsDays(filters.activeMode) && !filters.activeDays;
 
 export const parseExportFilters = (params: URLSearchParams): ExportFilters => {
   const activeMode = toActiveMode(params.get(FILTER_PARAMS.activeMode));
@@ -74,7 +78,7 @@ export const toFilterJson = (filters: ExportFilters) => {
     json.badges = filters.badges;
     json.noBadge = filters.noBadge;
   }
-  if (filters.activeMode && (filters.activeDays || !needsDays(filters.activeMode))) {
+  if (filters.activeMode && !isMissingDays(filters)) {
     json.activeMode = filters.activeMode;
   }
   if (filters.activeDays) {

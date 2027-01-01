@@ -294,24 +294,28 @@ export const toFieldOption = ({ key, group, description, personal }: ExportField
 
 export type ExportFieldOption = ReturnType<typeof toFieldOption>;
 
-export const STANDARD_EXPORT = {
-  label: 'Standard export',
-  fields: EXPORT_FIELDS.map((field) => field.key),
-  groups: ['impact'] as ExportFieldGroup[],
-};
+const ALL_IMPACT_KEY = 'impact';
 
-const getDefaultPresetKeys = (fields: Pick<ExportFieldDefinition, 'key' | 'group'>[]) =>
-  fields
-    .filter(
-      (field) =>
-        STANDARD_EXPORT.fields.includes(field.key) || STANDARD_EXPORT.groups.includes(field.group),
-    )
-    .map((field) => field.key);
+export const toSavedKeys = (
+  fields: Pick<ExportFieldDefinition, 'key' | 'group'>[],
+  selectedKeys: string[],
+) => {
+  const impactKeys = fields.filter(({ group }) => group === 'impact').map(({ key }) => key);
+
+  if (!impactKeys.length || !impactKeys.every((key) => selectedKeys.includes(key))) {
+    return selectedKeys;
+  }
+
+  return [...selectedKeys.filter((key) => !impactKeys.includes(key)), ALL_IMPACT_KEY];
+};
 
 export const getPresetKeys = (
   fields: Pick<ExportFieldDefinition, 'key' | 'group'>[],
   savedKeys: string[] | null = null,
 ) => {
-  const saved = fields.filter((field) => savedKeys?.includes(field.key)).map((field) => field.key);
-  return saved.length ? saved : getDefaultPresetKeys(fields);
+  const hasAllImpact = savedKeys?.includes(ALL_IMPACT_KEY);
+  const saved = fields.filter(
+    ({ key, group }) => savedKeys?.includes(key) || (hasAllImpact && group === 'impact'),
+  );
+  return (saved.length ? saved : fields).map(({ key }) => key);
 };

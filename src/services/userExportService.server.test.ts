@@ -35,7 +35,7 @@ describe('UserExportServiceServer', () => {
           id: 1,
           created_at: '2026-12-17T10:00:00Z',
           row_count: 4,
-          profile: { display_name: 'Admin', username: 'admin' },
+          profile: { id: 42, display_name: 'Admin' },
         },
       ],
     });
@@ -55,7 +55,7 @@ describe('UserExportServiceServer', () => {
         id: 1,
         createdAt: '2026-12-17T10:00:00Z',
         rowCount: 4,
-        exportedBy: { displayName: 'Admin', username: 'admin' },
+        exportedBy: { id: 42, displayName: 'Admin' },
       },
     ]);
   });

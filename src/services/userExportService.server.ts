@@ -99,7 +99,7 @@ export class UserExportServiceServer {
   async history(): Promise<UserExportLogEntry[]> {
     const { data, error } = await this.client
       .from('user_export_logs')
-      .select('id, created_at, row_count, profile:profiles(display_name, username)')
+      .select('id, created_at, row_count, profile:profiles(id, display_name)')
       .eq('tenant_id', this.tenantId)
       .order('created_at', { ascending: false })
       .limit(USER_EXPORT_HISTORY_SIZE);
@@ -113,7 +113,7 @@ export class UserExportServiceServer {
       createdAt: log.created_at,
       rowCount: log.row_count,
       exportedBy: log.profile
-        ? { displayName: log.profile.display_name, username: log.profile.username }
+        ? { id: log.profile.id, displayName: log.profile.display_name }
         : null,
     }));
   }

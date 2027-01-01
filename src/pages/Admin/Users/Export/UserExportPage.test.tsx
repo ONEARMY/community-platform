@@ -41,7 +41,7 @@ const defaults: UserExportPageProps = {
       id: 1,
       createdAt: '2026-12-17T10:30:00Z',
       rowCount: 12,
-      exportedBy: { displayName: 'Admin One', username: 'admin-one' },
+      exportedBy: { id: 42, displayName: 'Admin One' },
     },
   ],
 };
@@ -128,11 +128,15 @@ describe('UserExportPage', () => {
     renderPage();
 
     const row = screen.getByRole('row', { name: /Admin One/ });
-    expect(within(row).getByRole('link', { name: 'Admin One' })).toHaveAttribute(
-      'href',
-      '/u/admin-one',
-    );
+    expect(within(row).getByRole('button', { name: 'Admin One' })).toBeInTheDocument();
     expect(within(row).getByText('17 Dec 2026, 10:30')).toBeInTheDocument();
+  });
+
+  it('shows past exports from deleted profiles', () => {
+    renderPage({ history: [{ ...defaults.history[0], exportedBy: null }] });
+
+    expect(screen.getByText('Deleted profile')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Deleted profile' })).not.toBeInTheDocument();
   });
 
   it('says when there are no exports yet', () => {
@@ -274,6 +278,19 @@ describe('UserExportPage', () => {
     fireEvent.change(days, { target: { value: '7' } });
 
     expect(searchOf(router)).toEqual({ active: 'within', days: '7' });
+  });
+
+  it('cannot download until the days are filled in', () => {
+    renderPage({}, '/admin/users/export?active=within&days=30');
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeEnabled();
+
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Number of days' }), {
+      target: { value: '' },
+    });
+
+    expect(screen.getAllByText('Enter a number of days.')).toHaveLength(2);
+    expect(screen.queryByText('12 people match')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
   });
 
   it('hides the days box for never active', () => {

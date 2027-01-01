@@ -143,7 +143,7 @@ describe('[Admin - Audience - Export]', () => {
     });
 
     cy.step('The export shows in the history');
-    cy.contains('tr', admin.displayName).find(`a[href="/u/${admin.username}"]`);
+    cy.contains('tr', admin.displayName).contains('button', admin.displayName);
 
     cy.step('Admin saves a smaller standard export');
     cy.contains('button', 'Save as standard export').should('be.disabled');

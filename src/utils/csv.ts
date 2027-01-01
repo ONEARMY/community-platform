@@ -17,5 +17,3 @@ export const toCsvCell = (value: CsvValue) => {
 };
 
 export const toCsvRow = (values: CsvValue[]) => `${values.map(toCsvCell).join(',')}\r\n`;
-
-export const toCsv = (rows: CsvValue[][]) => CSV_BYTE_ORDER_MARK + rows.map(toCsvRow).join('');

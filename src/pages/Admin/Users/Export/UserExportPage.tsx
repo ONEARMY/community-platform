@@ -1,5 +1,5 @@
 import { type ReactNode, useRef, useState } from 'react';
-import { Link, useNavigation, useRevalidator, useSearchParams } from 'react-router';
+import { useNavigation, useRevalidator, useSearchParams } from 'react-router';
 import { useToast } from 'src/common/Toast/useToast';
 import { adminSettingsService } from 'src/services/adminSettingsService';
 import { Badge } from '@/components/ui/badge';
@@ -29,12 +29,14 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { AdminPageHeader } from '../../AdminPageHeader';
+import { MemberName } from '../../MemberName';
 import type { ExportFieldOption } from './exportFields';
-import { EXPORT_FIELD_GROUPS, getPresetKeys, STANDARD_EXPORT } from './exportFields';
+import { EXPORT_FIELD_GROUPS, getPresetKeys, toSavedKeys } from './exportFields';
 import type { ActiveMode } from './exportQuery';
 import {
   FIELDS_PARAM,
   FILTER_PARAMS,
+  isMissingDays,
   JOINED_FROM_DEFAULT,
   NO_BADGE,
   parseExportFilters,
@@ -50,6 +52,7 @@ const DATE_TIME_FORMAT = new Intl.DateTimeFormat('en-GB', {
 });
 
 const ANY_TIME = 'any';
+const MISSING_DAYS = 'Enter a number of days.';
 
 const ACTIVE_OPTIONS: { value: ActiveMode | typeof ANY_TIME; label: string }[] = [
   { value: ANY_TIME, label: 'Any time' },
@@ -216,22 +219,6 @@ function FieldOption({
   );
 }
 
-function ExportedBy({ entry }: { entry: UserExportLogEntry }) {
-  if (!entry.exportedBy) {
-    return <span className="text-muted-foreground">Deleted profile</span>;
-  }
-
-  if (!entry.exportedBy.username) {
-    return <>{entry.exportedBy.displayName}</>;
-  }
-
-  return (
-    <Link to={`/u/${entry.exportedBy.username}`} className="hover:underline">
-      {entry.exportedBy.displayName}
-    </Link>
-  );
-}
-
 export function UserExportPage({
   count,
   profileTypes,
@@ -324,7 +311,9 @@ export function UserExportPage({
     setIsSaving(true);
 
     try {
-      await adminSettingsService.update({ userExportFields: selectedKeys });
+      await adminSettingsService.update({
+        userExportFields: toSavedKeys(fields, selectedKeys),
+      });
       toast.success(`Standard export saved. It now has ${fieldCount(selectedKeys.length)}.`);
       revalidator.revalidate();
     } catch {
@@ -367,7 +356,8 @@ export function UserExportPage({
   const isStandard =
     selectedKeys.length === presetKeys.length &&
     presetKeys.every((key) => selectedKeys.includes(key));
-  const canDownload = selectedKeys.length > 0 && count > 0 && !isCounting;
+  const missingDays = isMissingDays(filters);
+  const canDownload = selectedKeys.length > 0 && count > 0 && !isCounting && !missingDays;
 
   return (
     <div className="flex flex-col gap-4">
@@ -382,7 +372,7 @@ export function UserExportPage({
             <div className="flex flex-col gap-1">
               <h2 className="text-base font-semibold">1. Who to include</h2>
               <CardDescription aria-live="polite" data-cy="export-count">
-                {isCounting ? 'Counting…' : matches(count)}
+                {missingDays ? MISSING_DAYS : isCounting ? 'Counting…' : matches(count)}
               </CardDescription>
             </div>
             {hasOptions && (
@@ -546,7 +536,7 @@ export function UserExportPage({
             <div className="flex flex-col items-end gap-2">
               <div className="flex flex-wrap justify-end gap-2">
                 <Button variant="outline" size="sm" onClick={applyStandardExport}>
-                  {STANDARD_EXPORT.label}
+                  Standard export
                 </Button>
                 <Button
                   variant="outline"
@@ -625,7 +615,9 @@ export function UserExportPage({
       <Card>
         <CardHeader>
           <h2 className="text-base font-semibold">3. Download</h2>
-          <CardDescription>{downloadSummary(count, selectedKeys.length)}</CardDescription>
+          <CardDescription>
+            {missingDays ? MISSING_DAYS : downloadSummary(count, selectedKeys.length)}
+          </CardDescription>
         </CardHeader>
         <Separator />
         <CardContent>
@@ -662,7 +654,10 @@ export function UserExportPage({
                     {DATE_TIME_FORMAT.format(new Date(entry.createdAt))}
                   </TableCell>
                   <TableCell variant="strong">
-                    <ExportedBy entry={entry} />
+                    <MemberName
+                      id={entry.exportedBy?.id}
+                      name={entry.exportedBy?.displayName ?? 'Deleted profile'}
+                    />
                   </TableCell>
                   <TableCell>{entry.rowCount}</TableCell>
                 </TableRow>

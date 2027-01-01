@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CSV_BYTE_ORDER_MARK, toCsv, toCsvCell, toCsvRow } from './csv';
+import { toCsvCell, toCsvRow } from './csv';
 
 describe('csv', () => {
-  it('starts the file with a byte-order mark', () => {
-    expect(toCsv([['a']]).startsWith(CSV_BYTE_ORDER_MARK)).toBe(true);
-  });
-
   it('ends each row with CRLF', () => {
     expect(toCsvRow(['a', 'b'])).toBe('a,b\r\n');
   });

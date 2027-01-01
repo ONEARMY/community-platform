@@ -52,6 +52,7 @@ const setup = ({
     rows: vi.fn(async function* () {
       yield [row];
     }),
+    count: vi.fn().mockResolvedValue(1),
     log: vi.fn().mockResolvedValue(undefined),
   };
 
@@ -127,7 +128,30 @@ describe('user export', () => {
     expect((await get('?fields=nope')).status).toBe(400);
   });
 
-  it('fails the download and logs nothing when the database fails part way', async () => {
+  it('asks for days when the filter needs them', async () => {
+    const service = setup();
+    expect((await get('?active=within&days=')).status).toBe(400);
+    expect(service.log).not.toHaveBeenCalled();
+  });
+
+  it('logs a download that is cancelled part way', async () => {
+    const service = setup();
+
+    const res = await get();
+    await res.body!.cancel();
+
+    expect(service.log).toHaveBeenCalledOnce();
+  });
+
+  it('sends no data when the export cannot be logged', async () => {
+    const service = setup();
+    service.log.mockRejectedValue(new Error('database down'));
+
+    expect((await get()).status).toBe(500);
+    expect(service.rows).not.toHaveBeenCalled();
+  });
+
+  it('fails the download but still logs it when the database fails part way', async () => {
     const service = setup();
     service.rows.mockImplementation(async function* () {
       yield [row];
@@ -138,7 +162,7 @@ describe('user export', () => {
 
     expect(res.status).toBe(200);
     await expect(res.text()).rejects.toThrow('connection lost');
-    expect(service.log).not.toHaveBeenCalled();
+    expect(service.log).toHaveBeenCalledOnce();
   });
 
   it('returns a server error when the export cannot start', async () => {

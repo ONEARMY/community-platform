@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseExportFilters, parseFieldKeys, toFilterJson } from './exportQuery';
+import { isMissingDays, parseExportFilters, parseFieldKeys, toFilterJson } from './exportQuery';
 
 const params = (query: string) => new URLSearchParams(query);
 
@@ -47,6 +47,24 @@ describe('export query', () => {
     expect(toFilterJson(parseExportFilters(params('active=never&days=5')))).toEqual({
       activeMode: 'never',
     });
+  });
+
+  it('knows when days are needed but missing', () => {
+    const isMissing = (query: string) => isMissingDays(parseExportFilters(params(query)));
+
+    expect(isMissing('active=within')).toBe(true);
+    expect(isMissing('active=before&days=0')).toBe(true);
+    expect(isMissing('active=within&days=1')).toBe(false);
+    expect(isMissing('active=never')).toBe(false);
+    expect(isMissing('')).toBe(false);
+  });
+
+  it('limits days to what the database can handle', () => {
+    const daysFor = (days: number) =>
+      parseExportFilters(params(`active=within&days=${days}`)).activeDays;
+
+    expect(daysFor(36500)).toBe(36500);
+    expect(daysFor(36501)).toBe(36500);
   });
 
   it('keeps known field keys and ignores unknown ones', () => {

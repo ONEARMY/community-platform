@@ -16,7 +16,7 @@ Filters and fields live in the URL, so a bookmark or link reopens the same expor
 | --- | --- |
 | Profile type | Has any of the ticked types. All are ticked to start with, which includes everyone. Hidden if the community has only one. |
 | Badge held | Holds any of the ticked badges, or holds none if **No badge** is ticked. All are ticked to start with, which includes everyone. Hidden if the community has no badges. |
-| Last active | Active within N days, not active in the last N days, or never active (`profiles.last_active`). |
+| Last active | Active within N days, not active in the last N days, or never active (`profiles.last_active`). N is at most 36,500. You can't download until you enter a number. |
 | Joined | Signed up between two dates, both included. Shows 2010 until today unless you change it. |
 | Contactable | Email verified, not unsubscribed (no `notifications_preferences` row counts as subscribed), and `profiles.is_contactable` is true. |
 
@@ -24,7 +24,7 @@ There's no audience segment filter yet.
 
 ### Standard export
 
-The standard export is a list of field keys in `tenant_settings.user_export_fields`, saved through `PUT /api/admin/settings`. Until a community saves one, it's every field. Saved keys that no longer exist, such as a removed impact metric, are skipped. If none are left, every field is used again. A download with no `fields` in the URL uses the standard export.
+The standard export is a list of field keys in `tenant_settings.user_export_fields`, saved through `PUT /api/admin/settings`. Until a community saves one, it's every field. If every impact field is ticked, they're saved as one key, `impact`. It stands for all impact fields, so new years and metrics are included automatically. If only some are ticked, just those are saved. Saved keys that no longer exist, such as a removed impact metric, are skipped. If none are left, every field is used again. A download with no `fields` in the URL uses the standard export.
 
 ## Fields
 
@@ -46,7 +46,7 @@ Every field is defined once, in `EXPORT_FIELDS` in `src/pages/Admin/Users/Export
 | `comments_count`, `remakes_count` | Comments, deleted ones included, and remakes they shared. |
 | `projects_useful_votes`, `research_useful_votes`, `questions_useful_votes` | Useful votes on content they created. |
 | `profile_tags.name`, `profile_badges.display_name` | Several values in one cell, separated by `; `. |
-| `impact.<year>.<metric>` | One column for each year and impact metric, archived metrics included. Years run from the earliest year with data to this year. Hidden when impact is off or there are no metrics. The group starts closed on the page, because it can be long, but its fields are still ticked. |
+| `impact.<year>.<metric>` | One column for each year and impact metric, archived metrics included. Years run from the earliest year with data to this year. Years outside 2000 to 2039 are ignored. Hidden when impact is off or there are no metrics. The group starts closed on the page, because it can be long, but its fields are still ticked. |
 
 Fields marked **Personal data** on the page identify a person. Only export them when you need them.
 
@@ -61,7 +61,7 @@ The counts match the old Retool query:
 
 The local seed (`bun run db:seed`) has people with different memberships, badges, impact and contact choices. See [Log in as a seeded person](./db-seeding.md#log-in-as-a-seeded-person).
 
-The e2e seed has data for every field. `settings_workplace_new` has impact answers for 2021 to 2026, and `org_accepted` for 2025 and 2026. `settings_workplace_new` is the one account that can't be contacted. `demo_user` signed up through membership, has an active PRO subscription and a recent visit. `howto_creator` has a paused subscription and a remake. The PRO badge is the seeded membership tier, so membership fields show.
+The e2e seed has data for every field. `settings_workplace_new` has impact answers for 2021 to 2026. `settings_workplace_new` is the one account that can't be contacted. `demo_user` signed up through membership, has an active PRO subscription and a recent visit. `paused_member` has a paused subscription. `howto_creator` has a remake. The PRO badge is the seeded membership tier, so membership fields show.
 
 ## The CSV
 
@@ -72,7 +72,7 @@ The e2e seed has data for every field. `settings_workplace_new` has impact answe
 
 ## The log
 
-Every download writes a row to `user_export_logs`: who exported, when, the filters, the fields and the number of rows. The page shows the 20 most recent. Only the service role can read or write the table.
+Every download writes a row to `user_export_logs`: who exported, when, the filters, the fields and how many people matched. It's written before any data is sent, so cancelled and failed downloads are logged too. If it can't be written, nothing downloads. The page shows the 20 most recent. Only the service role can read or write the table.
 
 ## Where the data comes from
 

@@ -132,11 +132,15 @@ export class TenantSettingsService {
   }
 
   async getUserExportFields(): Promise<string[] | null> {
-    const { data } = await this.client
+    const { data, error } = await this.client
       .from('tenant_settings')
       .select('user_export_fields')
       .eq('tenant_id', process.env.TENANT_ID!)
-      .single();
+      .maybeSingle();
+
+    if (error) {
+      throw error;
+    }
 
     return data?.user_export_fields ?? null;
   }

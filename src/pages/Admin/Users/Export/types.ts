@@ -2,7 +2,7 @@ export interface UserExportLogEntry {
   id: number;
   createdAt: string;
   rowCount: number;
-  exportedBy: { displayName: string; username: string | null } | null;
+  exportedBy: { id: number; displayName: string } | null;
 }
 
 export interface UserExportOption {

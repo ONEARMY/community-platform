@@ -1,6 +1,9 @@
 import type { AcademyMenuLink } from 'oa-shared';
+import type { MouseEvent } from 'react';
+import { useNavigate } from 'react-router';
 import Main from 'src/pages/common/Layout/Main';
 import { RichTextContent } from 'src/pages/common/RichTextContent/RichTextContent';
+import { getHeadingId, getHeadingLinkLabel } from 'src/utils/headingLinks';
 import { Badge } from '@/components/ui/badge';
 import { AcademyNav } from './AcademyNav';
 
@@ -15,20 +18,42 @@ interface IProps {
 }
 
 export function NativeAcademyPage({ menu, page }: IProps) {
+  const navigate = useNavigate();
+  const titleId = page ? getHeadingId(page.title) : undefined;
+
+  const openHeadingLink = (event: MouseEvent<HTMLElement>) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('.heading-link');
+    const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+
+    if (link && !opensElsewhere) {
+      event.preventDefault();
+      navigate({ hash: link.hash });
+    }
+  };
+
   return (
     <Main style={{ flex: 1 }}>
-      <div className="flex flex-col gap-6 px-4 py-6 desktop-nav:flex-row desktop-nav:gap-10 desktop-nav:py-10">
+      <div className="mx-auto flex w-full max-w-134 flex-col gap-6 px-4 py-6 desktop-nav:max-w-none desktop-nav:flex-row desktop-nav:gap-10 desktop-nav:py-10">
         {menu.length > 0 && <AcademyNav menu={menu} pageId={page?.id ?? null} />}
 
         {page ? (
-          <article className="min-w-0 max-w-126 flex-1">
+          <article className="min-w-0 max-w-126 flex-1" onClick={openHeadingLink}>
             {page.isDraft && (
               <div className="mb-3">
                 <Badge data-cy="draft-tag">Draft</Badge>
               </div>
             )}
-            <h1 className="mb-6 font-heading text-3xl" data-cy="academy-title">
+            <h1
+              id={titleId}
+              className="linked-heading mb-6 font-heading text-3xl"
+              data-cy="academy-title"
+            >
               {page.title}
+              <a
+                href={`#${titleId}`}
+                className="heading-link"
+                aria-label={getHeadingLinkLabel(page.title)}
+              />
             </h1>
             <RichTextContent data-cy="academy-content" html={page.bodyHtml} />
           </article>

@@ -228,6 +228,39 @@
   }
 }
 
+@utility linked-heading {
+  position: relative;
+  scroll-margin-top: --spacing(4);
+}
+
+@utility heading-link {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  width: --spacing(4);
+  height: 1lh;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  transition: opacity 0.3s;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: currentColor;
+    mask: url('../components/ui/icons/copy-link.svg') center / 80% no-repeat;
+  }
+  .linked-heading:hover > & {
+    opacity: 0.5;
+  }
+  @media (hover: none) {
+    opacity: 0.5;
+  }
+  .linked-heading > &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+}
+
 @utility not-prose {
   max-width: none;
 }

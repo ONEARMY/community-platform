@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { render } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { ProfileBadge } from 'oa-shared';
 import { MemoryRouter } from 'react-router';
 import { FactoryUser } from 'src/test/factories/User';
@@ -44,6 +44,17 @@ const renderPage = (profile: any) =>
       <ProfilePage profile={profile} userCreatedDocs={docs as any} />
     </MemoryRouter>,
   );
+
+describe('ProfilePage breadcrumbs', () => {
+  it('names the profile being read', () => {
+    mockUseProfileStore.mockReturnValue({ profile: undefined });
+    renderPage(FactoryUser({ displayName: 'Jo Maker' }));
+
+    const breadcrumbs = within(screen.getByRole('navigation', { name: 'breadcrumb' }));
+    expect(breadcrumbs.getByText('Profiles')).toBeInTheDocument();
+    expect(breadcrumbs.getByText('Jo Maker')).toHaveAttribute('aria-current', 'page');
+  });
+});
 
 describe('ProfilePage upgrade badge', () => {
   const activeUser = FactoryUser({ id: 1, username: 'workspace' });

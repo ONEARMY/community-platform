@@ -12,7 +12,7 @@ To reset the database and apply the migrations before seeding, run `bun run db:r
 
 ## Log in as a seeded person
 
-Log in with `jere@seed.com` (admin) and the password `seed-local-password`. Every seeded account uses the same password.
+For a quick admin login, use `admin@seed.com` and the password `123456`. Every other seeded account uses the password `seed-local-password`.
 
 | Email | Username | Profile type / roles | What it shows |
 | --- | --- | --- | --- |
@@ -31,6 +31,7 @@ Log in with `jere@seed.com` (admin) and the password `seed-local-password`. Ever
 | `tomek@seed.com` | `tomek` | Machine builder | Organisation that needs improvements, with feedback |
 | `pelletdepot@seed.com` | `pelletdepot` | Workspace | Rejected organisation, with feedback |
 | `nadia@seed.com` | _(none)_ | Member | Just signed up, no username yet |
+| `admin@seed.com` | `admin` | Member, `admin` | Quick admin login with the password `123456` |
 
 ## Follow the story
 

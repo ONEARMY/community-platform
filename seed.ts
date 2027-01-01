@@ -231,7 +231,7 @@ const seedCommunity = async (
   for (const person of people) {
     const { data, error } = await supabase.auth.admin.createUser({
       email: person.email,
-      password: seedPassword,
+      password: person.password ?? seedPassword,
       email_confirm: true,
     });
     if (error) {

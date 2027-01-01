@@ -40,8 +40,18 @@ describe('[Ban User]', () => {
       cy.step('Go to regular user profile');
       cy.visit(`/u/${regularUser.username}`);
 
-      cy.step('Ban button should be visible');
-      cy.get('[data-cy=BanUserButton]').should('be.visible');
+      cy.step('Ban button should be visible, next to the breadcrumbs');
+      cy.get('[data-cy=breadcrumbsItem]').first().should('contain', 'Profiles');
+      cy.get('[data-cy=BanUserButton]')
+        .should('be.visible')
+        .then(($button) => {
+          const button = $button[0].getBoundingClientRect();
+          cy.get('nav[aria-label=breadcrumb]').should(($breadcrumbs) => {
+            const breadcrumbs = $breadcrumbs[0].getBoundingClientRect();
+            expect(breadcrumbs.top).to.be.lessThan(button.bottom);
+            expect(breadcrumbs.bottom).to.be.greaterThan(button.top);
+          });
+        });
 
       cy.step('Open ban modal');
       cy.get('[data-cy=BanUserButton]').click();

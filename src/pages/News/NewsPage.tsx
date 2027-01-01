@@ -71,7 +71,21 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
         alignSelf: 'center',
       }}
     >
-      <PageHeader>
+      <PageHeader
+        actions={
+          isEditable && (
+            <ClientOnly fallback={<></>}>
+              {() => (
+                <Link to={'/news/' + news.slug + '/edit'}>
+                  <Button type="button" variant="primary" data-cy="edit">
+                    {contentLabels.edit}
+                  </Button>
+                </Link>
+              )}
+            </ClientOnly>
+          )
+        }
+      >
         <Breadcrumbs steps={[{ text: 'News', link: '/news' }, { text: news.title }]} />
       </PageHeader>
       <Flex
@@ -139,18 +153,6 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
             </Text>
 
             {news.isDraft && <DraftTag />}
-
-            {isEditable && (
-              <ClientOnly fallback={<></>}>
-                {() => (
-                  <Link to={'/news/' + news.slug + '/edit'}>
-                    <Button type="button" variant="primary" data-cy="edit">
-                      {contentLabels.edit}
-                    </Button>
-                  </Link>
-                )}
-              </ClientOnly>
-            )}
           </Flex>
 
           <Divider />

@@ -35,12 +35,13 @@ interface IProps {
   imageUploadHandler: (image: File) => Promise<Image | null>;
 }
 
-const HEADING_LEVELS = [2, 3] as const;
+const HEADING_LEVELS = [2, 3, 4] as const;
 
 const BLOCK_TYPES = [
   { value: 'paragraph', label: 'Paragraph' },
   { value: 'heading-2', label: 'Heading 2' },
   { value: 'heading-3', label: 'Heading 3' },
+  { value: 'heading-4', label: 'Heading 4' },
   { value: 'blockquote', label: 'Quote' },
 ] as const;
 

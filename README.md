@@ -327,6 +327,7 @@ If needed you can [drop us a line here](mailto:platform@onearmy.earth?subject=co
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/shinecode-art"><img src="https://avatars.githubusercontent.com/u/373971157?v=4&size=60" width="60px" height="60px" alt="shinecode-art"/><br /><sub><b>shinecode-art</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=shinecode-art" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Atharva7475"><img src="https://avatars.githubusercontent.com/u/191325839?v=4&size=60" width="60px" height="60px" alt="Atharva !!!"/><br /><sub><b>Atharva !!!</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=Atharva7475" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="http://sumitsinghsolutions.com"><img src="https://avatars.githubusercontent.com/u/86571413?v=4&size=60" width="60px" height="60px" alt="Sumit Singh"/><br /><sub><b>Sumit Singh</b></sub></a><br /><a href="https://github.com/ONEARMY/community-platform/commits?author=Draigger" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>

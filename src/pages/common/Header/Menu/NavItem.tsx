@@ -49,6 +49,9 @@ const itemStyles = ({ theme }: { theme: Theme }) => `
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
     opacity: 1;
   }
+  &.active.branded {
+    background: var(--color-primary-soft);
+  }
 `;
 
 const NavLinkItem = styled(Link)`
@@ -70,6 +73,7 @@ interface IProps {
   active?: boolean;
   dimmed?: boolean;
   compact?: boolean;
+  branded?: boolean;
   showChevron?: boolean;
   expanded?: boolean;
 }
@@ -83,6 +87,7 @@ export const NavItem = ({
   active,
   dimmed,
   compact,
+  branded,
   showChevron,
   expanded,
 }: IProps) => {
@@ -91,7 +96,13 @@ export const NavItem = ({
   const iconSize = isTab ? 32 : 22;
 
   const className =
-    [isTab && 'tab', compact && 'compact', dimmed && 'dimmed', active && 'active']
+    [
+      isTab && 'tab',
+      compact && 'compact',
+      branded && 'branded',
+      dimmed && 'dimmed',
+      active && 'active',
+    ]
       .filter(Boolean)
       .join(' ') || undefined;
 

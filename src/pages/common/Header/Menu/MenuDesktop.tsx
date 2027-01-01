@@ -51,6 +51,7 @@ export const MenuDesktop = ({ navigation, label, compact }: IProps) => {
             title={entry.leaf.title}
             active={active}
             compact={compact}
+            branded={compact}
           />
         ) : (
           <NavDropdown key={entry.group.id} group={entry.group} active={active} />

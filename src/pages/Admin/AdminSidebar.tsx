@@ -50,7 +50,7 @@ export function AdminSidebar({ section, page, organisationCount }: IProps) {
                         <Tooltip>
                           <TooltipTrigger
                             render={<span />}
-                            className="ml-auto shrink-0 text-muted-foreground"
+                            className="ml-auto shrink-0 text-muted-foreground group-data-active/menu-button:text-foreground"
                           >
                             <Eye role="img" aria-label={adminLabels.viewOnly} />
                           </TooltipTrigger>

@@ -66,6 +66,7 @@ export const MobileBottomNav = ({ navigation, label, compact }: IProps) => {
             title={entry.leaf.title}
             active={active}
             dimmed={dimmed}
+            branded={compact}
           />
         ) : (
           <NavDropdown

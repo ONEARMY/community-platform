@@ -49,6 +49,7 @@ const adminSections: Section[] = [
 const navItem =
   'inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 font-nav text-sm whitespace-nowrap text-foreground hover:bg-muted';
 const activeItem = 'bg-muted ring-1 ring-border';
+const activeAdminItem = 'bg-primary-soft ring-1 ring-border';
 const stripLink = 'flex min-h-9 items-center hover:underline desktop-nav:min-h-8';
 
 type NavProps = { sections: Section[]; label: string; active?: string; compact?: boolean };
@@ -69,7 +70,7 @@ function AdminStrip() {
   );
 }
 
-function DesktopNav({ sections, label, active }: NavProps) {
+function DesktopNav({ sections, label, active, compact }: NavProps) {
   return (
     <nav aria-label={label} className="hidden items-center gap-3 desktop-nav:flex">
       {sections.map((section) =>
@@ -105,7 +106,7 @@ function DesktopNav({ sections, label, active }: NavProps) {
             <a
               href={`#${section.id}`}
               aria-current={active === section.id ? 'page' : undefined}
-              className={`${navItem} ${active === section.id ? activeItem : ''}`}
+              className={`${navItem} ${active === section.id ? (compact ? activeAdminItem : activeItem) : ''}`}
             >
               <img src={section.icon} alt="" className="size-5" />
               {section.label}
@@ -133,7 +134,7 @@ function MobileNav({ sections, label, active, compact }: NavProps) {
             aria-current={active === section.id ? 'page' : undefined}
             className={`flex flex-col items-center rounded-md py-1.5 text-center font-nav text-xs shrink-0 whitespace-nowrap px-1.5 ${
               active && active !== section.id ? 'text-muted-foreground' : 'text-foreground'
-            } ${active === section.id ? activeItem : ''}`}
+            } ${active === section.id ? (compact ? activeAdminItem : activeItem) : ''}`}
           >
             <img
               src={section.icon}

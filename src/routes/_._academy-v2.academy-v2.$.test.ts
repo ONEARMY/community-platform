@@ -2,7 +2,7 @@ import { UserRole } from 'oa-shared';
 import { RouterContextProvider } from 'react-router';
 import { sessionContext } from 'src/context';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { loader } from './_.academy-v2.$';
+import { loader } from './_._academy-v2.academy-v2.$';
 
 const getPublishedMenu = vi.hoisted(() => vi.fn());
 const getPageBySlug = vi.hoisted(() => vi.fn());
@@ -49,7 +49,7 @@ const getCacheControl = async (headers?: HeadersInit) => {
   return new Headers(init?.headers).get('Cache-Control');
 };
 
-describe('_.academy-v2.$ loader', () => {
+describe('_._academy-v2.academy-v2.$ loader', () => {
   beforeEach(() => {
     getPublishedMenu.mockReset().mockResolvedValue(menu);
     getPageBySlug.mockReset().mockResolvedValue(page);
@@ -67,7 +67,7 @@ describe('_.academy-v2.$ loader', () => {
 
   it.each([UserRole.BETA_TESTER, UserRole.ADMIN])('opens for the %s role', async (role) => {
     expect(await load([role])).toEqual({
-      academy: { menu, page: { id: 1, title: 'Welcome', bodyHtml: '', isDraft: false } },
+      academy: { page: { id: 1, title: 'Welcome', bodyHtml: '', isDraft: false } },
       status: 200,
     });
     expect(getPageBySlug).toHaveBeenCalledWith('welcome');
@@ -77,7 +77,7 @@ describe('_.academy-v2.$ loader', () => {
     getPublishedMenu.mockResolvedValue([]);
 
     expect(await load([UserRole.ADMIN])).toEqual({
-      academy: { menu: [], page: null },
+      academy: { page: null },
       status: 200,
     });
   });
@@ -87,6 +87,7 @@ describe('_.academy-v2.$ loader', () => {
 
     expect((await load([UserRole.BETA_TESTER], 'guides/platform')).academy?.page?.title).toBe('Guide');
     expect(getPageBySlug).toHaveBeenCalledWith('guides/platform');
+    expect(getPublishedMenu).not.toHaveBeenCalled();
   });
 
   it('ignores a slash at the end of the address', async () => {

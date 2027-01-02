@@ -1,5 +1,5 @@
-import type { availableGlyphs } from 'oa-components';
 import type { ComponentType } from 'react';
+import type { NavIcon } from 'src/pages/PageList';
 import type { SettingsRoute } from './settingsTabs';
 
 export interface ISettingsTab {
@@ -7,7 +7,7 @@ export interface ISettingsTab {
   preBody?: ComponentType;
   body: ComponentType;
   bare?: boolean;
-  glyph: availableGlyphs;
+  icon: NavIcon;
   title: string;
   route: SettingsRoute;
 }

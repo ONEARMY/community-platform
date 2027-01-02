@@ -1,6 +1,5 @@
 import { formatDistanceToNow } from 'date-fns';
 import { observer } from 'mobx-react';
-import { Icon } from 'oa-components';
 import { type ResearchItem, ResearchStatusRecord, UserRole } from 'oa-shared';
 import { Link } from 'react-router';
 import { AuthWrapper } from 'src/common/AuthWrapper';
@@ -301,11 +300,11 @@ const ResearchListItem = observer(({ item, showWeeklyVotes }: IProps) => {
                   >
                     <Text color="black" sx={_commonStatisticStyle}>
                       {shortFormatNumber(usefulDisplayCount)}
-                      <Icon glyph="star-active" ml={1} />
+                      <StarActiveIcon aria-hidden="true" className="ml-1 size-4" />
                     </Text>
                     <Text color="black" sx={_commonStatisticStyle}>
                       {shortFormatNumber(item.commentCount || 0)}
-                      <Icon glyph="comment" ml={1} />
+                      <CommentIcon aria-hidden="true" className="ml-1 size-4" />
                     </Text>
                   </Box>
                 </Flex>

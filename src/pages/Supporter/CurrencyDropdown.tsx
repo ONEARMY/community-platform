@@ -1,6 +1,6 @@
-import { Icon } from 'oa-components';
 import { useState } from 'react';
 import { Box, Flex } from 'theme-ui';
+import ChevronDownIcon from '@/components/ui/icons/chevron-down.svg?react';
 
 export const CurrencyDropdown = ({
   currencies,
@@ -36,7 +36,7 @@ export const CurrencyDropdown = ({
         }}
       >
         <span>{value.toUpperCase()}</span>
-        <Icon glyph="chevron-down" size={10} />
+        <ChevronDownIcon aria-hidden="true" className="size-2.5" />
       </Box>
 
       {open && (

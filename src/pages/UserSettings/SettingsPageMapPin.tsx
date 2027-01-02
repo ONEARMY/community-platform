@@ -1,6 +1,5 @@
 import type { DivIcon, Map as LeafletMap } from 'leaflet';
 import { observer } from 'mobx-react';
-import { Icon } from 'oa-components';
 import type { ILatLng, MapPin } from 'oa-shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Field, Form } from 'react-final-form';
@@ -16,6 +15,7 @@ import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { FlagIcon } from '@/components/ui/flag-icon';
 import Delete from '@/components/ui/icons/delete.svg?react';
 import MapGlobe from '@/components/ui/icons/map.svg?react';
+import ProfileIcon from '@/components/ui/icons/profile.svg?react';
 import { MapWithPin } from '@/components/ui/map-with-pin.client';
 import { createMarkerIcon } from '../Maps/Content/MapView/Sprites';
 import { mapPinService } from '../Maps/map.service';
@@ -284,7 +284,7 @@ export const SettingsPageMapPin = observer(() => {
               data-cy="complete-profile-button"
             >
               <Button type="button" variant="outline" size="lg" data-cy="mapPinPage">
-                <Icon glyph="profile" size={20} />
+                <ProfileIcon aria-hidden="true" className="size-5" />
                 {completeProfileLabels.heading}
               </Button>
             </Link>

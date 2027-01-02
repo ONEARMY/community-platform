@@ -3,7 +3,6 @@ import styled from '@emotion/styled';
 import { countries } from 'countries-list';
 import { countryToAlpha2 } from 'country-to-iso';
 import { observer } from 'mobx-react';
-import { Icon } from 'oa-components';
 import { UserRole } from 'oa-shared';
 import { theme } from 'oa-themes';
 import type { ReactNode } from 'react';
@@ -15,6 +14,7 @@ import type { NavIcon } from 'src/pages/PageList';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { Avatar, Box, Divider, Flex, Text } from 'theme-ui';
 import { FlagIcon } from '@/components/ui/flag-icon';
+import ExternalUrlIcon from '@/components/ui/icons/external-url.svg?react';
 import NavAdmin from '@/components/ui/icons/nav-admin.svg?react';
 import NavDesignGuide from '@/components/ui/icons/nav-design-guide.svg?react';
 import NavEditProfile from '@/components/ui/icons/nav-edit-profile.svg?react';
@@ -196,7 +196,7 @@ export const ProfileModal = observer(({ onClose }: { onClose: () => void }) => {
               Design guide <span className="sr-only">(opens in a new tab)</span>
             </RowContent>
             <Box as="span" aria-hidden="true" sx={{ display: 'flex', ml: 'auto' }}>
-              <Icon glyph="external-url" size={14} />
+              <ExternalUrlIcon className="size-3.5" />
             </Box>
           </RowExternalLink>
         </AuthWrapper>

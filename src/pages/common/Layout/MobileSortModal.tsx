@@ -1,7 +1,7 @@
-import { Icon } from 'oa-components';
 import { Box, Flex, Text } from 'theme-ui';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import CheckIcon from '@/components/ui/icons/check.svg?react';
 import Close from '@/components/ui/icons/close.svg?react';
 
 export interface FilterSection {
@@ -98,7 +98,7 @@ export const MobileSortModal = (props: Props) => {
                             }}
                           >
                             {section.selectedValue === option.value ? (
-                              <Icon glyph="check" color="green" size={22} />
+                              <CheckIcon aria-hidden="true" className="size-5.5 text-green" />
                             ) : null}
                           </Flex>
                         </Flex>

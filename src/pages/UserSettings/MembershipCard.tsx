@@ -1,9 +1,9 @@
-import { Icon } from 'oa-components';
 import { useEffect, useState } from 'react';
 import { type ChangeMembershipResponse, stripeService } from 'src/services/stripeService';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
+import SupporterIcon from '@/components/ui/icons/supporter.svg?react';
 import { membershipLabels } from './labels';
 import { getMembershipDetails, type Subscription } from './membership';
 
@@ -104,7 +104,7 @@ export const MembershipCard = ({ subscription, tier, onChange }: IProps) => {
           {tier?.imageUrl && details.state !== 'paused' ? (
             <img src={tier.imageUrl} alt={tier.displayName} className="size-9 object-contain" />
           ) : (
-            <Icon glyph="supporter" size={45} sx={{ color: '#d61f30' }} />
+            <SupporterIcon aria-hidden="true" className="size-11 shrink-0" />
           )}
         </span>
         <div className="flex flex-1 flex-col gap-2">

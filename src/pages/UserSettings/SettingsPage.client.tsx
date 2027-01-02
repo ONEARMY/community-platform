@@ -1,5 +1,4 @@
 import { observer } from 'mobx-react';
-import type { availableGlyphs } from 'oa-components';
 import { UserRole } from 'oa-shared';
 import { useContext, useMemo } from 'react';
 import { useLocation } from 'react-router';
@@ -23,6 +22,12 @@ import { SETTINGS_TABS } from './settingsTabs';
 import type { ISettingsTab } from './types';
 
 import '../../styles/leaflet.css';
+import AccountIcon from '@/components/ui/icons/account.svg?react';
+import ImpactIcon from '@/components/ui/icons/impact.svg?react';
+import MapIcon from '@/components/ui/icons/map.svg?react';
+import MegaphoneIcon from '@/components/ui/icons/megaphone.svg?react';
+import ProfileIcon from '@/components/ui/icons/profile.svg?react';
+import SupporterIcon from '@/components/ui/icons/supporter.svg?react';
 
 export const SettingsPage = observer(() => {
   const tenantContext = useContext(TenantContext);
@@ -61,14 +66,14 @@ export const SettingsPage = observer(() => {
         preBody: OrganisationModerationSection,
         body: SettingsPageUserProfile,
         bare: true,
-        glyph: 'profile' as availableGlyphs,
+        icon: ProfileIcon,
       },
       ...(showMapTab
         ? [
             {
               ...SETTINGS_TABS.find((t) => t.route === '/settings/map')!,
               body: SettingsPageMapPin,
-              glyph: 'map' as availableGlyphs,
+              icon: MapIcon,
             },
           ]
         : []),
@@ -77,28 +82,28 @@ export const SettingsPage = observer(() => {
             {
               ...SETTINGS_TABS.find((t) => t.route === '/settings/impact')!,
               body: SettingsPageImpact,
-              glyph: 'impact' as availableGlyphs,
+              icon: ImpactIcon,
             },
           ]
         : []),
       {
         ...SETTINGS_TABS.find((t) => t.route === '/settings/notifications')!,
         body: SettingsPageNotifications,
-        glyph: 'megaphone' as availableGlyphs,
+        icon: MegaphoneIcon,
       },
       ...(showAmbassadorTab
         ? [
             {
               ...SETTINGS_TABS.find((t) => t.route === '/settings/ambassador')!,
               body: SettingsPageAmbassador,
-              glyph: 'supporter' as availableGlyphs,
+              icon: SupporterIcon,
             },
           ]
         : []),
       {
         ...SETTINGS_TABS.find((t) => t.route === '/settings/account')!,
         body: SettingsPageAccount,
-        glyph: 'account' as availableGlyphs,
+        icon: AccountIcon,
       },
     ],
     [showMapTab, showImpactTab, showAmbassadorTab, isComplete, missingFields],

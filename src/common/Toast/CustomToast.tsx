@@ -1,11 +1,23 @@
-import { Icon } from 'oa-components';
 import { commonStyles } from 'oa-themes';
 import { Link } from 'react-router';
 import type { ExternalToast } from 'sonner';
 import { toast } from 'sonner';
+import { contentLabels } from 'src/pages/common/labels';
 import { Box, Flex, Text } from 'theme-ui';
 import { Button } from '@/components/ui/button';
-import Spinner from '../Spinner';
+import CloseIcon from '@/components/ui/icons/close.svg?react';
+import ErrorIcon from '@/components/ui/icons/error.svg?react';
+import InformationIcon from '@/components/ui/icons/information.svg?react';
+import SpinnerIcon from '@/components/ui/icons/spinner.svg?react';
+import SuccessIcon from '@/components/ui/icons/success.svg?react';
+import WarningIcon from '@/components/ui/icons/warning.svg?react';
+
+const typeIcons = {
+  success: SuccessIcon,
+  info: InformationIcon,
+  warning: WarningIcon,
+  error: ErrorIcon,
+};
 
 export interface CustomToastProps {
   message: string;
@@ -46,6 +58,8 @@ export const CustomToast = ({
   actionButton,
   toastId,
 }: CustomToastProps) => {
+  const TypeIcon = type === 'default' || type === 'loading' ? null : typeIcons[type];
+
   const handleClose = () => {
     if (toastId) {
       toast.dismiss(toastId);
@@ -72,8 +86,16 @@ export const CustomToast = ({
         }}
       >
         <Flex sx={{ alignItems: 'center', flex: 1, minWidth: 0, gap: 2 }}>
-          {type === 'loading' && <Spinner />}
-          {type !== 'default' && type !== 'loading' && <Icon size={24} glyph={type} />}
+          {type === 'loading' && (
+            <SpinnerIcon aria-hidden="true" className="size-4 shrink-0 animate-spin" />
+          )}
+          {TypeIcon && (
+            <TypeIcon
+              aria-hidden="true"
+              data-cy={`toast-icon-${type}`}
+              className="size-6 shrink-0"
+            />
+          )}
           <Flex sx={{ flexDirection: 'column' }}>
             <Text
               data-cy="toast-message"
@@ -120,14 +142,14 @@ export const CustomToast = ({
           </Button>
         )}
         {!actionLink && !actionButton && (
-          <Box
+          <button
+            type="button"
+            aria-label={contentLabels.close}
             onClick={handleClose}
-            sx={{
-              cursor: 'pointer',
-            }}
+            className="cursor-pointer"
           >
-            <Icon glyph="close" size={20} />
-          </Box>
+            <CloseIcon aria-hidden="true" className="size-5" />
+          </button>
         )}
       </Flex>
     </Box>

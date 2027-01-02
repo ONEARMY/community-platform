@@ -1,12 +1,11 @@
 import { observer } from 'mobx-react';
-import { Button } from 'oa-components';
 import type { Profile, UserCreatedDocs } from 'oa-shared';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { ClientOnly } from 'remix-utils/client-only';
 import { trackEvent } from 'src/common/Analytics';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
-import { Flex, Image } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { BanUserButton } from './BanUserButton';
 import { UserProfile } from './UserProfile';
 
@@ -53,27 +52,20 @@ export const ProfilePage = observer((props: IProps) => {
                       }}
                       style={{ textDecoration: 'none' }}
                     >
-                      <Button
-                        type="button"
-                        sx={{
-                          backgroundColor: 'white',
-                        }}
-                      >
-                        <Flex sx={{ alignItems: 'center', gap: 1 }}>
-                          {upgradeBadge.imageUrl && (
-                            <Image
-                              src={upgradeBadge.imageUrl}
-                              sx={{ height: 20, width: 20, flexShrink: 0 }}
-                              alt={upgradeBadge.displayName || 'badge'}
-                            />
-                          )}
-                          {upgradeBadge.actionLabel}
-                        </Flex>
+                      <Button type="button" variant="outline" size="lg">
+                        {upgradeBadge.imageUrl && (
+                          <img
+                            src={upgradeBadge.imageUrl}
+                            className="size-4 shrink-0"
+                            alt={upgradeBadge.displayName || 'badge'}
+                          />
+                        )}
+                        {upgradeBadge.actionLabel}
                       </Button>
                     </a>
                   )}
                   <Link to="/settings">
-                    <Button type="button" data-cy="EditYourProfile">
+                    <Button type="button" data-cy="EditYourProfile" size="lg">
                       Edit your profile
                     </Button>
                   </Link>

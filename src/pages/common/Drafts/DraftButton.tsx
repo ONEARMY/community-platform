@@ -1,4 +1,5 @@
-import { Button } from 'oa-components';
+import { Button } from '@/components/ui/button';
+import ChevronLeft from '@/components/ui/icons/chevron-left.svg?react';
 
 type DraftButtonProps = {
   showDrafts: boolean;
@@ -15,10 +16,11 @@ const DraftButton = ({ showDrafts, draftCount, handleShowDrafts }: DraftButtonPr
     <Button
       type="button"
       variant="secondary"
-      icon={showDrafts ? 'arrow-back' : undefined}
+      size="lg"
       data-cy="my-drafts"
       onClick={() => handleShowDrafts()}
     >
+      {showDrafts && <ChevronLeft data-icon="inline-start" aria-hidden="true" />}
       {showDrafts ? <>Back to list</> : <>My drafts {draftCount ? `(${draftCount})` : ''}</>}
     </Button>
   );

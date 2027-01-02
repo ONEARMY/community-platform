@@ -1,7 +1,8 @@
-import { Button, Icon } from 'oa-components';
+import { Icon } from 'oa-components';
 import { type FormEvent, useState } from 'react';
 import { stripeService } from 'src/services/stripeService';
 import { Box, Card, Flex, Heading, Input, Text } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { useSupporterContext } from './SupporterContext';
 import { ThankYouEmailPreferences } from './ThankYouEmailPreferences';
 import { ThankYouLayout } from './ThankYouLayout';
@@ -132,9 +133,8 @@ export const ThankYouLoginForm = () => {
               <Button
                 data-cy="supporter-login-submit"
                 type="submit"
-                variant="primary"
+                size="lg"
                 disabled={isSubmitting || !password}
-                sx={{ justifyContent: 'center' }}
               >
                 {isSubmitting ? 'Logging in…' : 'Log in'}
               </Button>

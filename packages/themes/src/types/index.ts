@@ -54,7 +54,6 @@ export interface PlatformTheme {
     header: number;
   };
   breakpoints: string[];
-  buttons: any;
 
   sizes: {
     container: number;

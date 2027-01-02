@@ -1,6 +1,5 @@
 import arrayMutators from 'final-form-arrays';
 import { FormApi } from 'node_modules/final-form/dist';
-import { Button } from 'oa-components';
 import {
   type ResearchFormData,
   type ResearchItem,
@@ -18,6 +17,7 @@ import { ImageField } from 'src/pages/common/FormFields/ImageField';
 import { draftToasts } from 'src/pages/common/labels';
 import { errorSet } from 'src/pages/Library/Content/utils/transformLibraryErrors';
 import { ResearchPostingGuidelines } from 'src/pages/Research/Content/Common';
+import { Button } from '@/components/ui/button';
 import { buttons, researchForm } from '../../labels';
 import { researchService } from '../../research.service';
 import DeleteResearchButton from './DeleteResearchButton';
@@ -156,13 +156,11 @@ const ResearchForm = ({ id, formData, research }: IProps) => {
               <Button
                 data-cy="draft"
                 onClick={() => updateStatus(status === 'complete' ? 'in-progress' : 'complete')}
-                variant={status === 'complete' ? 'info' : 'success'}
+                variant="soft"
+                size="lg"
                 type="submit"
                 disabled={!id || isUpdatingStatus || submitting || isSubmittingDraft}
-                sx={{
-                  width: '100%',
-                  display: 'block',
-                }}
+                className="w-full"
               >
                 {status === 'complete' ? 'Mark as in progress' : 'Mark as completed'}
               </Button>

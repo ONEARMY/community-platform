@@ -3,12 +3,10 @@
 import styled from '@emotion/styled';
 import type { Colors } from 'oa-themes';
 import { IconContext } from 'react-icons';
-import { FaCloudUploadAlt } from 'react-icons/fa';
 import { MdAdd, MdArrowBack, MdCheck } from 'react-icons/md';
 import type { SpaceProps } from 'styled-system';
 import { space } from 'styled-system';
 import type { ThemeUIStyleObject } from 'theme-ui';
-import { DonateIcon } from './DonateIcon';
 import { DownloadIcon } from './DownloadIcon';
 import { ExternalUrl } from './ExternalUrl';
 import { iconMap } from './svgs';
@@ -27,29 +25,19 @@ const glyphs: IGlyphs = {
   add: <MdAdd />,
   account: iconMap.account,
   'arrow-back': <MdArrowBack />,
-  'arrow-full-down': iconMap.arrowFullDown,
-  'arrow-full-up': iconMap.arrowFullUp,
   comment: iconMap.comment,
-  donate: <DonateIcon />,
-  contact: iconMap.contact,
   'copy-link': iconMap.copyLink,
   check: <MdCheck />,
   'chevron-down': iconMap.chevronDown,
-  'chevron-left': iconMap.chevronLeft,
-  'chevron-right': iconMap.chevronRight,
   close: iconMap.close,
-  'close-modal': iconMap.crossCloseModal,
   delete: iconMap.delete,
-  difficulty: iconMap.difficultyLevel,
   'download-cloud': <DownloadIcon />,
   edit: iconMap.edit,
   email: iconMap.email,
   'email-off': iconMap.emailOff,
   'email-stack': iconMap.emailStack,
   'external-url': <ExternalUrl />,
-  'gps-location': iconMap.gpsLocation,
   hide: iconMap.hide,
-  hyperlink: iconMap.hyperlink,
   impact: iconMap.impact,
   loading: iconMap.loading,
   map: iconMap.map,
@@ -61,15 +49,12 @@ const glyphs: IGlyphs = {
   'reply-outline': iconMap.replyOutline,
   search: iconMap.search,
   'service-email': iconMap.serviceEmail,
-  sliders: iconMap.sliders,
   'star-active': iconMap.starActive,
-  step: iconMap.step,
   thunderbolt: iconMap.thunderbolt,
   'thunderbolt-grey': iconMap.thunderboltGrey,
   supporter: iconMap.supporter,
   show: iconMap.show,
   update: iconMap.update,
-  upload: <FaCloudUploadAlt />,
   success: iconMap.success,
   error: iconMap.error,
   warning: iconMap.warning,

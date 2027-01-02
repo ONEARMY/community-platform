@@ -1,14 +1,14 @@
 import { format } from 'date-fns';
 import { EllipsisVerticalIcon } from 'lucide-react';
 import { observer } from 'mobx-react';
-import { Button, Icon } from 'oa-components';
+import { Icon } from 'oa-components';
 import type { Comment, DiscussionContentType } from 'oa-shared';
 import { UserRole } from 'oa-shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import CheckmarkEmptyIcon from 'src/assets/icons/checkmark-empty.svg?react';
 import CheckmarkSuccessIcon from 'src/assets/icons/checkmark-success.svg?react';
-import { Button as UiButton } from 'src/components/ui/button';
+import { Button } from 'src/components/ui/button';
 import { ButtonShowReplies } from 'src/components/ui/button-show-replies';
 import {
   DropdownMenu,
@@ -141,7 +141,7 @@ export const CommentItem = observer((props: ICommentItemProps) => {
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
-                    <UiButton
+                    <Button
                       type="button"
                       variant="ghost"
                       size="icon-xs"
@@ -322,17 +322,8 @@ const AcceptedAnswerLabel = ({ acceptedDate }: IAcceptedAnswerLabelProps) => {
 
 const AcceptAnswerButton = ({ onAccept }: { onAccept: () => Promise<void> }) => {
   return (
-    <Button
-      onClick={onAccept}
-      variant="subtle"
-      sx={{
-        padding: 1,
-        borderRadius: 1,
-        height: 'fit-content',
-        span: { display: 'flex', alignItems: 'center', gap: 1, fontSize: '12px' },
-      }}
-    >
-      <CheckmarkEmptyIcon width={20} height={20} aria-hidden="true" />
+    <Button onClick={onAccept} variant="ghost" size="xs">
+      <CheckmarkEmptyIcon className="size-4" aria-hidden="true" />
       Accept answer
     </Button>
   );

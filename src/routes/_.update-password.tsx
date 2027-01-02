@@ -1,4 +1,4 @@
-import { Button, FieldInput } from 'oa-components';
+import { FieldInput } from 'oa-components';
 import { useEffect } from 'react';
 import { Form } from 'react-final-form';
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
@@ -9,6 +9,7 @@ import Main from 'src/pages/common/Layout/Main';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { required } from 'src/utils/validators';
 import { Card, Flex, Heading, Label, Text } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const url = new URL(request.url);
@@ -152,16 +153,11 @@ export default function Index() {
 
                           <Flex>
                             <Button
-                              large
                               data-cy="submit"
-                              sx={{
-                                borderRadius: 3,
-                                width: '100%',
-                                justifyContent: 'center',
-                              }}
-                              variant="primary"
+                              size="lg"
                               disabled={submitting || invalid}
                               type="submit"
+                              className="w-full"
                             >
                               Update password
                             </Button>

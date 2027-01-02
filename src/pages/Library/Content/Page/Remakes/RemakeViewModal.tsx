@@ -1,10 +1,10 @@
 import { EllipsisVerticalIcon } from 'lucide-react';
-import { Button, Icon } from 'oa-components';
+import { Icon } from 'oa-components';
 import type { Remake } from 'oa-shared';
 import { UserRole } from 'oa-shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import DefaultMemberImage from 'src/assets/images/default_member.svg';
-import { Button as UiButton } from 'src/components/ui/button';
+import { Button } from 'src/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,6 +17,9 @@ import { Box, Flex, Image, Text } from 'theme-ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { DisplayDate } from '@/components/ui/display-date';
+import ChevronLeft from '@/components/ui/icons/chevron-left.svg?react';
+import ChevronRight from '@/components/ui/icons/chevron-right.svg?react';
+import Close from '@/components/ui/icons/close.svg?react';
 import { Username } from '@/components/ui/username';
 import { REMAKE_IMAGE_ASPECT_RATIO } from './constants';
 
@@ -36,6 +39,7 @@ export const RemakeViewModal = (props: IProps) => {
   const { remakes, activeIndex, isNavDisabled, onChangeIndex, onClose, onEdit, onDelete } = props;
   const { profile } = useProfileStore();
   const [imageIndex, setImageIndex] = useState(0);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const remake = remakes[activeIndex];
 
@@ -61,15 +65,11 @@ export const RemakeViewModal = (props: IProps) => {
   const imageCount = remakes[activeIndex]?.images?.length || 0;
 
   useEffect(() => {
-    if (isNavDisabled) {
+    if (isNavDisabled || isMenuOpen) {
       return;
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.target instanceof Element && event.target.closest('[role="menu"]')) {
-        return;
-      }
-
       if (event.key === 'ArrowRight') {
         if (imageIndex < imageCount - 1) {
           setImageIndex(imageIndex + 1);
@@ -91,7 +91,15 @@ export const RemakeViewModal = (props: IProps) => {
     document.addEventListener('keydown', handleKeyDown, true);
 
     return () => document.removeEventListener('keydown', handleKeyDown, true);
-  }, [imageIndex, imageCount, activeIndex, remakes.length, onChangeIndex, isNavDisabled]);
+  }, [
+    imageIndex,
+    imageCount,
+    activeIndex,
+    remakes.length,
+    onChangeIndex,
+    isNavDisabled,
+    isMenuOpen,
+  ]);
 
   const isEditable = useMemo(() => {
     if (!profile || !remake?.author) {
@@ -113,36 +121,6 @@ export const RemakeViewModal = (props: IProps) => {
   const hasPrevRemake = activeIndex > 0;
   const hasNextRemake = activeIndex < remakes.length - 1;
 
-  const overlayButtonSx = {
-    position: 'absolute' as const,
-    width: '56px',
-    height: '56px',
-    padding: 0,
-    justifyContent: 'center',
-    color: 'white',
-    zIndex: 1,
-    '&:hover': { backgroundColor: 'transparent', opacity: 0.7 },
-  };
-
-  const navButtonSx = {
-    ...overlayButtonSx,
-    top: '50%',
-    transform: 'translateY(-50%)',
-    display: ['none', 'flex'],
-  };
-
-  const carouselButtonSx = {
-    position: 'absolute' as const,
-    top: '50%',
-    transform: 'translateY(-50%)',
-    width: '32px',
-    height: '32px',
-    padding: 0,
-    justifyContent: 'center',
-    backgroundColor: 'white',
-    '&:hover': { backgroundColor: 'background' },
-  };
-
   const stopModalDismiss = (event: React.MouseEvent) => event.stopPropagation();
 
   return (
@@ -156,60 +134,48 @@ export const RemakeViewModal = (props: IProps) => {
       >
         <Button
           type="button"
-          variant="subtle"
-          icon="close"
-          iconFilter="brightness(0) invert(1)"
-          iconSize={18}
-          showIconOnly
+          variant="overlay"
+          size="icon-lg"
+          className="absolute -top-10 right-1 z-1 sm:top-0 sm:-right-10"
+          aria-label={contentLabels.close}
           data-cy="remake-modal-close"
           onClick={(event) => {
             stopModalDismiss(event);
             onClose();
           }}
-          sx={{
-            ...overlayButtonSx,
-            top: ['-48px', 0, 0],
-            right: [1, '-56px', '-56px'],
-            width: ['44px', '56px', '56px'],
-            height: ['44px', '56px', '56px'],
-          }}
         >
-          {contentLabels.close}
+          <Close aria-hidden="true" />
         </Button>
         {hasPrevRemake && (
           <Button
             type="button"
-            variant="subtle"
-            icon="chevron-left"
-            iconFilter="brightness(0) invert(1)"
-            iconSize={36}
-            showIconOnly
+            variant="overlay"
+            size="icon-lg"
+            className="absolute inset-y-0 -left-10 z-1 my-auto max-sm:hidden"
+            aria-label="Previous remake"
             data-cy="remake-modal-prev"
             onClick={(event) => {
               stopModalDismiss(event);
               onChangeIndex(activeIndex - 1);
             }}
-            sx={{ ...navButtonSx, left: '-56px' }}
           >
-            Previous remake
+            <ChevronLeft className="size-7" aria-hidden="true" />
           </Button>
         )}
         {hasNextRemake && (
           <Button
             type="button"
-            variant="subtle"
-            icon="chevron-right"
-            iconFilter="brightness(0) invert(1)"
-            iconSize={36}
-            showIconOnly
+            variant="overlay"
+            size="icon-lg"
+            className="absolute inset-y-0 -right-10 z-1 my-auto max-sm:hidden"
+            aria-label="Next remake"
             data-cy="remake-modal-next"
             onClick={(event) => {
               stopModalDismiss(event);
               onChangeIndex(activeIndex + 1);
             }}
-            sx={{ ...navButtonSx, right: '-56px' }}
           >
-            Next remake
+            <ChevronRight className="size-7" aria-hidden="true" />
           </Button>
         )}
 
@@ -263,10 +229,10 @@ export const RemakeViewModal = (props: IProps) => {
                   <DisplayDate createdAt={remake.createdAt} showLabel={false} />
                 </Text>
                 {isEditable && (
-                  <DropdownMenu>
+                  <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
                     <DropdownMenuTrigger
                       render={
-                        <UiButton
+                        <Button
                           type="button"
                           variant="ghost"
                           size="icon-xs"
@@ -336,27 +302,27 @@ export const RemakeViewModal = (props: IProps) => {
                   {imageIndex > 0 && (
                     <Button
                       type="button"
-                      variant="subtle"
-                      icon="chevron-left"
-                      showIconOnly
+                      variant="outline"
+                      size="icon-sm"
+                      className="absolute inset-y-0 left-2 my-auto"
+                      aria-label="Previous image"
                       data-cy="remake-image-prev"
                       onClick={() => setImageIndex((prev) => prev - 1)}
-                      sx={{ ...carouselButtonSx, left: 2 }}
                     >
-                      Previous image
+                      <ChevronLeft aria-hidden="true" />
                     </Button>
                   )}
                   {imageIndex < images.length - 1 && (
                     <Button
                       type="button"
-                      variant="subtle"
-                      icon="chevron-right"
-                      showIconOnly
+                      variant="outline"
+                      size="icon-sm"
+                      className="absolute inset-y-0 right-2 my-auto"
+                      aria-label="Next image"
                       data-cy="remake-image-next"
                       onClick={() => setImageIndex((prev) => prev + 1)}
-                      sx={{ ...carouselButtonSx, right: 2 }}
                     >
-                      Next image
+                      <ChevronRight aria-hidden="true" />
                     </Button>
                   )}
                   <Flex

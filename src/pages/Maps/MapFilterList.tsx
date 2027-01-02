@@ -1,8 +1,8 @@
-import { Button } from 'oa-components';
 import { useContext, useMemo } from 'react';
 import { Checkbox, Flex, Heading, Label, Text } from 'theme-ui';
-import { Button as UiButton } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import CloseIcon from '@/components/ui/icons/close.svg?react';
+import Sliders from '@/components/ui/icons/sliders.svg?react';
 import { MapFilterListItem } from '@/components/ui/map-filter-list-item';
 import { MemberBadge } from '@/components/ui/member-badge';
 import { UserBadge } from '@/components/ui/user-badge';
@@ -72,7 +72,7 @@ export const MapFilterList = ({ onClose }: MapFilterListProps) => {
           <Text variant="quiet">Zoom out on the map to search the whole world</Text>
         </Flex>
 
-        <UiButton
+        <Button
           variant="ghost"
           size="icon"
           data-cy="MapFilterList-CloseButton"
@@ -80,7 +80,7 @@ export const MapFilterList = ({ onClose }: MapFilterListProps) => {
           onClick={() => onClose()}
         >
           <CloseIcon />
-        </UiButton>
+        </Button>
       </Flex>
 
       <Flex
@@ -175,10 +175,11 @@ export const MapFilterList = ({ onClose }: MapFilterListProps) => {
       <Flex sx={{ borderTop: '1px solid', padding: 2 }}>
         <Button
           data-cy="MapFilterList-ShowResultsButton"
-          icon="sliders"
           onClick={() => onClose()}
-          sx={{ alignSelf: 'flex-start' }}
+          size="lg"
+          className="self-start"
         >
+          <Sliders data-icon="inline-start" aria-hidden="true" />
           {buttonLabel}
         </Button>
       </Flex>

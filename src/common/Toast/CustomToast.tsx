@@ -3,7 +3,8 @@ import { commonStyles } from 'oa-themes';
 import { Link } from 'react-router';
 import type { ExternalToast } from 'sonner';
 import { toast } from 'sonner';
-import { Box, Button, Flex, Text } from 'theme-ui';
+import { Box, Flex, Text } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import Spinner from '../Spinner';
 
 export interface CustomToastProps {
@@ -113,6 +114,7 @@ export const CustomToast = ({
               handleClose();
             }}
             data-cy="toast-action-button"
+            size="default"
           >
             {actionButton.label}
           </Button>

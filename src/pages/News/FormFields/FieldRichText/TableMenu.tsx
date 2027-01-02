@@ -1,7 +1,6 @@
 import type { Editor } from '@tiptap/react';
 import { useEditorState } from '@tiptap/react';
 import { Table } from 'lucide-react';
-import { Button } from 'oa-components';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from 'src/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from 'src/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
 
 const INSERT_TABLE = 'Insert table';
 const EDIT_TABLE = 'Edit table';
@@ -31,8 +31,8 @@ export const TableMenu = ({ editor }: IProps) => {
         <TooltipTrigger
           render={
             <Button
-              small
-              variant="subtle"
+              variant="ghost"
+              size="icon-sm"
               type="button"
               aria-label={INSERT_TABLE}
               onClick={() => editor.chain().focus().insertTable(NEW_TABLE).run()}
@@ -66,7 +66,7 @@ export const TableMenu = ({ editor }: IProps) => {
         <TooltipTrigger
           render={
             <DropdownMenuTrigger
-              render={<Button small variant="primary" type="button" aria-label={EDIT_TABLE} />}
+              render={<Button size="icon-sm" type="button" aria-label={EDIT_TABLE} />}
             />
           }
         >

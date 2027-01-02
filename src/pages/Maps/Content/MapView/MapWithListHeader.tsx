@@ -1,8 +1,9 @@
 import { LatLngBounds } from 'leaflet';
-import { Button } from 'oa-components';
 import { useContext, useState } from 'react';
-import { Flex, Text } from 'theme-ui';
+import { Flex } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import Sliders from '@/components/ui/icons/sliders.svg?react';
 import { MapCardList } from '@/components/ui/map-card-list';
 import { OsmGeocoding } from '@/components/ui/osm-geocoding';
 import { Spinner } from '@/components/ui/spinner';
@@ -25,12 +26,6 @@ export const MapWithListHeader = ({ viewport }: IProps) => {
   if (!mapState) {
     return null;
   }
-
-  const hasFiltersSelected =
-    !!mapState.activeBadgeFilters?.length ||
-    !!mapState.activeProfileSettingFilters?.length ||
-    !!mapState.activeProfileTypeFilters?.length ||
-    !!mapState.activeTagFilters?.length;
 
   if (mapState.loadingMessage) {
     return (
@@ -83,12 +78,12 @@ export const MapWithListHeader = ({ viewport }: IProps) => {
           />
           <Button
             data-cy="MapFilterList-OpenButton"
-            icon="sliders"
             onClick={toggleFilterModal}
-            variant={hasFiltersSelected ? 'primary' : 'outline'}
-            sx={{ backgroundColor: '#fff' }}
+            variant="outline"
+            size="lg"
           >
-            <Text sx={{ paddingRight: 2 }}>Filter</Text>
+            <Sliders data-icon="inline-start" aria-hidden="true" />
+            Filter
           </Button>
         </Flex>
 

@@ -1,9 +1,10 @@
 import type { LatLngExpression, Map as LeafletMap } from 'leaflet';
-import { Button } from 'oa-components';
 import { useCallback, useContext, useEffect, useRef } from 'react';
 import { useMapEvents } from 'react-leaflet';
 import { Box, Flex } from 'theme-ui';
 import { useDebouncedCallback } from 'use-debounce';
+import { Button } from '@/components/ui/button';
+import Step from '@/components/ui/icons/step.svg?react';
 // biome-ignore lint/suspicious/noShadowRestrictedNames: this is an external library import
 import { Map } from '@/components/ui/map.client';
 import { MapContext } from '../../MapContext';
@@ -121,15 +122,16 @@ export const MapView = ({
               alignItems: 'center',
               padding: 2,
               gap: 2,
+              fontFamily: 'title',
             }}
           >
             <Button
               data-cy="ShowMobileListButton"
-              icon="step"
-              sx={{ display: ['flex', 'flex', 'none'], zIndex: 1000 }}
               onClick={() => mapState.setIsMobile?.(true)}
-              small
+              size="sm"
+              className="z-1000 desktop-nav:hidden"
             >
+              <Step data-icon="inline-start" aria-hidden="true" />
               Show list view
             </Button>
           </Flex>

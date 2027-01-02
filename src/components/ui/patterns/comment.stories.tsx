@@ -91,7 +91,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A comment with its author, date, text and useful vote. Mirrors `CommentDisplay` in the comments under research, projects, questions and news. Comments use `UsefulButtonLite`, the compact useful vote with a count. The actions menu, replies and "Show more" are left out: they still use `oa-components` icons and buttons.',
+          'A comment with its author, date, text and useful vote. Mirrors `CommentDisplay` in the comments under research, projects, questions and news. Comments use `UsefulButtonLite`, the compact useful vote with a count. The actions menu, replies and "Show more" are left out: they still use `oa-components` icons.',
       },
     },
   },

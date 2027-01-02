@@ -1,6 +1,8 @@
 import { Icon } from 'oa-components';
-import { Box, Button, Flex, Text } from 'theme-ui';
+import { Box, Flex, Text } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import Close from '@/components/ui/icons/close.svg?react';
 
 export interface FilterSection {
   title: string;
@@ -37,20 +39,8 @@ export const MobileSortModal = (props: Props) => {
           >
             <Box sx={{ width: 32 }} />
             <Text sx={{ fontSize: 4 }}>{title}</Text>
-            <Button
-              variant="outline"
-              sx={{
-                border: 'none',
-                padding: 0,
-                minWidth: 32,
-                display: 'flex',
-                justifyContent: 'flex-end',
-                alignItems: 'center',
-                '&:hover': { backgroundColor: 'transparent' },
-              }}
-              onClick={onDismiss}
-            >
-              <Icon glyph="close-modal" size={20} />
+            <Button variant="ghost" size="icon-lg" onClick={onDismiss} aria-label="Close">
+              <Close aria-hidden="true" />
             </Button>
           </Flex>
 
@@ -140,30 +130,10 @@ export const MobileSortModal = (props: Props) => {
               px: 3,
             }}
           >
-            <Button
-              variant="primary"
-              onClick={onApply}
-              sx={{
-                flex: 1,
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                cursor: 'pointer',
-              }}
-            >
+            <Button size="lg" onClick={onApply} className="flex-1">
               Apply
             </Button>
-            <Button
-              variant="outline"
-              sx={{
-                border: 'none',
-                flex: 1,
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-              onClick={onReset}
-            >
+            <Button variant="ghost" size="lg" onClick={onReset} className="flex-1">
               Reset
             </Button>
           </Flex>

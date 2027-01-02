@@ -1,4 +1,3 @@
-import { Button } from 'oa-components';
 import type { ResearchItem, ResearchUpdate as ResearchUpdateModel } from 'oa-shared';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
@@ -8,6 +7,7 @@ import CollapsableCommentSection from 'src/pages/common/Comments/CollapsableComm
 import { contentLabels } from 'src/pages/common/labels';
 import { formatImagesForGallery } from 'src/utils/formatImageListForGallery';
 import { Box, Card, Flex, Heading, Text } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { DisplayDate } from '@/components/ui/display-date';
 import { ImageGallery } from '@/components/ui/image-gallery';
 import { LinkifyText } from '@/components/ui/linkify-text';
@@ -57,13 +57,7 @@ const ResearchUpdate = (props: IProps) => {
       {update.isDraft && (
         <Tooltip>
           <TooltipTrigger
-            render={
-              <Button
-                sx={{ alignSelf: 'flex-start', backgroundColor: 'softblue' }}
-                variant="subtle"
-                small
-              />
-            }
+            render={<Button variant="soft" size="sm" className="self-start" />}
             data-cy="DraftUpdateLabel"
           >
             Draft update
@@ -117,7 +111,7 @@ const ResearchUpdate = (props: IProps) => {
 
                 {isEditable && (
                   <Link to={'/research/' + slug + '/edit-update/' + update.id}>
-                    <Button type="button" variant="primary" data-cy="edit-update">
+                    <Button type="button" size="lg" data-cy="edit-update">
                       {contentLabels.edit}
                     </Button>
                   </Link>

@@ -1,5 +1,4 @@
 import { observer } from 'mobx-react';
-import { Button } from 'oa-components';
 import { ResearchItem } from 'oa-shared';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -8,6 +7,7 @@ import { useToast } from 'src/common/Toast';
 import { logger } from 'src/logger';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { hasAdminRights } from 'src/utils/helpers';
+import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { researchService } from '../../research.service';
 
@@ -63,8 +63,8 @@ const DeleteResearchButton = observer(({ research }: DeleteResearchButtonProps) 
         type="button"
         data-cy="Research: delete button"
         variant="destructive"
+        size="lg"
         disabled={research?.deleted || isDeleting}
-        sx={{ justifyContent: 'center' }}
         onClick={() => setShowDeleteModal(true)}
       >
         {DELETE}

@@ -1,4 +1,3 @@
-import { Button } from 'oa-components';
 import type { Project, Remake } from 'oa-shared';
 import { useContext, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -10,6 +9,7 @@ import { remakeLabels } from 'src/pages/Library/labels';
 import { remakeService } from 'src/services/remakeService';
 import { buildStatisticsLabel } from 'src/utils/helpers';
 import { Box, Flex, Image, Text } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Pagination } from '@/components/ui/pagination';
 import { REMAKES_PER_PAGE } from './constants';
@@ -146,13 +146,7 @@ export const RemakesSection = ({ project, onRemakeCountChange }: IProps) => {
         <Text data-cy="remakes-count" sx={{ fontFamily: 'title', fontSize: 4 }}>
           {countLabel}
         </Text>
-        <Button
-          type="button"
-          variant="primary"
-          data-cy="upload-remake"
-          onClick={openAddForm}
-          sx={{ flexShrink: 0 }}
-        >
+        <Button type="button" size="lg" data-cy="upload-remake" onClick={openAddForm}>
           Upload your remake
         </Button>
       </Flex>
@@ -165,7 +159,13 @@ export const RemakesSection = ({ project, onRemakeCountChange }: IProps) => {
           >
             {error}
           </Text>
-          <Button type="button" variant="outline" data-cy="remakes-retry" onClick={refetch}>
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            data-cy="remakes-retry"
+            onClick={refetch}
+          >
             Try again
           </Button>
         </Flex>

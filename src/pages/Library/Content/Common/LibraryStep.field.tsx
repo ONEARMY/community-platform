@@ -1,4 +1,4 @@
-import { Button, FieldInput, FieldTextarea } from 'oa-components';
+import { FieldInput, FieldTextarea } from 'oa-components';
 import type { MediaWithPublicUrl } from 'oa-shared';
 import { useState } from 'react';
 import { Field } from 'react-final-form';
@@ -11,7 +11,11 @@ import {
   required,
 } from 'src/utils/validators';
 import { Card, Flex, Heading, Label, Text } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import ArrowFullDown from '@/components/ui/icons/arrow-full-down.svg?react';
+import ArrowFullUp from '@/components/ui/icons/arrow-full-up.svg?react';
+import Delete from '@/components/ui/icons/delete.svg?react';
 import {
   LIBRARY_MIN_REQUIRED_STEPS,
   LIBRARY_TITLE_MAX_LENGTH,
@@ -105,33 +109,39 @@ export const LibraryStepField = ({
               data-cy="move-step-up"
               data-testid="move-step-up"
               variant="secondary"
-              icon="arrow-full-up"
-              showIconOnly={true}
-              sx={{ mx: '5px' }}
+              size="icon-lg"
+              className="mx-1"
               type="button"
+              aria-label="Move step up"
               onClick={() => moveStep(index, index - 1)}
-            />
+            >
+              <ArrowFullUp aria-hidden="true" />
+            </Button>
           )}
           <Button
             data-cy="move-step-down"
             data-testid="move-step-down"
             variant="secondary"
-            icon="arrow-full-down"
-            sx={{ mx: '5px' }}
-            showIconOnly={true}
+            size="icon-lg"
+            className="mx-1"
             type="button"
+            aria-label="Move step down"
             onClick={() => moveStep(index, index + 1)}
-          />
+          >
+            <ArrowFullDown aria-hidden="true" />
+          </Button>
           {isAboveMinimumStep && (
             <Button
               data-cy="delete-step"
               data-testid="delete-step"
               variant="outline"
-              showIconOnly={true}
-              icon="delete"
+              size="icon-lg"
               type="button"
+              aria-label="Delete step"
               onClick={() => toggleDeleteModal()}
-            />
+            >
+              <Delete aria-hidden="true" />
+            </Button>
           )}
 
           <Dialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>

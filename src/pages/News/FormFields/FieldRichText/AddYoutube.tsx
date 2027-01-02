@@ -1,11 +1,11 @@
 import type { Editor } from '@tiptap/react';
 import { SquarePlay } from 'lucide-react';
-import { Button } from 'oa-components';
 import { extractYouTubeId } from 'oa-shared';
 import { useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from 'src/components/ui/tooltip';
 import { contentLabels } from 'src/pages/common/labels';
 import { Box, Flex, Input } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 const INSERT_VIDEO = 'Insert YouTube video';
@@ -41,8 +41,8 @@ export const AddYoutube = ({ editor }: IProps) => {
         <TooltipTrigger
           render={
             <Button
-              small
-              variant="subtle"
+              variant="ghost"
+              size="icon-sm"
               type="button"
               aria-label={INSERT_VIDEO}
               onClick={() => setIsOpen(true)}
@@ -71,10 +71,10 @@ export const AddYoutube = ({ editor }: IProps) => {
               }}
             />
             <Flex sx={{ gap: 2, justifyContent: 'flex-end' }}>
-              <Button variant="secondary" type="button" onClick={close}>
+              <Button variant="secondary" size="lg" type="button" onClick={close}>
                 {contentLabels.cancel}
               </Button>
-              <Button variant="primary" type="button" onClick={handleConfirm}>
+              <Button size="lg" type="button" onClick={handleConfirm}>
                 Add video
               </Button>
             </Flex>

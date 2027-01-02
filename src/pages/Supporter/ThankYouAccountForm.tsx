@@ -1,8 +1,9 @@
-import { Button, Icon } from 'oa-components';
+import { Icon } from 'oa-components';
 import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { type FormEvent, useState } from 'react';
 import { stripeService } from 'src/services/stripeService';
 import { Box, Card, Flex, Heading, Input, Text } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { useSupporterContext } from './SupporterContext';
 import { ThankYouEmailPreferences } from './ThankYouEmailPreferences';
 import { ThankYouLayout } from './ThankYouLayout';
@@ -136,9 +137,8 @@ export const ThankYouAccountForm = () => {
               <Button
                 data-cy="supporter-set-password"
                 type="submit"
-                variant="primary"
+                size="lg"
                 disabled={isSubmitting || password.length < 6}
-                sx={{ justifyContent: 'center' }}
               >
                 {isSubmitting
                   ? accountCreated

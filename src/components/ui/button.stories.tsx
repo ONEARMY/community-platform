@@ -2,13 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './button';
 import ChevronLeft from './icons/chevron-left.svg?react';
 import ChevronRight from './icons/chevron-right.svg?react';
+import Close from './icons/close.svg?react';
 import Search from './icons/search.svg?react';
 import Sliders from './icons/sliders.svg?react';
 
 const meta: Meta<typeof Button> = {
   title: 'Primitives/Button',
   component: Button,
-  parameters: { docs: { description: { component: 'Use Button for actions. Use the filter variant for mobile content filters.' } } },
+  parameters: { docs: { description: { component: 'Use Button for actions. Use the filter variant for mobile content filters. Use the overlay variant for icon buttons on a dimmed backdrop, such as the remake viewer.' } } },
   args: {
     children: 'Button',
   },
@@ -50,6 +51,22 @@ export const Destructive: Story = {
   args: { variant: 'destructive' },
 };
 
+export const Overlay: Story = {
+  args: {
+    variant: 'overlay',
+    size: 'icon-lg',
+    'aria-label': 'Close',
+    children: <Close />,
+  },
+  decorators: [
+    (Story) => (
+      <div className="inline-flex bg-black/80 p-4">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 export const Link: Story = {
   args: { variant: 'link' },
 };
@@ -78,6 +95,11 @@ export const AllVariants: Story = {
       <Button {...args} variant="destructive">
         Destructive
       </Button>
+      <div className="inline-flex bg-black/80">
+        <Button {...args} variant="overlay">
+          Overlay
+        </Button>
+      </div>
       <Button {...args} variant="link">
         Link
       </Button>

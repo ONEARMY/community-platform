@@ -1,11 +1,15 @@
 import { Card, Checkbox, Flex, Heading, Label, Text } from '@theme-ui/components';
 import { FieldValidator } from 'final-form';
-import { Button, FieldInput } from 'oa-components';
+import { FieldInput } from 'oa-components';
 import { PollDTO } from 'oa-shared/models/poll';
 import { Field, useForm } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
 import { NEWS_MAX_TITLE_LENGTH, NEWS_MIN_TITLE_LENGTH } from 'src/pages/News/constants';
+import { Button } from '@/components/ui/button';
+import Add from '@/components/ui/icons/add.svg?react';
+import Close from '@/components/ui/icons/close.svg?react';
+import Difficulty from '@/components/ui/icons/difficulty.svg?react';
 
 const ADD = 'Add poll';
 
@@ -33,9 +37,8 @@ export const PollForm = ({ validate }: IProps) => {
         <Button
           data-cy={`add-news`}
           type="button"
-          sx={{ width: 'fit-content ', marginTop: 3 }}
           variant="outline"
-          icon="difficulty"
+          size="lg"
           onClick={() =>
             form.change('poll', {
               title: '',
@@ -43,7 +46,9 @@ export const PollForm = ({ validate }: IProps) => {
               singleChoice: true,
             })
           }
+          className="mt-3 w-fit"
         >
+          <Difficulty data-icon="inline-start" aria-hidden="true" />
           {ADD}
         </Button>
       ) : (
@@ -56,11 +61,13 @@ export const PollForm = ({ validate }: IProps) => {
               <Button
                 data-cy={`delete-poll`}
                 type="button"
-                variant="subtle"
-                icon="close"
-                showIconOnly={true}
+                variant="ghost"
+                size="icon-lg"
                 onClick={() => form.change('poll', null)}
-              />
+                aria-label="Remove poll"
+              >
+                <Close aria-hidden="true" />
+              </Button>
             </Flex>
             <FormFieldWrapper htmlFor="poll.title" text="Poll title" required>
               <Field
@@ -99,11 +106,13 @@ export const PollForm = ({ validate }: IProps) => {
                         <Button
                           data-cy={`remove-poll-option-${index}`}
                           type="button"
-                          variant="subtle"
-                          icon="close-modal"
-                          showIconOnly={true}
+                          variant="ghost"
+                          size="icon-lg"
                           onClick={() => fields.remove(index)}
-                        />
+                          aria-label="Remove option"
+                        >
+                          <Close aria-hidden="true" />
+                        </Button>
                       </div>
                     ))}
                     {meta.submitFailed && meta.error && (
@@ -119,12 +128,13 @@ export const PollForm = ({ validate }: IProps) => {
                     )}
                     <Button
                       variant="outline"
+                      size="lg"
                       type="button"
                       data-cy={`poll-add-option`}
-                      sx={{ width: 'fit-content ', marginTop: 3 }}
-                      icon="add"
                       onClick={() => fields.push({ description: '' })}
+                      className="mt-3 w-fit"
                     >
+                      <Add data-icon="inline-start" aria-hidden="true" />
                       Add option
                     </Button>
                   </>

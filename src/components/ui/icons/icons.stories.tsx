@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import Account from './account.svg?react';
+import Add from './add.svg?react';
 import AddToHomeScreen from './add-to-home-screen.svg?react';
 import Android from './android.svg?react';
 import ArrowFullDown from './arrow-full-down.svg?react';
 import ArrowFullRight from './arrow-full-right.svg?react';
+import ArrowFullUp from './arrow-full-up.svg?react';
 import Check from './check.svg?react';
 import Checklist from './checklist.svg?react';
 import ChevronDown from './chevron-down.svg?react';
@@ -15,10 +17,12 @@ import Comment from './comment.svg?react';
 import Contact from './contact.svg?react';
 import CopyLink from './copy-link.svg?react';
 import Delete from './delete.svg?react';
+import Difficulty from './difficulty.svg?react';
 import Donate from './donate.svg?react';
 import Download from './download.svg?react';
 import Edit from './edit.svg?react';
 import Eye from './eye.svg?react';
+import GpsLocation from './gps-location.svg?react';
 import Image from './image.svg?react';
 import Impact from './impact.svg?react';
 import Information from './information.svg?react';
@@ -78,12 +82,14 @@ import Sliders from './sliders.svg?react';
 import Smartphone from './smartphone.svg?react';
 import Stamp from './stamp.svg?react';
 import StarActive from './star-active.svg?react';
+import Step from './step.svg?react';
 import Success from './success.svg?react';
 import Thunderbolt from './thunderbolt.svg?react';
 import Update from './update.svg?react';
 import VisitorsAppointment from './visitors-appointment.svg?react';
 import VisitorsClosed from './visitors-closed.svg?react';
 import VisitorsOpen from './visitors-open.svg?react';
+import Upload from './upload.svg?react';
 import Website from './website.svg?react';
 
 const icons = {
@@ -109,13 +115,19 @@ const icons = {
   StarActive,
   Website,
   Contact,
+  Add,
   ArrowFullDown,
   ArrowFullRight,
+  ArrowFullUp,
   MapGlobe,
   Send,
   NavShare,
   CopyLink,
   Delete,
+  Difficulty,
+  GpsLocation,
+  Step,
+  Upload,
   Stamp,
   Success,
   Donate,

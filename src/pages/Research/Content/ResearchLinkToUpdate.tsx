@@ -1,7 +1,8 @@
-import { Icon } from 'oa-components';
 import type { ResearchItem, ResearchUpdate } from 'oa-shared';
 import { useState } from 'react';
-import { Button } from 'theme-ui';
+import { Button } from '@/components/ui/button';
+import Check from '@/components/ui/icons/check.svg?react';
+import CopyLink from '@/components/ui/icons/copy-link.svg?react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface IProps {
@@ -29,16 +30,16 @@ export const ResearchLinkToUpdate = ({ research, update }: IProps) => {
   return (
     <Tooltip>
       <TooltipTrigger
-        render={<Button variant="subtle" />}
+        render={<Button variant="ghost" size="icon-lg" />}
         closeOnClick={false}
         onClick={() => copyURLtoClipboard(research.slug, update.id)}
         data-cy="ResearchLinkToUpdate"
         aria-label={label}
       >
         {showCheck ? (
-          <Icon glyph="check" color="green" size={30} />
+          <Check className="size-6 text-green" aria-hidden="true" />
         ) : (
-          <Icon glyph="hyperlink" size={30} />
+          <CopyLink className="size-6" aria-hidden="true" />
         )}
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>

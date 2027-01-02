@@ -1,6 +1,7 @@
-import { Button } from 'oa-components';
 import { useContext } from 'react';
 import { Box, Flex } from 'theme-ui';
+import { Button } from '@/components/ui/button';
+import MapGlobe from '@/components/ui/icons/map.svg?react';
 
 import { MapContext } from '../../MapContext';
 import { MapWithListHeader } from './MapWithListHeader';
@@ -49,11 +50,11 @@ export const MapList = () => {
         >
           <Button
             data-cy="ShowMapButton"
-            icon="map"
-            sx={{ position: 'sticky', marginTop: 2 }}
             onClick={() => mapState.setIsMobile?.(false)}
-            small
+            size="sm"
+            className="sticky mt-2"
           >
+            <MapGlobe data-icon="inline-start" aria-hidden="true" />
             Show map view
           </Button>
         </Flex>

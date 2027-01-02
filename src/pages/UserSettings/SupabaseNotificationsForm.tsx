@@ -2,7 +2,8 @@ import type { NotificationsPreferencesFormData } from 'oa-shared';
 import { useContext, useState } from 'react';
 import { Field, type FieldRenderProps, Form } from 'react-final-form';
 import { Link } from 'react-router';
-import { Button, Flex } from 'theme-ui';
+import { Flex } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import InformationIcon from '@/components/ui/icons/information.svg?react';
 import { Spinner } from '@/components/ui/spinner';
@@ -155,7 +156,7 @@ export const SupabaseNotificationsForm = (props: IProps) => {
                 type="submit"
                 form={formId}
                 data-cy="save-notifications-preferences"
-                variant="primary"
+                size="lg"
                 onClick={handleSubmit}
                 disabled={submitting}
               >
@@ -164,6 +165,7 @@ export const SupabaseNotificationsForm = (props: IProps) => {
               <Button
                 data-cy="save-notifications-preferences-unsubscribe"
                 variant="destructive"
+                size="lg"
                 onClick={() => setShowDeleteModal(true)}
                 disabled={submitting}
               >

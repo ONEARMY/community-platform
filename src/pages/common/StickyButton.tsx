@@ -1,8 +1,9 @@
-import { Button } from 'oa-components';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { MOBILE_NAV_HEIGHT } from 'src/pages/common/Header/navLayout';
-import { Box, Text } from 'theme-ui';
+import { Box } from 'theme-ui';
+import { Button } from '@/components/ui/button';
+import Update from '@/components/ui/icons/update.svg?react';
 
 export const StickyButton = () => {
   const location = useLocation();
@@ -29,18 +30,14 @@ export const StickyButton = () => {
       }}
     >
       <a target="_blank" rel="noopener noreferrer" href={href} data-cy="feedback">
-        <Button type="button" sx={{ display: ['none', 'inherit'] }} variant="primary" icon="update">
-          <Text>Report a problem</Text>
+        <Button type="button" size="lg" className="max-sm:hidden">
+          <Update data-icon="inline-start" aria-hidden="true" />
+          Report a problem
         </Button>
 
-        <Button
-          type="button"
-          sx={{ display: ['inherit', 'none'] }}
-          variant="primary"
-          icon="update"
-          small
-        >
-          <Text>Problem?</Text>
+        <Button type="button" size="sm" className="sm:hidden">
+          <Update data-icon="inline-start" aria-hidden="true" />
+          Problem?
         </Button>
       </a>
     </Box>

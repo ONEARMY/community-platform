@@ -8,8 +8,9 @@ import { Breadcrumbs } from 'src/pages/common/Breadcrumbs/Breadcrumbs';
 import { contentLabels } from 'src/pages/common/labels';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { buildStatisticsLabel } from 'src/utils/helpers';
-import { AspectRatio, Button, Card, Divider, Flex, Heading, Image, Text } from 'theme-ui';
+import { AspectRatio, Card, Divider, Flex, Heading, Image, Text } from 'theme-ui';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { ContentStatistics } from '@/components/ui/content-statistics';
 import { DisplayDate } from '@/components/ui/display-date';
 import CommentIcon from '@/components/ui/icons/comment.svg?react';
@@ -144,7 +145,7 @@ export const NewsPage = observer(({ news, cta }: IProps) => {
               <ClientOnly fallback={<></>}>
                 {() => (
                   <Link to={'/news/' + news.slug + '/edit'}>
-                    <Button type="button" variant="primary" data-cy="edit">
+                    <Button type="button" size="lg" data-cy="edit">
                       {contentLabels.edit}
                     </Button>
                   </Link>

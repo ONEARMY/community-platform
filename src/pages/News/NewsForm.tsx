@@ -1,6 +1,5 @@
 import arrayMutators from 'final-form-arrays';
 import { FormApi } from 'node_modules/final-form/dist';
-import { Button } from 'oa-components';
 import type { MediaWithPublicUrl, NewsFormData } from 'oa-shared';
 import { useCallback, useMemo, useState } from 'react';
 import { Form } from 'react-final-form';
@@ -23,6 +22,7 @@ import { storageService } from 'src/services/storageService';
 import { extractPlainTextFromTiptapJson } from 'src/utils/extractPlainTextFromTiptapJson';
 import { fireConfetti } from 'src/utils/fireConfetti';
 import { composeValidators, minValue, required } from 'src/utils/validators';
+import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { NEWS_MIN_TITLE_LENGTH } from './constants';
 import { NewsBodyField, NewsImageField } from './FormFields';
@@ -226,9 +226,10 @@ export const NewsForm = (props: IProps) => {
                     evt.preventDefault();
                   }}
                   variant="destructive"
+                  size="lg"
                   type="submit"
                   disabled={submitting}
-                  sx={{ alignSelf: 'stretch', justifyContent: 'center' }}
+                  className="self-stretch"
                 >
                   Delete this news post
                 </Button>

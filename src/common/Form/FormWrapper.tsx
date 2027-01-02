@@ -1,7 +1,7 @@
-import { Button } from 'oa-components';
 import { useFormState } from 'react-final-form';
 import IconHeaderHowto from 'src/assets/images/header-section/howto-header-icon.svg';
 import { Box, Card, Flex } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { ErrorsContainer } from './ErrorsContainer';
 import type { IErrorsListSet } from './types';
@@ -99,16 +99,12 @@ export const FormWrapper = (props: IProps) => {
       >
         {guidelines && <Box sx={{ display: ['none', 'none', 'block'] }}>{guidelines}</Box>}
         <Button
-          large
           data-cy="submit"
-          variant="primary"
+          size="lg"
           type="submit"
           disabled={submitting}
           onClick={handleSubmit}
-          sx={{
-            width: '100%',
-            display: 'block',
-          }}
+          className="w-full"
         >
           {buttonLabel}
         </Button>
@@ -118,12 +114,10 @@ export const FormWrapper = (props: IProps) => {
             data-cy="draft"
             onClick={handleSubmitDraft}
             variant="secondary"
+            size="lg"
             type="submit"
             disabled={submitting}
-            sx={{
-              width: '100%',
-              display: 'block',
-            }}
+            className="w-full"
           >
             Save draft
           </Button>

@@ -1,6 +1,6 @@
 import type { DivIcon, Map as LeafletMap } from 'leaflet';
 import { observer } from 'mobx-react';
-import { Button, Icon } from 'oa-components';
+import { Icon } from 'oa-components';
 import type { ILatLng, MapPin } from 'oa-shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Field, Form } from 'react-final-form';
@@ -11,8 +11,11 @@ import { profileService } from 'src/services/profileService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { getLocationData } from 'src/utils/getLocationData';
 import { Card, Flex, Heading, Text } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { FlagIcon } from '@/components/ui/flag-icon';
+import Delete from '@/components/ui/icons/delete.svg?react';
+import MapGlobe from '@/components/ui/icons/map.svg?react';
 import { MapWithPin } from '@/components/ui/map-with-pin.client';
 import { createMarkerIcon } from '../Maps/Content/MapView/Sprites';
 import { mapPinService } from '../Maps/map.service';
@@ -203,15 +206,15 @@ export const SettingsPageMapPin = observer(() => {
                     )}
                   </Flex>
                 )}
-                <Flex sx={{ gap: 2 }}>
+                <Flex sx={{ flexWrap: 'wrap', gap: 2 }}>
                   <Button
                     type="submit"
                     form={formId}
                     data-cy="save-map-pin"
-                    variant="primary"
+                    size="lg"
                     onClick={handleSubmit}
                     disabled={!values.location || submitting}
-                    sx={{ alignSelf: 'flex-start' }}
+                    className="self-start"
                   >
                     {buttons.editPin}
                   </Button>
@@ -222,9 +225,10 @@ export const SettingsPageMapPin = observer(() => {
                       onClick={() => setShowConfirmModal(true)}
                       data-cy="remove-map-pin"
                       variant="destructive"
-                      sx={{ alignSelf: 'flex-start' }}
-                      icon="delete"
+                      size="lg"
+                      className="self-start"
                     >
+                      <Delete data-icon="inline-start" aria-hidden="true" />
                       {buttons.removePin}
                     </Button>
                   )}
@@ -232,10 +236,11 @@ export const SettingsPageMapPin = observer(() => {
                   {mapPin?.moderation === 'accepted' && (
                     <Button
                       onClick={() => navigate(`/map#${mapPin.profile!.username}`)}
-                      sx={{ alignSelf: 'flex-start' }}
-                      icon="map"
                       variant="secondary"
+                      size="lg"
+                      className="self-start"
                     >
+                      <MapGlobe data-icon="inline-start" aria-hidden="true" />
                       See your map pin on the map
                     </Button>
                   )}
@@ -278,17 +283,9 @@ export const SettingsPageMapPin = observer(() => {
               data-testid="complete-profile-button"
               data-cy="complete-profile-button"
             >
-              <Button
-                type="button"
-                variant="secondary"
-                data-cy="mapPinPage"
-                backgroundColor="white"
-                sx={{ borderRadius: 3 }}
-              >
-                <Flex sx={{ gap: 2 }}>
-                  <Icon glyph="profile" size={20} />
-                  <Text variant="paragraph">{completeProfileLabels.heading}</Text>
-                </Flex>
+              <Button type="button" variant="outline" size="lg" data-cy="mapPinPage">
+                <Icon glyph="profile" size={20} />
+                {completeProfileLabels.heading}
               </Button>
             </Link>
           </Flex>

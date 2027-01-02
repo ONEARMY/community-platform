@@ -1,12 +1,12 @@
 import type { Editor } from '@tiptap/react';
 import { ImageIcon } from 'lucide-react';
-import { Button } from 'oa-components';
 import type { Image } from 'oa-shared';
 import { useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from 'src/components/ui/tooltip';
 import { uploadLabels } from 'src/pages/common/FormFields/labels';
 import { contentLabels } from 'src/pages/common/labels';
 import { Box, Flex } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { ImageInput } from '@/components/ui/image-input';
 import { Spinner } from '@/components/ui/spinner';
@@ -63,8 +63,8 @@ export const AddImage = ({ editor, imageUploadHandler }: IProps) => {
         <TooltipTrigger
           render={
             <Button
-              small
-              variant="subtle"
+              variant="ghost"
+              size="icon-sm"
               type="button"
               aria-label={INSERT_IMAGE}
               onClick={() => setIsOpen(true)}
@@ -87,7 +87,7 @@ export const AddImage = ({ editor, imageUploadHandler }: IProps) => {
               {isLoading ? (
                 <Spinner />
               ) : (
-                <Button variant="secondary" type="button" onClick={close}>
+                <Button variant="secondary" size="lg" type="button" onClick={close}>
                   {contentLabels.cancel}
                 </Button>
               )}

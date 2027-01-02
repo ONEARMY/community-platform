@@ -40,6 +40,8 @@ Log in with `jere@seed.com` (admin) and the password `seed-local-password`. Ever
 4. Cortney shares the result as news, with a poll on what to test next.
 5. Viktor joins to advertise his shop. His project and organisation are rejected, and his question is deleted.
 
+6. People talk about it all: comments and replies on the press, private messages, invite links and downloads of the drawings.
+
 Dates are relative to the day you run the seed.
 
 | To see | Open |
@@ -52,10 +54,16 @@ Dates are relative to the day you run the seed.
 | A question with no answers, some answers and an accepted answer | "How do you photograph a step with moving parts?", "Which bottle caps should we turn away?" and "Why do my HDPE sheets warp when they cool?" |
 | News for members only | "Members' visit to the Valencia workshop" |
 | Two map pins close together | `jere` and `galena` in Lisbon |
+| A long discussion with replies, over twelve weeks | The comments under "Build a sheet press from a bottle jack", and the second page of the admin comment list |
+| A deleted comment, and a deleted comment with replies | Viktor's adverts under the cooling rack and the sheet press |
+| Messages, including ones from a blocked account | The admin message list |
+| Notifications | Log in as `alda` |
+| Invite codes and shares | The admin ambassador and share pages. `veniamin`'s code is inactive |
+| Downloads | The drawings of the sheet press |
 
 ## Edit the sample data
 
-Each area has its own file in `seed/`: people, projects, research, questions, news and academy pages. `content.ts` holds the map pins, categories and tags. The seed inserts the values in `seed.ts` and `seed/` through `supabase-js` using the generated database types. Fields you omit use the database default, or stay empty if there is no default. Add the data in the fixtures and rerun `bun run db:seed` to see it locally.
+Each area has its own file in `seed/`: people, projects, research, questions, news and academy pages. `activity.ts` holds the comments, messages, invite codes, shares and downloads, and makes the follows and notifications that come from the comments. `content.ts` holds the map pins, categories and tags. The seed inserts the values in `seed.ts` and `seed/` through `supabase-js` using the generated database types. Fields you omit use the database default, or stay empty if there is no default. Add the data in the fixtures and rerun `bun run db:seed` to see it locally.
 
 ## Academy pages
 

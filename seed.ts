@@ -2,6 +2,16 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { Client } from 'pg';
 import academyJson from './seed/academy.json';
 import {
+  buildCommentActivity,
+  buildComments,
+  buildDownloads,
+  buildInviteCodes,
+  buildMessages,
+  buildReplies,
+  buildShares,
+  sheetPressDownloadCount,
+} from './seed/activity';
+import {
   buildMapPins,
   buildPostInteractions,
   idFinder,
@@ -311,7 +321,7 @@ const seedCommunity = async (
   await insert('remakes', buildRemakes(context, projects));
 
   const research = await insert('research', buildResearch(context));
-  await insert('research_updates', buildResearchUpdates(context, research));
+  const researchUpdates = await insert('research_updates', buildResearchUpdates(context, research));
 
   const questions = await insert('questions', buildQuestions(context));
   const answers = await insert('comments', buildAnswers(context, questions));
@@ -328,6 +338,7 @@ const seedCommunity = async (
   const news = await insert('news', buildNews(context, polls));
   await insert('news_badges_relations', buildNewsBadges(tenant_id, news, [memberBadge, ...badges]));
 
+  const followers: TablesInsert<'subscribers'>[] = [];
   for (const { useful_votes, subscribers } of [
     buildPostInteractions(context, 'projects', seedProjects, projects),
     buildPostInteractions(context, 'research', seedResearch, research),
@@ -336,6 +347,40 @@ const seedCommunity = async (
   ]) {
     await insert('useful_votes', useful_votes);
     await insert('subscribers', subscribers);
+    followers.push(...subscribers);
+  }
+
+  const posts = { projects, news, research_updates: researchUpdates };
+  const comments = await insert('comments', buildComments(context, posts));
+  const replies = await insert('comments', buildReplies(context, comments));
+  const activity = buildCommentActivity(
+    context,
+    [...answers, ...comments, ...replies],
+    [
+      ...followers,
+      ...researchUpdates.map(({ id, created_by }) => ({
+        tenant_id,
+        content_type: 'research_updates',
+        content_id: id,
+        user_id: created_by!,
+      })),
+    ],
+    { ...posts, questions },
+  );
+  await insert('subscribers', activity.subscribers);
+  await insert('notifications', activity.notifications);
+
+  await insert('messages', buildMessages(context));
+  await insert('ambassador_codes', buildInviteCodes(context));
+  await insert('share_events', buildShares(context));
+
+  const downloads = await insert('file_downloads', buildDownloads(context, projects));
+  const { error: countError } = await supabase
+    .from('projects')
+    .update({ file_download_count: sheetPressDownloadCount })
+    .eq('id', downloads[0].content_id);
+  if (countError) {
+    throw new Error(`Could not count the downloads: ${countError.message}`);
   }
 };
 

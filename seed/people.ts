@@ -231,8 +231,8 @@ export const buildPeopleSeed = (tenant_id: string, now: Date): SeedPerson[] => {
         about:
           'Community coordinator helping local workspaces share recycling guides and keeping the platform tidy.',
         created_at: daysAgo(now, 300),
-        last_active: daysAgo(now, 1),
-        last_visited: daysAgo(now, 1),
+        last_active: daysAgo(now, 0),
+        last_visited: daysAgo(now, 0),
       },
       emailChoice: { content_reach: 'all' },
     },
@@ -273,8 +273,8 @@ export const buildPeopleSeed = (tenant_id: string, now: Date): SeedPerson[] => {
         about:
           'Running a small sheet-press workshop in Valencia turning sorted HDPE bottle caps into furniture panels and shelves.',
         created_at: daysAgo(now, 240),
-        last_active: daysAgo(now, 1),
-        last_visited: daysAgo(now, 1),
+        last_active: daysAgo(now, 0),
+        last_visited: daysAgo(now, 0),
       },
       membership: {
         status: 'active',
@@ -298,8 +298,8 @@ export const buildPeopleSeed = (tenant_id: string, now: Date): SeedPerson[] => {
         about:
           'Building my first sheet press in Lyon from community plans and troubleshooting warped HDPE sheets.',
         created_at: daysAgo(now, 110),
-        last_active: daysAgo(now, 2),
-        last_visited: daysAgo(now, 2),
+        last_active: daysAgo(now, 0),
+        last_visited: daysAgo(now, 0),
       },
       membership: {
         status: 'pause_planned',

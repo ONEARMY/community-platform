@@ -1,5 +1,5 @@
-import { FieldInput } from 'oa-components';
 import { Field } from 'react-final-form';
+import { TextInputField } from 'src/common/Form/TextInput.field';
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
 import { RESEARCH_TITLE_MAX_LENGTH, RESEARCH_TITLE_MIN_LENGTH } from 'src/pages/Research/constants';
 import { researchForm } from 'src/pages/Research/labels';
@@ -19,7 +19,8 @@ export const ResearchTitleField = () => {
         validateFields={[]}
         validate={composeValidators(required, minValue(RESEARCH_TITLE_MIN_LENGTH))}
         isEqual={COMPARISONS.textInput}
-        component={FieldInput}
+        component={TextInputField}
+        variant="filled"
         maxLength={RESEARCH_TITLE_MAX_LENGTH}
         minLength={RESEARCH_TITLE_MIN_LENGTH}
         showCharacterCount

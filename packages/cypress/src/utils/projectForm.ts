@@ -7,10 +7,10 @@ export const selectCategory = (category: Category) => {
   cy.selectCard(category, '[data-cy=category-select]');
 };
 export const selectTimeDuration = (duration: Duration) => {
-  cy.selectTag(duration, '[data-cy=time-select]');
+  cy.selectOption(duration, '[data-cy=time-select]');
 };
 export const selectDifficultLevel = (difficultLevel: DifficultyLevel) => {
-  cy.selectTag(difficultLevel, '[data-cy=difficulty-select]');
+  cy.selectOption(difficultLevel, '[data-cy=difficulty-select]');
 };
 
 export const checkWhitespaceTrim = (element: string) => {

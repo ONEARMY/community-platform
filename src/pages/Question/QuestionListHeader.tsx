@@ -1,8 +1,7 @@
-import { SearchField, Select } from 'oa-components';
 import type { Category } from 'oa-shared';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { FieldContainer } from 'src/common/Form/FieldContainer';
+import { OptionSelect } from 'src/common/Form/OptionSelect';
 import { useClickOutside } from 'src/common/hooks/useClickOutside';
 import { UserAction } from 'src/common/UserAction';
 import { CategoryHorizontalList } from 'src/pages/common/Category/CategoryHorizontalList';
@@ -15,6 +14,7 @@ import { useDebouncedCallback } from 'use-debounce';
 import { Button } from '@/components/ui/button';
 import SearchIcon from '@/components/ui/icons/search.svg?react';
 import SlidersIcon from '@/components/ui/icons/sliders.svg?react';
+import { SearchField } from '@/components/ui/search-field';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useReturnPath } from '@/hooks/use-return-path';
 import DraftButton from '../common/Drafts/DraftButton';
@@ -217,19 +217,20 @@ export const QuestionListHeader = (props: IProps) => {
       }}
     >
       <Flex sx={{ width: ['100%', '100%', '230px'] }}>
-        <FieldContainer>
-          <Select
-            options={QuestionSortOptions.toArray(!!q)}
-            placeholder="Sort by"
-            value={sort ? { label: QuestionSortOptions.get(sort), value: sort } : undefined}
-            onChange={(sortBy) => updateFilter(QuestionSearchParams.sort, sortBy.value)}
-          />
-        </FieldContainer>
+        <OptionSelect
+          options={QuestionSortOptions.toArray(!!q)}
+          placeholder="Sort by"
+          aria-label="Sort by"
+          variant="strong"
+          className="w-full"
+          value={sort}
+          onChange={(value) => updateFilter(QuestionSearchParams.sort, value)}
+        />
       </Flex>
       <Flex sx={{ width: ['100%', '100%', '300px'] }}>
         <SearchField
-          dataCy="questions-search-box"
-          placeHolder={SEARCH}
+          data-cy="questions-search-box"
+          placeholder={SEARCH}
           value={searchString}
           onChange={(value) => {
             setSearchString(value);
@@ -239,7 +240,7 @@ export const QuestionListHeader = (props: IProps) => {
             setSearchString('');
             searchValue('');
           }}
-          onClickSearch={() => searchValue(searchString)}
+          onSearch={() => searchValue(searchString)}
         />
       </Flex>
     </Flex>
@@ -283,10 +284,9 @@ export const QuestionListHeader = (props: IProps) => {
       <div ref={formRef} style={{ width: '100%' }}>
         <form onSubmit={handleSubmit} style={{ width: '100%' }}>
           <SearchField
-            isExpanded
             autoFocus
-            dataCy="questions-search-box"
-            placeHolder={SEARCH}
+            data-cy="questions-search-box"
+            placeholder={SEARCH}
             value={searchString}
             onChange={(value) => {
               setSearchString(value);
@@ -296,7 +296,7 @@ export const QuestionListHeader = (props: IProps) => {
               setSearchString('');
               searchValue('');
             }}
-            onClickSearch={() => searchValue(searchString)}
+            onSearch={() => searchValue(searchString)}
             onBack={() => {
               setIsSearchOpen(false);
             }}

@@ -60,15 +60,19 @@ declare global {
        */
       screenClick(): Chainable<void>;
       /**
-       * Selecting options from the react-select picker can be a bit fiddly
-       * so user helper method to locate select box, type input and pick tag
-       * (if exists) https://github.com/cypress-io/cypress/issues/549
-       * @param tagname This will be typed into the input box and selected from the dropdown list
-       * @param selector Specify the selector of the react-select element
+       * Choose from a list people can search, such as tags or countries
+       * @param tagName This is typed into the input and chosen from the list
+       * @param selector The element around the combobox
        **/
+      selectTag(tagName: string, selector?: string): Chainable<void>;
+      /**
+       * Choose from a short list, such as difficulty or visitor policy
+       * @param label The option to choose
+       * @param selector The select's trigger
+       **/
+      selectOption(label: string, selector: string): Chainable<void>;
       openToastLink(label: string): Chainable<void>;
       visitToastLink(label: string): Chainable<void>;
-      selectTag(tagName: string, selector?: string): Chainable<void>;
       selectCard(label: string, selector?: string): Chainable<void>;
       sendMessage(message: string): Chainable<void>;
       visitWithUsefulVote(path: string): Chainable<void>;
@@ -145,7 +149,7 @@ Cypress.Commands.add('saveSettingsForm', () => {
 Cypress.Commands.add('setSettingVisitorPolicy', (policyText: string, details?: string) => {
   cy.step('Set Visitor policy');
   cy.get('[data-testid="openToVisitors-switch"]').click({ force: true });
-  cy.selectTag(policyText, '[data-cy="openToVisitors-policy"]');
+  cy.selectOption(policyText, '[data-cy="openToVisitors-policy"]');
   if (details) {
     cy.get('[data-cy="openToVisitors-details"]').clear().type(details).blur({ force: true });
   }
@@ -323,9 +327,17 @@ Cypress.Commands.add('visitToastLink', (label: string) => {
 
 Cypress.Commands.add('selectTag', (tagName: string, selector = '[data-cy=tag-select]') => {
   cy.log('Select tag', tagName);
-  cy.get(`${selector} input`).click({ force: true });
-  cy.get(`${selector} input`).type(tagName, { force: true });
-  cy.get(`${selector} .data-cy__menu-list`).contains(tagName).click();
+  cy.get(`${selector} [role=combobox]`).click();
+  cy.get(`${selector} [role=combobox]`).clear().type(tagName);
+  cy.contains('[data-slot=combobox-item]', tagName).click();
+  cy.get('[data-slot=combobox-content]').should('not.exist');
+});
+
+Cypress.Commands.add('selectOption', (label: string, selector: string) => {
+  cy.log('Select option', label);
+  cy.get(selector).click();
+  cy.contains('[data-slot=select-item]', label).click();
+  cy.get(selector).should('contain', label);
 });
 
 Cypress.Commands.add('selectCard', (label: string, selector = '[data-cy=category-select]') => {

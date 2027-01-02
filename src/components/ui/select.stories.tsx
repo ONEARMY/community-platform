@@ -5,6 +5,14 @@ import { Label } from './label';
 const meta: Meta<typeof Select> = {
   title: 'Forms/Select',
   component: Select,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Chooses one thing from a short list. Use `filled` in content and settings forms, and `strong` or `soft` to sort and filter. For a long list, or to choose several things, use Combobox.',
+      },
+    },
+  },
 };
 export default meta;
 
@@ -75,11 +83,13 @@ function CategorySelect(props: {
   invalid?: boolean;
   defaultValue?: string;
   describedBy?: string;
+  variant?: 'default' | 'filled' | 'strong' | 'soft';
 }) {
   return (
     <Select items={CATEGORY_TYPE_OPTIONS} disabled={props.disabled} defaultValue={props.defaultValue}>
       <SelectTrigger
         id={props.id}
+        variant={props.variant}
         className="w-48"
         aria-label={props.label}
         aria-invalid={props.invalid}
@@ -97,6 +107,17 @@ function CategorySelect(props: {
     </Select>
   );
 }
+
+export const AllVariants: Story = {
+  render: () => (
+    <div className="grid gap-3">
+      <CategorySelect label="Default" variant="default" />
+      <CategorySelect label="Filled" variant="filled" />
+      <CategorySelect label="Strong" variant="strong" />
+      <CategorySelect label="Soft" variant="soft" />
+    </div>
+  ),
+};
 
 export const Invalid: Story = {
   render: () => <CategorySelect label="Type" invalid />,

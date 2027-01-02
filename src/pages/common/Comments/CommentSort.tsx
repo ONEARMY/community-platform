@@ -1,5 +1,4 @@
-import { Select } from 'oa-components';
-import { FieldContainer } from 'src/common/Form/FieldContainer';
+import { OptionSelect } from 'src/common/Form/OptionSelect';
 import { Flex } from 'theme-ui';
 import type { CommentSortOption } from './CommentSortOptions';
 import { CommentSortOptions } from './CommentSortOptions';
@@ -21,19 +20,15 @@ export const CommentSort = ({ sortBy, onSortChange }: IProps) => {
         },
       }}
     >
-      <FieldContainer>
-        <div data-cy="comment-sort-select">
-          <Select
-            options={CommentSortOptions.getOptions()}
-            value={{
-              label: CommentSortOptions.get(sortBy),
-              value: sortBy,
-            }}
-            onChange={(option) => onSortChange(option.value)}
-            useAlternateBackground
-          />
-        </div>
-      </FieldContainer>
+      <OptionSelect
+        data-cy="comment-sort-select"
+        aria-label="Sort comments"
+        options={CommentSortOptions.getOptions()}
+        value={sortBy}
+        onChange={(value) => onSortChange(value as CommentSortOption)}
+        variant="soft"
+        className="w-full"
+      />
     </Flex>
   );
 };

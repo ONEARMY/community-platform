@@ -1,5 +1,4 @@
 import { observer } from 'mobx-react';
-import { FieldInput } from 'oa-components';
 import { type IFilesForm, type MediaFile, type ProjectFormData, UserRole } from 'oa-shared';
 import { commonStyles } from 'oa-themes';
 import { useState } from 'react';
@@ -7,6 +6,7 @@ import { Field, useForm, useFormState } from 'react-final-form';
 import { ClientOnly } from 'remix-utils/client-only';
 import { FileDisplay } from 'src/common/Form/FileInput/FileDisplay';
 import { FileInputField } from 'src/common/Form/FileInput.field';
+import { TextInputField } from 'src/common/Form/TextInput.field';
 import { logger } from 'src/logger';
 import { MAX_LINK_LENGTH } from 'src/pages/constants';
 import { storageService } from 'src/services/storageService';
@@ -193,7 +193,8 @@ const UploadNewFiles = observer(
             id="fileLink"
             name="fileLink"
             data-cy="fileLink"
-            component={FieldInput}
+            component={TextInputField}
+            variant="filled"
             isEqual={COMPARISONS.textInput}
             maxLength={MAX_LINK_LENGTH}
             placeholder={fileLabels.fileLink.placeholder}

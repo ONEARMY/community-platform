@@ -1,34 +1,23 @@
-import { Select } from 'oa-components';
 import type { ProfileCategory, ProfileTag } from 'oa-shared';
 import { useEffect, useState } from 'react';
-import type { FieldRenderProps } from 'react-final-form';
 import { profileTagsService } from 'src/services/profileTagsService';
-import { FieldContainer } from '../Form/FieldContainer';
+import { MultiCombobox } from '../Form/MultiCombobox';
 
-export interface IProps extends Partial<FieldRenderProps<any, any>> {
+interface IProps {
   value: number[];
+  onChange: (val: number[]) => void;
   profileType: string | undefined;
-  placeholder?: string;
+  maxTotal: number;
+  'aria-label'?: string;
 }
 
-const onProfileTypeChange = (profileType: string | undefined): ProfileCategory => {
-  if (!profileType || profileType === 'member') {
-    return 'member';
-  }
-  return 'space';
-};
+const getProfileCategory = (profileType: string | undefined): ProfileCategory =>
+  !profileType || profileType === 'member' ? 'member' : 'space';
 
-export const ProfileTagsSelect = (props: IProps) => {
+const toOption = ({ id, name }: ProfileTag) => ({ value: String(id), label: name });
+
+export const ProfileTagsSelect = ({ value, onChange, profileType, maxTotal, ...rest }: IProps) => {
   const [allTags, setAllTags] = useState<ProfileTag[]>([]);
-  const [filteredTags, setFilteredTags] = useState<ProfileTag[]>([]);
-  const [selectedTags, setSelectedTags] = useState<ProfileTag[]>([]);
-
-  const setFilters = () => {
-    const category = onProfileTypeChange(props.profileType);
-
-    const filteredByType = allTags.filter(({ profileType }) => profileType === category);
-    setFilteredTags(filteredByType);
-  };
 
   useEffect(() => {
     const initTags = async () => {
@@ -43,37 +32,18 @@ export const ProfileTagsSelect = (props: IProps) => {
     initTags();
   }, []);
 
-  useEffect(() => {
-    if (allTags.length > 0 && props.value.length > 0) {
-      setSelectedTags(allTags.filter((x) => props.value.includes(x.id)));
-    }
-  }, [allTags, props.value]);
-
-  useEffect(() => {
-    setFilters();
-  }, [allTags, props.profileType]);
-
-  const onChange = (tags: ProfileTag[]) => {
-    setSelectedTags(tags);
-    props.onChange(tags.map((x) => x.id));
-  };
-
-  const isOptionDisabled = () => selectedTags.length >= (props.maxTotal || 4);
+  const category = getProfileCategory(profileType);
 
   return (
-    <FieldContainer data-cy="profile-tag-select">
-      <Select
-        variant="form"
-        options={filteredTags}
-        placeholder={props.placeholder}
-        isClearable={true}
-        isOptionDisabled={isOptionDisabled}
-        isMulti={true}
-        value={selectedTags}
-        getOptionLabel={(tag: ProfileTag) => tag.name}
-        getOptionValue={(tag: ProfileTag) => tag.id}
-        onChange={onChange}
-      />
-    </FieldContainer>
+    <MultiCombobox
+      {...rest}
+      data-cy="profile-tag-select"
+      options={allTags.filter((tag) => tag.profileType === category).map(toOption)}
+      value={allTags.filter((tag) => value.includes(tag.id)).map(toOption)}
+      onChange={(tags) => onChange(tags.map((tag) => Number(tag.value)))}
+      max={maxTotal}
+      placeholder="Select..."
+      emptyMessage="No tags found"
+    />
   );
 };

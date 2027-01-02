@@ -1,5 +1,5 @@
-import { FieldTextarea } from 'oa-components';
 import { Field } from 'react-final-form';
+import { TextareaField } from 'src/common/Form/Textarea.field';
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
 import { RESEARCH_MAX_LENGTH } from 'src/pages/Research/constants';
 import { researchForm } from 'src/pages/Research/labels';
@@ -18,7 +18,9 @@ export const ResearchDescriptionField = () => {
         data-cy="intro-description"
         validate={(value, allValues) => draftValidationWrapper(value, allValues, required)}
         isEqual={COMPARISONS.textInput}
-        component={FieldTextarea}
+        component={TextareaField}
+        variant="filled"
+        className="min-h-40"
         rows={10}
         maxLength={RESEARCH_MAX_LENGTH}
         showCharacterCount

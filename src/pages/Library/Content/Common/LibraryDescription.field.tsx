@@ -1,5 +1,5 @@
-import { FieldTextarea } from 'oa-components';
 import { Field } from 'react-final-form';
+import { TextareaField } from 'src/common/Form/Textarea.field';
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
 import { COMPARISONS } from 'src/utils/comparisons';
 import { draftValidationWrapper, required } from 'src/utils/validators';
@@ -21,7 +21,9 @@ export const LibraryDescriptionField = () => {
         validateFields={[]}
         modifiers={{ capitalize: true, trim: true }}
         isEqual={COMPARISONS.textInput}
-        component={FieldTextarea}
+        component={TextareaField}
+        variant="filled"
+        className="min-h-40"
         rows={10}
         maxLength={LIBRARY_DESCRIPTION_MAX_LENGTH}
         showCharacterCount

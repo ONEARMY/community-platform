@@ -1,23 +1,19 @@
-import { Select } from 'oa-components';
 import type { Tag } from 'oa-shared';
 import { useEffect, useState } from 'react';
-import type { FieldRenderProps } from 'react-final-form';
 import { tagsService } from 'src/services/tagsService';
-import { FieldContainer } from '../Form/FieldContainer';
+import { MultiCombobox } from '../Form/MultiCombobox';
 
-// we include props from react-final-form fields so it can be used as a custom field component
-export interface IProps extends Partial<FieldRenderProps<any, any>> {
-  isForm?: boolean;
+const MAX_TAGS = 4;
+
+interface IProps {
   value: number[];
   onChange: (val: number[]) => void;
-  styleVariant?: 'selector' | 'filter';
+  id?: string;
   placeholder?: string;
-  maxTotal?: number;
 }
 
-export const TagsSelect = (props: IProps) => {
+export const TagsSelect = ({ value, onChange, id, placeholder }: IProps) => {
   const [allTags, setAllTags] = useState<Tag[]>([]);
-  const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
 
   useEffect(() => {
     const initTags = async () => {
@@ -32,34 +28,18 @@ export const TagsSelect = (props: IProps) => {
     initTags();
   }, []);
 
-  useEffect(() => {
-    if (allTags.length > 0 && props.value.length > 0) {
-      setSelectedTags(allTags.filter((x) => props.value.includes(x.id)));
-    }
-  }, [props.value, allTags]);
-
-  const onChange = (tags: Tag[]) => {
-    setSelectedTags(tags);
-    props.onChange(tags.map((x) => x.id));
-  };
-
-  const isOptionDisabled = () => selectedTags.length >= (props.maxTotal || 4);
+  const options = allTags.map(({ id, name }) => ({ value: String(id), label: name }));
 
   return (
-    <FieldContainer data-cy="tag-select">
-      <Select
-        variant={props.isForm ? 'form' : undefined}
-        options={allTags}
-        placeholder={props.placeholder}
-        isClearable={true}
-        isOptionDisabled={isOptionDisabled}
-        isMulti={true}
-        value={selectedTags}
-        getOptionLabel={(tag: Tag) => tag.name}
-        getOptionValue={(tag: Tag) => tag.id}
-        onChange={onChange}
-        inputId={props.id}
-      />
-    </FieldContainer>
+    <MultiCombobox
+      data-cy="tag-select"
+      id={id}
+      options={options}
+      value={options.filter((option) => value.includes(Number(option.value)))}
+      onChange={(tags) => onChange(tags.map((tag) => Number(tag.value)))}
+      max={MAX_TAGS}
+      placeholder={placeholder}
+      emptyMessage="No tags found"
+    />
   );
 };

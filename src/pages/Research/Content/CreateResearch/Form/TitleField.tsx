@@ -1,5 +1,5 @@
-import { FieldInput } from 'oa-components';
 import { Field } from 'react-final-form';
+import { TextInputField } from 'src/common/Form/TextInput.field';
 import { COMPARISONS } from 'src/utils/comparisons';
 import { composeValidators, minValue, required } from 'src/utils/validators';
 import { Flex, Label } from 'theme-ui';
@@ -22,7 +22,8 @@ export const TitleField = () => {
         validateFields={[]}
         validate={composeValidators(required, minValue(RESEARCH_TITLE_MIN_LENGTH))}
         isEqual={COMPARISONS.textInput}
-        component={FieldInput}
+        component={TextInputField}
+        variant="filled"
         maxLength={RESEARCH_TITLE_MAX_LENGTH}
         minLength={RESEARCH_TITLE_MIN_LENGTH}
         showCharacterCount

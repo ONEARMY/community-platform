@@ -1,9 +1,9 @@
 import { Card, Checkbox, Flex, Heading, Label, Text } from '@theme-ui/components';
 import { FieldValidator } from 'final-form';
-import { FieldInput } from 'oa-components';
 import { PollDTO } from 'oa-shared/models/poll';
 import { Field, useForm } from 'react-final-form';
 import { FieldArray } from 'react-final-form-arrays';
+import { TextInputField } from 'src/common/Form/TextInput.field';
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
 import { NEWS_MAX_TITLE_LENGTH, NEWS_MIN_TITLE_LENGTH } from 'src/pages/News/constants';
 import { Button } from '@/components/ui/button';
@@ -75,12 +75,12 @@ export const PollForm = ({ validate }: IProps) => {
                 name="poll.title"
                 id="poll.title"
                 validate={validate}
-                component={FieldInput}
+                component={TextInputField}
+                variant="filled"
                 placeholder="Add a title for your poll"
                 minLength={NEWS_MIN_TITLE_LENGTH}
                 maxLength={NEWS_MAX_TITLE_LENGTH}
                 // showCharacterCount
-                onBlur
               />
             </FormFieldWrapper>
 
@@ -100,7 +100,8 @@ export const PollForm = ({ validate }: IProps) => {
                         <Field
                           data-cy={`field-poll-option-${index}`}
                           name={`${name}.description`}
-                          component={FieldInput}
+                          component={TextInputField}
+                          variant="filled"
                           placeholder={`Option ${index + 1}`}
                         />
                         <Button

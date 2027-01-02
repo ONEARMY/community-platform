@@ -35,6 +35,19 @@ export const Filled: Story = {
   args: { variant: 'filled', defaultValue: 'Precious Plastic' },
 };
 
+export const Search: Story = {
+  args: { variant: 'search', type: 'search', 'aria-label': 'Search', defaultValue: 'sheet press' },
+};
+
+export const SearchWithBack: Story = {
+  args: {
+    variant: 'searchWithBack',
+    type: 'search',
+    'aria-label': 'Search',
+    defaultValue: 'sheet press',
+  },
+};
+
 export const FormField: Story = {
   render: () => (
     <div className="flex w-64 flex-col gap-2">

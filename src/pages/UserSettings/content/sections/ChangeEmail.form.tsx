@@ -1,8 +1,7 @@
-import { FieldInput } from 'oa-components';
 import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { useContext } from 'react';
 import { Field, Form } from 'react-final-form';
-import { PasswordField } from 'src/common/Form/PasswordField';
+import { TextInputField } from 'src/common/Form/TextInput.field';
 import { useToast } from 'src/common/Toast/useToast';
 import { AccordionContent, AccordionItem, AccordionTrigger } from 'src/components/ui/accordion';
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
@@ -54,7 +53,8 @@ export const ChangeEmailForm = () => {
                   <FormFieldWrapper text={fields.newEmail.title} htmlFor="newEmail" required>
                     <Field
                       autoComplete="off"
-                      component={FieldInput}
+                      component={TextInputField}
+                      variant="filled"
                       data-cy="newEmail"
                       name="newEmail"
                       placeholder={fields.newEmail.placeholder}
@@ -64,9 +64,11 @@ export const ChangeEmailForm = () => {
                   </FormFieldWrapper>
 
                   <FormFieldWrapper text={fields.password.title} htmlFor="password" required>
-                    <PasswordField
+                    <Field
                       autoComplete="off"
-                      component={FieldInput}
+                      component={TextInputField}
+                      type="password"
+                      variant="filled"
                       data-cy="password"
                       name="password"
                       required

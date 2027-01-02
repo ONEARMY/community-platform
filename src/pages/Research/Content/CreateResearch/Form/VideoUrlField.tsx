@@ -1,5 +1,5 @@
-import { FieldInput } from 'oa-components';
 import { Field } from 'react-final-form';
+import { TextInputField } from 'src/common/Form/TextInput.field';
 import { COMPARISONS } from 'src/utils/comparisons';
 import { Flex, Label } from 'theme-ui';
 
@@ -16,7 +16,8 @@ const VideoUrlField = () => {
       <Field
         name="videoUrl"
         data-cy="videoUrl"
-        component={FieldInput}
+        component={TextInputField}
+        variant="filled"
         placeholder={placeholder}
         validate={(url, values) => validateMedia(url, values)}
         validateFields={[]}

@@ -16,6 +16,18 @@ describe('CharacterCount', () => {
     expect(getByText('99 / 100')).toHaveClass('text-muted-foreground');
   });
 
+  it('turns bold and destructive below the minimum', () => {
+    const { getByText } = render(<CharacterCount current={4} min={5} max={100} />);
+
+    expect(getByText('4 / 100')).toHaveClass('font-bold', 'text-destructive');
+  });
+
+  it('stays muted at the minimum', () => {
+    const { getByText } = render(<CharacterCount current={5} min={5} max={100} />);
+
+    expect(getByText('5 / 100')).toHaveClass('text-muted-foreground');
+  });
+
   it('turns bold and destructive at the maximum', () => {
     const { getByText } = render(<CharacterCount current={100} max={100} />);
 

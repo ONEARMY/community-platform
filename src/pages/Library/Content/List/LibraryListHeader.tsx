@@ -1,8 +1,7 @@
-import { SearchField, Select } from 'oa-components';
 import type { Category } from 'oa-shared';
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { FieldContainer } from 'src/common/Form/FieldContainer';
+import { OptionSelect } from 'src/common/Form/OptionSelect';
 import { useClickOutside } from 'src/common/hooks/useClickOutside';
 import { UserAction } from 'src/common/UserAction';
 import { CategoryHorizontalList } from 'src/pages/common/Category/CategoryHorizontalList';
@@ -18,6 +17,7 @@ import { useDebouncedCallback } from 'use-debounce';
 import { Button } from '@/components/ui/button';
 import SearchIcon from '@/components/ui/icons/search.svg?react';
 import SlidersIcon from '@/components/ui/icons/sliders.svg?react';
+import { SearchField } from '@/components/ui/search-field';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useReturnPath } from '@/hooks/use-return-path';
 import { listing } from '../../labels';
@@ -171,19 +171,20 @@ export const LibraryListHeader = (props: IProps) => {
       }}
     >
       <Flex sx={{ width: ['100%', '100%', '220px'] }}>
-        <FieldContainer>
-          <Select
-            options={sortOptions}
-            placeholder="Sort by category"
-            value={sort ? { label: LibrarySortOptions.get(sort), value: sort } : undefined}
-            onChange={(sortBy) => updateFilter(LibrarySearchParams.sort, sortBy.value)}
-          />
-        </FieldContainer>
+        <OptionSelect
+          options={sortOptions}
+          placeholder="Sort by"
+          aria-label="Sort by"
+          variant="strong"
+          className="w-full"
+          value={sort}
+          onChange={(value) => updateFilter(LibrarySearchParams.sort, value)}
+        />
       </Flex>
       <Flex sx={{ width: ['100%', '100%', '270px'] }}>
         <SearchField
-          dataCy="library-search-box"
-          placeHolder={SEARCH}
+          data-cy="library-search-box"
+          placeholder={SEARCH}
           value={searchString}
           onChange={(value) => {
             setSearchString(value);
@@ -193,7 +194,7 @@ export const LibraryListHeader = (props: IProps) => {
             setSearchString('');
             searchValue('');
           }}
-          onClickSearch={() => searchValue(searchString)}
+          onSearch={() => searchValue(searchString)}
         />
       </Flex>
     </Flex>
@@ -273,10 +274,9 @@ export const LibraryListHeader = (props: IProps) => {
       <div ref={formRef} style={{ width: '100%' }}>
         <form onSubmit={handleSubmit} style={{ width: '100%' }}>
           <SearchField
-            isExpanded
             autoFocus
-            dataCy="library-search-box"
-            placeHolder={SEARCH}
+            data-cy="library-search-box"
+            placeholder={SEARCH}
             value={searchString}
             onChange={(value) => {
               setSearchString(value);
@@ -286,7 +286,7 @@ export const LibraryListHeader = (props: IProps) => {
               setSearchString('');
               searchValue('');
             }}
-            onClickSearch={() => searchValue(searchString)}
+            onSearch={() => searchValue(searchString)}
             onBack={() => {
               setIsSearchOpen(false);
             }}

@@ -1,7 +1,8 @@
-import { FieldInput, FieldTextarea } from 'oa-components';
 import type { MediaWithPublicUrl } from 'oa-shared';
 import { useState } from 'react';
 import { Field } from 'react-final-form';
+import { TextareaField } from 'src/common/Form/Textarea.field';
+import { TextInputField } from 'src/common/Form/TextInput.field';
 import { StepImagesField } from 'src/pages/common/FormFields';
 import { COMPARISONS } from 'src/utils/comparisons';
 import {
@@ -179,7 +180,8 @@ export const LibraryStepField = ({
               data-cy="step-title"
               data-testid="step-title"
               modifiers={{ capitalize: true, trim: true }}
-              component={FieldInput}
+              component={TextInputField}
+              variant="filled"
               placeholder={steps.title.placeholder}
               maxLength={LIBRARY_TITLE_MAX_LENGTH}
               minLength={LIBRARY_TITLE_MIN_LENGTH}
@@ -208,7 +210,9 @@ export const LibraryStepField = ({
               data-cy="step-description"
               data-testid="step-description"
               modifiers={{ capitalize: true, trim: true }}
-              component={FieldTextarea}
+              component={TextareaField}
+              variant="filled"
+              className="min-h-40"
               rows={10}
               validate={(value, allValues) =>
                 draftValidationWrapper(
@@ -236,7 +240,8 @@ export const LibraryStepField = ({
               name={`${name}.videoUrl`}
               data-cy="step-videoUrl"
               data-testid="step-videoUrl"
-              component={FieldInput}
+              component={TextInputField}
+              variant="filled"
               placeholder={steps.videoUrl.placeholder}
               validate={(_, allValues) => validateStepMedia(allValues)}
               isEqual={COMPARISONS.textInput}

@@ -5,8 +5,8 @@ import ChevronLeftIcon from '../icons/chevron-left.svg?react';
 import ChevronRightIcon from '../icons/chevron-right.svg?react';
 import SearchIcon from '../icons/search.svg?react';
 import SlidersIcon from '../icons/sliders.svg?react';
-import { Input } from '../input';
 import { ContentListItem } from '../patterns/content-list-item.stories';
+import { SearchField } from '../search-field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../select';
 import { ToggleGroup, ToggleGroupItem } from '../toggle-group';
 
@@ -44,6 +44,7 @@ type ContentListPageProps = {
 
 function ContentListPage({ items, total }: ContentListPageProps) {
   const [sort, setSort] = useState('newest');
+  const [search, setSearch] = useState('');
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
@@ -68,7 +69,7 @@ function ContentListPage({ items, total }: ContentListPageProps) {
               value={sort}
               onValueChange={(value) => setSort(value as string)}
             >
-              <SelectTrigger aria-label="Sort by" className="w-46">
+              <SelectTrigger aria-label="Sort by" variant="strong" className="w-46">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -79,9 +80,15 @@ function ContentListPage({ items, total }: ContentListPageProps) {
                 ))}
               </SelectContent>
             </Select>
-            <form role="search" onSubmit={(event) => event.preventDefault()}>
-              <Input type="search" placeholder="Search for research" aria-label="Search for research" className="w-60" />
-            </form>
+            <div className="w-60">
+              <SearchField
+                value={search}
+                placeholder="Search for research"
+                onChange={setSearch}
+                onClear={() => setSearch('')}
+                onSearch={() => {}}
+              />
+            </div>
           </div>
           <div className="flex items-center gap-1 desktop-nav:hidden">
             <div className="relative">
@@ -143,7 +150,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A list of community content: a heading, categories, sort and search, a button to add one, the count, then the items. Shown here as the research list. Questions (`/questions`) follows the same layout. Library (`/library`) uses the same header, but shows its projects as a grid of cards. Mirrors `ListHeader` in `src/pages/common/Layout` with `ResearchList`, the Library list and `QuestionListing`. Built from ToggleGroup, Select, Input, Button and the ContentListItem pattern. Category images, the real search field and the mobile sort sheet are left out: they still come from `oa-components` or are uploaded for each platform.',
+          'A list of community content: a heading, categories, sort and search, a button to add one, the count, then the items. Shown here as the research list. Questions (`/questions`) follows the same layout. Library (`/library`) uses the same header, but shows its projects as a grid of cards. Mirrors `ListHeader` in `src/pages/common/Layout` with `ResearchList`, the Library list and `QuestionListing`. Built from ToggleGroup, Select, SearchField, Button and the ContentListItem pattern. Category images and the mobile sort sheet are left out: images are uploaded for each platform, and the sheet still uses theme-ui.',
       },
     },
   },

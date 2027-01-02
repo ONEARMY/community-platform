@@ -11,6 +11,11 @@ export type FieldProps = FieldRenderProps<any, any> & {
   customOnBlur?: (event: any) => void;
 };
 
+export interface SelectOption {
+  label: string;
+  value: string;
+}
+
 type EmptyObj = Record<never, never>;
 
 export type IStepErrorsList = (INestedErrorList | EmptyObj)[];

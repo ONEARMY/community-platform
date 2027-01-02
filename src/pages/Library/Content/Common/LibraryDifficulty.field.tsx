@@ -14,7 +14,6 @@ export const LibraryDifficultyField = () => {
   return (
     <FormFieldWrapper htmlFor={name} text={title} required>
       <Field
-        px={1}
         id={name}
         name={name}
         data-cy="difficulty-select"

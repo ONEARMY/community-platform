@@ -2,7 +2,7 @@ import { getCountryDataList, getEmojiFlag } from 'countries-list';
 import { observer } from 'mobx-react';
 import { UserRole } from 'oa-shared';
 import { Field } from 'react-final-form';
-import { SelectField } from 'src/common/Form/Select.field';
+import { ComboboxField } from 'src/common/Form/Combobox.field';
 import { TextareaField } from 'src/common/Form/Textarea.field';
 import { TextInputField } from 'src/common/Form/TextInput.field';
 import { fields } from 'src/pages/UserSettings/labels';
@@ -80,11 +80,15 @@ export const UserInfosSection = observer(() => {
       {!isMemberProfile && <CoverImagesField profileId={profile.id} />}
 
       <SettingsField label={country.title}>
-        <Field data-cy="country-dropdown" name="country">
-          {(field) => (
-            <SelectField options={countryOptions} placeholder={country.placeholder} {...field} />
-          )}
-        </Field>
+        <Field
+          name="country"
+          data-cy="country-dropdown"
+          aria-label={country.title}
+          component={ComboboxField}
+          options={countryOptions}
+          placeholder={country.placeholder}
+          emptyMessage="No countries found"
+        />
       </SettingsField>
 
       <SettingsField label={about.title} htmlFor="about" required>

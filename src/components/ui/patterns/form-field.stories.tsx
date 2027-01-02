@@ -27,6 +27,7 @@ function FormField({ defaultValue = '', touched = false }) {
       )}
       <Input
         id="pattern-title"
+        variant="filled"
         value={value}
         maxLength={MAX_LENGTH}
         aria-invalid={error || undefined}
@@ -34,7 +35,7 @@ function FormField({ defaultValue = '', touched = false }) {
         onChange={(event) => setValue(event.target.value)}
         onBlur={() => setIsTouched(true)}
       />
-      <CharacterCount current={value.length} max={MAX_LENGTH} />
+      <CharacterCount current={value.length} min={MIN_LENGTH} max={MAX_LENGTH} />
     </div>
   );
 }
@@ -46,7 +47,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A text field with its label, help text, error message and character count. Mirrors the title field on the research form (`/research/create`). The live form still uses `FieldInput` and `FormFieldWrapper` from `oa-components`, which show the error above the input, so this pattern does too.',
+          'A text field with its label, help text, error message and character count. Mirrors the title field on the research form (`/research/create`). The live form uses `TextInputField`, which shows the error above the input, so this pattern does too. Its label comes from `FormFieldWrapper`, which still uses theme-ui.',
       },
     },
   },

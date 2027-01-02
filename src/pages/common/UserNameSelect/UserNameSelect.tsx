@@ -1,13 +1,8 @@
-import { Select } from 'oa-components';
 import { useEffect, useState } from 'react';
-import { FieldContainer } from 'src/common/Form/FieldContainer';
+import { MultiCombobox } from 'src/common/Form/MultiCombobox';
+import type { SelectOption } from 'src/common/Form/types';
 import { profilesService } from 'src/services/profilesService';
 import { useDebouncedCallback } from 'use-debounce';
-
-export interface IOption {
-  value: string;
-  label: string;
-}
 
 interface IProps {
   input: {
@@ -15,13 +10,12 @@ interface IProps {
     onChange: (v: string[]) => void;
   };
   placeholder?: string;
-  isForm?: boolean;
 }
 
 export const UserNameSelect = (props: IProps) => {
   const { input, placeholder } = props;
   const [inputValue, setInputValue] = useState('');
-  const [options, setOptions] = useState<IOption[]>([]);
+  const [options, setOptions] = useState<SelectOption[]>([]);
 
   const loadOptions = async (inputVal: string) => {
     if (!inputVal) {
@@ -54,18 +48,14 @@ export const UserNameSelect = (props: IProps) => {
     : [];
 
   return (
-    <FieldContainer data-cy="UserNameSelect">
-      <Select
-        variant="form"
-        options={options}
-        placeholder={placeholder}
-        value={value}
-        onChange={(v: IOption[]) => input.onChange(v.map((user) => user.value))}
-        onInputChange={setInputValue}
-        isClearable={true}
-        isMulti={true}
-        noOptionsMessage={(i) => (i.inputValue ? 'No one found' : 'Search for people')}
-      />
-    </FieldContainer>
+    <MultiCombobox
+      data-cy="UserNameSelect"
+      options={options}
+      placeholder={placeholder}
+      value={value}
+      onChange={(users) => input.onChange(users.map((user) => user.value))}
+      onSearch={setInputValue}
+      emptyMessage={inputValue ? 'No one found' : 'Search for people'}
+    />
   );
 };

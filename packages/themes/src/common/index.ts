@@ -73,11 +73,6 @@ export const baseTheme = {
       fontFamily: commonStyles.fontFamily.body,
       fontSize: 1,
     },
-    inputOutline: {
-      ...commonStyles.input,
-      background: 'white',
-      border: `2px solid ${commonStyles.colors.black}`,
-    },
     error: {
       ...commonStyles.input,
       background: commonStyles.colors.background,
@@ -89,14 +84,6 @@ export const baseTheme = {
       ...commonStyles.input,
       background: commonStyles.colors.background,
       border: `2px solid transparent`,
-      fontFamily: commonStyles.fontFamily.title,
-      fontSize: 1,
-      padding: 2,
-    },
-    textareaError: {
-      ...commonStyles.input,
-      background: commonStyles.colors.background,
-      border: `2px solid ${commonStyles.colors.error}`,
       fontFamily: commonStyles.fontFamily.title,
       fontSize: 1,
       padding: 2,

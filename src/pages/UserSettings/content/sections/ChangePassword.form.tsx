@@ -1,7 +1,6 @@
-import { FieldInput } from 'oa-components';
 import { FRIENDLY_MESSAGES } from 'oa-shared';
-import { Form } from 'react-final-form';
-import { PasswordField } from 'src/common/Form/PasswordField';
+import { Field, Form } from 'react-final-form';
+import { TextInputField } from 'src/common/Form/TextInput.field';
 import { useToast } from 'src/common/Toast/useToast';
 import { AccordionContent, AccordionItem, AccordionTrigger } from 'src/components/ui/accordion';
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
@@ -55,9 +54,11 @@ export const ChangePasswordForm = () => {
               return (
                 <Flex data-cy="changePasswordForm" sx={{ flexDirection: 'column', gap: 1 }}>
                   <FormFieldWrapper text={fields.oldPassword.title} htmlFor="oldPassword" required>
-                    <PasswordField
+                    <Field
                       autoComplete="off"
-                      component={FieldInput}
+                      component={TextInputField}
+                      type="password"
+                      variant="filled"
                       data-cy="oldPassword"
                       name="oldPassword"
                       placeholder={fields.oldPassword.placeholder}
@@ -66,9 +67,11 @@ export const ChangePasswordForm = () => {
                   </FormFieldWrapper>
 
                   <FormFieldWrapper text={fields.newPassword.title} htmlFor="newPassword" required>
-                    <PasswordField
+                    <Field
                       autoComplete="off"
-                      component={FieldInput}
+                      component={TextInputField}
+                      type="password"
+                      variant="filled"
                       data-cy="newPassword"
                       name="newPassword"
                       placeholder={fields.newPassword.placeholder}
@@ -81,9 +84,11 @@ export const ChangePasswordForm = () => {
                     htmlFor="repeatNewPassword"
                     required
                   >
-                    <PasswordField
+                    <Field
                       autoComplete="off"
-                      component={FieldInput}
+                      component={TextInputField}
+                      type="password"
+                      variant="filled"
                       data-cy="repeatNewPassword"
                       name="repeatNewPassword"
                       placeholder={fields.repeatNewPassword.placeholder}

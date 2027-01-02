@@ -19,10 +19,10 @@ export const ProfileTags = ({ typeName }: IProps) => {
         onChange={(tags: number[]) => input.onChange(tags)}
         maxTotal={5}
         profileType={typeName}
-        isForm
+        aria-label={title}
       />
     ),
-    [typeName],
+    [title, typeName],
   );
 
   return (

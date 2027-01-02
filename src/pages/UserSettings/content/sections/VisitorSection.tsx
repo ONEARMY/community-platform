@@ -1,9 +1,8 @@
-import { Select } from 'oa-components';
-import type { Profile, UserVisitorPreferencePolicy } from 'oa-shared';
+import type { Profile } from 'oa-shared';
 import { userVisitorPreferencePolicies } from 'oa-shared';
 import { useEffect, useState } from 'react';
 import { Field } from 'react-final-form';
-import { FieldContainer } from 'src/common/Form/FieldContainer';
+import { OptionSelect } from 'src/common/Form/OptionSelect';
 import { TextareaField } from 'src/common/Form/Textarea.field';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -19,10 +18,6 @@ const visitorPolicyOptions = userVisitorPreferencePolicies.map((policy) => ({
   value: policy,
   label: visitorDisplayData.get(policy)?.label || policy,
 }));
-
-function findPolicy(policyValue: UserVisitorPreferencePolicy) {
-  return visitorPolicyOptions.find(({ value }) => value === policyValue);
-}
 
 const { title: preferenceTitle, description: preferenceDescription } = fields.visitorPreference;
 const { title: policyTitle } = fields.visitorPolicy;
@@ -56,17 +51,19 @@ export const VisitorSection = ({ visitorPolicy }: Props) => {
       {visitorPolicy && (
         <div className="mt-3 flex flex-col gap-5">
           <SettingsField label={policyTitle} required>
-            <FieldContainer data-cy="openToVisitors-policy">
-              <Field name="visitorPreferencePolicy">
-                {({ input }) => (
-                  <Select
-                    options={visitorPolicyOptions}
-                    defaultValue={findPolicy(visitorPolicy.policy || 'open')}
-                    onChange={({ value }) => input.onChange(value)}
-                  />
-                )}
-              </Field>
-            </FieldContainer>
+            <Field name="visitorPreferencePolicy">
+              {({ input }) => (
+                <OptionSelect
+                  data-cy="openToVisitors-policy"
+                  aria-label={policyTitle}
+                  options={visitorPolicyOptions}
+                  value={input.value || visitorPolicy.policy || 'open'}
+                  onChange={input.onChange}
+                  variant="strong"
+                  className="w-full"
+                />
+              )}
+            </Field>
           </SettingsField>
           <SettingsField label={policyDetailsTitle} htmlFor="visitorPreferenceDetails">
             <Field

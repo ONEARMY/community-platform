@@ -1,8 +1,7 @@
-import { FieldInput } from 'oa-components';
 import { useState } from 'react';
-import { Form } from 'react-final-form';
+import { Field, Form } from 'react-final-form';
 import { useNavigate } from 'react-router';
-import { PasswordField } from 'src/common/Form/PasswordField';
+import { TextInputField } from 'src/common/Form/TextInput.field';
 import { useToast } from 'src/common/Toast';
 import { FormFieldWrapper } from 'src/pages/common/FormFields';
 import { accountLabels, buttons, fields } from 'src/pages/UserSettings/labels';
@@ -66,9 +65,11 @@ export const DeleteAccountForm = ({ hasSubscription }: IProps) => {
               return (
                 <Flex data-cy="deleteAccountForm" sx={{ flexDirection: 'column', gap: 2 }}>
                   <FormFieldWrapper text={fields.password.title} htmlFor="password" required>
-                    <PasswordField
+                    <Field
                       autoComplete="off"
-                      component={FieldInput}
+                      component={TextInputField}
+                      type="password"
+                      variant="filled"
                       data-cy="deleteAccountPassword"
                       name="password"
                       placeholder={accountLabels.password}

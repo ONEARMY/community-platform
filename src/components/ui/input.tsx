@@ -11,6 +11,10 @@ const inputVariants = cva(
       variant: {
         default: '',
         filled: 'border-transparent bg-muted disabled:bg-muted',
+        search:
+          'appearance-none border-2 border-outline bg-background pr-14 [&::-webkit-search-cancel-button]:appearance-none',
+        searchWithBack:
+          'h-9 appearance-none border-2 border-outline bg-background pr-14 pl-8 [&::-webkit-search-cancel-button]:appearance-none',
       },
     },
     defaultVariants: {

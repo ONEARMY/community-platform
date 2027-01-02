@@ -1,5 +1,5 @@
-import { FieldTextarea } from 'oa-components';
 import { Field } from 'react-final-form';
+import { TextareaField } from 'src/common/Form/Textarea.field';
 import { COMPARISONS } from 'src/utils/comparisons';
 import { draftValidationWrapper, required } from 'src/utils/validators';
 import { Flex, Label } from 'theme-ui';
@@ -22,7 +22,9 @@ export const DescriptionField = () => {
         validate={(value, allValues) => draftValidationWrapper(value, allValues, required)}
         validateFields={[]}
         isEqual={COMPARISONS.textInput}
-        component={FieldTextarea}
+        component={TextareaField}
+        variant="filled"
+        className="min-h-40"
         rows={10}
         maxLength={RESEARCH_MAX_LENGTH}
         showCharacterCount

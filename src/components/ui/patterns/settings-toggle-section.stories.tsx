@@ -49,7 +49,7 @@ export function VisitorPolicyFields() {
           Visitor policy *
         </label>
         <Select items={visitorPolicies} defaultValue="open">
-          <SelectTrigger id="pattern-visitor-policy" className="w-full">
+          <SelectTrigger variant="strong" id="pattern-visitor-policy" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -96,7 +96,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A settings section with a heading, a short description and a switch. Turning the switch on can reveal more fields. Mirrors `PublicContactSection` and `VisitorSection` on the profile settings page (`/settings/profile`). The real visitor policy select still comes from `oa-components`, so this uses the Select from this library.',
+          'A settings section with a heading, a short description and a switch. Turning the switch on can reveal more fields. Mirrors `PublicContactSection` and `VisitorSection` on the profile settings page (`/settings/profile`).',
       },
     },
   },

@@ -1,9 +1,9 @@
-import { FieldInput } from 'oa-components';
 import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { Field, Form } from 'react-final-form';
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import { data, redirect, useActionData, useLoaderData } from 'react-router';
 import emailIllustration from 'src/assets/images/email.svg';
+import { TextInputField } from 'src/common/Form/TextInput.field';
 import Main from 'src/pages/common/Layout/Main';
 import { ORGANISATION_SIGNUP_STEPS } from 'src/pages/SignUp/constants';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
@@ -141,7 +141,7 @@ const ResendLinkForm = ({
         name="email"
         type="email"
         data-cy="email"
-        component={FieldInput}
+        component={TextInputField}
         validate={required}
       />
     </Flex>

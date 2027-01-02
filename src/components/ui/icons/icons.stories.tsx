@@ -13,6 +13,7 @@ import ChevronLeft from './chevron-left.svg?react';
 import ChevronRight from './chevron-right.svg?react';
 import ChevronUp from './chevron-up.svg?react';
 import Close from './close.svg?react';
+import CoinJar from './coin-jar.svg?react';
 import Comment from './comment.svg?react';
 import Contact from './contact.svg?react';
 import CopyLink from './copy-link.svg?react';
@@ -75,6 +76,8 @@ import NavUpdates from './nav-updates.svg?react';
 import NavWelcomeEmail from './nav-welcome-email.svg?react';
 import Notifications from './notifications.svg?react';
 import NotificationsActive from './notifications-active.svg?react';
+import OpenDoor from './open-door.svg?react';
+import OpenedLetter from './opened-letter.svg?react';
 import Search from './search.svg?react';
 import Send from './send.svg?react';
 import Share from './share.svg?react';
@@ -142,6 +145,9 @@ const icons = {
   VisitorsAppointment,
   VisitorsClosed,
   Impact,
+  OpenedLetter,
+  OpenDoor,
+  CoinJar,
   NavAcademy,
   NavActivity,
   NavAdmin,

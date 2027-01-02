@@ -2,6 +2,7 @@ import { Canvas, Meta } from '@storybook/addon-docs/blocks';
 import * as AdminFilterMenuStories from './admin-filter-menu.stories';
 import * as AdminUserPanelStories from './admin-user-panel.stories';
 import * as AdminSectionStories from './admin-section.stories';
+import * as AmbassadorPassStories from './ambassador-pass.stories';
 import * as AudienceSegmentDetailsStories from './audience-segment-details.stories';
 import * as CheckboxGroupStories from './checkbox-group.stories';
 import * as CommentStories from './comment.stories';
@@ -46,6 +47,7 @@ Patterns use only components from this library. Where a page still uses a piece 
 - [Email guide](?path=/docs/patterns-emailguide--docs) mirrors the table that explains who gets each news post, in Guides for Admins and in the news editor. Built from Dialog and Button.
 - [Checkbox group](?path=/docs/patterns-checkboxgroup--docs) mirrors the Profile type and Badge held filters on Audience › Export. Built from Checkbox and Label.
 - [Section card](?path=/docs/patterns-sectioncard--docs) mirrors the numbered steps on Audience › Export. Built from Card, Separator and Button.
+- [Ambassador pass](?path=/docs/patterns-ambassadorpass--docs) mirrors the pass on the grow page, with what an ambassador's invites bring. Built from Button.
 
 Whole pages built from these live in [Layouts](?path=/docs/layouts-introduction--docs).
 
@@ -124,6 +126,10 @@ Whole pages built from these live in [Layouts](?path=/docs/layouts-introduction-
 ## Section card
 
 <Canvas of={SectionCardStories.WithSecondaryAction} />
+
+## Ambassador pass
+
+<Canvas of={AmbassadorPassStories.WithResults} />
 
 ## Adding a pattern
 

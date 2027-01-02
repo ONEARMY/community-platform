@@ -43,7 +43,7 @@ export function AmbassadorsPage({ stats, page, totalPages }: IProps) {
         <StatCard
           title="Members with a code"
           value={stats.codes}
-          detail="A member gets a code when they open the grow page or their ambassador settings."
+          detail="A member gets a code when they open the grow page."
         />
         <StatCard
           title="Shared their link"

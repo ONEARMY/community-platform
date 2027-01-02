@@ -1,5 +1,7 @@
+import type { MouseEvent } from 'react';
+import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { hero } from './labels';
+import { buttons, hero } from './labels';
 
 const PHOTO_POSITIONS = [
   '-left-5 top-3.5 h-19 w-26 -rotate-8 lg:left-9 lg:top-6 lg:h-30 lg:w-42',
@@ -10,15 +12,25 @@ const PHOTO_POSITIONS = [
   'hidden lg:block lg:-right-5 lg:top-36 lg:h-30 lg:w-44 lg:rotate-4',
 ];
 
+const scrollToSection = (event: MouseEvent<HTMLAnchorElement>) => {
+  event.preventDefault();
+  const section = document.querySelector<HTMLElement>(event.currentTarget.hash);
+  const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  section?.focus({ preventScroll: true });
+  section?.scrollIntoView({ behavior: isReducedMotion ? 'auto' : 'smooth', block: 'start' });
+};
+
 interface IProps {
   photos: string[];
+  resultsLabel: string | null;
 }
 
-export const GrowHero = ({ photos }: IProps) => (
+export const GrowHero = ({ photos, resultsLabel }: IProps) => (
   <section aria-labelledby="grow-hero-heading" className="text-primary-foreground">
     <div
       className={cn(
-        'relative overflow-hidden bg-primary px-4 pb-6 lg:px-5 lg:pt-13 lg:pb-10',
+        'relative overflow-hidden bg-primary px-4 pb-6 lg:px-5 lg:pt-11 lg:pb-5',
         photos.length > 0 ? 'pt-30' : 'pt-10',
       )}
     >
@@ -36,11 +48,31 @@ export const GrowHero = ({ photos }: IProps) => (
           />
         ))}
       </div>
-      <div className="relative mx-auto flex max-w-128 flex-col items-center justify-center gap-2.5 text-center lg:min-h-50 lg:gap-3.5">
-        <h1 id="grow-hero-heading" className="font-heading text-4xl leading-none lg:text-7xl">
+      <div className="relative mx-auto flex max-w-128 flex-col items-center justify-center gap-2.5 text-center lg:min-h-53 lg:gap-3.5">
+        <h1 id="grow-hero-heading" className="font-heading text-4xl leading-none lg:text-6xl">
           {hero.heading}
         </h1>
-        <p className="max-w-104 text-base leading-relaxed lg:text-lg">{hero.intro}</p>
+        <p className="max-w-92 text-base leading-relaxed">
+          {resultsLabel ? hero.ambassadorIntro : hero.intro}
+        </p>
+        {resultsLabel && (
+          <div className="flex flex-col items-center gap-2.5 pt-2 sm:flex-row sm:gap-3">
+            <a
+              href="#invite"
+              onClick={scrollToSection}
+              className={cn(buttonVariants({ variant: 'inverse', size: 'xl' }))}
+            >
+              {buttons.invite}
+            </a>
+            <a
+              href="#results"
+              onClick={scrollToSection}
+              className={cn(buttonVariants({ variant: 'outline', size: 'xl' }))}
+            >
+              {resultsLabel}
+            </a>
+          </div>
+        )}
       </div>
     </div>
     <svg

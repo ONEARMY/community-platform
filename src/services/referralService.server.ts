@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from 'oa-shared';
+import { logger } from 'src/logger';
 import type Stripe from 'stripe';
 import { AmbassadorServiceServer } from './ambassadorService.server';
 import { StripeServiceServer } from './stripeService.server';
@@ -112,4 +113,36 @@ export async function recordReferralEvent(
   if (paymentError) {
     throw paymentError;
   }
+}
+
+const monthsBetween = (start: string, end: string) => {
+  const from = new Date(start);
+  const to = new Date(end);
+  const months =
+    (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + to.getUTCMonth() - from.getUTCMonth();
+
+  return Math.max(months, 1);
+};
+
+export async function getReferralTotals(
+  adminClient: SupabaseClient<Database>,
+  profileId: number,
+  tenantId: string,
+) {
+  const { data, error } = await adminClient
+    .from('referrals')
+    .select('id,referral_payments(period_start,period_end)')
+    .eq('ambassador_profile_id', profileId)
+    .eq('tenant_id', tenantId);
+
+  if (error) {
+    logger.error(error);
+  }
+
+  const referrals = data ?? [];
+  const points = referrals
+    .flatMap((referral) => referral.referral_payments)
+    .reduce((total, payment) => total + monthsBetween(payment.period_start, payment.period_end), 0);
+
+  return { members: referrals.length, points };
 }

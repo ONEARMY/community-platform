@@ -1,4 +1,3 @@
-import { UserRole } from 'oa-shared';
 import { createSupabaseServerClient } from 'src/repository/supabase.server';
 import { OrganisationApplicationsServiceServer } from 'src/services/organisationApplicationsService.server';
 import { ProfileServiceServer } from 'src/services/profileService.server';
@@ -89,35 +88,18 @@ describe('settings gate for organisation applicants', () => {
   });
 });
 
-describe('settings gate for the ambassador tab', () => {
+describe('old ambassador settings address', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('lets a beta tester open the ambassador tab', async () => {
-    setup({ profile: { id: 7, roles: [UserRole.BETA_TESTER] } });
+  it.each(['/settings/ambassador', '/settings/ambassador.data'])(
+    'sends %s to the results on the grow page',
+    async (path) => {
+      setup({ profile: { id: 7 } });
 
-    const res = await loader(args('/settings/ambassador'));
+      const res = (await loader(args(path))) as Response;
 
-    expect((res as Response).headers?.get?.('location')).toBeFalsy();
-  });
-
-  it.each([
-    ['no roles', { id: 7, roles: [] }],
-    ['other roles', { id: 7, roles: [UserRole.ADMIN] }],
-    ['no profile', null],
-  ])('sends a member with %s back to the profile tab', async (_, profile) => {
-    setup({ profile });
-
-    const res = (await loader(args('/settings/ambassador'))) as Response;
-
-    expect(res.status).toBe(302);
-    expect(res.headers.get('location')).toBe('/settings/profile');
-  });
-
-  it('gates the client navigation data request too', async () => {
-    setup({ profile: { id: 7, roles: [] } });
-
-    const res = (await loader(args('/settings/ambassador.data'))) as Response;
-
-    expect(res.headers.get('location')).toBe('/settings/profile');
-  });
+      expect(res.status).toBe(302);
+      expect(res.headers.get('location')).toBe('/grow#results');
+    },
+  );
 });

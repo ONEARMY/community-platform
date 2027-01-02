@@ -3,6 +3,7 @@ import { UserMenuItem } from '../support/commandsUi';
 import { getTenantUser } from '../utils/TestUtils';
 
 const subscriber = getTenantUser(MOCK_DATA.users.subscriber);
+const betaTester = getTenantUser(MOCK_DATA.users['beta-tester']);
 const shareLinkPattern = /^https:\/\/community\.preciousplastic\.com\/\?ref=[A-Z]{1,8}-[A-Z2-9]{4}$/;
 const message =
   "I've joined a community of people who share projects, research and ideas. I think you'd love it. Come and have a look!";
@@ -73,5 +74,28 @@ describe('[Grow]', () => {
     cy.visit('/grow');
     cy.contains('Your link has been opened once.');
     cy.get('[data-cy=stamps]').children().should('have.length', 1);
+    cy.contains('Ambassador pass').should('not.exist');
+    cy.logout();
+
+    cy.step('The old settings address leads a beta tester to their pass');
+    cy.signIn(betaTester.email, betaTester.password);
+    cy.visit('/settings/ambassador');
+    cy.location('pathname').should('eq', '/grow');
+    cy.location('hash').should('eq', '#results');
+
+    cy.step('They jump to the pass from the hero');
+    cy.contains('They can enter');
+    cy.contains('a', 'See your results').click();
+    cy.get('#results').should('have.focus');
+    cy.get('[data-cy=ambassador-pass]').within(() => {
+      cy.contains('Ambassador pass');
+      cy.contains('They become a member');
+      cy.contains('You earn a point for every month they support us');
+    });
+
+    cy.step('The checkout link fills in their code');
+    cy.contains('a', 'checkout')
+      .should('have.attr', 'href')
+      .and('match', /^\/support\?ref=[A-Z]{1,8}-[A-Z2-9]{4}$/);
   });
 });

@@ -1,4 +1,3 @@
-import { UserRole } from 'oa-shared';
 import { data, type LoaderFunctionArgs, redirect } from 'react-router';
 import { ClientOnly } from 'remix-utils/client-only';
 import Main from 'src/pages/common/Layout/Main';
@@ -44,11 +43,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
     return redirect('/settings/profile', { headers });
   }
 
-  if (
-    url.pathname.startsWith('/settings/ambassador') &&
-    !profile?.roles?.includes(UserRole.BETA_TESTER)
-  ) {
-    return redirect('/settings/profile', { headers });
+  if (url.pathname.startsWith('/settings/ambassador')) {
+    return redirect('/grow#results', { headers });
   }
 
   const tenantSettings = await new TenantSettingsService(client).get();

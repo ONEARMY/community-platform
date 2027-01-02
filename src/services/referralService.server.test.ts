@@ -1,7 +1,7 @@
 import { AmbassadorServiceServer } from 'src/services/ambassadorService.server';
 import { StripeServiceServer } from 'src/services/stripeService.server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { recordReferralEvent } from './referralService.server';
+import { getReferralTotals, recordReferralEvent } from './referralService.server';
 
 vi.mock('src/services/ambassadorService.server');
 vi.mock('src/services/stripeService.server');
@@ -280,5 +280,45 @@ describe('recordReferralEvent', () => {
         'tenant-1',
       ),
     ).rejects.toBe(error);
+  });
+});
+
+describe('getReferralTotals', () => {
+  const totalsFor = (result: { data: unknown; error: unknown }) => {
+    const byTenant = vi.fn().mockResolvedValue(result);
+    const byProfile = vi.fn().mockReturnValue({ eq: byTenant });
+    const client = { from: () => ({ select: () => ({ eq: byProfile }) }) };
+
+    // biome-ignore lint/suspicious/noExplicitAny: minimal supabase client mock
+    return { totals: getReferralTotals(client as any, 1, 'tenant-1'), byProfile, byTenant };
+  };
+
+  const payment = (period_start: string, period_end: string) => ({ period_start, period_end });
+
+  it('counts a point for each month paid for, including yearly payments', async () => {
+    const { totals, byProfile, byTenant } = totalsFor({
+      data: [
+        {
+          id: 1,
+          referral_payments: [
+            payment('2026-01-31T00:00:00Z', '2026-02-28T00:00:00Z'),
+            payment('2026-02-28T00:00:00Z', '2026-03-31T00:00:00Z'),
+          ],
+        },
+        { id: 2, referral_payments: [payment('2026-05-10T00:00:00Z', '2027-05-10T00:00:00Z')] },
+        { id: 3, referral_payments: [] },
+      ],
+      error: null,
+    });
+
+    expect(await totals).toEqual({ members: 3, points: 14 });
+    expect(byProfile).toHaveBeenCalledWith('ambassador_profile_id', 1);
+    expect(byTenant).toHaveBeenCalledWith('tenant_id', 'tenant-1');
+  });
+
+  it('shows nothing when the referrals cannot be read', async () => {
+    const { totals } = totalsFor({ data: null, error: new Error('Denied') });
+
+    expect(await totals).toEqual({ members: 0, points: 0 });
   });
 });

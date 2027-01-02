@@ -9,7 +9,7 @@ import Sliders from './icons/sliders.svg?react';
 const meta: Meta<typeof Button> = {
   title: 'Primitives/Button',
   component: Button,
-  parameters: { docs: { description: { component: 'Use Button for actions. Use the filter variant for mobile content filters. Use the overlay variant for icon buttons on a dimmed backdrop, such as the remake viewer.' } } },
+  parameters: { docs: { description: { component: 'Use Button for actions. Use the filter variant for mobile content filters. Use the overlay variant for icon buttons on a dimmed backdrop, such as the remake viewer. Use the inverse variant for the main action on a brand-coloured background, and the xl size in a page hero.' } } },
   args: {
     children: 'Button',
   },
@@ -28,6 +28,10 @@ export const Secondary: Story = {
 
 export const Outline: Story = {
   args: { variant: 'outline' },
+};
+
+export const Inverse: Story = {
+  args: { variant: 'inverse' },
 };
 
 export const Filter: Story = {
@@ -83,6 +87,9 @@ export const AllVariants: Story = {
       <Button {...args} variant="outline">
         Outline
       </Button>
+      <Button {...args} variant="inverse">
+        Inverse
+      </Button>
       <Button {...args} variant="filter" size="icon" aria-label="Filter">
         <Sliders />
       </Button>
@@ -107,9 +114,9 @@ export const AllVariants: Story = {
   ),
 };
 
-const variants = ['default', 'secondary', 'outline', 'filter', 'soft', 'ghost', 'destructive', 'link'] as const;
+const variants = ['default', 'secondary', 'outline', 'inverse', 'filter', 'soft', 'ghost', 'destructive', 'link'] as const;
 
-const sizes = ['xs', 'sm', 'default', 'lg'] as const;
+const sizes = ['xs', 'sm', 'default', 'lg', 'xl'] as const;
 
 const iconSizes = ['icon-xs', 'icon-sm', 'icon', 'icon-lg'] as const;
 

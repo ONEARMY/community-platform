@@ -30,7 +30,7 @@ function AdminAmbassadorsPage({
   const totals = [
     {
       name: 'Members with a code',
-      detail: 'A member gets a code when they open the grow page or their ambassador settings.',
+      detail: 'A member gets a code when they open the grow page.',
       value: codes,
     },
     {

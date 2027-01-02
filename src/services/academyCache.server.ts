@@ -4,7 +4,7 @@ import type { MiddlewareFunction } from 'react-router';
 import { isProductionEnvironment } from 'src/config/config';
 import type { AcademyPage, AcademyServiceServer } from 'src/services/academyService.server';
 
-const CACHE_TTL_MS = 1000 * 60 * 60;
+const CACHE_TTL_MS = 1000 * 60 * 5;
 const MENU_KEY = 'menu';
 
 const menuCache = new Keyv<AcademyMenuLink[]>({ ttl: CACHE_TTL_MS });

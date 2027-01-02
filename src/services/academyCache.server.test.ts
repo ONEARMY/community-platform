@@ -34,6 +34,18 @@ describe('academyCache', () => {
     expect(await readAs('New')).toEqual(['Old', 'Old']);
   });
 
+  it('reads them again after five minutes', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    await readAs('Old');
+
+    vi.advanceTimersByTime(4 * 60 * 1000);
+    expect(await readAs('New')).toEqual(['Old', 'Old']);
+
+    vi.advanceTimersByTime(61 * 1000);
+    expect(await readAs('New')).toEqual(['New', 'New']);
+    vi.useRealTimers();
+  });
+
   it('reads them again each time outside production', async () => {
     isProductionEnvironment.mockReturnValue(false);
 

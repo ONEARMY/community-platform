@@ -135,7 +135,7 @@ News, Projects, Research, Questions and Remakes show only published items at fir
 | --- | --- |
 | **Academy pages** (`/admin/academy`) | Every page in the new Academy, and the menu that holds them. Drag a page to move it, or use its actions menu. Moves are saved straight away and can be undone. Pages under the short dash aren't in the menu. Save a page as a draft until it's ready, then publish it. **Unpublish** turns a published page back into a draft. Only admins see drafts. Only beta testers and admins see published pages. If someone else saves a page while you're editing it, your save is refused so theirs isn't lost. |
 
-In production, readers get the Academy menu and pages from a cache that lasts up to an hour per server. Saving in the admin area clears it on the server you're using, so another server may show the old version for a while. Changes made directly in the database can take up to an hour to show.
+In production, readers get the Academy menu and pages from a cache that lasts up to five minutes per server. Saving in the admin area clears it on the server you're using. Another server, or a change made directly in the database, can take up to five minutes to show the new version. A reader who already has the Academy open gets menu changes when they reload the page.
 
 ### Activity
 

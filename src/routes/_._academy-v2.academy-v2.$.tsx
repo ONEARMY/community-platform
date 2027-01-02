@@ -1,8 +1,8 @@
+import type { AcademyMenuLink } from 'oa-shared';
 import { processStandaloneYouTubeUrls, processYouTubeLinks, UserRole } from 'oa-shared';
-import type { HeadersFunction, LoaderFunctionArgs, MiddlewareFunction } from 'react-router';
-import { data, useLoaderData } from 'react-router';
+import type { HeadersFunction, LoaderFunctionArgs } from 'react-router';
+import { data, useLoaderData, useOutletContext } from 'react-router';
 import { sessionContext } from 'src/context';
-import { sessionMiddleware } from 'src/middleware/session.server';
 import { NativeAcademyPage } from 'src/pages/Academy/NativeAcademyPage';
 import { NotFoundPage } from 'src/pages/NotFound/NotFound';
 import { ACADEMY_BETA_ROLES } from 'src/pages/PageList';
@@ -14,8 +14,6 @@ import { pageMeta } from 'src/utils/seo.utils';
 
 const PREFETCH_CACHE = 'private, max-age=10';
 
-export const middleware: MiddlewareFunction<Response>[] = [sessionMiddleware];
-
 export async function loader({ request, context, params }: LoaderFunctionArgs) {
   const { client, headers } = createSupabaseServerClient(request);
   const session = context.get(sessionContext);
@@ -25,21 +23,15 @@ export async function loader({ request, context, params }: LoaderFunctionArgs) {
     return notFound();
   }
 
-  const slug = params['*']?.replace(/\/+$/, '');
   const academyService = new AcademyServiceServer(client);
-  const [menu, pageBySlug] = await Promise.all([
-    getCachedMenu(academyService),
-    slug ? getCachedPage(academyService, slug) : null,
-  ]);
-  const page =
-    slug || menu.length === 0 ? pageBySlug : await getCachedPage(academyService, menu[0].slug);
+  const slug = params['*']?.replace(/\/+$/, '') || (await getCachedMenu(academyService))[0]?.slug;
+  const page = slug ? await getCachedPage(academyService, slug) : null;
 
   if ((slug && !page) || (page && page.isDraft && !session?.roles.includes(UserRole.ADMIN))) {
     return notFound();
   }
 
   const academy = {
-    menu,
     page: page
       ? {
           id: page.id,
@@ -67,6 +59,7 @@ export const meta = pageMeta<typeof loader>(({ loaderData }) =>
 
 export default function Index() {
   const { academy } = useLoaderData<typeof loader>();
+  const menu = useOutletContext<AcademyMenuLink[]>();
 
-  return academy ? <NativeAcademyPage {...academy} /> : <NotFoundPage />;
+  return academy ? <NativeAcademyPage menu={menu} page={academy.page} /> : <NotFoundPage />;
 }

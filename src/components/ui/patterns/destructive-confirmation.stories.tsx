@@ -34,7 +34,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A destructive button that asks for confirmation before anything is deleted. Mirrors `DeleteProjectButton` on a project page (`/library/:slug`); research, comments and banning a user work the same way. The live Delete button is still the `oa-components` Button.',
+          'A destructive button that asks for confirmation before anything is deleted. Mirrors `DeleteProjectButton` on a project page (`/library/:slug`); research, comments and banning a user work the same way.',
       },
     },
   },

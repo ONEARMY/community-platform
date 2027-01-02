@@ -1,7 +1,8 @@
 import { UserRole } from 'oa-shared';
 import { Link } from 'react-router';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
-import { Button, Flex, Heading, Text } from 'theme-ui';
+import { Flex, Heading, Text } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 
 import DraftButton from '../common/Drafts/DraftButton';
 import { headings } from './labels';
@@ -71,7 +72,7 @@ export const NewsListHeader = (props: IProps) => {
               handleShowDrafts={handleShowDrafts}
             />
             <Link to="/news/create">
-              <Button type="button" data-cy="create-news" variant="primary">
+              <Button type="button" data-cy="create-news" size="lg">
                 Add news
               </Button>
             </Link>

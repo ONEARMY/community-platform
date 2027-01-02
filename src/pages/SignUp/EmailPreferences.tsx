@@ -1,4 +1,4 @@
-import { Button, Icon } from 'oa-components';
+import { Icon } from 'oa-components';
 import type { IGlyphs } from 'oa-components/Icon/types';
 import type { ContentReach, NotificationsPreferences } from 'oa-shared';
 import { contentReachSettings } from 'oa-shared';
@@ -8,6 +8,7 @@ import { useToast } from 'src/common/Toast';
 import { emailPreferences as labels } from 'src/pages/SignUp/labels';
 import { notificationsPreferencesService } from 'src/services/notificationsPreferencesService';
 import { Box, Flex, Heading, Radio, Text } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 
 type Choice = Exclude<ContentReach, null>;
 
@@ -143,13 +144,12 @@ export const EmailPreferences = ({ onDone, preview = false }: IProps) => {
       </Flex>
 
       <Button
-        large
         type="button"
         data-cy="email-preferences-submit"
-        variant="primary"
+        size="lg"
         disabled={submitting || loading}
         onClick={onSubmit}
-        sx={{ borderRadius: 2, width: '100%', justifyContent: 'center' }}
+        className="w-full"
       >
         {labels.submit}
       </Button>

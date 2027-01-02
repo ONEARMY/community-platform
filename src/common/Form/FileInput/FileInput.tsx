@@ -1,6 +1,7 @@
-import { Button } from 'oa-components';
 import { useRef, useState } from 'react';
 import { Flex, Text } from 'theme-ui';
+import { Button } from '@/components/ui/button';
+import Upload from '@/components/ui/icons/upload.svg?react';
 import { FileDisplay } from './FileDisplay';
 
 const MaxFileSize = {
@@ -76,11 +77,12 @@ export const FileInput = (props: IProps) => {
       <Button
         type="button"
         onClick={() => fileInputRef.current?.click()}
-        icon="upload"
         variant="outline"
-        sx={{ mb: 1, width: 'fit-content ' }}
+        size="lg"
         data-cy={props['data-cy']}
+        className="mb-1 w-fit"
       >
+        <Upload data-icon="inline-start" aria-hidden="true" />
         Add files
       </Button>
 

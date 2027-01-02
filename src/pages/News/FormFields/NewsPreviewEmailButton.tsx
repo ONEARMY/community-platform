@@ -1,9 +1,9 @@
-import { Button } from 'oa-components';
 import type { NewsFormData } from 'oa-shared';
 import { useState } from 'react';
 import { useToast } from 'src/common/Toast/useToast';
 import { logger } from 'src/logger';
 import { emailPreviewService } from 'src/services/emailPreviewService';
+import { Button } from '@/components/ui/button';
 
 interface IProps {
   id?: number;
@@ -58,12 +58,10 @@ export const NewsPreviewEmailButton = (props: IProps) => {
       data-cy="previewEmailButton"
       onClick={previewEmail}
       variant="outline"
+      size="lg"
       type="button"
       disabled={submitting || isSendingPreview || isSubmittingDraft}
-      sx={{
-        width: '100%',
-        display: 'block',
-      }}
+      className="w-full"
     >
       Send yourself a preview email
     </Button>

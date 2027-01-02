@@ -1,9 +1,9 @@
-import { Button } from 'oa-components';
 import type { News } from 'oa-shared';
 import { Link } from 'react-router';
 import { Highlighter } from 'src/common/Highlighter';
 import { AspectRatio, Card, Flex, Heading, Image, Text } from 'theme-ui';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { DisplayDate } from '@/components/ui/display-date';
 import { ProfileBadgeContentLabel } from '@/components/ui/profile-badge-label';
 import { NewsLockedImage } from './NewsLockedImage';
@@ -107,7 +107,7 @@ export const NewsListItem = ({ news, query }: IProps) => {
 
           <Flex>
             <Link to={url}>
-              <Button data-cy="news-list-item-button" variant="outline" small>
+              <Button data-cy="news-list-item-button" variant="outline" size="sm">
                 Read more
               </Button>
             </Link>

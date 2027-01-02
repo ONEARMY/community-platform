@@ -1,4 +1,4 @@
-import { Button, Icon } from 'oa-components';
+import { Icon } from 'oa-components';
 import type { MediaWithPublicUrl, Project, Remake } from 'oa-shared';
 import { DBMedia, REMAKE_MAX_DESCRIPTION_LENGTH, REMAKE_MAX_IMAGES } from 'oa-shared';
 import { useMemo, useState } from 'react';
@@ -11,8 +11,10 @@ import { remakeLabels } from 'src/pages/Library/labels';
 import { remakeService } from 'src/services/remakeService';
 import { storageService } from 'src/services/storageService';
 import { Box, Flex, Image, Spinner, Text, Textarea } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import Close from '@/components/ui/icons/close.svg?react';
 import { ImageInput } from '@/components/ui/image-input';
 import { Username } from '@/components/ui/username';
 
@@ -178,14 +180,14 @@ export const RemakeFormModal = (props: IProps) => {
             <Icon glyph="remake" size={24} />
             <Button
               type="button"
-              variant="subtle"
-              icon="close"
-              showIconOnly
+              variant="ghost"
+              size="icon-lg"
+              className="ml-auto"
+              aria-label={contentLabels.close}
               data-cy="remake-form-close"
               onClick={handleDismiss}
-              sx={{ marginLeft: 'auto', width: '44px', height: '44px', padding: 0 }}
             >
-              {contentLabels.close}
+              <Close aria-hidden="true" />
             </Button>
           </Flex>
 
@@ -301,20 +303,19 @@ export const RemakeFormModal = (props: IProps) => {
           <Flex sx={{ flexDirection: 'column', gap: 2 }}>
             <Button
               type="button"
-              variant="primary"
+              size="lg"
               data-cy="remake-submit"
               disabled={isSubmitting || isUploading}
               onClick={handleSubmit}
-              sx={{ justifyContent: 'center', height: '56px', fontSize: 4, borderRadius: 2 }}
             >
               {isEditing ? 'Save' : 'Publish'}
             </Button>
             <Button
               type="button"
               variant="outline"
+              size="lg"
               data-cy="remake-cancel"
               onClick={handleDismiss}
-              sx={{ justifyContent: 'center' }}
             >
               {contentLabels.cancel}
             </Button>
@@ -322,10 +323,10 @@ export const RemakeFormModal = (props: IProps) => {
               <Button
                 type="button"
                 variant="destructive"
+                size="lg"
                 data-cy="remake-form-delete"
                 disabled={isSubmitting}
                 onClick={() => setShowDeleteConfirm(true)}
-                sx={{ justifyContent: 'center' }}
               >
                 {contentLabels.delete}
               </Button>

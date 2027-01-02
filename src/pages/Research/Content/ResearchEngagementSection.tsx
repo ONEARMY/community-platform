@@ -1,5 +1,4 @@
 import { observer } from 'mobx-react';
-import { Button } from 'oa-components';
 import type { ResearchItem } from 'oa-shared';
 import { useState } from 'react';
 import { trackEvent } from 'src/common/Analytics';
@@ -10,7 +9,9 @@ import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useSubscription } from 'src/stores/Subscription/useSubscription';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
 import { ArticleCallToAction } from '@/components/ui/article-call-to-action';
+import { Button } from '@/components/ui/button';
 import { FollowButton } from '@/components/ui/follow-button';
+import Donate from '@/components/ui/icons/donate.svg?react';
 import { UsefulButton } from '@/components/ui/useful-button';
 
 type ResearchEngagementSectionProps = {
@@ -53,10 +54,8 @@ const ResearchEngagementSection = observer(({ research }: ResearchEngagementSect
                   onDidDismiss={() => setIsDonationModalOpen(false)}
                 />
                 <Button
-                  icon="donate"
                   variant="outline"
-                  iconColor="primary"
-                  sx={{ fontSize: '14px', backgroundColor: '#fff' }}
+                  size="lg"
                   onClick={() => {
                     trackEvent({
                       action: 'donationModalOpened',
@@ -66,6 +65,7 @@ const ResearchEngagementSection = observer(({ research }: ResearchEngagementSect
                     setIsDonationModalOpen(true);
                   }}
                 >
+                  <Donate className="text-primary" data-icon="inline-start" aria-hidden="true" />
                   {contentLabels.supportAuthor}
                 </Button>
               </>

@@ -1,9 +1,10 @@
 import { animated, useTransition } from '@react-spring/web';
-import { Button } from 'oa-components';
 import { FieldArray } from 'react-final-form-arrays';
 import { LibraryStepField } from 'src/pages/Library/Content/Common/LibraryStep.field';
 import { COMPARISONS } from 'src/utils/comparisons';
 import { Box, Flex, Heading, Text } from 'theme-ui';
+import { Button } from '@/components/ui/button';
+import Add from '@/components/ui/icons/add.svg?react';
 
 import { buttons as buttonsLabel, steps as stepsLabel } from '../../labels';
 
@@ -77,10 +78,10 @@ export const LibraryStepsContainerField = ({
           <Flex>
             <Button
               type="button"
-              icon="add"
               data-cy="add-step"
-              mx="auto"
+              className="mx-auto"
               variant="secondary"
+              size="lg"
               onClick={() => {
                 fields.push({
                   title: '',
@@ -89,6 +90,7 @@ export const LibraryStepsContainerField = ({
                 });
               }}
             >
+              <Add data-icon="inline-start" aria-hidden="true" />
               {buttonsLabel.steps.add}
             </Button>
           </Flex>

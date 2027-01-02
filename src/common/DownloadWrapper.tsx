@@ -2,7 +2,8 @@ import { DownloadButton, DownloadStaticFile } from 'oa-components';
 import type { MediaFile } from 'oa-shared';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, Flex } from 'theme-ui';
+import { Flex } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { DownloadCounter } from '@/components/ui/download-counter';
 import { trackEvent } from './Analytics';
 import { DonationRequestModalContainer } from './DonationRequestModalContainer';
@@ -70,7 +71,7 @@ export const DownloadWrapper = (props: IProps) => {
                 data-cy="DonationRequestSkip"
                 data-testid="DonationRequestSkip"
               >
-                <Button>Download</Button>
+                <Button size="lg">Download</Button>
               </a>
             </Flex>
           </DonationRequestModalContainer>

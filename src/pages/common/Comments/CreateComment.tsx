@@ -1,5 +1,4 @@
 import { observer } from 'mobx-react';
-import { Button } from 'oa-components';
 import type { DiscussionContentType } from 'oa-shared';
 import type { ChangeEvent } from 'react';
 import { useMemo, useState } from 'react';
@@ -10,6 +9,8 @@ import { useProfileStore } from 'src/stores/Profile/profile.store';
 import type { ThemeUIStyleObject } from 'theme-ui';
 import { Box, Flex, Text, Textarea } from 'theme-ui';
 import { Avatar, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import Contact from '@/components/ui/icons/contact.svg?react';
 import { MemberBadge } from '@/components/ui/member-badge';
 import { useReturnPath } from '@/hooks/use-return-path';
 
@@ -144,34 +145,21 @@ export const CreateComment = observer((props: IProps) => {
             />
           </Box>
 
-          <Flex
-            sx={{
-              alignSelf: 'flex-end',
-              height: ['40px', '52px'],
-              width: ['40px', 'auto'],
-            }}
-          >
+          <Flex sx={{ alignSelf: 'flex-end' }}>
             <Button
               data-cy={isReply ? 'reply-submit' : 'comment-submit'}
               disabled={!comment.trim() || isLoading}
-              variant="primary"
-              icon={isLoading ? undefined : 'contact'}
+              size="lg"
               onClick={() => {
                 if (!isLoading) {
                   onSubmit(comment);
                   setComment('');
                 }
               }}
-              sx={{
-                height: ['40px', '100%'],
-                width: ['40px', 'auto'],
-                padding: [0, 1],
-                'div:first-of-type': {
-                  display: ['flex', 'none'],
-                },
-              }}
+              className="max-sm:w-9"
             >
-              <Text sx={{ display: ['none', 'block'] }}>{buttonLabel}</Text>
+              {!isLoading && <Contact className="sm:hidden" aria-hidden="true" />}
+              <span className="max-sm:sr-only">{buttonLabel}</span>
             </Button>
           </Flex>
         </Flex>

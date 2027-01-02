@@ -1,7 +1,8 @@
-import { Button } from 'oa-components';
 import type { ILatLng } from 'oa-shared';
 import { useEffect, useState } from 'react';
 import { logger } from 'src/logger';
+import { Button } from '@/components/ui/button';
+import GpsLocation from '@/components/ui/icons/gps-location.svg?react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { GetLocation } from '../../utils/geolocation';
 
@@ -36,15 +37,6 @@ export const ButtonZoomIn = ({ setCenter, setZoom }: IProps) => {
     }
   };
 
-  const sx = {
-    backgroundColor: 'white',
-    borderRadius: 99,
-    padding: 4,
-    ':hover': {
-      backgroundColor: 'lightgray',
-    },
-  };
-
   const handleClick = () => {
     if (isDisabled) {
       return;
@@ -60,12 +52,14 @@ export const ButtonZoomIn = ({ setCenter, setZoom }: IProps) => {
   return (
     <Tooltip>
       <TooltipTrigger
-        render={<Button sx={sx} icon="gps-location" />}
+        render={<Button variant="outline" size="icon-lg" />}
         data-cy="LocationViewButton"
         aria-label={label}
         aria-disabled={isDisabled}
         onClick={handleClick}
-      />
+      >
+        <GpsLocation aria-hidden="true" />
+      </TooltipTrigger>
       <TooltipContent side="left">{label}</TooltipContent>
     </Tooltip>
   );

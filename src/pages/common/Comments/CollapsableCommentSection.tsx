@@ -2,7 +2,8 @@ import type { ResearchUpdate } from 'oa-shared';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router';
 import { discussionLabels } from 'src/common/labels';
-import { Box, Button } from 'theme-ui';
+import { Box } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { CommentSection } from './CommentSection';
 
 type Props = {
@@ -62,19 +63,11 @@ const CollapsableCommentSection = (props: Props) => {
     >
       <Button
         type="button"
-        variant="subtle"
-        sx={{
-          fontSize: '14px',
-          width: '100%',
-          textAlign: 'center',
-          display: 'block',
-          marginBottom: isOpen ? 2 : 0,
-          '&:hover': { bg: '#ececec' },
-        }}
+        variant="soft"
+        size="lg"
         onClick={() => setIsOpen((prev) => !prev)}
-        backgroundColor={isOpen ? '#c2daf0' : '#e2edf7'}
-        className={isOpen ? 'viewComments' : ''}
         data-cy="HideDiscussionContainer:button"
+        className={isOpen ? 'mb-2 w-full' : 'w-full'}
       >
         {buttonText}
       </Button>

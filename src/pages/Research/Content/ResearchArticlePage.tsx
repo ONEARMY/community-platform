@@ -1,5 +1,4 @@
 import { observer } from 'mobx-react';
-import { Button } from 'oa-components';
 import type { ResearchItem } from 'oa-shared';
 import { useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router';
@@ -11,6 +10,7 @@ import { getResearchCommentId, getResearchUpdateId } from 'src/pages/Research/Co
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { hasAdminRights } from 'src/utils/helpers';
 import { Box, Flex } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import ResearchDescription from './ResearchDescription';
 import ResearchEngagementSection from './ResearchEngagementSection';
 import ResearchUpdate from './ResearchUpdate';
@@ -59,7 +59,7 @@ export const ResearchArticlePage = observer(({ research }: IProps) => {
             >
               {isEditable && (
                 <Link to={'/research/' + research.slug + '/edit'}>
-                  <Button type="button" variant="primary" data-cy="edit">
+                  <Button type="button" size="lg" data-cy="edit">
                     {contentLabels.edit}
                   </Button>
                 </Link>
@@ -115,12 +115,9 @@ export const ResearchArticlePage = observer(({ research }: IProps) => {
           <Link to={`/research/${research.slug}/new-update`}>
             <Button
               type="button"
-              large
-              sx={{
-                marginLeft: 2,
-                marginBottom: [3, 3, 0],
-              }}
               data-cy="addResearchUpdateButton"
+              size="lg"
+              className="mb-3 ml-2 desktop-nav:mb-0"
             >
               Add update
             </Button>

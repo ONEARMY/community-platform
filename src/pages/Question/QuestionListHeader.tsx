@@ -10,9 +10,9 @@ import type { FilterSection } from 'src/pages/common/Layout/MobileSortModal';
 import { MobileSortModal } from 'src/pages/common/Layout/MobileSortModal';
 import { contentLabels } from 'src/pages/common/labels';
 import { categoryService } from 'src/services/categoryService';
-import { Button, Flex } from 'theme-ui';
+import { Flex } from 'theme-ui';
 import { useDebouncedCallback } from 'use-debounce';
-import { Button as UiButton } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import SearchIcon from '@/components/ui/icons/search.svg?react';
 import SlidersIcon from '@/components/ui/icons/sliders.svg?react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -158,7 +158,12 @@ export const QuestionListHeader = (props: IProps) => {
       incompleteProfile={
         <Tooltip>
           <TooltipTrigger render={<Link to="/settings" />}>
-            <Button type="button" data-cy="complete-profile-question" variant="disabled">
+            <Button
+              type="button"
+              data-cy="complete-profile-question"
+              aria-disabled="true"
+              size="lg"
+            >
               {CREATE}
             </Button>
           </TooltipTrigger>
@@ -173,7 +178,7 @@ export const QuestionListHeader = (props: IProps) => {
             handleShowDrafts={handleShowDrafts}
           />
           <Link to="/questions/create">
-            <Button type="button" data-cy="create-question" variant="primary">
+            <Button type="button" data-cy="create-question" size="lg">
               {CREATE}
             </Button>
           </Link>
@@ -181,7 +186,7 @@ export const QuestionListHeader = (props: IProps) => {
       }
       loggedOut={
         <Link to={signUpPath}>
-          <Button type="button" data-cy="sign-up" variant="primary">
+          <Button type="button" data-cy="sign-up" size="lg">
             {CREATE}
           </Button>
         </Link>
@@ -243,7 +248,7 @@ export const QuestionListHeader = (props: IProps) => {
   const mobileFilteringComponents = (
     <div className="flex items-center gap-1 desktop-nav:hidden">
       <div className="relative">
-        <UiButton
+        <Button
           type="button"
           variant="filter"
           size="icon"
@@ -253,14 +258,14 @@ export const QuestionListHeader = (props: IProps) => {
           onClick={handleOpenSortModal}
         >
           <SlidersIcon aria-hidden="true" />
-        </UiButton>
+        </Button>
         {activeFilterCount > 0 && (
           <span className="pointer-events-none absolute -top-1 -right-1 flex size-3.5 items-center justify-center rounded-full bg-destructive text-xs font-bold text-background">
             {activeFilterCount}
           </span>
         )}
       </div>
-      <UiButton
+      <Button
         type="button"
         variant="ghost"
         size="icon"
@@ -269,7 +274,7 @@ export const QuestionListHeader = (props: IProps) => {
         onClick={handleToggleSearchOpen}
       >
         <SearchIcon aria-hidden="true" />
-      </UiButton>
+      </Button>
     </div>
   );
 

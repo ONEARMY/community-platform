@@ -1,11 +1,11 @@
 import { Checkbox, Flex, Heading, Label, Radio, Text } from '@theme-ui/components';
-import { Button } from 'oa-components';
 import { Profile } from 'oa-shared';
 import { PollDTO, PollOptionDTO } from 'oa-shared/models/poll';
 import { useMemo, useState } from 'react';
 import { Form } from 'react-final-form';
 import { useLocation, useNavigate } from 'react-router';
 import { logger } from 'src/logger';
+import { Button } from '@/components/ui/button';
 import { useToast } from '../../../common/Toast';
 import { pollService } from './poll.service';
 
@@ -196,8 +196,9 @@ export const PollDisplay = ({ pollData, profile }: IProps) => {
                   data-cy={`submit-vote`}
                   type="submit"
                   variant="outline"
+                  size="lg"
                   disabled={ableToSubmit(values)}
-                  sx={{ width: 'fit-content' }}
+                  className="w-fit"
                 >
                   {poll.hasVoted
                     ? poll.singleChoice

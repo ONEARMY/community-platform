@@ -1,5 +1,4 @@
 import { FormApi } from 'node_modules/final-form/dist';
-import { Button } from 'oa-components';
 import type { QuestionFormData } from 'oa-shared';
 import { useMemo, useState } from 'react';
 import { Field, Form } from 'react-final-form';
@@ -20,6 +19,7 @@ import {
 import { fields, headings } from 'src/pages/Question/labels';
 import { questionService } from 'src/services/questionService';
 import { composeValidators, endsWithQuestionMark, minValue, required } from 'src/utils/validators';
+import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { QUESTION_MAX_IMAGES, QUESTION_MIN_TITLE_LENGTH } from '../../constants';
 
@@ -164,9 +164,10 @@ export const QuestionForm = (props: IProps) => {
                 evt.preventDefault();
               }}
               variant="destructive"
+              size="lg"
               type="submit"
               disabled={submitting || isSubmittingDraft}
-              sx={{ alignSelf: 'stretch', justifyContent: 'center' }}
+              className="self-stretch"
             >
               {buttons.deletion.text}
             </Button>

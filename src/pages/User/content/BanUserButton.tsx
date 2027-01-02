@@ -1,5 +1,4 @@
 import { observer } from 'mobx-react';
-import { Button } from 'oa-components';
 import type { Profile } from 'oa-shared';
 import { UserRole } from 'oa-shared';
 import { useState } from 'react';
@@ -7,6 +6,7 @@ import { useNavigate } from 'react-router';
 import { useToast } from 'src/common/Toast';
 import { profileService } from 'src/services/profileService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -104,7 +104,7 @@ export const BanUserButton = observer(({ profile, onBanned }: BanUserButtonProps
     <>
       <Tooltip disabled={!isDisabled}>
         <TooltipTrigger
-          render={<Button type="button" variant="destructive" />}
+          render={<Button type="button" variant="destructive" size="lg" />}
           data-cy="BanUserButton"
           data-testid="BanUserButton"
           aria-disabled={isDisabled}

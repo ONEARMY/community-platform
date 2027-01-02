@@ -1,5 +1,4 @@
 import { FormApi } from 'node_modules/final-form/dist';
-import { Button } from 'oa-components';
 import type { ResearchItem, ResearchUpdateFormData } from 'oa-shared';
 import { useMemo, useState } from 'react';
 import { Form } from 'react-final-form';
@@ -9,6 +8,7 @@ import { useToast } from 'src/common/Toast/useToast';
 import { logger } from 'src/logger';
 import { draftToasts } from 'src/pages/common/labels';
 import { errorSet } from 'src/pages/Library/Content/utils/transformLibraryErrors';
+import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { FilesFields } from '../../../common/FormFields/FilesFields';
 import { buttons, updateForm } from '../../labels';
@@ -125,9 +125,10 @@ export const ResearchUpdateForm = ({ id, formData, research }: IProps) => {
                     evt.preventDefault();
                   }}
                   variant="destructive"
+                  size="lg"
                   type="submit"
                   disabled={submitting}
-                  sx={{ alignSelf: 'stretch', justifyContent: 'center' }}
+                  className="self-stretch"
                 >
                   Delete this update
                 </Button>

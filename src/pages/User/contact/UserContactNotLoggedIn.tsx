@@ -1,6 +1,6 @@
-import { Button } from 'oa-components';
 import { Link } from 'react-router';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { useReturnPath } from '@/hooks/use-return-path';
 
 interface Props {
@@ -25,12 +25,14 @@ export const UserContactNotLoggedIn = ({ displayName }: Props) => {
             color: 'inherit',
           }}
         >
-          <Button variant="secondary" type="button">
+          <Button variant="secondary" size="lg" type="button">
             Log in
           </Button>
         </Link>
         <Link to={signUpPath}>
-          <Button type="button">Sign up</Button>
+          <Button type="button" size="lg">
+            Sign up
+          </Button>
         </Link>
       </div>
     </>

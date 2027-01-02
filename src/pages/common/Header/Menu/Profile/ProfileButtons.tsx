@@ -7,8 +7,8 @@ const ProfileButtons = () => {
     <ClientOnly fallback={<></>}>
       {() => (
         <Flex sx={{ alignItems: 'center', gap: '8px' }}>
-          <ProfileButtonItem link="/sign-in" text="Login" variant="outline" small />
-          <ProfileButtonItem link="/sign-up" text="Join" variant="outline" small />
+          <ProfileButtonItem link="/sign-in" text="Login" />
+          <ProfileButtonItem link="/sign-up" text="Join" />
         </Flex>
       )}
     </ClientOnly>

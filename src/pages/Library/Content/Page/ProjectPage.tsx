@@ -1,5 +1,4 @@
 import { observer } from 'mobx-react';
-import { Button } from 'oa-components';
 import type { Project, ProjectStep } from 'oa-shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
@@ -15,6 +14,8 @@ import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
 import { hasAdminRights } from 'src/utils/helpers';
 import { Card, Flex } from 'theme-ui';
 import { ArticleCallToAction } from '@/components/ui/article-call-to-action';
+import { Button } from '@/components/ui/button';
+import Donate from '@/components/ui/icons/donate.svg?react';
 import { UsefulButton } from '@/components/ui/useful-button';
 import { LibraryDescription } from './LibraryDescription';
 import Step from './LibraryStep';
@@ -66,7 +67,7 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
         actions={
           isEditable && (
             <Link to={'/library/' + item.slug + '/edit'} data-cy="edit">
-              <Button type="button" variant="primary">
+              <Button type="button" size="lg">
                 {contentLabels.edit}
               </Button>
             </Link>
@@ -106,7 +107,7 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
             <ArticleCallToAction author={item.author!}>
               <Button
                 type="button"
-                sx={{ fontSize: 2, justifyContent: 'center' }}
+                size="lg"
                 onClick={() => {
                   document
                     .querySelector('[data-target="create-comment-container"]')
@@ -137,10 +138,9 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
                     onDidDismiss={() => setIsDonationModalOpen(false)}
                   />
                   <Button
-                    icon="donate"
+                    type="button"
                     variant="outline"
-                    iconColor="primary"
-                    sx={{ fontSize: '14px', backgroundColor: '#fff' }}
+                    size="lg"
                     onClick={() => {
                       trackEvent({
                         action: 'donationModalOpened',
@@ -150,6 +150,7 @@ export const ProjectPage = observer(({ item }: ProjectPageProps) => {
                       setIsDonationModalOpen(true);
                     }}
                   >
+                    <Donate className="text-primary" aria-hidden="true" />
                     {contentLabels.supportAuthor}
                   </Button>
                 </>

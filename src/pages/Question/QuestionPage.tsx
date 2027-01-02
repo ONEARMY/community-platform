@@ -14,8 +14,9 @@ import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
 import { formatImagesForGallery } from 'src/utils/formatImageListForGallery';
 import { buildStatisticsLabel, hasAdminRights } from 'src/utils/helpers';
 import { createUsefulStatistic } from 'src/utils/statistics';
-import { Box, Button, Card, Divider, Flex, Heading, Text } from 'theme-ui';
+import { Box, Card, Divider, Flex, Heading, Text } from 'theme-ui';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { ContentStatistics } from '@/components/ui/content-statistics';
 import { DisplayDate } from '@/components/ui/display-date';
 import CommentIcon from '@/components/ui/icons/comment.svg?react';
@@ -71,7 +72,7 @@ export const QuestionPage = observer(({ question }: IProps) => {
         actions={
           isEditable && (
             <Link to={'/questions/' + question.slug + '/edit'}>
-              <Button type="button" variant="primary" data-cy="edit">
+              <Button type="button" size="lg" data-cy="edit">
                 {contentLabels.edit}
               </Button>
             </Link>

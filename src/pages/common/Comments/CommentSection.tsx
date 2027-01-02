@@ -11,7 +11,8 @@ import { commentService } from 'src/services/commentService';
 import { subscribersService } from 'src/services/subscribersService';
 import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useSubscription } from 'src/stores/Subscription/useSubscription';
-import { Box, Button, Flex } from 'theme-ui';
+import { Box, Flex } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { AuthorsContext } from './AuthorsContext';
 import { CommentItem } from './CommentItem';
 import { CommentSort } from './CommentSort';
@@ -327,10 +328,11 @@ export const CommentSection = observer((props: IProps) => {
           <Flex>
             <Button
               type="button"
-              sx={{ margin: '0 auto' }}
               variant="outline"
+              size="lg"
               data-cy="show-more-comments"
               onClick={() => setCommentLimit((prev) => prev + commentPageSize)}
+              className="mx-auto"
             >
               show {remainingCommentsCount} more comment{remainingCommentsCount === 1 ? '' : 's'}
             </Button>

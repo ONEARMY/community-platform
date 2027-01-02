@@ -1,10 +1,10 @@
 import { observer } from 'mobx-react';
-import { Button } from 'oa-components';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { trackEvent } from 'src/common/Analytics';
 import { useToast } from 'src/common/Toast';
 import { logger } from 'src/logger';
+import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { libraryService } from '../../library.service';
 
@@ -52,8 +52,8 @@ const DeleteProjectButton = observer(({ id }: DeleteProjectButtonProps) => {
         type="button"
         data-cy="Project: delete button"
         variant="destructive"
+        size="lg"
         disabled={isDeleting}
-        sx={{ justifyContent: 'center' }}
         onClick={() => setShowDeleteModal(true)}
       >
         {DELETE}

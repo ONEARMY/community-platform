@@ -53,7 +53,7 @@ This library's theme (`src/styles/ui-globals.css`) maps shadcn's expected tokens
 
 So this library and the legacy `oa-themes`/theme-ui setup both read from the exact same DB-driven CSS variables — no duplicate theming logic, no backend changes needed. `primary`, `accent` and `secondary` are DB-driven, editable at `/admin/settings/theme`. `secondary` falls back to shadcn's static grey when unset. shadcn's `muted`/`destructive` keep their static defaults.
 
-For exact hover-color parity with the legacy `Button` (which swaps to `--color-primary-hover` outright rather than an opacity-based hover), the default button variant uses an arbitrary Tailwind value: `hover:bg-[var(--color-primary-hover)]`.
+The default button variant swaps to `primary-hover` outright on hover, rather than changing opacity.
 
 In Storybook, `.storybook/tenants.ts` mirrors each tenant's `tenant_settings` colours (primary, accent and secondary). Pick a tenant from the paintbrush toolbar menu, or pick **All tenants** to see a story in every tenant's colours side by side. Overlays that render into a portal, such as Dialog, use Precious Plastic's colours in that view.
 

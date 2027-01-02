@@ -2,7 +2,6 @@ import type { Editor } from '@tiptap/react';
 import { useEditorState } from '@tiptap/react';
 import { BubbleMenu } from '@tiptap/react/menus';
 import { ExternalLink, Eye, Link2Off } from 'lucide-react';
-import { Button } from 'oa-components';
 import { useEffect, useRef, useState } from 'react';
 import {
   Tooltip,
@@ -11,6 +10,7 @@ import {
   TooltipTrigger,
 } from 'src/components/ui/tooltip';
 import { Flex, Input } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 
 const OPENS_IN_NEW_TAB = 'Opens in a new tab';
 
@@ -129,8 +129,8 @@ export const LinkBubbleMenu = ({ editor }: IProps) => {
             <TooltipTrigger
               render={
                 <Button
-                  small
-                  variant={openInNewTab ? 'primary' : 'subtle'}
+                  variant={openInNewTab ? 'default' : 'ghost'}
+                  size="icon-sm"
                   type="button"
                   aria-label={openInNewTab ? OPENS_IN_NEW_TAB : OPENS_IN_SAME_TAB}
                   onClick={toggleNewTab}
@@ -147,8 +147,8 @@ export const LinkBubbleMenu = ({ editor }: IProps) => {
               <TooltipTrigger
                 render={
                   <Button
-                    small
-                    variant="subtle"
+                    variant="ghost"
+                    size="icon-sm"
                     type="button"
                     aria-label={PREVIEW_LINK}
                     onClick={() => window.open(activeHref, '_blank', 'noopener,noreferrer')}
@@ -165,8 +165,8 @@ export const LinkBubbleMenu = ({ editor }: IProps) => {
             <TooltipTrigger
               render={
                 <Button
-                  small
-                  variant="subtle"
+                  variant="ghost"
+                  size="icon-sm"
                   type="button"
                   aria-label={REMOVE_LINK}
                   onClick={() => editor.chain().focus().extendMarkRange('link').unsetLink().run()}

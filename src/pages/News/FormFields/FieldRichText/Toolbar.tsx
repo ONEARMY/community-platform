@@ -10,7 +10,6 @@ import {
   Underline,
   Undo2,
 } from 'lucide-react';
-import { Button } from 'oa-components';
 import type { Image } from 'oa-shared';
 import {
   Select,
@@ -26,6 +25,7 @@ import {
   TooltipTrigger,
 } from 'src/components/ui/tooltip';
 import { Flex } from 'theme-ui';
+import { Button } from '@/components/ui/button';
 import { AddImage } from './AddImage';
 import { AddYoutube } from './AddYoutube';
 import { TableMenu } from './TableMenu';
@@ -95,8 +95,8 @@ const ToolbarButton = ({ label, active, disabled, onClick, children }: ToolbarBu
     <TooltipTrigger
       render={
         <Button
-          small
-          variant={active ? 'primary' : 'subtle'}
+          variant={active ? 'default' : 'ghost'}
+          size="icon-sm"
           type="button"
           aria-label={label}
           disabled={disabled}

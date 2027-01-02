@@ -16,7 +16,7 @@ import type {
   TenantSettings,
 } from 'oa-shared';
 
-const AUTH_BATCH_SIZE = 6;
+const AUTH_BATCH_SIZE = 4;
 
 const runInBatches = async <Item, Result>(
   items: Item[],

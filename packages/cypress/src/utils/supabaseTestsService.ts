@@ -536,6 +536,30 @@ export class SupabaseTestsService {
     }
   }
 
+  async recordReferral(username: string) {
+    const { data: profile } = await this.adminClient
+      .from('profiles')
+      .select('id,ambassador_codes(code)')
+      .eq('username', username)
+      .eq('tenant_id', this.tenantId)
+      .single()
+      .throwOnError();
+
+    await this.adminClient
+      .from('referrals')
+      .upsert(
+        {
+          ambassador_profile_id: profile.id,
+          ambassador_code: [profile.ambassador_codes].flat()[0].code,
+          stripe_customer_id: `cus_${username}`,
+          stripe_subscription_id: `sub_${username}`,
+          tenant_id: this.tenantId,
+        },
+        { onConflict: 'stripe_subscription_id,tenant_id', ignoreDuplicates: true },
+      )
+      .throwOnError();
+  }
+
   async seedMap(profiles) {
     const response = await this.seedDatabase({
       map_pins: MOCK_DATA.mapPins.map(({ username, ...pin }) => ({

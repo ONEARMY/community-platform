@@ -17,7 +17,7 @@ type AdminStatsPageProps = {
   totals: { name: string; detail: string; value: number }[];
   weekly: { label: string; shares: number; visits: number }[];
   methods: { label: string; total: string }[];
-  members: { name: string; shares: number; visits: number }[];
+  members: { name: string; code: string; shares: number; visits: number; supporters: number; created: string }[];
 };
 
 const chartConfig: ChartConfig = {
@@ -25,29 +25,27 @@ const chartConfig: ChartConfig = {
   visits: { label: 'Visits', color: 'var(--color-chart-2)' },
 };
 
-const noShares = 'No shares yet.';
-
 function AdminStatsPage({ totals, weekly, methods, members }: AdminStatsPageProps) {
   return (
     <SiteHeader isLoggedIn isAdminArea active="activity">
       <AdminSection
         section="Activity"
-        pages={['Overview', 'Comments', 'Messages', 'Notifications', 'Emails', 'Shares', 'Audit log']}
-        page="Shares"
-        viewOnlyPages={['Messages', 'Notifications', 'Emails', 'Shares', 'Audit log']}
+        pages={['Overview', 'Comments', 'Messages', 'Notifications', 'Emails', 'Grow', 'Audit log']}
+        page="Grow"
+        viewOnlyPages={['Messages', 'Notifications', 'Emails', 'Grow', 'Audit log']}
       >
         <div className="flex flex-col gap-4">
           <div className="flex max-w-160 flex-col gap-1">
-            <h1 className="font-heading text-2xl">Shares</h1>
+            <h1 className="font-heading text-2xl">Grow</h1>
             <p className="text-sm text-muted-foreground">
-              How members invite people from the grow page, and how often their links are opened.
+              How members invite people to the community, and how many become supporters.
             </p>
             <p className="text-sm text-muted-foreground">
               <strong className="font-semibold">View only.</strong>
             </p>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             {totals.map(({ name, detail, value }) => (
               <Card key={name} className="h-full">
                 <CardHeader>
@@ -59,6 +57,9 @@ function AdminStatsPage({ totals, weekly, methods, members }: AdminStatsPageProp
                 </CardContent>
               </Card>
             ))}
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3">
             <div className="min-w-0 md:col-span-2">
               <Card className="h-full">
                 <CardHeader>
@@ -106,7 +107,7 @@ function AdminStatsPage({ totals, weekly, methods, members }: AdminStatsPageProp
                 </CardHeader>
                 <CardContent>
                   {methods.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">{noShares}</p>
+                    <p className="text-sm text-muted-foreground">No shares yet.</p>
                   ) : (
                     <ul className="flex flex-col gap-2 text-sm">
                       {methods.map(({ label, total }) => (
@@ -123,28 +124,37 @@ function AdminStatsPage({ totals, weekly, methods, members }: AdminStatsPageProp
           </div>
 
           <div className="flex flex-col gap-4">
-            <h2 className="text-base font-semibold">Top 10 members by visits</h2>
+            <div className="flex flex-col gap-1">
+              <h2 className="text-base font-semibold">All codes</h2>
+              <p className="text-sm text-muted-foreground">Most new supporters first, then most visits.</p>
+            </div>
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Member</TableHead>
+                  <TableHead>Code</TableHead>
                   <TableHead>Shares</TableHead>
                   <TableHead>Visits</TableHead>
+                  <TableHead>New supporters</TableHead>
+                  <TableHead>Created</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {members.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={3} variant="muted" className="h-24 text-center">
-                      {noShares}
+                    <TableCell colSpan={6} variant="muted" className="h-24 text-center">
+                      No codes yet.
                     </TableCell>
                   </TableRow>
                 ) : (
-                  members.map(({ name, shares, visits }) => (
-                    <TableRow key={name}>
+                  members.map(({ name, code, shares, visits, supporters, created }) => (
+                    <TableRow key={code}>
                       <TableCell variant="strong">{name}</TableCell>
+                      <TableCell>{code}</TableCell>
                       <TableCell>{shares}</TableCell>
                       <TableCell>{visits}</TableCell>
+                      <TableCell>{supporters}</TableCell>
+                      <TableCell variant="muted">{created}</TableCell>
                     </TableRow>
                   ))
                 )}
@@ -157,13 +167,23 @@ function AdminStatsPage({ totals, weekly, methods, members }: AdminStatsPageProp
   );
 }
 
-const getTotals = (shares: number, sharers: number, visits: number) => [
-  { name: 'Shares', detail: 'Times a member sent or copied their invite.', value: shares },
+const getTotals = (codes: number, sharers: number, shares: number, visits: number, supporters: number) => [
+  {
+    name: 'Members with a code',
+    detail: 'A member gets a code when they open the grow page.',
+    value: codes,
+  },
   { name: 'Members who shared', detail: 'Each member counts once.', value: sharers },
+  { name: 'Shares', detail: 'Times a member sent or copied their invite.', value: shares },
   {
     name: 'Visits',
     detail: 'Times a link was opened. One person can count more than once.',
     value: visits,
+  },
+  {
+    name: 'New supporters',
+    detail: "People who paid to join with a member's code.",
+    value: supporters,
   },
 ];
 
@@ -178,7 +198,7 @@ const meta = {
   title: 'Layouts/AdminStatsPage',
   component: AdminStatsPage,
   args: {
-    totals: getTotals(24, 3, 24),
+    totals: getTotals(4, 3, 24, 24, 3),
     weekly,
     methods: [
       { label: 'Copied the link', total: '12 (50%)' },
@@ -186,9 +206,10 @@ const meta = {
       { label: 'Copied the message', total: '3 (12.5%)' },
     ],
     members: [
-      { name: 'Galena Giugovaz', shares: 10, visits: 14 },
-      { name: 'Sampath Pini', shares: 8, visits: 9 },
-      { name: 'Melisa Vang', shares: 6, visits: 1 },
+      { name: 'Galena Giugovaz', code: 'GALENAGI-X4K2', shares: 10, visits: 14, supporters: 2, created: '21 Dec 2026' },
+      { name: 'Sampath Pini', code: 'SAMPATHP-7HQM', shares: 8, visits: 9, supporters: 1, created: '15 Dec 2026' },
+      { name: 'Melisa Vang', code: 'MELISAVA-R3TB', shares: 6, visits: 1, supporters: 0, created: '2 Dec 2026' },
+      { name: 'Jo Hardy', code: 'JOHARDY-K8WN', shares: 0, visits: 0, supporters: 0, created: '1 Dec 2026' },
     ],
   },
   parameters: {
@@ -196,7 +217,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'An admin page that counts something, with totals first, then a chart over time, then a table. Nothing can be changed on it. Mirrors `SharesPage` in `src/pages/Admin/Shares` (`/admin/shares`) and its `AdminPageHeader`. Member names open the Admin user panel pattern on the real page. Built from Card, Chart, Table and the Site header and Admin section patterns.',
+          'An admin page that counts something, with totals first, then a chart over time, then a table. Nothing can be changed on it. Mirrors `GrowDashboardPage` in `src/pages/Admin/Grow` (`/admin/activity/grow`), its `StatCard` and its `AdminPageHeader`. Member names open the Admin user panel pattern on the real page, and long lists have pagination. Built from Card, Chart, Table and the Site header and Admin section patterns.',
       },
     },
   },
@@ -209,7 +230,7 @@ export const Default: Story = {};
 
 export const Empty: Story = {
   args: {
-    totals: getTotals(0, 0, 0),
+    totals: getTotals(0, 0, 0, 0, 0),
     weekly: weekly.map(({ label }) => ({ label, shares: 0, visits: 0 })),
     methods: [],
     members: [],

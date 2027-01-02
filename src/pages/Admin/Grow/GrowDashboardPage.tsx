@@ -1,4 +1,4 @@
-import type { ShareStats } from 'oa-shared';
+import type { AmbassadorMember, ShareStats } from 'oa-shared';
 import { AdminPageHeader } from 'src/pages/Admin/AdminPageHeader';
 import { MemberName } from 'src/pages/Admin/MemberName';
 import { formatShare } from 'src/pages/Admin/Notifications/notificationStats';
@@ -8,6 +8,7 @@ import type { ShareMethod } from 'src/services/shareService';
 import { shortFormatNumber } from 'src/utils/helpers';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ChartConfig } from '@/components/ui/chart';
+import { Pagination } from '@/components/ui/pagination';
 import {
   Table,
   TableBody,
@@ -16,8 +17,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { usePageHref } from '@/hooks/use-page-href';
 
-const NO_SHARES = 'No shares yet.';
+const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
 
 const METHOD_LABELS: Record<ShareMethod, string> = {
   share_sheet: 'Sent from the share menu',
@@ -39,7 +41,7 @@ function MethodsCard({ methods, total }: { methods: ShareStats['methods']; total
       </CardHeader>
       <CardContent>
         {methods.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{NO_SHARES}</p>
+          <p className="text-sm text-muted-foreground">No shares yet.</p>
         ) : (
           <ul className="flex flex-col gap-2 text-sm">
             {methods.map(({ method, total: count }) => (
@@ -57,61 +59,100 @@ function MethodsCard({ methods, total }: { methods: ShareStats['methods']; total
   );
 }
 
-export function SharesPage({ stats }: { stats: ShareStats }) {
+interface IProps {
+  shareStats: ShareStats;
+  codes: number;
+  supporters: number;
+  members: AmbassadorMember[];
+  page: number;
+  totalPages: number;
+}
+
+export function GrowDashboardPage({
+  shareStats,
+  codes,
+  supporters,
+  members,
+  page,
+  totalPages,
+}: IProps) {
+  const getPageHref = usePageHref();
+
   return (
     <div className="flex flex-col gap-4">
       <AdminPageHeader
-        title="Shares"
-        description="How members invite people from the grow page, and how often their links are opened."
+        title="Grow"
+        description="How members invite people to the community, and how many become supporters."
       />
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard
-          title="Shares"
-          value={stats.shares}
-          detail="Times a member sent or copied their invite."
+          title="Members with a code"
+          value={codes}
+          detail="A member gets a code when they open the grow page."
         />
         <StatCard
           title="Members who shared"
-          value={stats.sharers}
+          value={shareStats.sharers}
           detail="Each member counts once."
         />
         <StatCard
+          title="Shares"
+          value={shareStats.shares}
+          detail="Times a member sent or copied their invite."
+        />
+        <StatCard
           title="Visits"
-          value={stats.visits}
+          value={shareStats.visits}
           detail="Times a link was opened. One person can count more than once."
         />
+        <StatCard
+          title="New supporters"
+          value={supporters}
+          detail="People who paid to join with a member's code."
+        />
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
         <div className="min-w-0 md:col-span-2">
           <WeeklyCard
             title="Shares and visits per week"
-            weekly={stats.weekly}
+            weekly={shareStats.weekly}
             config={WEEKLY_CONFIG}
           />
         </div>
         <div className="min-w-0">
-          <MethodsCard methods={stats.methods} total={stats.shares} />
+          <MethodsCard methods={shareStats.methods} total={shareStats.shares} />
         </div>
       </div>
 
       <div className="flex flex-col gap-4">
-        <h2 className="text-base font-semibold">Top 10 members by visits</h2>
+        <div className="flex flex-col gap-1">
+          <h2 className="text-base font-semibold">All codes</h2>
+          <p className="text-sm text-muted-foreground">
+            Most new supporters first, then most visits.
+          </p>
+        </div>
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Member</TableHead>
+              <TableHead>Code</TableHead>
               <TableHead>Shares</TableHead>
               <TableHead>Visits</TableHead>
+              <TableHead>New supporters</TableHead>
+              <TableHead>Created</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {stats.top_members.length === 0 ? (
+            {members.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={3} variant="muted" className="h-24 text-center">
-                  {NO_SHARES}
+                <TableCell colSpan={6} variant="muted" className="h-24 text-center">
+                  No codes yet.
                 </TableCell>
               </TableRow>
             ) : (
-              stats.top_members.map((member) => (
+              members.map((member) => (
                 <TableRow key={member.profile_id}>
                   <TableCell variant="strong">
                     <MemberName
@@ -119,13 +160,19 @@ export function SharesPage({ stats }: { stats: ShareStats }) {
                       name={member.display_name || member.username}
                     />
                   </TableCell>
+                  <TableCell>{member.code}</TableCell>
                   <TableCell>{shortFormatNumber(member.shares)}</TableCell>
                   <TableCell>{shortFormatNumber(member.visits)}</TableCell>
+                  <TableCell>{shortFormatNumber(member.supporters)}</TableCell>
+                  <TableCell variant="muted">
+                    {DATE_FORMAT.format(new Date(member.created_at))}
+                  </TableCell>
                 </TableRow>
               ))
             )}
           </TableBody>
         </Table>
+        <Pagination page={page} totalPages={totalPages} getPageHref={getPageHref} />
       </div>
     </div>
   );

@@ -99,7 +99,7 @@ describe('ActivityIndexPage', () => {
     expect(cardFor('Messages')).toHaveTextContent('3 sent');
     expect(cardFor('Notifications')).toHaveTextContent('20 sent8 read');
     expect(cardFor('Emails')).toHaveTextContent('14 sent6 opened');
-    expect(cardFor('Shares')).toHaveTextContent('1 share11 opened');
+    expect(cardFor('Grow')).toHaveTextContent('1 share11 opened');
   });
 });
 

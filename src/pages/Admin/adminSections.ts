@@ -1,7 +1,6 @@
 import { type INavMenuEntry, isUnderPath, type NavIcon } from 'src/pages/PageList';
 import NavAcademy from '@/components/ui/icons/nav-academy.svg?react';
 import NavActivity from '@/components/ui/icons/nav-activity.svg?react';
-import NavAmbassadors from '@/components/ui/icons/nav-ambassadors.svg?react';
 import NavAudience from '@/components/ui/icons/nav-audience.svg?react';
 import NavAuditLog from '@/components/ui/icons/nav-audit-log.svg?react';
 import NavBadges from '@/components/ui/icons/nav-badges.svg?react';
@@ -77,7 +76,6 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { label: 'Onboarding', href: '/admin/onboarding', icon: NavOnboarding, isViewOnly: true },
       { label: 'Profiles', href: '/admin/profiles', icon: NavProfile },
       { label: 'Supporters', href: '/admin/supporters', icon: NavSupporter, isViewOnly: true },
-      { label: 'Ambassadors', href: '/admin/ambassadors', icon: NavAmbassadors, isViewOnly: true },
       {
         label: 'Organisations',
         href: '/admin/organisations',
@@ -196,10 +194,11 @@ export const ADMIN_SECTIONS: AdminSection[] = [
         isViewOnly: true,
       },
       {
-        label: 'Shares',
-        href: '/admin/shares',
+        label: 'Grow',
+        href: '/admin/activity/grow',
         description: 'How often members share their link.',
         icon: NavShares,
+        tabTitle: 'Grow activity',
         isViewOnly: true,
       },
       {

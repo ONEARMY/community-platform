@@ -80,7 +80,7 @@ describe('Admin HomePage', () => {
     ['New accounts', '14', '1.3K last week', '/admin/users'],
     ['New posts', '6', '9 last week', '/admin/content'],
     ['Comments', '31', '28 last week', '/admin/comments'],
-    ['Shares', '0', '3 last week', '/admin/shares'],
+    ['Shares', '0', '3 last week', '/admin/activity/grow'],
   ])('compares %s with last week and links to its page', async (title, value, detail, href) => {
     renderPage();
 

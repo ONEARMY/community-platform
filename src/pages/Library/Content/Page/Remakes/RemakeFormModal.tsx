@@ -1,4 +1,3 @@
-import { Icon } from 'oa-components';
 import type { MediaWithPublicUrl, Project, Remake } from 'oa-shared';
 import { DBMedia, REMAKE_MAX_DESCRIPTION_LENGTH, REMAKE_MAX_IMAGES } from 'oa-shared';
 import { useMemo, useState } from 'react';
@@ -15,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import Close from '@/components/ui/icons/close.svg?react';
+import RemakeIcon from '@/components/ui/icons/remake.svg?react';
 import { ImageInput } from '@/components/ui/image-input';
 import { Username } from '@/components/ui/username';
 
@@ -177,7 +177,7 @@ export const RemakeFormModal = (props: IProps) => {
             <Text sx={{ fontFamily: 'title', fontSize: 5 }}>
               {isEditing ? 'Edit remake' : 'Add your remake'}
             </Text>
-            <Icon glyph="remake" size={24} />
+            <RemakeIcon aria-hidden="true" className="size-6" />
             <Button
               type="button"
               variant="ghost"

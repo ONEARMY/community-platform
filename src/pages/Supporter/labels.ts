@@ -21,3 +21,8 @@ export const referralLabels = {
 export const thankYouLabels = {
   image: 'Thank you for your support',
 };
+
+export const passwordLabels = {
+  show: 'Show password',
+  hide: 'Hide password',
+};

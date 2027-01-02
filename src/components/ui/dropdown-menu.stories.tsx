@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { EllipsisVerticalIcon } from 'lucide-react';
-import { Icon } from 'oa-components';
 import { Button } from './button';
 import {
   DropdownMenu,
@@ -9,6 +8,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './dropdown-menu';
+import EditIcon from './icons/edit.svg?react';
+import CopyLinkIcon from './icons/copy-link.svg?react';
+import DeleteIcon from './icons/delete.svg?react';
+import ThunderboltGreyIcon from './icons/thunderbolt-grey.svg?react';
 
 const meta: Meta<typeof DropdownMenu> = {
   title: 'Overlays/DropdownMenu',
@@ -21,19 +24,19 @@ const meta: Meta<typeof DropdownMenu> = {
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem>
-          <Icon aria-hidden="true" glyph="thunderbolt-grey" />
+          <ThunderboltGreyIcon aria-hidden="true" className="size-4" />
           Follow replies
         </DropdownMenuItem>
         <DropdownMenuItem>
-          <Icon aria-hidden="true" glyph="edit" />
+          <EditIcon aria-hidden="true" className="size-4" />
           Edit
         </DropdownMenuItem>
         <DropdownMenuItem>
-          <Icon aria-hidden="true" glyph="copy-link" />
+          <CopyLinkIcon aria-hidden="true" className="size-4" />
           Copy Link
         </DropdownMenuItem>
         <DropdownMenuItem>
-          <Icon aria-hidden="true" glyph="delete" />
+          <DeleteIcon aria-hidden="true" className="size-4" />
           Delete
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -60,11 +63,11 @@ export const Compact: Story = {
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-34">
         <DropdownMenuItem size="default">
-          <Icon aria-hidden="true" glyph="edit" size={18} />
+          <EditIcon aria-hidden="true" className="size-4.5" />
           Edit
         </DropdownMenuItem>
         <DropdownMenuItem size="default">
-          <Icon aria-hidden="true" glyph="delete" size={18} />
+          <DeleteIcon aria-hidden="true" className="size-4.5" />
           Delete
         </DropdownMenuItem>
       </DropdownMenuContent>

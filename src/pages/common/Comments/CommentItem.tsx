@@ -1,7 +1,6 @@
 import { format } from 'date-fns';
 import { EllipsisVerticalIcon } from 'lucide-react';
 import { observer } from 'mobx-react';
-import { Icon } from 'oa-components';
 import type { Comment, DiscussionContentType } from 'oa-shared';
 import { UserRole } from 'oa-shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -23,7 +22,11 @@ import { useSubscription } from 'src/stores/Subscription/useSubscription';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
 import { Card, Flex } from 'theme-ui';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
+import CopyLinkIcon from '@/components/ui/icons/copy-link.svg?react';
+import DeleteIcon from '@/components/ui/icons/delete.svg?react';
+import EditIcon from '@/components/ui/icons/edit.svg?react';
 import ThunderboltIcon from '@/components/ui/icons/thunderbolt.svg?react';
+import ThunderboltGreyIcon from '@/components/ui/icons/thunderbolt-grey.svg?react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { CommentDisplay } from './CommentDisplay';
 import { CommentReply } from './CommentReply';
@@ -162,10 +165,11 @@ export const CommentItem = observer((props: ICommentItemProps) => {
                         : navigate('/sign-in?returnUrl=' + encodeURIComponent(location.pathname))
                     }
                   >
-                    <Icon
-                      aria-hidden="true"
-                      glyph={isFollowingReplies ? 'thunderbolt' : 'thunderbolt-grey'}
-                    />
+                    {isFollowingReplies ? (
+                      <ThunderboltIcon aria-hidden="true" className="size-4" />
+                    ) : (
+                      <ThunderboltGreyIcon aria-hidden="true" className="size-4" />
+                    )}
                     {isFollowingReplies ? 'Unfollow replies' : 'Follow replies'}
                   </DropdownMenuItem>
                   {isEditable && (
@@ -173,7 +177,7 @@ export const CommentItem = observer((props: ICommentItemProps) => {
                       data-cy="CommentItem: edit button"
                       onClick={() => setShowEditModal(true)}
                     >
-                      <Icon aria-hidden="true" glyph="edit" />
+                      <EditIcon aria-hidden="true" className="size-4" />
                       {commentLabels.edit}
                     </DropdownMenuItem>
                   )}
@@ -181,7 +185,7 @@ export const CommentItem = observer((props: ICommentItemProps) => {
                     data-cy="CommentItem: copy link button"
                     onClick={copyCommentLink}
                   >
-                    <Icon aria-hidden="true" glyph="copy-link" />
+                    <CopyLinkIcon aria-hidden="true" className="size-4" />
                     {commentLabels.copyLink}
                   </DropdownMenuItem>
                   {isEditable && (
@@ -189,7 +193,7 @@ export const CommentItem = observer((props: ICommentItemProps) => {
                       data-cy="CommentItem: delete button"
                       onClick={() => setShowDeleteModal(true)}
                     >
-                      <Icon aria-hidden="true" glyph="delete" />
+                      <DeleteIcon aria-hidden="true" className="size-4" />
                       {commentLabels.delete}
                     </DropdownMenuItem>
                   )}

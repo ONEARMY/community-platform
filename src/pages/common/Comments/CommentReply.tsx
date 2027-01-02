@@ -1,6 +1,5 @@
 import { EllipsisVerticalIcon } from 'lucide-react';
 import { observer } from 'mobx-react';
-import { Icon } from 'oa-components';
 import type { Reply } from 'oa-shared';
 import { UserRole } from 'oa-shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -17,6 +16,10 @@ import { useProfileStore } from 'src/stores/Profile/profile.store';
 import { useUsefulVote } from 'src/stores/UsefulVote/useUsefulVote';
 import { Box, Flex } from 'theme-ui';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
+import CopyLinkIcon from '@/components/ui/icons/copy-link.svg?react';
+import DeleteIcon from '@/components/ui/icons/delete.svg?react';
+import EditIcon from '@/components/ui/icons/edit.svg?react';
+import ReplyOutlineIcon from '@/components/ui/icons/reply-outline.svg?react';
 import { CommentDisplay } from './CommentDisplay';
 import { EditCommentDialog } from './EditCommentDialog';
 import { useCopyCommentLink } from './useCopyCommentLink';
@@ -68,7 +71,7 @@ export const CommentReply = observer(({ comment, onEdit, onDelete }: ICommentIte
           paddingRight: [0, 2],
         }}
       >
-        <Icon glyph="reply-outline" />
+        <ReplyOutlineIcon aria-hidden="true" className="size-4" />
       </Box>
       <Flex
         id={`comment:${comment.id}`}
@@ -99,12 +102,12 @@ export const CommentReply = observer(({ comment, onEdit, onDelete }: ICommentIte
                       data-cy="ReplyItem: edit button"
                       onClick={() => setShowEditModal(true)}
                     >
-                      <Icon aria-hidden="true" glyph="edit" />
+                      <EditIcon aria-hidden="true" className="size-4" />
                       {commentLabels.edit}
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem data-cy="ReplyItem: copy link button" onClick={copyCommentLink}>
-                    <Icon aria-hidden="true" glyph="copy-link" />
+                    <CopyLinkIcon aria-hidden="true" className="size-4" />
                     {commentLabels.copyLink}
                   </DropdownMenuItem>
                   {isEditable && (
@@ -112,7 +115,7 @@ export const CommentReply = observer(({ comment, onEdit, onDelete }: ICommentIte
                       data-cy="ReplyItem: delete button"
                       onClick={() => setShowDeleteModal(true)}
                     >
-                      <Icon aria-hidden="true" glyph="delete" />
+                      <DeleteIcon aria-hidden="true" className="size-4" />
                       {commentLabels.delete}
                     </DropdownMenuItem>
                   )}

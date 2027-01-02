@@ -1,5 +1,5 @@
-import { Icon } from 'oa-components';
 import { Box, Text } from 'theme-ui';
+import AddIcon from '@/components/ui/icons/add.svg?react';
 import { REMAKE_IMAGE_ASPECT_RATIO } from './constants';
 
 interface IProps {
@@ -31,7 +31,7 @@ export const RemakeGhostCard = ({ onUploadClick }: IProps) => {
         },
       }}
     >
-      <Icon glyph="add" size={52} color="darkGrey" />
+      <AddIcon aria-hidden="true" className="size-13 text-muted-foreground" />
       <Text as="span" sx={{ fontFamily: 'body', fontSize: 2 }}>
         Share your remake
       </Text>

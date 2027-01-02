@@ -5,10 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Tabs } from '@/components/ui/tabs';
 import { SettingsFormTabList } from './SettingsFormTabList';
 import type { ISettingsTab } from './types';
+import ProfileIcon from '@/components/ui/icons/profile.svg?react';
+import AccountIcon from '@/components/ui/icons/account.svg?react';
 
 const tabs: ISettingsTab[] = [
-  { title: 'Profile', route: '/settings/profile', glyph: 'profile', body: () => null },
-  { title: 'Account', route: '/settings/account', glyph: 'account', body: () => null },
+  { title: 'Profile', route: '/settings/profile', icon: ProfileIcon, body: () => null },
+  { title: 'Account', route: '/settings/account', icon: AccountIcon, body: () => null },
 ];
 
 const renderTabList = (items: ISettingsTab[], orientation: 'horizontal' | 'vertical') =>

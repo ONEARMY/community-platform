@@ -1,8 +1,9 @@
-import { Icon } from 'oa-components';
 import type { MediaFile } from 'oa-shared';
 import { bytesToSize } from 'oa-shared';
 import { Link } from 'react-router';
 import { Flex, IconButton, Text } from 'theme-ui';
+import CloseIcon from '@/components/ui/icons/close.svg?react';
+import DownloadIcon from '@/components/ui/icons/download.svg?react';
 
 type FileDisplayProps = {
   file: MediaFile;
@@ -21,7 +22,7 @@ export const FileDisplay = ({ file, onRemove }: FileDisplayProps) => {
         padding: 1,
       }}
     >
-      <Icon size={24} glyph="download-cloud" sx={{ marginLeft: 1 }} />
+      <DownloadIcon aria-hidden="true" className="ml-1 size-6 shrink-0" />
       <Text
         sx={{
           flex: 1,
@@ -48,7 +49,7 @@ export const FileDisplay = ({ file, onRemove }: FileDisplayProps) => {
         type="button"
         sx={{ ':hover': { cursor: 'pointer' } }}
       >
-        <Icon size={16} glyph="close" />
+        <CloseIcon aria-hidden="true" className="size-4" />
       </IconButton>
     </Flex>
   );

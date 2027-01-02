@@ -1,4 +1,3 @@
-import { Icon } from 'oa-components';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -68,7 +67,7 @@ export const SettingsFormTabList = ({ tabs }: IProps) => {
         variant="outline"
         className="group-data-horizontal/tabs:min-w-0 group-data-horizontal/tabs:flex-1"
       >
-        {tabs.map(({ glyph, title, route }) => (
+        {tabs.map(({ icon: TabIcon, title, route }) => (
           <TabsTrigger
             key={title}
             value={route}
@@ -76,7 +75,7 @@ export const SettingsFormTabList = ({ tabs }: IProps) => {
             nativeButton={false}
             render={<Link to={route} />}
           >
-            <Icon glyph={glyph} size={20} /> {title}
+            <TabIcon aria-hidden="true" className="size-5" /> {title}
           </TabsTrigger>
         ))}
       </TabsList>

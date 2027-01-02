@@ -1,8 +1,8 @@
 import type { Theme } from '@emotion/react';
 import styled from '@emotion/styled';
-import { Icon } from 'oa-components';
 import { Link, useLocation } from 'react-router';
 import type { NavIcon } from 'src/pages/PageList';
+import ChevronDownIcon from '@/components/ui/icons/chevron-down.svg?react';
 
 export type NavVariant = 'desktop' | 'tab';
 
@@ -110,7 +110,7 @@ export const NavItem = ({
     <>
       <ItemIcon width={iconSize} height={iconSize} aria-hidden="true" />
       <span>{title}</span>
-      {showChevron && <Icon glyph="chevron-down" size={10} />}
+      {showChevron && <ChevronDownIcon aria-hidden="true" className="size-2.5" />}
     </>
   );
 

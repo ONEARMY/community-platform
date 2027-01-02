@@ -38,6 +38,7 @@ describe('[User sign-up]', () => {
       cy.get('[data-cy="password"]').clear().type(password);
       cy.get('[data-cy="changeEmailSubmit"]').click();
       cy.expectToast(FRIENDLY_MESSAGES['auth/email-changed']);
+      cy.get('[data-cy=toast-icon-success]').should('be.visible');
 
       cy.step('Update Password');
       cy.contains('[data-cy="accordionTrigger"]', 'Change password').click();

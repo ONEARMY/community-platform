@@ -1,9 +1,11 @@
-import { Icon } from 'oa-components';
 import { FRIENDLY_MESSAGES } from 'oa-shared';
 import { type FormEvent, useState } from 'react';
 import { stripeService } from 'src/services/stripeService';
 import { Box, Card, Flex, Heading, Input, Text } from 'theme-ui';
 import { Button } from '@/components/ui/button';
+import EyeIcon from '@/components/ui/icons/eye.svg?react';
+import EyeCrossedIcon from '@/components/ui/icons/eye-crossed.svg?react';
+import { passwordLabels } from './labels';
 import { useSupporterContext } from './SupporterContext';
 import { ThankYouEmailPreferences } from './ThankYouEmailPreferences';
 import { ThankYouLayout } from './ThankYouLayout';
@@ -116,20 +118,18 @@ export const ThankYouAccountForm = () => {
                   variant="textarea"
                   sx={{ px: 3, pt: '24px', pb: '8px', pr: '48px' }}
                 />
-                <Icon
-                  glyph={showPassword ? 'hide' : 'show'}
+                <button
+                  type="button"
+                  aria-label={showPassword ? passwordLabels.hide : passwordLabels.show}
                   onClick={() => setShowPassword(!showPassword)}
-                  size="25"
-                  sx={{
-                    position: 'absolute',
-                    right: '12px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                />
+                  className="absolute inset-y-0 right-3 flex cursor-pointer items-center"
+                >
+                  {showPassword ? (
+                    <EyeCrossedIcon aria-hidden="true" className="size-6" />
+                  ) : (
+                    <EyeIcon aria-hidden="true" className="size-6" />
+                  )}
+                </button>
               </Box>
 
               {error && <Text sx={{ color: 'red', fontSize: 1 }}>{error}</Text>}

@@ -1,7 +1,7 @@
-import { Icon } from 'oa-components';
 import emailIllustration from 'src/assets/images/email.svg';
 import { ORGANISATION_SIGNUP_STEPS } from 'src/pages/SignUp/constants';
 import { Card, CardContent } from '@/components/ui/card';
+import StarActiveIcon from '@/components/ui/icons/star-active.svg?react';
 import { Stepper } from '@/components/ui/stepper';
 
 interface IProps {
@@ -15,15 +15,9 @@ const SignUpMessagePage = ({ email, isOrganisation = false }: IProps) => {
       <img src={emailIllustration} loading="lazy" alt="" />
       <div className="flex -translate-y-10 flex-col">
         <div className="z-3 self-center rounded-3xl border-2 border-black">
-          <Icon
-            glyph="star-active"
-            size={60}
-            sx={{
-              backgroundColor: '#ffedd6',
-              border: '5px solid #fff',
-              borderRadius: 25,
-              padding: 2,
-            }}
+          <StarActiveIcon
+            aria-hidden="true"
+            className="size-15 rounded-3xl border-4 border-background bg-softyellow p-2"
           />
         </div>
         <Card variant="outline" className="-translate-y-5">

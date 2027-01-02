@@ -1,5 +1,4 @@
 import { EllipsisVerticalIcon } from 'lucide-react';
-import { Icon } from 'oa-components';
 import type { Remake } from 'oa-shared';
 import { UserRole } from 'oa-shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -20,6 +19,8 @@ import { DisplayDate } from '@/components/ui/display-date';
 import ChevronLeft from '@/components/ui/icons/chevron-left.svg?react';
 import ChevronRight from '@/components/ui/icons/chevron-right.svg?react';
 import Close from '@/components/ui/icons/close.svg?react';
+import DeleteIcon from '@/components/ui/icons/delete.svg?react';
+import EditIcon from '@/components/ui/icons/edit.svg?react';
 import { Username } from '@/components/ui/username';
 import { REMAKE_IMAGE_ASPECT_RATIO } from './constants';
 
@@ -249,7 +250,7 @@ export const RemakeViewModal = (props: IProps) => {
                         data-cy="remake-edit"
                         onClick={() => onEdit(remake)}
                       >
-                        <Icon aria-hidden="true" glyph="edit" size={18} />
+                        <EditIcon aria-hidden="true" className="size-4.5" />
                         {contentLabels.edit}
                       </DropdownMenuItem>
                       <DropdownMenuItem
@@ -257,7 +258,7 @@ export const RemakeViewModal = (props: IProps) => {
                         data-cy="remake-delete"
                         onClick={() => onDelete(remake)}
                       >
-                        <Icon aria-hidden="true" glyph="delete" size={18} />
+                        <DeleteIcon aria-hidden="true" className="size-4.5" />
                         {contentLabels.delete}
                       </DropdownMenuItem>
                     </DropdownMenuContent>

@@ -30,7 +30,7 @@ export function ActivityIndexPage({ counts }: IProps) {
             </span>
           ),
         },
-        '/admin/shares': {
+        '/admin/activity/grow': {
           main: <CountFact count={counts.shares} one="share" many="shares" />,
           extra: (
             <span className="text-muted-foreground">

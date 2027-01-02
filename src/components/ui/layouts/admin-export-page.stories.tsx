@@ -33,7 +33,6 @@ function AdminExportPage({ history }: AdminExportPageProps) {
           'Onboarding',
           'Profiles',
           'Supporters',
-          'Ambassadors',
           'Organisations',
           'Export',
           'Profile types',
@@ -41,7 +40,7 @@ function AdminExportPage({ history }: AdminExportPageProps) {
           'Impact',
         ]}
         page="Export"
-        viewOnlyPages={['Overview', 'Segments', 'Onboarding', 'Supporters', 'Ambassadors']}
+        viewOnlyPages={['Overview', 'Segments', 'Onboarding', 'Supporters']}
       >
         <div className="flex flex-col gap-4">
           <div className="flex max-w-160 flex-col gap-1">

@@ -82,9 +82,9 @@ function AdminEmailsPage({ note, totals, weekly, news, types }: AdminEmailsPageP
     <SiteHeader isLoggedIn isAdminArea active="activity">
       <AdminSection
         section="Activity"
-        pages={['Overview', 'Comments', 'Messages', 'Notifications', 'Emails', 'Shares', 'Audit log']}
+        pages={['Overview', 'Comments', 'Messages', 'Notifications', 'Emails', 'Grow', 'Audit log']}
         page="Emails"
-        viewOnlyPages={['Messages', 'Notifications', 'Emails', 'Shares', 'Audit log']}
+        viewOnlyPages={['Messages', 'Notifications', 'Emails', 'Grow', 'Audit log']}
       >
         <div className="flex flex-col gap-4">
           {note && (

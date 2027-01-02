@@ -142,7 +142,8 @@ CREATE OR REPLACE FUNCTION "public"."get_admin_ambassador_stats"(
       p.username,
       p.display_name,
       COALESCE(e.shares, 0) AS shares,
-      COALESCE(e.visits, 0) AS visits
+      COALESCE(e.visits, 0) AS visits,
+      COALESCE(r.supporters, 0) AS supporters
     FROM ambassador_codes a
     JOIN profiles p ON p.id = a.profile_id
     LEFT JOIN (
@@ -154,12 +155,19 @@ CREATE OR REPLACE FUNCTION "public"."get_admin_ambassador_stats"(
       WHERE tenant_id = p_tenant_id
       GROUP BY profile_id
     ) e ON e.profile_id = a.profile_id
+    LEFT JOIN (
+      SELECT ambassador_profile_id, COUNT(*) AS supporters
+      FROM referrals
+      WHERE tenant_id = p_tenant_id
+      GROUP BY ambassador_profile_id
+    ) r ON r.ambassador_profile_id = a.profile_id
     WHERE a.tenant_id = p_tenant_id
   )
   SELECT jsonb_build_object(
     'codes', (SELECT COUNT(*) FROM codes),
     'shared', (SELECT COUNT(*) FROM codes WHERE shares > 0),
     'opened', (SELECT COUNT(*) FROM codes WHERE visits > 0),
+    'supporters', (SELECT COALESCE(SUM(supporters), 0) FROM codes),
     'weekly', COALESCE((
       SELECT jsonb_agg(jsonb_build_object('week_start', w.week_start, 'total', COALESCE(c.total, 0)) ORDER BY w.week_start)
       FROM (
@@ -176,10 +184,10 @@ CREATE OR REPLACE FUNCTION "public"."get_admin_ambassador_stats"(
       ) c ON c.week_start = w.week_start
     ), '[]'::jsonb),
     'members', COALESCE((
-      SELECT jsonb_agg(to_jsonb(m) ORDER BY visits DESC, shares DESC, created_at DESC, profile_id)
+      SELECT jsonb_agg(to_jsonb(m) ORDER BY supporters DESC, visits DESC, shares DESC, created_at DESC, profile_id)
       FROM (
         SELECT * FROM codes
-        ORDER BY visits DESC, shares DESC, created_at DESC, profile_id
+        ORDER BY supporters DESC, visits DESC, shares DESC, created_at DESC, profile_id
         LIMIT p_limit OFFSET p_offset
       ) m
     ), '[]'::jsonb)

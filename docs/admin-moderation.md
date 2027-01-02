@@ -97,7 +97,6 @@ These numbers and posts come from `/api/admin/home`, which the page asks for aft
 | **Onboarding** (`/admin/onboarding`) | How many new members complete each step of the checklist on the news page. Counts members who joined since it started on 17 December 2026, without organisations. |
 | **Profiles** (`/admin/profiles`) | Every profile, with its email, last sign in, roles, profile type and badges. Searchable by name, username or email. **Edit** opens a panel to change the profile, its space details and its roles, ban the person, and see the notifications they got. The panel's **Activity** tab lists what they posted, including drafts and deleted items, and counts the messages they sent without showing them. See [Editing a profile](#editing-a-profile). |
 | **Supporters** (`/admin/supporters`) | Paying members, with their email and tier. |
-| **Ambassadors** (`/admin/ambassadors`) | Every member with an ambassador code, with how often they shared their link and how often it was opened. It doesn't count new supporters yet. |
 | **Organisations** (`/admin/organisations`) | The organisation moderation queue (above). Searchable by name or username. |
 | **Export** (`/admin/users/export`) | Download a CSV of users. Filter who to include, tick the fields you need, and see who exported before. See [User export](./user-export.md). |
 | **Profile types** (`/admin/profile-types`) | The kinds of profile members can choose (e.g. workspace, member). A type marked as a space goes through organisation moderation. |
@@ -146,7 +145,7 @@ In production, readers get the Academy menu and pages from a cache that lasts up
 | **Messages** (`/admin/messages`) | Every member-to-member message, with sender and receiver. **These are private messages**, so they stay hidden until you choose **Show messages**. Only open them to deal with a report of abuse or spam. |
 | **Notifications** (`/admin/notifications`) | How many notifications went out each week by type, and how many were read. A notification is read once the member opens it or chooses **Mark all read**. |
 | **Emails** (`/admin/emails`) | How many of our emails were delivered, opened or didn't arrive, by week and by type, and for the 10 latest news emails. See [Email](./email.md#tracking-what-happens-to-an-email). |
-| **Shares** (`/admin/shares`) | How often members share their link from the grow page, how often those links are opened, and the 10 members whose links are opened most. |
+| **Grow** (`/admin/activity/grow`) | How often members share their link from the grow page, how often those links are opened, and how many people became supporters with a member's code. Lists every member with an ambassador code, most new supporters first. |
 | **Audit log** (`/admin/audit-log`) | Every ban, and every change to a profile's status, feedback, type and roles, with who made it. Newest first, and searchable. |
 
 ### Settings

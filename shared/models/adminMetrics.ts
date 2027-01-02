@@ -103,12 +103,14 @@ export interface AmbassadorMember {
   created_at: string;
   shares: number;
   visits: number;
+  supporters: number;
 }
 
 export interface AmbassadorStats {
   codes: number;
   shared: number;
   opened: number;
+  supporters: number;
   weekly: AmbassadorWeekTotal[];
   members: AmbassadorMember[];
 }

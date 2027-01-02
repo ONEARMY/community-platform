@@ -8,7 +8,7 @@ const CARDS = [
   { title: 'New accounts', count: 'accounts', to: '/admin/users' },
   { title: 'New posts', count: 'posts', to: '/admin/content' },
   { title: 'Comments', count: 'comments', to: '/admin/comments' },
-  { title: 'Shares', count: 'shares', to: '/admin/shares' },
+  { title: 'Shares', count: 'shares', to: '/admin/activity/grow' },
 ] as const;
 
 interface IProps {

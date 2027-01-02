@@ -68,6 +68,12 @@ export default defineConfig({
           return null;
         },
 
+        async 'recordReferral'(username: string) {
+          const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
+          await supabaseService.recordReferral(username);
+          return null;
+        },
+
         async 'countListedItems'(table: 'projects' | 'questions' | 'research') {
           const supabaseService = new SupabaseTestsService(supabaseUrl, supabaseKey, tenantId);
           return await supabaseService.countListedItems(table);
